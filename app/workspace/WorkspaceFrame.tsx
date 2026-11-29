@@ -205,7 +205,9 @@ export function WorkspaceFrame({
   composerContext,
   selfRoute,
   itemBadges,
+  previewOnly = false,
 }: {
+  previewOnly?: boolean;
   /** canvas หลัก = entity context ที่เลือก — ไม่ส่ง = หน้าโล่งตาม reference */
   children?: ReactNode;
   /** เนื้อหาแผง "ประวัติการสื่อสาร" (กดปุ่มมุมขวาบน) — ไม่ส่ง = ปุ่มไป /admin/event-inbox เดิม */
@@ -295,6 +297,7 @@ export function WorkspaceFrame({
   // ข้อความเปิดแชต (ยุบมาจากหน้าเลขาเดิม): pulse + LINE drafts — โชว์เฉพาะ
   // ตอนมีของค้างจริง เงียบเมื่อไม่มี = blank "วันนี้จะทำอะไร?" ตาม reference คงเดิม
   useEffect(() => {
+    if (previewOnly) return;
     let alive = true;
     (async () => {
       try {
@@ -332,6 +335,7 @@ export function WorkspaceFrame({
   // เดียวกัน (app/api/internal/line/command) แล้ว insert live_commands — จอนี้ react
   // เหมือนพิมพ์เอง (ตอบ/พูด/พาไปหน้า)
   useEffect(() => {
+    if (previewOnly) return;
     const supabase = createBrowserSupabase();
     const channel = supabase
       .channel("live_commands_frame")
