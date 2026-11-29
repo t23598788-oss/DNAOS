@@ -16,7 +16,8 @@ import {
   Grid2X2, Ellipsis, MessageSquare, Settings, FileText, MessageCircle,
   Wallet, MapPin, Briefcase, Users, ScanLine, Files, FileOutput, Printer,
   Download, Share2, History, Paperclip, ArrowUp, Mic, X,
-  FileSignature, Banknote, Mountain, Server, Cloud,
+  FileSignature, Banknote, Mountain, Server, Cloud, FolderOpen,
+  LayoutDashboard, UserCog, Workflow,
 } from "lucide-react";
 import { openExternal } from "@/components/admin/openExternal";
 import FlexPreview from "@/presentation/viewer/FlexPreview";
@@ -103,6 +104,9 @@ const RUNPOD_CONSOLE_URL = "https://console.runpod.io/pods";
 const APPS: FrameItem[] = [
   { icon: Files, label: "ไฟล์", route: "/admin/storage" },
   { icon: FileText, label: "เอกสาร", route: "/admin/create-document" },
+  // ONE LEFT RAIL (owner, 2026-11-10): รางธุรกิจของหน้ายุบมารวมในเมนูนี้แล้ว
+  // "คลังเอกสาร" เดิมมีเฉพาะในรางของ /admin/line-customers จึงต้องคงทางเข้าไว้
+  { icon: FolderOpen, label: "คลังเอกสาร", route: "/admin/documents" },
   { icon: MessageCircle, label: "LINE", route: "/admin/line-customers" },
   { icon: Wallet, label: "การเงิน", route: "/admin/finance" },
   { icon: MapPin, label: "เครื่องจักรและซ่อมบำรุง", route: "/admin/equipment" },
@@ -115,6 +119,9 @@ const APPS: FrameItem[] = [
   { icon: Mountain, label: "บ่อวัสดุ", route: "/admin/pits" },
   { icon: Server, label: "ค่าใช้จ่าย", route: "/admin/infrastructure" },
   { icon: Cloud, label: "Cloud GPU", external: RUNPOD_CONSOLE_URL },
+  { icon: LayoutDashboard, label: "God View", route: "/admin/god-view" },
+  { icon: UserCog, label: "Role Mapping", route: "/admin/roles" },
+  { icon: Workflow, label: "Rules Engine", route: "/admin/rules" },
 ];
 
 /** actions ตาม reference — เหลือแค่ตัวที่มี backend จริง (ประวัติ→event-inbox) ที่เหลือ disabled */
@@ -1178,12 +1185,15 @@ export function WorkspaceToolNavigation() {
   return (
     <nav className="dna-tool-access" aria-label="เครื่องมือ DNA OS">
       <style>{`
-        .dna-tool-access{position:relative;grid-row:1;align-self:stretch;padding:16px 8px;z-index:40;color:#36332f;font:14px/1.6 system-ui,sans-serif}
+        /* รางเครื่องมือแนวตั้งเต็มความสูง (owner, 2026-11-10): กล่องเดิมกินแถวบน 76px
+           ของทุกหน้าจอ ทำให้เนื้อหาถูกดันลงและรางด้านข้างไม่เต็มจอ — ตอนนี้อยู่ในคอลัมน์
+           ของตัวเอง (64px, จองไว้ใน .dna-admin-shell) จึงไม่กินความสูงของหน้าเลย */
+        .dna-tool-access{grid-column:1;grid-row:1;height:100%;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;border-right:1px solid #e9e1d6;background:#fdfbf8;z-index:40;color:#36332f;font:14px/1.6 system-ui,sans-serif}
         body:has(#dna-frame) .dna-tool-access{display:none}
-        .dna-tool-access button{background:#fdfbf8;border:1px solid #e9e1d6;border-radius:9px;min-height:44px;padding:8px;cursor:pointer;color:inherit;font:inherit}
+        .dna-tool-access button{background:#fff;border:1px solid #e9e1d6;border-radius:9px;width:44px;min-height:44px;padding:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:inherit;font:inherit}
         .dna-tool-access button:hover{background:#f0ebe5}
         .dna-tool-access svg{width:18px;height:18px}
-        .dna-tool-menu{position:fixed;top:76px;left:12px;right:12px;max-height:calc(100dvh - 92px);overflow:auto;padding:16px;border:1px solid #e9e1d6;border-radius:12px;background:#fdfbf8;box-shadow:0 12px 24px #0002}
+        .dna-tool-menu{position:fixed;top:12px;left:72px;right:12px;max-height:calc(100dvh - 24px);overflow:auto;padding:16px;border:1px solid #e9e1d6;border-radius:12px;background:#fdfbf8;box-shadow:0 12px 24px #0002}
         .dna-tool-menu .menu-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
         .dna-tool-menu section{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
         .dna-tool-menu section button{display:flex;gap:8px;align-items:center;text-align:left}

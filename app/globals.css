@@ -81,23 +81,41 @@ html:has(#dna-frame), body:has(#dna-frame) {
   overflow: hidden;
   overscroll-behavior: none;
 }
+/*
+ * FULL-HEIGHT SCREENS (owner, 2026-11-10): "ไอคอนกล่องสี่เหลี่ยมมุมซ้าย ... ฝังอยู่ทุกหน้าจอ
+ * มันเลยทำให้หน้าจอต่างๆ ถูกคอลัมน์ต่ำลงมา ... ล็อกไทบาร์ด้านข้างไว้ยาวเลย"
+ *
+ * เดิมส่วนนี้เป็น grid 2 แถว (76px + เนื้อหา) เพื่อจองแถบเครื่องมือเต็มความกว้างด้านบน
+ * ผลคือทุกหน้าจอเริ่มที่ y=76 และรางด้านข้าง (IconRail ของแต่ละหน้า) ไม่ได้ยาวเต็มจอ
+ * ตอนนี้กล่องเครื่องมือถูกย้ายไปอยู่ใน "รางเครื่องมือ" แนวตั้งกว้าง 64px ที่เต็มความสูง
+ * (กรอบของมันเอง) และเนื้อหาหน้าอยู่คอลัมน์ที่สอง เริ่มที่ y=0 เต็มความสูง
+ */
 .dna-admin-shell {
   height: 100dvh;
   min-height: 0;
   min-width: 0;
-  display: grid;
-  grid-template-rows: 76px minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
+  background: #ffffff;
 }
+/*
+ * ONE LEFT RAIL (owner, 2026-11-10): "ไม่ควรมีสองแถวคู่กัน ... ไอคอนโฟลเดอร์
+ * ไอคอนงาน ไอคอนต่างๆ ควรเอาไปรวมอยู่ในไอคอนหลักตัวเดียว ... เหลือแค่แถบเดียว
+ * ซ้ายมือ" — รางธุรกิจของแต่ละหน้า (IconRail) ถูกซ่อน ไม่ใช่ถูกลบ: รายการเดิม
+ * ทั้งหมดยังเข้าถึงได้จากเมนูของปุ่มเครื่องมือ (APPS ใน WorkspaceToolNavigation)
+ * จึงเหลือรางซ้ายรางเดียว (.dna-tool-access) ตลอดทั้งโซน admin
+ */
+.dna-admin-shell:not(:has([data-dna-gallery])) [data-dna-rail] { display: none; }
 .dna-admin-content {
-  grid-row: 2;
+  flex: 1 1 auto;
   min-height: 0;
   min-width: 0;
   overflow: auto;
   overscroll-behavior: contain;
 }
-.dna-admin-shell:has(#dna-frame) { grid-template-rows: minmax(0, 1fr); }
-.dna-admin-content:has(#dna-frame) { grid-row: 1; overflow: hidden; }
+.dna-admin-content:has(#dna-frame) { overflow: hidden; }
+.dna-admin-shell:has(#dna-frame) [data-dna-rail] { display: flex; }
 /* Full-screen tools fill their assigned region, not a second viewport. */
 .dna-admin-content > .h-screen { height: 100%; min-height: 0; }
 .dna-admin-content > .min-h-screen { min-height: 100%; }
