@@ -1,7 +1,4 @@
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
 import { getAuthedUser } from "@/core/auth/session";
-import { LOCAL_UI_REVIEW_HEADER } from "@/core/auth/devReviewAccess";
 import { WorkspaceFrame } from "./WorkspaceFrame";
 
 // BUSINESS WORKSPACE — หน้าจอใช้งานจริงเพียงหน้าจอเดียวของ DNA OS (owner, 2026-09-22)
@@ -20,22 +17,11 @@ export default async function WorkspacePage() {
   const user = await getAuthedUser();
 
   if (!user) {
-    // LOCAL UI REVIEW (owner approval 2026-09-24) — header ถูก strip โดย middleware,
-    // ติดเฉพาะ NODE_ENV !== production + host loopback + path ตรง prefix เท่านั้น
-    // (predicate เดียวใน core/auth/devReviewAccess.ts — ไม่ใช่ระบบ auth ที่สอง)
-    // ไม่มี session · ไม่มี role · ไม่มีข้อมูลธุรกิจ · production เข้าเส้นทางนี้ไม่ได้
-    // และทุก route ที่อยู่หลังเมนูยังมี server guard ของตัวเองเหมือนเดิม
-    const requestHeaders = await headers();
-    const isLocalReview =
-      process.env.NODE_ENV !== "production" &&
-      requestHeaders.get(LOCAL_UI_REVIEW_HEADER) === "1";
-
-    if (isLocalReview) {
-      console.log("[TRACE-WORKSPACE] local UI review shell (workspace-frame, no session, no data)");
-      return <WorkspaceFrame />;
-    }
-
-    redirect("/login?next=/workspace");
+    // PUBLIC ACCESS (owner request 2026-11-29): หน้า /workspace เปิดให้ผู้ใช้ทั่วไป
+    // เข้าได้โดยไม่บังคับ login · แสดง WorkspaceFrame ในโหมด previewOnly (ไม่ดึง
+    // ข้อมูลธุรกิจใดๆ) · ทุก route ที่เมนูเปิดยังมี server guard ของตัวเองเหมือนเดิม
+    // (ห้ามแตะ auth/canonical/migration/permissions)
+    return <WorkspaceFrame previewOnly />;
   }
 
   console.log("[TRACE-WORKSPACE]", { role: user.role, shell: "workspace-frame" });

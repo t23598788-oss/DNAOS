@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import "./developers/dna-typography.css";
 import PwaRegistration from "@/components/pwa/PwaRegistration";
 import { appBaseUrl } from "@/config/system-links";
 
@@ -84,6 +85,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <head>
+        <link rel="stylesheet" href="/landing-preview/assets/fonts/dna-fonts.css" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <meta name="theme-color" content="#0b0f1a" />
         {jsonLd && (
