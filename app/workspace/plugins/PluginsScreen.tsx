@@ -89,7 +89,17 @@ const CONNECTION_DOT: Record<ConnectionState, string> = {
   unknown: "#c9c3b8",
 };
 
-export function PluginsScreen({ plugins, canEdit = true }: { plugins: PluginCard[]; canEdit?: boolean }) {
+export function PluginsScreen({
+  plugins,
+  canEdit = true,
+  canManage = false,
+}: {
+  plugins: PluginCard[];
+  /** session exists ⇒ real connector state may be read */
+  canEdit?: boolean;
+  /** platform admin ⇒ tool policy may be changed (read stays open to members) */
+  canManage?: boolean;
+}) {
   const [tab, setTab] = useState<"directory" | "permissions">("directory");
 
   return (
@@ -118,7 +128,11 @@ export function PluginsScreen({ plugins, canEdit = true }: { plugins: PluginCard
         </p>
       )}
 
-      {tab === "directory" ? <Directory plugins={plugins} canEdit={canEdit} /> : <Permissions canEdit={canEdit} />}
+      {tab === "directory" ? (
+        <Directory plugins={plugins} canEdit={canEdit} />
+      ) : (
+        <Permissions canEdit={canEdit} canManage={canManage} />
+      )}
     </main>
   );
 }
@@ -305,7 +319,7 @@ function Fact({ term, value, mono, dot }: { term: string; value: string; mono?: 
   );
 }
 
-function Permissions({ canEdit }: { canEdit: boolean }) {
+function Permissions({ canEdit, canManage }: { canEdit: boolean; canManage: boolean }) {
   const [rows, setRows] = useState<ToolPermissionRow[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
@@ -329,7 +343,7 @@ function Permissions({ canEdit }: { canEdit: boolean }) {
   useEffect(() => { if (canEdit) void load(); }, [canEdit, load]);
 
   async function decide(tool: string, permission: ToolPermission) {
-    if (!canEdit) return;
+    if (!canManage) return;
     setSaving(tool);
     setSaveError(null);
     const previous = rows;
@@ -377,6 +391,12 @@ function Permissions({ canEdit }: { canEdit: boolean }) {
 
   return (
     <div style={{ maxWidth: 820 }}>
+      {!canManage && (
+        <p style={{ ...NOTE, marginBottom: 12 }}>
+          อ่านได้อย่างเดียว — สิทธิ์รายเครื่องมือเป็นนโยบายระดับแพลตฟอร์ม (มีผลกับทุกบัญชี)
+          การเปลี่ยนค่าจึงเป็นของผู้ดูแลแพลตฟอร์ม ไม่ใช่สิทธิ์ของเจ้าขององค์กร
+        </p>
+      )}
       <p style={NOTE}>
         สิทธิ์นี้บังคับใช้จริงที่ plugins/capability-manager.ts ก่อนทุกการเรียกเครื่องมือ — ไม่ใช่ป้ายแสดงผล
         ค่าเริ่มต้นมาจาก registry เดิม (เครื่องมืออ่าน = อนุญาตเสมอ, เครื่องมือเขียน = ต้องอนุมัติ)
@@ -421,7 +441,7 @@ function Permissions({ canEdit }: { canEdit: boolean }) {
                           name={`permission-${row.tool}`}
                           value={option.value}
                           checked={checked}
-                          disabled={!canEdit || saving !== null}
+                          disabled={!canManage || saving !== null}
                           onChange={() => void decide(row.tool, option.value)}
                           style={{ margin: 0 }}
                         />

@@ -18,7 +18,7 @@
  */
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/core/auth/requireAuth";
-import { ADMIN_TIER } from "@/core/auth/session";
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session";
 import { isToolPermission, type ToolPermission } from "@/core/plugins/toolPermissionPolicy";
 import { listCapabilityCatalog } from "@/plugins/capability-manager";
 import {
@@ -26,8 +26,13 @@ import {
   setToolPermissionOverride,
 } from "@/services/plugins/toolPermissions";
 
+// GET = read-only catalog of the platform tool policy. It is readable by any
+// authenticated human (the workspace shows it to org members without granting
+// them a platform role); POST stays ADMIN_TIER because a tool policy is
+// PLATFORM-owned and applies to every account — an organization owner is not
+// its owner and must not be able to widen/block tools for everyone else.
 export async function GET() {
-  const auth = await requireAuth(ADMIN_TIER);
+  const auth = await requireAuth();
   if (auth instanceof NextResponse) return auth;
 
   const overrides = await listToolPermissionOverrides();
@@ -78,11 +83,15 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid_permission" }, { status: 400 });
   }
 
-  const result = await setToolPermissionOverride(tool, permission, auth.email ?? null);
+  // P0 IDENTITY: updated_by stores the stable canonical profile id — never the
+  // email (a change of email must not orphan the authorization record) and
+  // never the transient session id.
+  const actorProfileId = resolveActorProfileId(auth);
+  const result = await setToolPermissionOverride(tool, permission, actorProfileId);
   if (!result.ok) {
     return NextResponse.json({ error: "write_failed", detail: result.error }, { status: 500 });
   }
 
-  console.log("[TRACE-TOOL-PERMISSION]", { tool, permission, by: auth.email });
+  console.log("[TRACE-TOOL-PERMISSION]", { tool, permission, by: actorProfileId });
   return NextResponse.json({ ok: true, tool, permission });
 }

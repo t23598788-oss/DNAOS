@@ -23,6 +23,7 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/core/auth/requireAuth";
+import { resolveActorProfileId } from "@/core/auth/session";
 import {
   ORG_CONTEXT_COOKIE,
   decideWorkspaceOrg,
@@ -60,13 +61,20 @@ export async function GET() {
   const auth = await requireAuth();
   if (auth instanceof NextResponse) return auth;
 
-  const memberships = await loadMemberships(auth.id);
+  // P0 IDENTITY: org_members.user_id references profiles.id. Resolving
+  // membership by the auth session id would return NOTHING for a human whose
+  // session resolved to an existing profile by email (same person, different
+  // auth user) — the account would appear to own no organization. Ownership
+  // is always read through the canonical profile id.
+  const profileId = resolveActorProfileId(auth);
+  const memberships = await loadMemberships(profileId);
   const cookieStore = await cookies();
   const cookieOrg = sanitizeOrgCookie(cookieStore.get(ORG_CONTEXT_COOKIE)?.value);
-  const decision = decideWorkspaceOrg({ id: auth.id }, memberships, cookieOrg);
+  const decision = decideWorkspaceOrg({ id: profileId }, memberships, cookieOrg);
 
   console.log("[TRACE-ORG-CONTEXT]", {
-    user: auth.id,
+    user: profileId,
+    sessionAccount: auth.id,
     memberships: memberships.length,
     selected: decision.ok ? decision.organizationId : null,
     code: decision.ok ? "OK" : decision.code,
@@ -96,11 +104,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "ORG_REQUIRED" }, { status: 400 });
   }
 
-  const memberships = await loadMemberships(auth.id);
-  const decision = decideWorkspaceOrg({ id: auth.id }, memberships, requested);
+  const profileId = resolveActorProfileId(auth);
+  const memberships = await loadMemberships(profileId);
+  const decision = decideWorkspaceOrg({ id: profileId }, memberships, requested);
   if (!decision.ok) {
     // ORG_NOT_MEMBER = ความพยายามข้ามองค์กร (deny แบบ fail-closed ไม่เขียน cookie)
-    console.log("[TRACE-ORG-CONTEXT-DENY]", { user: auth.id, requested, code: decision.code });
+    console.log("[TRACE-ORG-CONTEXT-DENY]", { user: profileId, requested, code: decision.code });
     return NextResponse.json({ error: decision.code }, { status: 403 });
   }
 
@@ -114,7 +123,8 @@ export async function POST(request: Request) {
   });
 
   console.log("[TRACE-ORG-CONTEXT-SET]", {
-    user: auth.id,
+    user: profileId,
+    sessionAccount: auth.id,
     organizationId: decision.organizationId,
   });
 

@@ -28,6 +28,16 @@ export interface AuthedUser {
   emailConfirmed?: boolean;
 }
 
+// P0 IDENTITY (owner directive 2026-11-30): the stable ownership key is the
+// canonical profiles.id — never the email, never the transient session id.
+// When an auth user resolves to an existing profile by email (separate auth
+// user, same human), the session id and the profile id are DIFFERENT, so any
+// writer that stores `auth.id` as owner would strand the row outside the
+// human's account. Every ownership read/write goes through this one function.
+export function resolveActorProfileId(user: Pick<AuthedUser, "id" | "canonicalProfileId">): string {
+  return user.canonicalProfileId ?? user.id;
+}
+
 export const ADMIN_TIER = permissions.role_tiers.admin_tier as AppRole[];
 export const SUPER_ADMIN_ONLY = permissions.role_tiers.super_admin_only as AppRole[];
 export const ANY_AUTHENTICATED = permissions.role_tiers.any_authenticated as AppRole[];

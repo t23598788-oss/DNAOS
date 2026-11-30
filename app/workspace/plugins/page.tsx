@@ -33,6 +33,13 @@ export default async function WorkspacePluginsPage() {
   // connectors/permissions ผ่าน service client
   const user = await getAuthedUser();
   let canEdit = true;
+  // P0 IDENTITY: being signed in is NOT the same as being a platform admin.
+  // Any authenticated human may open this screen and read the tool policy; only
+  // ADMIN_TIER may CHANGE it, because the policy is platform-owned and affects
+  // every account. Previously a customer/org-owner was redirected to
+  // /login?error=forbidden — i.e. the only way to reach their own tools was to
+  // be granted a platform role, which this task explicitly forbids.
+  let canManage = false;
 
   if (!user) {
     const requestHeaders = await headers();
@@ -43,8 +50,8 @@ export default async function WorkspacePluginsPage() {
     if (!isLocalReview) redirect("/login?next=/workspace/plugins");
     canEdit = false;
     console.log("[TRACE-WORKSPACE-PLUGINS] local UI review (no session, read-only, no permissions data)");
-  } else if (!ADMIN_TIER.includes(user.role)) {
-    redirect("/login?error=forbidden");
+  } else {
+    canManage = ADMIN_TIER.includes(user.role);
   }
 
   // โหมดตรวจ UI (ไม่มี session) ห้ามอ่าน public.connectors ผ่าน service role:
@@ -76,5 +83,5 @@ export default async function WorkspacePluginsPage() {
 
   console.log("[TRACE-WORKSPACE-PLUGINS]", { plugins: plugins.length, connectors: connectors.length });
 
-  return <PluginsScreen plugins={plugins} canEdit={canEdit} />;
+  return <PluginsScreen plugins={plugins} canEdit={canEdit} canManage={canManage} />;
 }
