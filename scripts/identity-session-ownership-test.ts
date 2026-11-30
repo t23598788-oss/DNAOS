@@ -57,6 +57,7 @@ const autoLoginSrc = read("app/api/auth/auto-login/route.ts");
 const oauthCallbackSrc = read("app/api/connectors/oauth/callback/[slug]/route.ts");
 const oauthAuthorizeSrc = read("app/api/connectors/oauth/authorize/[slug]/route.ts");
 const oauthStateSrc = read("core/auth/oauthState.ts");
+const explainSrc = read("app/api/explain/route.ts");
 const connectorsMigration = read("supabase/migrations/20260706000004_connectors.sql");
 const connectIdentityMigration = read("supabase/migrations/20260923000003_connect_external_identity.sql");
 const screenVisionSrc = read("app/api/admin/screen-vision/route.ts");
@@ -216,6 +217,12 @@ check(
     oauthCallbackSrc.includes("verifyOAuthState({") &&
     oauthCallbackSrc.indexOf("verifyOAuthState({") < oauthCallbackSrc.indexOf("await updateConnector(") &&
     oauthCallbackSrc.includes("maxAge: 0"),
+);
+check(
+  "V8 an account-owned pit cannot be read through the service-role explain route by another account",
+  explainSrc.includes("PIT_NOT_OWNED") &&
+    explainSrc.includes("resolveActorProfileId(authResult)") &&
+    explainSrc.includes("ADMIN_TIER.includes(authResult.role)"),
 );
 check(
   "V7 real state round-trip passes; wrong initiator/connector/expiry/tampered nonce/missing cookie are all denied",
