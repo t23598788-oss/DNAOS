@@ -1956,10 +1956,12 @@
       "purpose_th": "ผู้จัดการความสามารถ — จัดการการเรียกใช้ความสามารถโดยไม่ขึ้นกับยี่ห้อ และมีระบบสำรองอัตโนมัติ",
       "exports": [
         "CapabilityAction",
+        "CapabilityCatalogEntry",
         "CapabilityResult",
         "executeCapability",
         "getCapabilityInfo",
         "listAllCapabilities",
+        "listCapabilityCatalog",
         "listReadCapabilities",
         "listWriteCapabilities"
       ],
@@ -2124,6 +2126,7 @@
         "getStatusLabel",
         "getToolsByCapability",
         "listAllCapabilities",
+        "listCapabilityCatalog",
         "listReadCapabilities",
         "listWriteCapabilities"
       ],
@@ -3255,13 +3258,14 @@
       "purpose": "TASK-001: single source of truth for resolving the authed user + role from the shared Supabase session; defines AppRole and the role tiers read from registry/permissions.json.",
       "purpose_th": "จุดเดียวที่ resolve user + role จริงจาก session — นิยาม AppRole และ role tier จาก registry/permissions.json",
       "exports": [
-        "getAuthedUser",
-        "getAccessToken",
         "ADMIN_TIER",
-        "SUPER_ADMIN_ONLY",
         "ANY_AUTHENTICATED",
         "AppRole",
-        "AuthedUser"
+        "AuthedUser",
+        "SUPER_ADMIN_ONLY",
+        "getAccessToken",
+        "getAuthedUser",
+        "resolveActorProfileId"
       ],
       "status": "active"
     },
@@ -15926,10 +15930,12 @@
       "purpose_th": "Identity Layer — the ONE central module (owner, 2026-09-24).",
       "exports": [
         "CanonicalProfile",
+        "EmailVerification",
         "IdentityContext",
         "LinkedIdentity",
         "ProfileLookup",
         "extractLinkedIdentities",
+        "isConfirmedEmail",
         "resolveIdentityContext"
       ],
       "status": "active"
@@ -17779,6 +17785,209 @@
       "purpose_th": "Client-side analytics helper.",
       "exports": [
         "trackEvent"
+      ],
+      "status": "active"
+    },
+    "scripts/identity-session-ownership-test.ts": {
+      "owner": "scripts",
+      "layer": "scripts",
+      "purpose": "identity-session-ownership-test.ts — P0 identity/session/ownership invariants",
+      "purpose_th": "identity-session-ownership-test.ts — P0 identity/session/ownership invariants",
+      "exports": [
+        "GET",
+        "isConfirmedEmail",
+        "resolveActorProfileId"
+      ],
+      "status": "active"
+    },
+    "services/supabase/tenantAuthority.ts": {
+      "owner": "services",
+      "layer": "services",
+      "purpose": "TENANT AUTHORITY — DB-backed adapter (Phase · SOFTWARE PLATFORM — MULTI-TENANT COMPLETION)",
+      "purpose_th": "TENANT AUTHORITY — DB-backed adapter (Phase · SOFTWARE PLATFORM — MULTI-TENANT COMPLETION)",
+      "exports": [
+        "TenantScope",
+        "WriteScopeCheckInput",
+        "WriteScopeCheckResult",
+        "assertWriteScope",
+        "fetchOrgMemberships",
+        "fetchOrganizationName",
+        "throwIfScopeDenied"
+      ],
+      "status": "active"
+    },
+    "services/plugins/toolPermissions.ts": {
+      "owner": "services",
+      "layer": "services",
+      "purpose": "Tool permission policies — I/O boundary (services) สำหรับตาราง",
+      "purpose_th": "Tool permission policies — I/O boundary (services) สำหรับตาราง",
+      "exports": [
+        "ToolPermissionOverride",
+        "listToolPermissionOverrides",
+        "setToolPermissionOverride"
+      ],
+      "status": "active"
+    },
+    "engines/documents/a4-master.ts": {
+      "owner": "engines",
+      "layer": "engines",
+      "purpose": "DNA OS — A4 master renderer",
+      "purpose_th": "DNA OS — A4 master renderer",
+      "exports": [
+        "A4Field",
+        "A4Value",
+        "A4Values",
+        "A4_MASTER_URL",
+        "A4_PAGE",
+        "a4ItemRowHtml",
+        "a4ValuesFromDoc",
+        "countA4Sheets",
+        "fillA4Master",
+        "loadA4Master",
+        "renderA4Document"
+      ],
+      "status": "active"
+    },
+    "core/plugins/toolPermissionPolicy.ts": {
+      "owner": "core",
+      "layer": "core",
+      "purpose": "Tool permission policy — the ONE 3-state gate between a capability action and",
+      "purpose_th": "Tool permission policy — the ONE 3-state gate between a capability action and",
+      "exports": [
+        "TOOL_PERMISSIONS",
+        "ToolExecutionDecision",
+        "ToolPermission",
+        "decideToolExecution",
+        "defaultToolPermission",
+        "isToolPermission"
+      ],
+      "status": "active"
+    },
+    "core/auth/orgScope.ts": {
+      "owner": "core",
+      "layer": "core",
+      "purpose": "TENANT CORE V1 — org-scope authority (Layer 2 core · owner mission 2026-10-18).",
+      "purpose_th": "TENANT CORE V1 — org-scope authority (Layer 2 core · owner mission 2026-10-18).",
+      "exports": [
+        "OrgMembership",
+        "OrgRole",
+        "TENANT_AUDIT_ACTIONS",
+        "TenantAction",
+        "TenantDecision",
+        "TenantDecisionInput",
+        "TenantDenialCode",
+        "assertTenantScope",
+        "resolveTenantDecision"
+      ],
+      "status": "active"
+    },
+    "core/auth/orgContext.ts": {
+      "owner": "core",
+      "layer": "core",
+      "purpose": "WORKSPACE ORG CONTEXT — pure layer (Layer 2 · MULTITENANT phase)",
+      "purpose_th": "WORKSPACE ORG CONTEXT — pure layer (Layer 2 · MULTITENANT phase)",
+      "exports": [
+        "ORG_CONTEXT_COOKIE",
+        "OrgContextDecision",
+        "decideWorkspaceOrg",
+        "sanitizeOrgCookie"
+      ],
+      "status": "active"
+    },
+    "app/workspace/OrgContextProvider.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "WORKSPACE ORG CONTEXT PROVIDER (STEP 3)",
+      "purpose_th": "WORKSPACE ORG CONTEXT PROVIDER (STEP 3)",
+      "exports": [
+        "OrgContextProvider",
+        "WorkspaceOrg",
+        "useWorkspaceOrg"
+      ],
+      "status": "active"
+    },
+    "app/workspace/OrgContextControl.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "OrgContextControl — ปลายทางหน้าจอของท่อ tenant (socket S3)",
+      "purpose_th": "OrgContextControl — ปลายทางหน้าจอของท่อ tenant (socket S3)",
+      "exports": [
+        "OrgContextControl"
+      ],
+      "status": "active"
+    },
+    "app/workspace/plugins/page.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "/workspace/plugins — หน้า \"ปลั๊กอิน\" (2026-11-29)",
+      "purpose_th": "/workspace/plugins — หน้า \"ปลั๊กอิน\" (2026-11-29)",
+      "exports": [
+        "WorkspacePluginsPage",
+        "dynamic"
+      ],
+      "status": "active"
+    },
+    "app/workspace/plugins/PluginsScreen.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "PluginsScreen — หน้าจอ \"ปลั๊กอิน\" ของ workspace (ไดเรกทอรี + สิทธิ์เครื่องมือ)",
+      "purpose_th": "PluginsScreen — หน้าจอ \"ปลั๊กอิน\" ของ workspace (ไดเรกทอรี + สิทธิ์เครื่องมือ)",
+      "exports": [
+        "PluginCard",
+        "PluginsScreen"
+      ],
+      "status": "active"
+    },
+    "app/workspace/capability/page.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "/workspace/capability — Unified Workspace Runtime STEP 1 (owner directive 2026-10-15)",
+      "purpose_th": "/workspace/capability — Unified Workspace Runtime STEP 1 (owner directive 2026-10-15)",
+      "exports": [
+        "WorkspaceCapabilityPage",
+        "dynamic"
+      ],
+      "status": "active"
+    },
+    "app/workspace/capability/MaterialsHost.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "MaterialsCapabilityHost — STEP 1 ของ Unified Workspace Runtime (owner directive 2026-10-15)",
+      "purpose_th": "MaterialsCapabilityHost — STEP 1 ของ Unified Workspace Runtime (owner directive 2026-10-15)",
+      "exports": [
+        "MaterialsCapabilityHost"
+      ],
+      "status": "active"
+    },
+    "app/workspace/capability/_lib/contract.ts": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "CAPABILITY MATCH — ค่าคงที่ของ contract (ไม่มี \"use client\" โดยเจตนา)",
+      "purpose_th": "CAPABILITY MATCH — ค่าคงที่ของ contract (ไม่มี \"use client\" โดยเจตนา)",
+      "exports": [
+        "CAPABILITY_MATERIALS"
+      ],
+      "status": "active"
+    },
+    "app/api/workspace/org-context/route.ts": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "GET/POST /api/workspace/org-context — บริบทองค์กรของ workspace",
+      "purpose_th": "GET/POST /api/workspace/org-context — บริบทองค์กรของ workspace",
+      "exports": [
+        "GET",
+        "POST"
+      ],
+      "status": "active"
+    },
+    "app/api/admin/plugins/permissions/route.ts": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "GET/POST /api/admin/plugins/permissions — สิทธิ์ระดับเครื่องมือ (3 สถานะ)",
+      "purpose_th": "GET/POST /api/admin/plugins/permissions — สิทธิ์ระดับเครื่องมือ (3 สถานะ)",
+      "exports": [
+        "GET",
+        "POST"
       ],
       "status": "active"
     }

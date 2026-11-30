@@ -1,5 +1,16 @@
 "use client";
 
+/**
+ * PluginsScreen — หน้าจอ "ปลั๊กอิน" ของ workspace (ไดเรกทอรี + สิทธิ์เครื่องมือ)
+ *
+ * เรนเดอร์เฉพาะข้อมูลที่ page.tsx ส่งมา: แค็ตตาล็อกจาก plugins/capabilities.ts
+ * และสถานะการเชื่อมต่อจริงจาก public.connectors (ผ่าน core/connector-loader) —
+ * component นี้ไม่เรียก API เอง ไม่มีที่เก็บสถานะคู่ขนาน และไม่ได้รับ credential ใด ๆ
+ *
+ * canEdit = มี session จริง (จึงอ่านสถานะการเชื่อมต่อได้) · canManage = ADMIN_TIER
+ * เท่านั้นที่เปลี่ยนนโยบายเครื่องมือส่วนกลางได้ (ปุ่มถูกปิด ไม่ใช่ซ่อนผู้ใช้)
+ */
+
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { ToolPermission } from "@/core/plugins/toolPermissionPolicy";
