@@ -16,9 +16,17 @@
  *
  * Source truth only — PASS/FAIL; exit 1 on any FAIL.
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { decideWorkspaceOrg } from "../core/auth/orgContext";
+import {
+  createOAuthState,
+  verifyOAuthState,
+  OAUTH_STATE_TTL_SECONDS,
+  type OAuthStateVerdict,
+} from "../core/auth/oauthState";
+
+const reasonOf = (verdict: OAuthStateVerdict): string => (verdict.ok ? "OK" : verdict.reason);
 
 const ROOT = process.cwd();
 const read = (p: string) => readFileSync(join(ROOT, p), "utf8");
@@ -47,11 +55,33 @@ const pluginsRouteSrc = read("app/api/admin/plugins/permissions/route.ts");
 const pluginsPageSrc = read("app/workspace/plugins/page.tsx");
 const autoLoginSrc = read("app/api/auth/auto-login/route.ts");
 const oauthCallbackSrc = read("app/api/connectors/oauth/callback/[slug]/route.ts");
+const oauthAuthorizeSrc = read("app/api/connectors/oauth/authorize/[slug]/route.ts");
+const oauthStateSrc = read("core/auth/oauthState.ts");
 const connectorsMigration = read("supabase/migrations/20260706000004_connectors.sql");
 const connectIdentityMigration = read("supabase/migrations/20260923000003_connect_external_identity.sql");
 const screenVisionSrc = read("app/api/admin/screen-vision/route.ts");
 const buildEventSrc = read("app/api/admin/line-customers/[lineUserId]/build-event/route.ts");
 const chatConfirmSrc = read("app/api/chat/confirm/route.ts");
+
+// Session-minting scan: no runtime module may create a user/session for someone
+// else. Only the human-driven /login + /auth/confirm verification is allowed.
+function walk(dir: string, out: string[] = []): string[] {
+  for (const entry of readdirSync(dir)) {
+    if (entry === "node_modules" || entry === ".next" || entry.startsWith(".")) continue;
+    const p = join(dir, entry);
+    if (statSync(p).isDirectory()) walk(p, out);
+    else if (/\.(ts|tsx)$/.test(p)) out.push(p);
+  }
+  return out;
+}
+const sessionMinters = ["app", "core", "services", "engines", "gateway", "plugins"]
+  .flatMap((dir) => walk(join(ROOT, dir)))
+  .filter((file) =>
+    // call sites only (a comment that names the API is not a call)
+    /\.auth\.admin\.generateLink\s*\(|\.auth\.admin\.createUser\s*\(|\.auth\.signInWithPassword\s*\(/.test(
+      readFileSync(file, "utf8"),
+    ),
+  );
 
 console.log("\n=== I — identity is the stable user id, not email/role/name ===");
 check(
@@ -60,10 +90,11 @@ check(
     sessionSrc.includes("user.canonicalProfileId ?? user.id"),
 );
 check(
-  "I2 canonical profile resolution is id-first with an explicit email fallback",
+  "I2 canonical profile resolution uses the auth user id ONLY (email is not a lookup key)",
   identitySrc.includes('field: "id"') &&
-    identitySrc.includes('field: "email"') &&
-    identitySrc.includes("resolvedBy"),
+    !/field:\s*"email"/.test(identitySrc) &&
+    identitySrc.includes("resolvedBy: \"id\"") &&
+    identitySrc.includes("extractLinkedIdentities"),
 );
 check(
   "I3 org-context resolves memberships by profile id, not the session id",
@@ -107,6 +138,11 @@ check(
 check(
   "S5 the retired password auto-login path still refuses every request",
   autoLoginSrc.includes("410") && autoLoginSrc.includes("AUTH_PATH_RETIRED"),
+);
+check(
+  "S6 the runtime never mints a session on a user's behalf (only the human-driven OTP verify exists)",
+  sessionMinters.length === 0,
+  sessionMinters.join(", "),
 );
 
 console.log("\n=== O — platform role, membership and ownership are separate ===");
@@ -164,10 +200,53 @@ check(
     buildEventSrc.includes("ownerId: resolveActorProfileId(auth)"),
 );
 check(
-  "V5 an unconfirmed email resolves to no profile (no cross-account merge by email alone)",
-  identitySrc.includes("export function isConfirmedEmail") &&
-    identitySrc.includes("user.email && isConfirmedEmail(user)") &&
+  "V5 identity is never merged by email; an unconfirmed email still blocks organization scope",
+  !/field:\s*"email"/.test(identitySrc) &&
+    identitySrc.includes("GoTrue") &&
+    identitySrc.includes("auth.identities") &&
     sessionSrc.includes("emailConfirmed,"),
+);
+check(
+  "V6 OAuth state is bound to the initiating session + connector, expires, and is single-use",
+  oauthStateSrc.includes("randomBytes(32)") &&
+    oauthStateSrc.includes("WRONG_INITIATOR") &&
+    oauthStateSrc.includes("OAUTH_STATE_TTL_SECONDS * 1000") &&
+    oauthAuthorizeSrc.includes("createOAuthState({ connectorId: connector.id, userId: user.id })") &&
+    oauthAuthorizeSrc.includes("maxAge: OAUTH_STATE_TTL_SECONDS") &&
+    oauthCallbackSrc.includes("verifyOAuthState({") &&
+    oauthCallbackSrc.indexOf("verifyOAuthState({") < oauthCallbackSrc.indexOf("await updateConnector(") &&
+    oauthCallbackSrc.includes("maxAge: 0"),
+);
+check(
+  "V7 real state round-trip passes; wrong initiator/connector/expiry/tampered nonce/missing cookie are all denied",
+  (() => {
+    const now = 1_700_000_000_000;
+    const issued = createOAuthState({ connectorId: "conn-1", userId: "user-a", now });
+    const base = {
+      rawCookie: issued.cookieValue,
+      state: issued.state,
+      connectorId: "conn-1",
+      userId: "user-a",
+      now: now + 60_000,
+    };
+    const [connectorId, nonce] = issued.state.split(".");
+    const tamperedNonce = (nonce.startsWith("a") ? "b" : "a") + nonce.slice(1);
+    const wrongInitiator = verifyOAuthState({ ...base, userId: "user-b" });
+    const wrongConnector = verifyOAuthState({ ...base, connectorId: "conn-2" });
+    const expired = verifyOAuthState({ ...base, now: now + OAUTH_STATE_TTL_SECONDS * 1000 + 1 });
+    const future = verifyOAuthState({ ...base, now: now - 1 });
+    const tampered = verifyOAuthState({ ...base, state: `${connectorId}.${tamperedNonce}` });
+    const missing = verifyOAuthState({ ...base, rawCookie: null });
+    return (
+      verifyOAuthState(base).ok &&
+      reasonOf(wrongInitiator) === "WRONG_INITIATOR" &&
+      reasonOf(wrongConnector) === "WRONG_CONNECTOR" &&
+      reasonOf(expired) === "EXPIRED" &&
+      reasonOf(future) === "EXPIRED" &&
+      reasonOf(tampered) === "NONCE_MISMATCH" &&
+      reasonOf(missing) === "NO_STATE"
+    );
+  })(),
 );
 
 console.log("\n=== C — continuity is account-scoped, not session-scoped ===");

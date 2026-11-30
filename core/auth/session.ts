@@ -19,9 +19,11 @@ export interface AuthedUser {
   /** THE profiles row for this human (=== id unless resolved via email fallback) */
   canonicalProfileId?: string;
   /**
-   * How the canonical profile was resolved (STEP 1 authority separation):
-   * "id" = this auth user owns the profile row; "email" = matched by email,
-   * which is NOT proof of identity and therefore carries NO organization scope.
+   * How the canonical profile was resolved (STEP 1 authority separation).
+   * P0 SECURITY CLOSURE (2026-11-30): resolution is by auth user id ONLY, so a
+   * real session always reports "id". The legacy "email" member stays in the
+   * type for already-stored evidence, but this runtime never produces it —
+   * authority loaders still reject it if it ever appears.
    */
   resolvedBy?: "id" | "email";
   /** GoTrue-confirmed email for this session — organization scope requires it. */
@@ -58,11 +60,11 @@ export async function getAuthedUser(): Promise<AuthedUser | null> {
   }
 
   // Identity Layer (core/identity/identity.ts, owner 2026-09-24): session →
-  // canonical profile (id first, EMAIL fallback → same row, never a new one)
-  // → linked provider identities — the CHAIN lives in the layer; this file
-  // only keeps the query (core cannot import services — gateway pattern) and
-  // delegates. Connections/credentials stay behind core/connector-loader
-  // (server capability code only); /login reveals none of it.
+  // canonical profile BY AUTH USER ID (no email lookup at all as of the P0
+  // SECURITY CLOSURE 2026-11-30) → linked provider identities. The CHAIN lives
+  // in the layer; this file only keeps the query (core cannot import services —
+  // gateway pattern) and delegates. Connections/credentials stay behind
+  // core/connector-loader (server capability code only); /login reveals none.
   let lastProfileError: string | undefined;
   const lookup: ProfileLookup = async ({ field, value }) => {
     const { data, error } = await supabase

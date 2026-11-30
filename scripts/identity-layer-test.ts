@@ -34,6 +34,8 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 const identitySrc = read("core/identity/identity.ts");
+/** the layer must document GoTrue's identity link as the authorized, auditable path */
+const themeIdentityLink = (src: string) => src.includes("auth.identities") || src.includes("GoTrue");
 const sessionSrc = read("core/auth/session.ts");
 const loginRaw = read("app/login/page.tsx");
 const confirmSrc = read("app/auth/confirm/route.ts");
@@ -66,8 +68,11 @@ check("R1 getAuthedUser DELEGATES the chain + exposes identities/canonicalProfil
   sessionSrc.includes("resolveIdentityContext") && sessionSrc.includes("identities: ctx.identities") &&
     sessionSrc.includes("canonicalProfileId") &&
     sessionSrc.includes("identities?: LinkedIdentity[]"));
-check("R2 email fallback lives IN the layer (id → email → same row)",
-  identitySrc.includes('field: "email"') && identitySrc.includes("resolvedBy") &&
+check("R2 resolution is ID-ONLY in the layer (email is never a lookup key; GoTrue identities are the only link)",
+  !/field:\s*"email"/.test(identitySrc) &&
+    identitySrc.includes('field: "id"') &&
+    identitySrc.includes("extractLinkedIdentities") &&
+    themeIdentityLink(identitySrc) &&
     sessionSrc.includes("resolveIdentityContext"));
 check("R3 connections stay behind core/connector-loader; /login never references it",
   loaderSrc.includes("requireConnector") && !loginRaw.includes("connector-loader") &&

@@ -98,11 +98,12 @@ check("/auth/verify = email-template alias forwarding to THE /auth/confirm (no s
     !verifyRoute.includes(".exchangeCodeForSession("));
 const sessionSrc = read(join(ROOT, "core", "auth", "session.ts"));
 const identitySrc = read(join(ROOT, "core", "identity", "identity.ts"));
-check("resolution chain lives in THE Identity Layer (session delegates; email fallback inside)",
+check("resolution chain lives in THE Identity Layer (session delegates; id-only, no email lookup)",
   sessionSrc.includes("resolveIdentityContext") &&
-    identitySrc.includes('field: "email"') && identitySrc.includes("resolvedBy"));
+    identitySrc.includes("resolvedBy") &&
+    !/field:\s*"email"/.test(identitySrc));
 const fedMigration = read(join(ROOT, "supabase", "migrations", "20260927000001_identity_email_federation.sql"));
-check("migration: email UNIQUE + trigger keeps ONE profile per human + email-resolution RLS read",
+check("migration: email UNIQUE + trigger keeps ONE profile per human (legacy email read policy is read-only)",
   fedMigration.includes("profiles_email_lower_key") && fedMigration.includes("lower(p.email)") &&
     fedMigration.includes("profiles_select_same_email"));
 
