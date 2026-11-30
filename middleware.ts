@@ -123,6 +123,12 @@ export const config = {
     // (ตัวหน้าเองยังกัน anonymous ด้วย getAuthedUser ใน page — ไม่ได้เพิ่ม prefix
     // เข้า PROTECTED_PAGE_PREFIXES จึงไม่มีพฤติกรรม redirect ใหม่)
     "/workspace",
+    // /workspace/:path* (2026-11-30): matcher แบบ exact ทำให้หน้าใต้ /workspace
+    // (เช่น /workspace/plugins) ไม่ผ่าน middleware เลย ⇒ ไม่ได้ทั้ง session refresh
+    // และ LOCAL_UI_REVIEW_HEADER · การเพิ่มนี้ไม่เพิ่มด่านตรวจใหม่ เพราะ
+    // PROTECTED_PAGE_PREFIXES ไม่มี /workspace — แต่ละหน้ายังกัน anonymous ด้วย
+    // getAuthedUser/requireAuthPage ของตัวเองเหมือนเดิมทุกบรรทัด
+    "/workspace/:path*",
     "/api/admin/:path*",
     "/api/document/:path*",
     "/api/action/:path*",

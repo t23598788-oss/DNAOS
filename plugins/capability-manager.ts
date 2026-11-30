@@ -4,7 +4,20 @@
  * Orchestrator ที่ผูกกับ "ความสามารถ" ไม่ใช่ยี่ห้อแอป
  * เปลี่ยน LINE เป็น WhatsApp ไม่ต้องแก้โค้ด
  * มี fallback อัตโนมัติ
+ *
+ * TOOL PERMISSION GATE (2026-11-29): จุดเดียวที่ตัดสินว่าเครื่องมือหนึ่งถูก
+ * เรียกใช้ได้หรือไม่ คือ executeCapability() ด้านล่าง — เดิมตัดสินด้วย
+ * requireConfirm แบบ static 2 สถานะ ตอนนี้ตัดสินด้วยนโยบาย 3 สถานะ
+ * (core/plugins/toolPermissionPolicy.ts) ที่มนุษย์ตั้งไว้ได้ผ่าน
+ * /api/admin/plugins/permissions โดยค่าเริ่มต้นยังเท่ากับ requireConfirm เดิม
+ * ทุกตัว — ไม่มีสิทธิ์ถูกขยายโดยไม่มีการตัดสินใจของมนุษย์.
  */
+import {
+  decideToolExecution,
+  defaultToolPermission,
+  type ToolPermission,
+} from "@/core/plugins/toolPermissionPolicy";
+import { listToolPermissionOverrides } from "@/services/plugins/toolPermissions";
 
 export type CapabilityAction =
   | "communication.send_message"
@@ -270,7 +283,21 @@ export async function executeCapability(
     };
   }
 
-  if (mapping.requireConfirm && !confirmed) {
+  // สิทธิ์ที่มนุษย์ตั้งไว้ (ถ้ามี) ชนะค่าเริ่มต้นของ registry เสมอ;
+  // อ่าน DB ไม่ได้ = ใช้ค่าเริ่มต้นเดิม (ไม่ throw, ไม่เปลี่ยนพฤติกรรม)
+  const overrides = await listToolPermissionOverrides();
+  const permission = overrides.get(capability)?.permission ?? defaultToolPermission(mapping.requireConfirm);
+  const decision = decideToolExecution(permission, confirmed);
+
+  if (decision.blocked) {
+    return {
+      ok: false, capability, server_used: mapping.mcpServer, tool_used: mapping.toolName,
+      is_fallback: false, require_confirm: true,
+      error: `เครื่องมือนี้ถูกบล็อกอยู่ (blocked): ${capability}`,
+    };
+  }
+
+  if (decision.requiresConfirmation) {
     return {
       ok: false, capability, server_used: mapping.mcpServer, tool_used: mapping.toolName,
       is_fallback: false, require_confirm: true,
@@ -403,4 +430,32 @@ export function listWriteCapabilities(): CapabilityAction[] {
   return (Object.entries(registry) as [CapabilityAction, MCPToolMapping][])
     .filter(([, m]) => m.requireConfirm)
     .map(([k]) => k);
+}
+
+/**
+ * แคตตาล็อกเครื่องมือที่ "เรียกใช้ได้จริง" ในระบบวันนี้ (ทุกตัวมี mapping ใน
+ * registry ด้านบน) — ใช้โดยหน้า /workspace/plugins (แท็บสิทธิ์) และ
+ * /api/admin/plugins/permissions. ไม่ใช่ registry ใหม่: อ่านจาก registry เดียวกัน.
+ *
+ * default_permission คือค่าที่จะถูกใช้จริงเมื่อยังไม่มีการตั้งสิทธิ์ — ค่าเดียวกับ
+ * ที่ executeCapability() ใช้ จึงเป็น "สิทธิ์ที่กำลังมีผล" ไม่ใช่ตัวอย่าง.
+ */
+export interface CapabilityCatalogEntry {
+  action: CapabilityAction;
+  require_confirm: boolean;
+  primary_server: string;
+  primary_tool: string;
+  fallback_server: string | null;
+  default_permission: ToolPermission;
+}
+
+export function listCapabilityCatalog(): CapabilityCatalogEntry[] {
+  return (Object.entries(registry) as [CapabilityAction, MCPToolMapping][]).map(([action, m]) => ({
+    action,
+    require_confirm: m.requireConfirm,
+    primary_server: m.mcpServer,
+    primary_tool: m.toolName,
+    fallback_server: m.fallbackServer ?? null,
+    default_permission: defaultToolPermission(m.requireConfirm),
+  }));
 }
