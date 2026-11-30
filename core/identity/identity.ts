@@ -14,7 +14,11 @@ import type { User } from "@supabase/supabase-js";
  *                      scripts/identity-layer-test.ts);
  *   resolution chain  = session → canonical profile (id first, EMAIL fallback
  *                      → same row, never a new one) → linked identities —
- *                      exactly what getAuthedUser delegates below;
+ *                      exactly what getAuthedUser delegates below. The email
+ *                      fallback requires a GoTrue-CONFIRMED email: an email is
+ *                      a claim, never proof (P0 FINAL OWNERSHIP, 2026-11-30),
+ *                      so an unverified provider identity can never inherit
+ *                      another account's profile or role;
  *   connections       = Connect credentials/tokens (LINE/GitHub/…) live
  *                      BEHIND this layer: runtime reaches them only via
  *                      core/connector-loader (server capability code). /login
@@ -52,6 +56,22 @@ export interface IdentityContext {
   primaryProvider: string | null;
 }
 
+/** GoTrue fields that state whether THIS session's email was verified. */
+export interface EmailVerification {
+  email_confirmed_at?: string | null;
+  confirmed_at?: string | null;
+}
+
+/**
+ * The ONE confirmation predicate. A provider identity may present an email that
+ * GoTrue has not verified (e.g. an OAuth account whose email is unverified);
+ * that value must never be used to reach an existing profile — otherwise the
+ * session inherits that profile's role purely from a typed/presented address.
+ */
+export function isConfirmedEmail(user: EmailVerification): boolean {
+  return Boolean(user.email_confirmed_at ?? user.confirmed_at ?? null);
+}
+
 /** Injectable profile lookup (query stays with the caller — core→gateway rule). */
 export type ProfileLookup = (
   key: { field: "id" | "email"; value: string },
@@ -70,16 +90,22 @@ export function extractLinkedIdentities(user: Pick<User, "identities">): LinkedI
  * session → canonical profile → linked identities. Tries the session's own id
  * first (normal linked case: one auth user serving every provider), then falls
  * back to the EMAIL match (separate-auth-user edge: same human, other camp →
- * THE original profiles row). Returns null when no canonical profile exists —
- * creation stays in the DB trigger; this layer never inserts.
+ * THE original profiles row) — but ONLY when GoTrue has confirmed that email
+ * for this session. Returns null when no canonical profile exists — creation
+ * stays in the DB trigger; this layer never inserts.
+ *
+ * P0 FINAL OWNERSHIP (2026-11-30): "ห้ามรวมตัวตนผิดบัญชีจากอีเมลเพียงอย่างเดียว"
+ * — an unconfirmed email resolves to NOTHING (fail-closed). The human then sees
+ * "no profile" and an operator must link the identity deliberately; the system
+ * never guesses.
  */
 export async function resolveIdentityContext(
-  user: Pick<User, "id" | "email" | "identities">,
+  user: Pick<User, "id" | "email" | "identities"> & EmailVerification,
   lookup: ProfileLookup,
 ): Promise<IdentityContext | null> {
   let row = await lookup({ field: "id", value: user.id });
   let resolvedBy: "id" | "email" = "id";
-  if (!row && user.email) {
+  if (!row && user.email && isConfirmedEmail(user)) {
     row = await lookup({ field: "email", value: user.email });
     resolvedBy = "email";
   }

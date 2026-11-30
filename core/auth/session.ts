@@ -1,6 +1,6 @@
 import { getServerSupabaseClient } from "@/gateway/auth";
 import permissions from "@/registry/permissions.json";
-import { resolveIdentityContext, type ProfileLookup, type LinkedIdentity } from "@/core/identity/identity";
+import { isConfirmedEmail, resolveIdentityContext, type ProfileLookup, type LinkedIdentity } from "@/core/identity/identity";
 
 export type AppRole =
   | "super_admin"
@@ -90,9 +90,9 @@ export async function getAuthedUser(): Promise<AuthedUser | null> {
 
   // STEP 1: expose the session's verification state so authority loaders can
   // refuse organization scope for unverified / email-fallback identities.
-  const confirmedAt = (user as { email_confirmed_at?: string | null; confirmed_at?: string | null }).email_confirmed_at
-    ?? (user as { confirmed_at?: string | null }).confirmed_at
-    ?? null;
+  // The predicate itself lives in the Identity Layer (one definition), so the
+  // email fallback above and this flag can never disagree.
+  const emailConfirmed = isConfirmedEmail(user);
 
   return {
     id: user.id,
@@ -101,7 +101,7 @@ export async function getAuthedUser(): Promise<AuthedUser | null> {
     identities: ctx.identities,
     canonicalProfileId: ctx.canonical.profileId,
     resolvedBy: ctx.canonical.resolvedBy,
-    emailConfirmed: Boolean(confirmedAt),
+    emailConfirmed,
   };
 }
 

@@ -8,11 +8,26 @@
 import { NextRequest, NextResponse } from "next/server"
 import { recordConnectorTest, updateConnector } from "@/gateway/connectors"
 import { getConnector } from "@/core/connector-loader"
+import { getAuthedUser, ADMIN_TIER } from "@/core/auth/session"
 import { supabaseAdmin } from "@/services/supabase/queries"
 
 type Params = { params: Promise<{ slug: string }> }
 
 export async function GET(req: NextRequest, { params }: Params) {
+  // P0 FINAL OWNERSHIP (2026-11-30): this endpoint WRITES the platform's
+  // connection secret (access_token/refresh_token) and flips the connector to
+  // connected. It used to have no caller check at all, so anyone who reached a
+  // valid code+state pair could overwrite the account's connection — the one
+  // write path that could not prove WHO owns the connection. Only the same
+  // ADMIN_TIER human who is allowed to press Connect (authorize route) may
+  // complete it; every other caller is sent back to sign in (fail-closed).
+  const user = await getAuthedUser()
+  if (!user || !ADMIN_TIER.includes(user.role)) {
+    const loginUrl = new URL("/login", req.url)
+    loginUrl.searchParams.set("next", req.nextUrl.pathname)
+    return NextResponse.redirect(loginUrl)
+  }
+
   const { slug } = await params
   const url = new URL(req.url)
   const code = url.searchParams.get("code")

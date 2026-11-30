@@ -46,6 +46,12 @@ const browserSrc = read("services/supabase/browser.ts");
 const pluginsRouteSrc = read("app/api/admin/plugins/permissions/route.ts");
 const pluginsPageSrc = read("app/workspace/plugins/page.tsx");
 const autoLoginSrc = read("app/api/auth/auto-login/route.ts");
+const oauthCallbackSrc = read("app/api/connectors/oauth/callback/[slug]/route.ts");
+const connectorsMigration = read("supabase/migrations/20260706000004_connectors.sql");
+const connectIdentityMigration = read("supabase/migrations/20260923000003_connect_external_identity.sql");
+const screenVisionSrc = read("app/api/admin/screen-vision/route.ts");
+const buildEventSrc = read("app/api/admin/line-customers/[lineUserId]/build-event/route.ts");
+const chatConfirmSrc = read("app/api/chat/confirm/route.ts");
 
 console.log("\n=== I — identity is the stable user id, not email/role/name ===");
 check(
@@ -125,6 +131,43 @@ check(
     const missing = decideWorkspaceOrg(sessions[0], memberships, "");
     return !foreign.ok && foreign.code === "ORG_NOT_MEMBER" && own.ok && !missing.ok;
   })(),
+);
+
+console.log("\n=== V — connections and provider identities belong to a proven owner ===");
+check(
+  "V1 the connection-secret write path requires the same ADMIN_TIER human as Connect",
+  oauthCallbackSrc.includes("getAuthedUser()") &&
+    oauthCallbackSrc.includes("ADMIN_TIER.includes(user.role)") &&
+    oauthCallbackSrc.indexOf("ADMIN_TIER.includes(user.role)") <
+      oauthCallbackSrc.indexOf("await updateConnector("),
+);
+check(
+  "V2 connectors is platform-owned: the table has no account/owner column to scope by",
+  connectorsMigration.includes("CREATE TABLE IF NOT EXISTS public.connectors") &&
+    !/[\s(](owner_id|profile_id|user_id)[\s,]/.test(
+      connectorsMigration.split("CREATE TABLE IF NOT EXISTS public.connector_webhook_events")[0] ?? "",
+    ) &&
+    connectorsMigration.includes("USING (false)"),
+);
+check(
+  "V3 per-account external identities are service-role only, never read by a user-facing route",
+  connectIdentityMigration.includes("enable row level security") &&
+    connectIdentityMigration.includes("service_role_only") &&
+    !pluginsPageSrc.includes("connect_external_") &&
+    !pluginsRouteSrc.includes("connect_external_"),
+);
+check(
+  "V4 no ownership key is the email or the transient session id",
+  chatConfirmSrc.includes("ownerId: actorProfileId") &&
+    !chatConfirmSrc.includes("ownerId: auth.id") &&
+    screenVisionSrc.includes("ownerId: resolveActorProfileId(auth)") &&
+    buildEventSrc.includes("ownerId: resolveActorProfileId(auth)"),
+);
+check(
+  "V5 an unconfirmed email resolves to no profile (no cross-account merge by email alone)",
+  identitySrc.includes("export function isConfirmedEmail") &&
+    identitySrc.includes("user.email && isConfirmedEmail(user)") &&
+    sessionSrc.includes("emailConfirmed,"),
 );
 
 console.log("\n=== C — continuity is account-scoped, not session-scoped ===");
