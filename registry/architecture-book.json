@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T11:37:18.578Z",
+  "generated_at": "2026-11-30T12:02:52.059Z",
   "version": 1,
   "nodes": [
     {
@@ -17911,6 +17911,7 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
+        "module:core/auth/oauthState.ts",
         "module:core/auth/session.ts",
         "module:core/connector-loader.ts",
         "module:gateway/connectors.ts",
@@ -17933,29 +17934,34 @@
         {
           "name": "GET",
           "kind": "function",
-          "line_start": 16,
-          "line_end": 105
+          "line_start": 23,
+          "line_end": 133
         }
       ],
       "import_sites": [
         {
           "specifier": "@/gateway/connectors",
-          "line": 9,
+          "line": 16,
           "resolved_target": "gateway/connectors.ts"
         },
         {
           "specifier": "@/core/connector-loader",
-          "line": 10,
+          "line": 17,
           "resolved_target": "core/connector-loader.ts"
         },
         {
           "specifier": "@/core/auth/session",
-          "line": 11,
+          "line": 18,
           "resolved_target": "core/auth/session.ts"
         },
         {
+          "specifier": "@/core/auth/oauthState",
+          "line": 19,
+          "resolved_target": "core/auth/oauthState.ts"
+        },
+        {
           "specifier": "@/services/supabase/queries",
-          "line": 12,
+          "line": 20,
           "resolved_target": "services/supabase/queries.ts"
         }
       ]
@@ -17972,6 +17978,7 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
+        "module:core/auth/oauthState.ts",
         "module:core/auth/session.ts",
         "module:core/connector-loader.ts",
         "module:services/supabase/queries.ts"
@@ -17993,24 +18000,29 @@
         {
           "name": "GET",
           "kind": "function",
-          "line_start": 16,
-          "line_end": 61
+          "line_start": 27,
+          "line_end": 89
         }
       ],
       "import_sites": [
         {
           "specifier": "@/core/auth/session",
-          "line": 10,
+          "line": 16,
           "resolved_target": "core/auth/session.ts"
         },
         {
+          "specifier": "@/core/auth/oauthState",
+          "line": 17,
+          "resolved_target": "core/auth/oauthState.ts"
+        },
+        {
           "specifier": "@/core/connector-loader",
-          "line": 11,
+          "line": 22,
           "resolved_target": "core/connector-loader.ts"
         },
         {
           "specifier": "@/services/supabase/queries",
-          "line": 12,
+          "line": 23,
           "resolved_target": "services/supabase/queries.ts"
         }
       ]
@@ -18702,43 +18714,43 @@
           "name": "AuthedUser",
           "kind": "interface",
           "line_start": 13,
-          "line_end": 29
+          "line_end": 31
         },
         {
           "name": "resolveActorProfileId",
           "kind": "function",
-          "line_start": 37,
-          "line_end": 39
-        },
-        {
-          "name": "ADMIN_TIER",
-          "kind": "const",
-          "line_start": 41,
+          "line_start": 39,
           "line_end": 41
         },
         {
-          "name": "SUPER_ADMIN_ONLY",
-          "kind": "const",
-          "line_start": 42,
-          "line_end": 42
-        },
-        {
-          "name": "ANY_AUTHENTICATED",
+          "name": "ADMIN_TIER",
           "kind": "const",
           "line_start": 43,
           "line_end": 43
         },
         {
+          "name": "SUPER_ADMIN_ONLY",
+          "kind": "const",
+          "line_start": 44,
+          "line_end": 44
+        },
+        {
+          "name": "ANY_AUTHENTICATED",
+          "kind": "const",
+          "line_start": 45,
+          "line_end": 45
+        },
+        {
           "name": "getAuthedUser",
           "kind": "function",
-          "line_start": 48,
-          "line_end": 106
+          "line_start": 50,
+          "line_end": 108
         },
         {
           "name": "getAccessToken",
           "kind": "function",
-          "line_start": 111,
-          "line_end": 117
+          "line_start": 113,
+          "line_end": 119
         }
       ],
       "import_sites": [
@@ -90395,50 +90407,50 @@
         {
           "name": "LinkedIdentity",
           "kind": "interface",
-          "line_start": 36,
-          "line_end": 43
+          "line_start": 41,
+          "line_end": 52
         },
         {
           "name": "CanonicalProfile",
           "kind": "interface",
-          "line_start": 45,
-          "line_end": 51
+          "line_start": 54,
+          "line_end": 60
         },
         {
           "name": "IdentityContext",
           "kind": "interface",
-          "line_start": 53,
-          "line_end": 57
+          "line_start": 62,
+          "line_end": 66
         },
         {
           "name": "EmailVerification",
           "kind": "interface",
-          "line_start": 60,
-          "line_end": 63
+          "line_start": 69,
+          "line_end": 72
         },
         {
           "name": "isConfirmedEmail",
           "kind": "function",
-          "line_start": 71,
-          "line_end": 73
+          "line_start": 80,
+          "line_end": 82
         },
         {
           "name": "ProfileLookup",
           "kind": "type",
-          "line_start": 76,
-          "line_end": 78
+          "line_start": 85,
+          "line_end": 87
         },
         {
           "name": "extractLinkedIdentities",
           "kind": "function",
-          "line_start": 81,
-          "line_end": 87
+          "line_start": 90,
+          "line_end": 98
         },
         {
           "name": "resolveIdentityContext",
           "kind": "function",
-          "line_start": 102,
-          "line_end": 120
+          "line_start": 117,
+          "line_end": 130
         }
       ]
     },
@@ -100076,12 +100088,12 @@
       "purpose_th": "identity-session-ownership-test.ts — P0 identity/session/ownership invariants",
       "exports": [
         "GET",
-        "isConfirmedEmail",
         "resolveActorProfileId"
       ],
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
+        "module:core/auth/oauthState.ts",
         "module:core/auth/orgContext.ts"
       ],
       "dependents": [],
@@ -100102,6 +100114,11 @@
           "specifier": "../core/auth/orgContext",
           "line": 21,
           "resolved_target": "core/auth/orgContext.ts"
+        },
+        {
+          "specifier": "../core/auth/oauthState",
+          "line": 22,
+          "resolved_target": "core/auth/oauthState.ts"
         }
       ]
     },
@@ -101122,6 +101139,93 @@
           "specifier": "@/services/plugins/toolPermissions",
           "line": 24,
           "resolved_target": "services/plugins/toolPermissions.ts"
+        }
+      ]
+    },
+    {
+      "id": "module:core/auth/oauthState.ts",
+      "type": "Module",
+      "layer": "core",
+      "name_en": "core/auth/oauthState.ts",
+      "purpose_th": "oauthState — ผูก OAuth `state` กับผู้เริ่มรายการ (auth user) + connector",
+      "exports": [
+        "OAUTH_STATE_COOKIE",
+        "OAUTH_STATE_TTL_SECONDS",
+        "OAuthStateCookie",
+        "OAuthStateFailure",
+        "OAuthStateVerdict",
+        "createOAuthState",
+        "formatOAuthState",
+        "verifyOAuthState"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [],
+      "dependents": [
+        "module:app/api/connectors/oauth/authorize/[slug]/route.ts",
+        "module:app/api/connectors/oauth/callback/[slug]/route.ts",
+        "module:scripts/identity-session-ownership-test.ts"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "core",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "OAUTH_STATE_COOKIE",
+          "kind": "const",
+          "line_start": 19,
+          "line_end": 19
+        },
+        {
+          "name": "OAUTH_STATE_TTL_SECONDS",
+          "kind": "const",
+          "line_start": 21,
+          "line_end": 21
+        },
+        {
+          "name": "OAuthStateCookie",
+          "kind": "interface",
+          "line_start": 23,
+          "line_end": 32
+        },
+        {
+          "name": "OAuthStateFailure",
+          "kind": "type",
+          "line_start": 34,
+          "line_end": 40
+        },
+        {
+          "name": "OAuthStateVerdict",
+          "kind": "type",
+          "line_start": 42,
+          "line_end": 42
+        },
+        {
+          "name": "formatOAuthState",
+          "kind": "function",
+          "line_start": 45,
+          "line_end": 47
+        },
+        {
+          "name": "createOAuthState",
+          "kind": "function",
+          "line_start": 49,
+          "line_end": 62
+        },
+        {
+          "name": "verifyOAuthState",
+          "kind": "function",
+          "line_start": 95,
+          "line_end": 121
         }
       ]
     }
@@ -104805,6 +104909,11 @@
     {
       "source": "layer:core",
       "target": "module:core/auth/index.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:core",
+      "target": "module:core/auth/oauthState.ts",
       "label": "contains"
     },
     {
@@ -117154,6 +117263,11 @@
     },
     {
       "source": "module:app/api/connectors/oauth/authorize/[slug]/route.ts",
+      "target": "module:core/auth/oauthState.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/connectors/oauth/authorize/[slug]/route.ts",
       "target": "module:core/auth/session.ts",
       "label": "imports"
     },
@@ -117165,6 +117279,11 @@
     {
       "source": "module:app/api/connectors/oauth/authorize/[slug]/route.ts",
       "target": "module:services/supabase/queries.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/connectors/oauth/callback/[slug]/route.ts",
+      "target": "module:core/auth/oauthState.ts",
       "label": "imports"
     },
     {
@@ -125704,6 +125823,11 @@
     },
     {
       "source": "module:scripts/identity-session-ownership-test.ts",
+      "target": "module:core/auth/oauthState.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:scripts/identity-session-ownership-test.ts",
       "target": "module:core/auth/orgContext.ts",
       "label": "imports"
     },
@@ -128029,8 +128153,8 @@
     }
   ],
   "summary": {
-    "total": 1480,
-    "ok": 1480,
+    "total": 1481,
+    "ok": 1481,
     "broken": 0,
     "unused": 0,
     "unregistered": 0

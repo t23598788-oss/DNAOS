@@ -17795,7 +17795,6 @@
       "purpose_th": "identity-session-ownership-test.ts — P0 identity/session/ownership invariants",
       "exports": [
         "GET",
-        "isConfirmedEmail",
         "resolveActorProfileId"
       ],
       "status": "active"
@@ -17988,6 +17987,23 @@
       "exports": [
         "GET",
         "POST"
+      ],
+      "status": "active"
+    },
+    "core/auth/oauthState.ts": {
+      "owner": "core",
+      "layer": "core",
+      "purpose": "oauthState — ผูก OAuth `state` กับผู้เริ่มรายการ (auth user) + connector",
+      "purpose_th": "oauthState — ผูก OAuth `state` กับผู้เริ่มรายการ (auth user) + connector",
+      "exports": [
+        "OAUTH_STATE_COOKIE",
+        "OAUTH_STATE_TTL_SECONDS",
+        "OAuthStateCookie",
+        "OAuthStateFailure",
+        "OAuthStateVerdict",
+        "createOAuthState",
+        "formatOAuthState",
+        "verifyOAuthState"
       ],
       "status": "active"
     }
