@@ -57,6 +57,35 @@ type ChatExecutionEvent = {
   recordCount?: number;
 };
 
+// ── Event-Driven Workspace: Interface Contract (UI Layer only) ─────────────
+// สัญญาการรับส่งข้อมูลระหว่าง UI กับบริการเดิม — ไม่สร้าง backend ใหม่
+// ข้อมูลจริงมาจาก /api/admin/pulse, /api/admin/event-inbox, /api/admin/outbound-drafts
+// ถ้า backend ยังไม่พร้อม → UI แสดงสถานะ "ยังไม่พร้อม" ตามจริง (ไม่สร้างข้อมูลปลอม)
+type EventInboxItem = {
+  id: string;
+  event_code: string;
+  event_type: string | null;
+  title: string | null;
+  description: string | null;
+  status: string;
+  confidence: number;
+  contact_name: string | null;
+  partner_id: string | null;
+  source_line_user_id: string | null;
+  created_at: string;
+  companies: { name: string } | null;
+};
+type PulseJob = { id: string; order_no: string; status: string; partner: string; partner_id: string | null; updated_at: string };
+type PulseDoc = { id: string; type: string; number: string; partner: string; amount: number; date: string; partner_id: string | null };
+type OutboundDraft = { id: string; status: string; proposed_text: string | null; created_at: string };
+type EventWorkspaceData = {
+  newEvents: EventInboxItem[];       // งานที่เข้ามาใหม่ (เหตุการณ์ล่าสุด)
+  activeJobs: PulseJob[];            // งานที่กำลังดำเนินการ
+  pendingDocs: PulseDoc[];          // งานค้างดำเนินการ
+  pendingDecisions: OutboundDraft[]; // งานที่รอการตัดสินใจ
+  serviceEvents: EventInboxItem[];   // เหตุการณ์จากบริการที่เชื่อมต่อ
+};
+
 async function readChatEventStream(
   response: Response,
   onEvent: (event: ChatExecutionEvent) => void,
@@ -229,7 +258,42 @@ const FRAME_CSS = `
 #dna-frame .result-timeline{max-width:820px}
 #dna-frame svg{width:18px;height:18px;vertical-align:middle}
 @media(max-width:500px){#dna-frame .stage{padding:12px 64px 12px}#dna-frame .blank{padding:24px 0}}
+/* Event-Driven Workspace sections (Directive §2) — Design Tokens ใช้ร่วมกัน */
+#dna-frame .event-workspace{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:8px 0}
+#dna-frame .event-section{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft)}
+#dna-frame .event-section__title{margin:0 0 6px;font-size:13px;font-weight:600}
+#dna-frame .event-section__list{margin:0;padding-left:18px;font-size:12px;display:flex;flex-direction:column;gap:4px}
+#dna-frame .event-section__item{line-height:1.5}
 `;
+
+// ── Event-Driven Workspace: UI section wrapper (UI Layer only) ─────────────
+// Wrapper ครอบรายการจริงจาก API — ไม่สร้างข้อมูลปลอม; empty state แสดงสถานะตามจริง
+function EventSection<T>({
+  title,
+  items,
+  empty,
+  render,
+}: {
+  title: string;
+  items: T[];
+  empty: string;
+  render: (item: T) => React.ReactNode;
+}) {
+  return (
+    <section className="event-section" aria-label={title}>
+      <h3 className="event-section__title">{title}</h3>
+      {items.length === 0 ? (
+        <p className="note">{empty}</p>
+      ) : (
+        <ul className="event-section__list">
+          {items.slice(0, 8).map((item, idx) => (
+            <li key={idx} className="event-section__item">{render(item)}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
 
 export function WorkspaceFrame({
   children,
@@ -294,6 +358,10 @@ export function WorkspaceFrame({
     flexPreview?: unknown;
     executionEvents?: ChatExecutionEvent[];
   }[]>([]);
+  // Event-Driven Workspace (Directive §2): พื้นที่แสดงผลงาน/เหตุการณ์จริง
+  // ข้อมูลมาจาก API เดิม (pulse/event-inbox/outbound-drafts) — ไม่สร้างข้อมูลปลอม
+  const [eventData, setEventData] = useState<EventWorkspaceData | null>(null);
+  const [eventLoading, setEventLoading] = useState<boolean>(true);
   const [sending, setSending] = useState(false);
   const [activeExecutionEvents, setActiveExecutionEvents] = useState<ChatExecutionEvent[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -326,22 +394,44 @@ export function WorkspaceFrame({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // ข้อความเปิดแชต (ยุบมาจากหน้าเลขาเดิม): pulse + LINE drafts — โชว์เฉพาะ
-  // ตอนมีของค้างจริง เงียบเมื่อไม่มี = blank "วันนี้จะทำอะไร?" ตาม reference คงเดิม
+  // Event-driven status (Directive 2026-12): ไม่ใช้ข้อความทักทาย — แสดงเฉพาะ
+  // สถานะงาน/เหตุการณ์จริงที่ดึงจาก /api/admin/pulse + outbound-drafts;
+  // เงียบเมื่อไม่มีงานค้าง = canvas โล่ง (ไม่มี greeting)
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
-        const [pulseRes, draftsRes] = await Promise.all([
+        const [pulseRes, draftsRes, eventsRes] = await Promise.all([
           fetch("/api/admin/pulse"),
           fetch("/api/admin/outbound-drafts").catch(() => null),
+          fetch("/api/admin/event-inbox").catch(() => null),
         ]);
-        if (!pulseRes.ok) return;
+        if (!pulseRes.ok) { if (alive) setEventLoading(false); return; }
         const pulse = await pulseRes.json().catch(() => null);
         let pendingDrafts = 0;
+        let drafts: OutboundDraft[] = [];
         if (draftsRes?.ok) {
           const d = await draftsRes.json().catch(() => null);
-          pendingDrafts = ((d?.drafts ?? []) as { status: string }[]).filter((x) => x.status === "pending_review").length;
+          drafts = (d?.drafts ?? []) as OutboundDraft[];
+          pendingDrafts = drafts.filter((x) => x.status === "pending_review").length;
+        }
+        let events: EventInboxItem[] = [];
+        if (eventsRes?.ok) {
+          const e = await eventsRes.json().catch(() => null);
+          events = (e?.events ?? []) as EventInboxItem[];
+        }
+        // งานที่เข้ามาใหม่ = เหตุการณ์ที่สร้างใน 24 ชม. ล่าสุด
+        const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
+        const newEvents = events.filter((ev) => new Date(ev.created_at).getTime() >= oneDayAgo);
+        if (alive) {
+          setEventData({
+            newEvents,
+            activeJobs: (pulse?.activeJobs ?? []) as PulseJob[],
+            pendingDocs: (pulse?.pendingDocs ?? []) as PulseDoc[],
+            pendingDecisions: drafts.filter((x) => x.status === "pending_review"),
+            serviceEvents: events,
+          });
+          setEventLoading(false);
         }
         const lines: string[] = [];
         if (Array.isArray(pulse?.pendingDocs) && pulse.pendingDocs.length > 0)
@@ -350,10 +440,11 @@ export function WorkspaceFrame({
           lines.push(`งานที่กำลังเดิน ${pulse.activeJobs.length} งาน`);
         if (pendingDrafts > 0) lines.push(`ข้อความ LINE รอเฮียอนุมัติก่อนส่งลูกค้า ${pendingDrafts} รายการ`);
         if (!alive || lines.length === 0) return;
-        const text = `วันนี้เฮียมี:\n${lines.map((l) => `• ${l}`).join("\n")}`;
+        const text = `สถานะงานปัจจุบัน:\n${lines.map((l) => `• ${l}`).join("\n")}`;
         pushMsg("ai", text, { result: { type: "text", text } });
       } catch {
         // เงียบ — ไม่บังคับข้อมูลเปิดแชต
+        if (alive) setEventLoading(false);
       }
     })();
     return () => {
@@ -811,9 +902,32 @@ export function WorkspaceFrame({
           {children ? (
             <div className="canvas">{children}</div>
           ) : messages.length === 0 ? (
-            <div className="blank">
-              วันนี้จะทำอะไร?
-              <div className="note">พิมพ์คำสั่ง แนบไฟล์ หรือเปิดเครื่องมือด้านข้าง</div>
+            <div className="event-workspace" aria-label="พื้นที่ทำงานตามเหตุการณ์">
+              {eventLoading && <div className="note">กำลังโหลดสถานะงาน...</div>}
+              {!eventLoading && (
+                <>
+                  <EventSection title="งานที่เข้ามาใหม่" items={eventData?.newEvents ?? []} empty="ยังไม่มีงานที่เข้ามาใหม่" render={(ev) => (
+                    <span>{ev.title ?? ev.event_code} · {ev.event_type ?? "—"}</span>
+                  )} />
+                  <EventSection title="งานที่กำลังดำเนินการ" items={eventData?.activeJobs ?? []} empty="ยังไม่มีงานที่กำลังดำเนินการ" render={(j) => (
+                    <span>{j.order_no} · {j.status} · {j.partner}</span>
+                  )} />
+                  <EventSection title="งานค้างดำเนินการ" items={eventData?.pendingDocs ?? []} empty="ยังไม่มีงานค้าง" render={(d) => (
+                    <span>{d.number} · {d.partner} · {d.amount}</span>
+                  )} />
+                  <EventSection title="งานที่รอการตัดสินใจ" items={eventData?.pendingDecisions ?? []} empty="ยังไม่มีงานที่รอการตัดสินใจ" render={(x) => (
+                    <span>{x.proposed_text ?? "—"}</span>
+                  )} />
+                  <EventSection title="เหตุการณ์จากบริการที่เชื่อมต่อ" items={eventData?.serviceEvents ?? []} empty="ยังไม่มีเหตุการณ์จากบริการ" render={(ev) => (
+                    <span>{ev.event_code} · {ev.event_type ?? "—"} · {ev.title ?? "—"}</span>
+                  )} />
+                  <div className="event-section">
+                    <h3 className="event-section__title">การแจ้งเตือนตามการตั้งค่า</h3>
+                    <p className="note">ระบบแจ้งเตือน (notifications) ยังไม่พร้อมใช้งาน — ไม่สร้างข้อมูลปลอม</p>
+                  </div>
+                </>
+              )}
+              <div className="note" style={{ marginTop: 12 }}>พิมพ์คำสั่ง แนบไฟล์ หรือเปิดเครื่องมือด้านข้าง</div>
             </div>
           ) : null}
         </div>
