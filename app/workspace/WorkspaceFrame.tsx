@@ -258,16 +258,32 @@ const FRAME_CSS = `
 #dna-frame .result-timeline{max-width:820px}
 #dna-frame svg{width:18px;height:18px;vertical-align:middle}
 @media(max-width:500px){#dna-frame .stage{padding:12px 64px 12px}#dna-frame .blank{padding:24px 0}}
+/* Design Tokens (central, Directive §4) — สี/ฟอนต์/ระยะ/รัศมี กลางชุดเดียว */
+#dna-frame{--dna-color-primary:#514b45;--dna-color-surface:#ffffff;--dna-color-muted:#8a8279;--dna-color-danger:#a34a3a;--dna-color-success:#3f6b4a;--dna-font-base:'Sarabun',Tahoma,system-ui,sans-serif;--dna-space-xs:4px;--dna-space-sm:8px;--dna-space-md:12px;--dna-space-lg:16px;--dna-radius-sm:8px;--dna-radius-md:12px;--dna-radius-lg:16px}
 /* Event-Driven Workspace sections (Directive §2) — Design Tokens ใช้ร่วมกัน */
 #dna-frame .event-workspace{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:8px 0}
 #dna-frame .event-section{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft)}
 #dna-frame .event-section__title{margin:0 0 6px;font-size:13px;font-weight:600}
 #dna-frame .event-section__list{margin:0;padding-left:18px;font-size:12px;display:flex;flex-direction:column;gap:4px}
 #dna-frame .event-section__item{line-height:1.5}
+#dna-frame .unified-inbox{border:1px solid var(--line);border-radius:var(--dna-radius-md);padding:var(--dna-space-md);background:var(--dna-color-surface)}
+#dna-frame .inbox-areas{display:grid;grid-template-columns:1fr 1fr;gap:var(--dna-space-sm);margin-top:var(--dna-space-xs)}
+#dna-frame .inbox-area{border:1px solid var(--line);border-radius:var(--dna-radius-sm);padding:var(--dna-space-sm);background:var(--soft)}
+#dna-frame .plugin-container{border:1px solid var(--line);border-radius:var(--dna-radius-md);padding:var(--dna-space-md);background:var(--dna-color-surface)}
 `;
 
 // ── Event-Driven Workspace: UI section wrapper (UI Layer only) ─────────────
 // Wrapper ครอบรายการจริงจาก API — ไม่สร้างข้อมูลปลอม; empty state แสดงสถานะตามจริง
+// Screen state (Directive §2): EMPTY/UNAUTHORIZED/ERROR/LOADING/NOT CONNECTED — distinct
+function ScreenState({ status, emptyLabel }: { status: "loading" | "unauthorized" | "error" | "not-connected" | "ready" | "empty"; emptyLabel?: string }) {
+  if (status === "loading") return <p className="note">กำลังโหลด...</p>;
+  if (status === "unauthorized") return <p className="note" style={{ color: "var(--dna-color-danger)" }}>ไม่มีสิทธิ์เข้าถึง (UNAUTHORIZED) — ไม่ใช่ “ไม่มีข้อมูล”</p>;
+  if (status === "error") return <p className="note" style={{ color: "var(--dna-color-danger)" }}>เกิดข้อผิดพลาดในการโหลด (ERROR)</p>;
+  if (status === "not-connected") return <p className="note">ยังไม่ได้เชื่อมต่อ (NOT CONNECTED)</p>;
+  if (status === "empty") return <p className="note">{emptyLabel ?? "ยังไม่มีข้อมูล (EMPTY)"}</p>;
+  return null;
+}
+
 function EventSection<T>({
   title,
   items,
@@ -291,6 +307,47 @@ function EventSection<T>({
           ))}
         </ul>
       )}
+    </section>
+  );
+}
+
+// Plugin Container (Directive §3): จุดเชื่อมต่อเครื่องมือ/บริการที่เชื่อมต่อ
+function PluginContainer({ plugins, status }: { plugins: { id: string; name: string; status: string }[] | null; status: "loading" | "unauthorized" | "error" | "not-connected" | "ready" }) {
+  return (
+    <section className="plugin-container" aria-label="ปลั๊กอินและบริการที่เชื่อมต่อ">
+      <h3 className="event-section__title">Plugin Container — บริการที่เชื่อมต่อ</h3>
+      {status === "loading" && <p className="note">กำลังโหลด...</p>}
+      {status === "unauthorized" && <p className="note" style={{ color: "var(--dna-color-danger)" }}>ไม่มีสิทธิ์เข้าถึง (UNAUTHORIZED)</p>}
+      {status === "error" && <p className="note" style={{ color: "var(--dna-color-danger)" }}>เกิดข้อผิดพลาด (ERROR)</p>}
+      {status === "not-connected" && <p className="note">ยังไม่ได้เชื่อมต่อบริการใด (NOT CONNECTED)</p>}
+      {status === "ready" && (plugins ?? []).length === 0 && <p className="note">ยังไม่มีปลั๊กอินที่เชื่อมต่อ (EMPTY)</p>}
+      {status === "ready" && (plugins ?? []).length > 0 && (
+        <ul className="event-section__list">
+          {(plugins ?? []).map((p) => (
+            <li key={p.id} className="event-section__item">{p.name} · {p.status}</li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+// Unified Inbox (Directive §2): กล่องข้อความกลางทุกช่องทาง
+// ภายใน (internal chat) และภายนอก (external/LINE) แยกพื้นที่กัน
+function UnifiedInbox({ internalCount, externalCount }: { internalCount: number; externalCount: number }) {
+  return (
+    <section className="unified-inbox" aria-label="กล่องข้อความกลาง">
+      <h3 className="event-section__title">Unified Inbox — กล่องข้อความกลาง</h3>
+      <div className="inbox-areas">
+        <div className="inbox-area inbox-area--internal">
+          <strong>พื้นที่สนทนาภายใน</strong>
+          <p className="note">{internalCount > 0 ? `${internalCount} รายการ` : "ยังไม่มีข้อความ (EMPTY)"}</p>
+        </div>
+        <div className="inbox-area inbox-area--external">
+          <strong>พื้นที่สื่อสารภายนอก</strong>
+          <p className="note">{externalCount > 0 ? `${externalCount} รายการ` : "ยังไม่มีข้อความ (EMPTY)"}</p>
+        </div>
+      </div>
     </section>
   );
 }
@@ -362,6 +419,11 @@ export function WorkspaceFrame({
   // ข้อมูลมาจาก API เดิม (pulse/event-inbox/outbound-drafts) — ไม่สร้างข้อมูลปลอม
   const [eventData, setEventData] = useState<EventWorkspaceData | null>(null);
   const [eventLoading, setEventLoading] = useState<boolean>(true);
+  // สถานะหน้าจอ (Directive §2): แยก EMPTY/UNAUTHORIZED/ERROR/LOADING/NOT CONNECTED
+  type ScreenStatus = "loading" | "unauthorized" | "error" | "not-connected" | "ready";
+  const [workspaceStatus, setWorkspaceStatus] = useState<ScreenStatus>("loading");
+  const [pluginData, setPluginData] = useState<{ id: string; name: string; status: string }[] | null>(null);
+  const [pluginStatus, setPluginStatus] = useState<ScreenStatus>("loading");
   const [sending, setSending] = useState(false);
   const [activeExecutionEvents, setActiveExecutionEvents] = useState<ChatExecutionEvent[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -401,12 +463,20 @@ export function WorkspaceFrame({
     let alive = true;
     (async () => {
       try {
-        const [pulseRes, draftsRes, eventsRes] = await Promise.all([
+        const [pulseRes, draftsRes, eventsRes, connectorsRes] = await Promise.all([
           fetch("/api/admin/pulse"),
           fetch("/api/admin/outbound-drafts").catch(() => null),
           fetch("/api/admin/event-inbox").catch(() => null),
+          fetch("/api/admin/connectors").catch(() => null),
         ]);
-        if (!pulseRes.ok) { if (alive) setEventLoading(false); return; }
+        if (pulseRes.status === 401 || pulseRes.status === 403) {
+          if (alive) { setWorkspaceStatus("unauthorized"); setEventLoading(false); }
+          return;
+        }
+        if (!pulseRes.ok) {
+          if (alive) { setWorkspaceStatus("error"); setEventLoading(false); }
+          return;
+        }
         const pulse = await pulseRes.json().catch(() => null);
         let pendingDrafts = 0;
         let drafts: OutboundDraft[] = [];
@@ -431,7 +501,19 @@ export function WorkspaceFrame({
             pendingDecisions: drafts.filter((x) => x.status === "pending_review"),
             serviceEvents: events,
           });
+          setWorkspaceStatus("ready");
           setEventLoading(false);
+          // Plugin container data (connected services) — honest status
+          if (connectorsRes?.ok) {
+            const c = await connectorsRes.json().catch(() => null);
+            const list = (c?.connectors ?? []) as { id: string; name: string; status: string }[];
+            setPluginData(list);
+            setPluginStatus(list.length === 0 ? "not-connected" : "ready");
+          } else if (connectorsRes?.status === 401 || connectorsRes?.status === 403) {
+            setPluginStatus("unauthorized");
+          } else {
+            setPluginStatus(connectorsRes ? "error" : "not-connected");
+          }
         }
         const lines: string[] = [];
         if (Array.isArray(pulse?.pendingDocs) && pulse.pendingDocs.length > 0)
@@ -903,9 +985,13 @@ export function WorkspaceFrame({
             <div className="canvas">{children}</div>
           ) : messages.length === 0 ? (
             <div className="event-workspace" aria-label="พื้นที่ทำงานตามเหตุการณ์">
-              {eventLoading && <div className="note">กำลังโหลดสถานะงาน...</div>}
-              {!eventLoading && (
+              {workspaceStatus === "loading" && <ScreenState status="loading" />}
+              {workspaceStatus === "unauthorized" && <ScreenState status="unauthorized" />}
+              {workspaceStatus === "error" && <ScreenState status="error" />}
+              {workspaceStatus === "ready" && (
                 <>
+                  <UnifiedInbox internalCount={messages.length} externalCount={eventData?.pendingDecisions.length ?? 0} />
+                  <PluginContainer plugins={pluginData} status={pluginStatus} />
                   <EventSection title="งานที่เข้ามาใหม่" items={eventData?.newEvents ?? []} empty="ยังไม่มีงานที่เข้ามาใหม่" render={(ev) => (
                     <span>{ev.title ?? ev.event_code} · {ev.event_type ?? "—"}</span>
                   )} />
