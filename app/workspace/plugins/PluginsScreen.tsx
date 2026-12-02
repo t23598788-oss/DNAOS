@@ -128,14 +128,16 @@ export function PluginsScreen({
           </p>
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-          <Link href="/plugins" style={SECONDARY_LINK}>ไดเรกทอรีปลั๊กอินและเครื่องมือ</Link>
-          <Link href="/admin/connectors" style={PRIMARY_LINK}>จัดการการเชื่อมต่อ</Link>
+          {/* "เพิ่ม" = ไปต่อการเชื่อมต่อจริง (public.connectors + lifecycle เดิม)
+              ไม่ใช่ลิงก์ออกไปเว็บไซต์ภายนอก และไม่มีเมนู Gallery/เครื่องมือแยก */}
+          <Link href="/admin/connectors" style={PRIMARY_LINK}>เพิ่ม</Link>
+          <Link href="/admin/connectors" style={SECONDARY_LINK}>จัดการการเชื่อมต่อ</Link>
           <ToolCloseButton label="ปิดหน้าปลั๊กอินและกลับสู่ Workspace" />
         </div>
       </div>
 
       <div role="tablist" aria-label="ปลั๊กอิน" style={TABS}>
-        <TabButton active={tab === "directory"} onClick={() => setTab("directory")}>ไดเรกทอรี</TabButton>
+        <TabButton active={tab === "directory"} onClick={() => setTab("directory")}>ทั้งหมด</TabButton>
         <TabButton active={tab === "permissions"} onClick={() => setTab("permissions")}>สิทธิ์</TabButton>
       </div>
 
@@ -171,15 +173,16 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
 
 function Directory({ plugins, canEdit }: { plugins: PluginCard[]; canEdit: boolean }) {
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState<"all" | "connected" | "not_connected">("all");
+  // แท็บกรองตามต้นแบบจริง: ทั้งหมด / ตัวเชื่อมต่อ (DNA OS ไม่มีชนิด "Skills" แยก
+  // จึงไม่สร้างแท็บที่ไม่มีข้อมูลจริง)
+  const [filter, setFilter] = useState<"all" | "connector">("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
     return plugins.filter((p) => {
       const state = connectionState(p, canEdit);
-      if (filter === "connected" && state === "not_connected") return false;
-      if (filter === "not_connected" && state !== "not_connected") return false;
+      if (filter === "connector" && p.handler === "url_scheme") return false;
       if (!q) return true;
       return p.name.toLowerCase().includes(q) || p.id.includes(q) || p.familyLabel.toLowerCase().includes(q);
     });
@@ -201,8 +204,8 @@ function Directory({ plugins, canEdit }: { plugins: PluginCard[]; canEdit: boole
             aria-label="ค้นหาปลั๊กอิน"
             style={SEARCH}
           />
-          {/* ตัวกรองสถานะใช้ได้เฉพาะเมื่อมีข้อมูลการเชื่อมต่อจริง (canEdit) */}
-          {canEdit && ([["all", "ทั้งหมด"], ["connected", "เชื่อมต่อแล้ว"], ["not_connected", "ยังไม่เชื่อมต่อ"]] as const).map(([key, label]) => (
+          {/* แท็บชนิดปลั๊กอิน — ชุดเดียวกับต้นแบบ (ทั้งหมด / ตัวเชื่อมต่อ) */}
+          {canEdit && ([["all", "ทั้งหมด"], ["connector", "ตัวเชื่อมต่อ"]] as const).map(([key, label]) => (
             <button
               key={key}
               type="button"
@@ -223,7 +226,7 @@ function Directory({ plugins, canEdit }: { plugins: PluginCard[]; canEdit: boole
           </Section>
         )}
 
-        <Section title={mine.length > 0 ? "ปลั๊กอินอื่น ๆ" : "ปลั๊กอินทั้งหมด"} count={rest.length}>
+        <Section title={mine.length > 0 ? "ใช้งานมากที่สุด" : "ปลั๊กอินทั้งหมด"} count={rest.length}>
           {rest.length === 0 ? (
             <p style={{ color: "#626262", fontSize: 13 }}>ไม่พบปลั๊กอินที่ตรงกับเงื่อนไข</p>
           ) : (

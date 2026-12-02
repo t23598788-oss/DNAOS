@@ -10,6 +10,12 @@ const nextConfig: NextConfig = {
   // ไฟล์ .woff เข้า pdfkit — ถ้าโดน bundle จะได้ path เสมือน [project]/... ที่
   // เปิดไฟล์จริงไม่ได้ (ENOENT ที่พบจริงตอน dev)
   serverExternalPackages: ["pdfkit", "sharp", "@fontsource/noto-sans-thai"],
+  // 2026-12-03 (owner directive): signed-in-but-unauthorized เป็น 403 จริง
+  // (app/forbidden.tsx) ไม่ใช่ redirect("/login?error=forbidden") — ต้องเปิด
+  // authInterrupts เพื่อให้ forbidden() ใน core/auth/requireAuthPage.ts ทำงาน
+  experimental: {
+    authInterrupts: true,
+  },
   turbopack: {
     root: __dirname,
   },

@@ -24,11 +24,36 @@ interface SettingsSection {
 const SECTIONS: SettingsSection[] = [
   {
     id: "profile",
-    label: "โปรไฟล์และข้อมูลส่วนตัว",
-    description: "บัญชีผู้ใช้และข้อมูลติดต่อของทีม",
+    label: "โปรไฟล์และบัญชีของฉัน",
+    description: "อีเมล บทบาท และสถานะบัญชีของคุณ",
     icon: UserRound,
-    route: "/admin/users",
+    route: "/account/settings",
   },
+  {
+    id: "password",
+    label: "ความปลอดภัยและรหัสผ่าน",
+    description: "เปลี่ยนรหัสผ่านและเซสชันของบัญชี",
+    icon: ShieldCheck,
+    route: "/account/change-password",
+  },
+  {
+    id: "plugins",
+    label: "การจัดการ Plugin และบริการ",
+    description: "เลือกเครื่องมือและบริการที่ต้องการใช้",
+    icon: Plug,
+    route: "/workspace/plugins",
+  },
+];
+
+/**
+ * PLATFORM_SECTIONS — หน้าจอที่ต้องเป็นผู้ดูแลระบบ (ADMIN_TIER) เท่านั้น
+ *
+ * 2026-12-03 (owner directive): บัญชีที่ล็อกอินแล้วต้องเปิด "การตั้งค่าของ
+ * ตัวเอง" ได้โดยไม่ต้องเป็น admin/employee ⇒ รายการเหล่านี้จึงแสดงเฉพาะ
+ * เมื่อ canManagePlatform = true และเมื่อ clicked ในหน้าที่ไม่ได้รับสิทธิ์
+ * Guard กลาง (requireAuthPage → forbidden()) ตอบ 403 โดยไม่เตะกลับไป /login
+ */
+const PLATFORM_SECTIONS: SettingsSection[] = [
   {
     id: "identity",
     label: "การยืนยันตัวตน",
@@ -58,13 +83,6 @@ const SECTIONS: SettingsSection[] = [
     route: "/admin/payouts",
   },
   {
-    id: "plugins",
-    label: "การจัดการ Plugin และบริการ",
-    description: "เลือกเครื่องมือและบริการที่ต้องการใช้",
-    icon: Plug,
-    route: "/workspace/plugins",
-  },
-  {
     id: "documents",
     label: "การตั้งค่าเอกสาร",
     description: "เอกสารธุรกรรม รูปแบบ และการพิมพ์",
@@ -80,8 +98,16 @@ const SECTIONS: SettingsSection[] = [
   },
 ];
 
-export function SettingsSidebar({ onClose }: { onClose: () => void }) {
+export function SettingsSidebar({
+  onClose,
+  canManagePlatform = false,
+}: {
+  onClose: () => void;
+  /** มีสิทธิ์ ADMIN_TIER — แสดงรายการตั้งค่าของแพลตฟอร์ม (/admin/*) ด้วย */
+  canManagePlatform?: boolean;
+}) {
   const router = useRouter();
+  const sections = canManagePlatform ? [...SECTIONS, ...PLATFORM_SECTIONS] : SECTIONS;
 
   return (
     <aside className="workspace-sidebar settings-sidebar" aria-label="การตั้งค่าและจัดการ">
@@ -97,7 +123,7 @@ export function SettingsSidebar({ onClose }: { onClose: () => void }) {
 
       <div className="sb-body">
         <ul className="settings-list">
-          {SECTIONS.map((s) => (
+          {sections.map((s) => (
             <li key={s.id}>
               <button
                 type="button"

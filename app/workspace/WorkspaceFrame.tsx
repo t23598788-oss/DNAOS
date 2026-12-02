@@ -564,6 +564,7 @@ export function WorkspaceFrame({
   composerContext,
   selfRoute,
   itemBadges,
+  canManagePlatform = false,
 }: {
   /** canvas หลัก = entity context ที่เลือก — ไม่ส่ง = หน้าโล่งตาม reference */
   children?: ReactNode;
@@ -572,6 +573,10 @@ export function WorkspaceFrame({
   /** เปิด/ปิดแผง (controlled ก็ได้ ไม่ส่งก็ใช้ state ในตัว) */
   panelOpen?: boolean;
   onPanelOpenChange?: (open: boolean) => void;
+  /** ผู้ใช้มีสิทธิ์ระดับผู้ดูแลระบบ (ADMIN_TIER) หรือไม่ — ใช้คัดเฉพาะ
+   *  รายการตั้งค่าของแพลตฟอร์ม (/admin/*) ใน SettingsSidebar
+   *  บัญชีทั่วไปต้องเห็นเฉพาะการตั้งค่าของบัญชีตัวเองเท่านั้น */
+  canManagePlatform?: boolean;
   /** Entity context for authenticated /api/chat and attachment upload. */
   composerContext?: {
     relationshipId?: string;
@@ -1120,7 +1125,9 @@ export function WorkspaceFrame({
       )}
 
       {/* Sidebar ขวา: การตั้งค่าและจัดการ (พับได้ — Workspace เดียวกัน) */}
-      {settingsOpen && <SettingsSidebar onClose={() => setSettingsOpen(false)} />}
+      {settingsOpen && (
+        <SettingsSidebar onClose={() => setSettingsOpen(false)} canManagePlatform={canManagePlatform} />
+      )}
 
       <section
         className={activeThread ? "stage" : children ? "stage stage--bleed" : messages.length === 0 ? "stage stage--idle" : "stage"}
