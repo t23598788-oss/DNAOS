@@ -246,7 +246,8 @@ function Section({ title, count, children }: { title: string; count: number; chi
         <h2 style={{ margin: 0, fontSize: 13, fontWeight: 600, letterSpacing: "0.01em" }}>{title}</h2>
         <span style={{ fontSize: 11, color: "#626262" }}>{count}</span>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 10 }}>{children}</div>
+      {/* แถวรายการเดี่ยว (ไม่ใช่การ์ดกริด) — ค่าเดียวกับ directory จริง: radius 12, gap 2, กว้างสูงสุด 760 */}
+      <div style={{ display: "grid", gap: 2, maxWidth: 760 }}>{children}</div>
     </section>
   );
 }
@@ -262,26 +263,26 @@ function PluginTile({ plugin, canEdit, selected, onSelect }: { plugin: PluginCar
         textAlign: "left",
         padding: "12px 14px",
         borderRadius: 12,
-        border: `1px solid ${selected ? "#202020" : "#d4d4d4"}`,
-        background: "#f7f7f5",
+        border: "1px solid transparent",
+        background: selected ? "#f2f1ee" : "transparent",
         cursor: "pointer",
         display: "flex",
-        flexDirection: "column",
-        gap: 6,
+        alignItems: "center",
+        gap: 12,
         font: "inherit",
         color: "inherit",
-        minHeight: 118,
+        minHeight: 64,
+        width: "100%",
       }}
     >
-      <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <span aria-hidden="true" style={AVATAR}>{plugin.name.slice(0, 1).toUpperCase()}</span>
-        <span style={{ fontWeight: 600, fontSize: 13.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{plugin.name}</span>
+      <span style={AVATAR}><BrandIcon id={plugin.id} size={28} /></span>
+      <span style={{ display: "grid", gap: 2, minWidth: 0, flex: "1 1 auto" }}>
+        <span style={{ fontSize: 14, fontWeight: 500, color: "rgba(0,0,0,0.9)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{plugin.name}</span>
+        <span style={{ fontSize: 13, fontWeight: 400, color: "rgba(0,0,0,0.6)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+          {HANDLER_LABEL[plugin.handler]} · {plugin.familyLabel}
+        </span>
       </span>
-      <span style={{ fontSize: 11, color: "#626262" }}>{HANDLER_LABEL[plugin.handler]} · {plugin.familyLabel}</span>
-      <span style={{ fontSize: 11, color: "#626262", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-        {plugin.endpoint ?? "ไม่มี endpoint ที่ประกาศไว้"}
-      </span>
-      <span style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 6, fontSize: 11.5 }}>
+      <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "rgba(0,0,0,0.47)", flex: "0 0 auto" }}>
         <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 999, background: CONNECTION_DOT[state] }} />
         {CONNECTION_LABEL[state]}
       </span>
@@ -294,9 +295,12 @@ function PluginFacts({ plugin, canEdit, onClose }: { plugin: PluginCard; canEdit
   return (
     <aside style={FACTS} aria-label={`รายละเอียด ${plugin.name}`}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
-        <div>
-          <div style={{ fontSize: 11, color: "#626262" }}>รายละเอียดปลั๊กอิน</div>
-          <h2 style={{ margin: "2px 0 0", fontSize: 15 }}>{plugin.name}</h2>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, minWidth: 0 }}>
+          <span style={{ ...AVATAR, width: 32, height: 32, flex: "0 0 32px", borderRadius: 6 }}><BrandIcon id={plugin.id} size={32} /></span>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 11, color: "#626262" }}>รายละเอียดปลั๊กอิน</div>
+            <h2 style={{ margin: "2px 0 0", fontSize: 15 }}>{plugin.name}</h2>
+          </div>
         </div>
         <button type="button" onClick={onClose} aria-label="ปิดรายละเอียด" data-tooltip="ปิดรายละเอียด" data-tooltip-pos="bottom" style={CLOSE}>×</button>
       </div>
@@ -486,7 +490,8 @@ const SHELL: React.CSSProperties = {
 };
 const HEADER: React.CSSProperties = { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", maxWidth: 1100 };
 const BACK_LINK: React.CSSProperties = { fontSize: 11.5, color: "#626262", textDecoration: "none" };
-const TITLE: React.CSSProperties = { margin: "4px 0 4px", fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em" };
+// หัวเรื่องหน้า: 22px / น้ำหนัก ~520 สี rgba(0,0,0,.9) — ค่าที่อ่านจาก directory จริง
+const TITLE: React.CSSProperties = { margin: "4px 0 4px", fontSize: 22, fontWeight: 500, letterSpacing: "normal", color: "rgba(0,0,0,0.9)" };
 const SUBTITLE: React.CSSProperties = { margin: 0, fontSize: 12, color: "#626262", maxWidth: 640 };
 const PRIMARY_LINK: React.CSSProperties = {
   alignSelf: "flex-start",
@@ -525,17 +530,62 @@ const SEARCH: React.CSSProperties = {
   color: "inherit",
 };
 const PILL: React.CSSProperties = { padding: "6px 10px", borderRadius: 999, border: "1px solid #d4d4d4", fontSize: 11.5, cursor: "pointer", font: "inherit" };
+// โลโก้แบรนด์จริงของแต่ละปลั๊กอิน — ไฟล์ SVG ที่ดาวน์โหลดมาเก็บใน public/brand/connectors
+// (ไม่ใช่ตัวอักษรย่อ และไม่วาดโลโก้ขึ้นเอง). id ตรงกับ TOOLS ใน plugins/capabilities.ts
+const CONNECTOR_ICON: Record<string, string> = {
+  line: "/brand/connectors/line.svg",
+  whatsapp: "/brand/connectors/whatsapp.svg",
+  messenger: "/brand/connectors/messenger.svg",
+  telegram: "/brand/connectors/telegram.svg",
+  discord: "/brand/connectors/discord.svg",
+  slack: "/brand/connectors/slack.svg",
+  gmaps: "/brand/connectors/gmaps.svg",
+  gearth: "/brand/connectors/gearth.svg",
+  gdrive: "/brand/connectors/gdrive.svg",
+  onedrive: "/brand/connectors/onedrive.svg",
+  dropbox: "/brand/connectors/dropbox.svg",
+  supabase: "/brand/connectors/supabase.svg",
+  claude: "/brand/connectors/claude.svg",
+  gemini: "/brand/connectors/gemini.svg",
+  mcp: "/brand/connectors/mcp.svg",
+  github: "/brand/connectors/github.svg",
+  vscode: "/brand/connectors/vscode.svg",
+  gmail: "/brand/connectors/gmail.svg",
+  gcal: "/brand/connectors/gcal.svg",
+  pdf: "/brand/connectors/pdf.svg",
+  facebook: "/brand/connectors/facebook.svg",
+  instagram: "/brand/connectors/instagram.svg",
+  tiktok: "/brand/connectors/tiktok.svg",
+  x: "/brand/connectors/x.svg",
+  vercel: "/brand/connectors/vercel.svg",
+};
+const ICON_FALLBACK = "/brand/dna-os-integration-generic.svg";
+
+/** โลโก้จริงของปลั๊กอิน (อ่านจากไฟล์ในเครื่อง — ไม่มี request ออกนอก) */
+function BrandIcon({ id, size = 24 }: { id: string; size?: number }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={CONNECTOR_ICON[id] ?? ICON_FALLBACK}
+      alt=""
+      aria-hidden="true"
+      width={size}
+      height={size}
+      style={{ width: size, height: size, objectFit: "contain", display: "block" }}
+    />
+  );
+}
+
+// ค่าเดียวกับไอคอนใน directory จริง: 28×28, radius 6px, พื้นโปร่ง ไม่มีขอบ
 const AVATAR: React.CSSProperties = {
-  width: 24,
-  height: 24,
-  flex: "0 0 24px",
-  borderRadius: 7,
-  background: "#ececea",
-  color: "#4d4d4d",
+  width: 28,
+  height: 28,
+  flex: "0 0 28px",
+  borderRadius: 6,
+  background: "transparent",
   display: "grid",
   placeItems: "center",
-  fontSize: 12,
-  fontWeight: 700,
+  overflow: "hidden",
 };
 const FACTS: React.CSSProperties = {
   flex: "0 0 320px",

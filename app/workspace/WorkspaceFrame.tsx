@@ -433,6 +433,21 @@ function SignInPrompt({ onSignIn }: { onSignIn: () => void }) {
   );
 }
 
+/** ล็อกอินแล้วแต่สิทธิ์ไม่พอ (403) — คนละสถานะกับ "ยังไม่ล็อกอิน" (401)
+ *
+ * ก่อนหน้านี้ 403 ถูกนับเป็น unauthorized ทำให้บัญชีที่ล็อกอินจริงเห็นปุ่ม
+ * "เข้าสู่ระบบ" ซ้ำ ทั้งที่ระบบยืนยันตัวตนสำเร็จแล้ว — ที่นี่แยกสถานะให้ตรง
+ * ความจริง และไม่เสนอทางล็อกอินซ้ำ เพราะการล็อกอินใหม่ไม่ได้เพิ่มสิทธิ์ */
+function PermissionNotice() {
+  return (
+    <div className="signin-card">
+      <span className="signin-icon" aria-hidden="true"><LockKeyhole /></span>
+      <h3>เข้าสู่ระบบแล้ว แต่บัญชีนี้ยังไม่มีสิทธิ์เข้าถึงข้อมูลธุรกิจ</h3>
+      <p>ข้อมูลงาน ลูกค้า และเอกสาร แสดงตามสิทธิ์ของบัญชีที่เข้าสู่ระบบ (ต้องเป็นผู้ดูแลหรือพนักงานขององค์กร) — บัญชีนี้มีสิทธิ์ไม่ถึงส่วนนั้น ระบบจึงไม่แสดงข้อมูลใด ๆ แทนที่จะแสดงข้อมูลปลอม</p>
+    </div>
+  );
+}
+
 /** บทสนทนาภายนอก (ลูกค้า) — session ของแต่ละคนแยกจากแชทกับ AI อย่างชัดเจน */
 function ThreadConversation({ thread, onBack }: { thread: InboxThread; onBack: () => void }) {
   const channelLabel =
@@ -500,12 +515,13 @@ function EventSection<T>({
 }
 
 // Plugin Container (Directive §3): จุดเชื่อมต่อเครื่องมือ/บริการที่เชื่อมต่อ
-function PluginContainer({ plugins, status }: { plugins: { id: string; name: string; status: string }[] | null; status: "loading" | "unauthorized" | "error" | "not-connected" | "ready" }) {
+function PluginContainer({ plugins, status }: { plugins: { id: string; name: string; status: string }[] | null; status: "loading" | "unauthorized" | "forbidden" | "error" | "not-connected" | "ready" }) {
   return (
     <section className="plugin-container" aria-label="ปลั๊กอินและบริการที่เชื่อมต่อ">
       <h3 className="event-section__title">Plugin Container — บริการที่เชื่อมต่อ</h3>
       {status === "loading" && <p className="note">กำลังโหลด...</p>}
       {status === "unauthorized" && <p className="note" style={{ color: "var(--dna-color-danger)" }}>ไม่มีสิทธิ์เข้าถึง (UNAUTHORIZED)</p>}
+      {status === "forbidden" && <p className="note" style={{ color: "var(--dna-color-danger)" }}>ไม่มีสิทธิ์อ่านสถานะการเชื่อมต่อ (FORBIDDEN)</p>}
       {status === "error" && <p className="note" style={{ color: "var(--dna-color-danger)" }}>เกิดข้อผิดพลาด (ERROR)</p>}
       {status === "not-connected" && <p className="note">ยังไม่ได้เชื่อมต่อบริการใด (NOT CONNECTED)</p>}
       {status === "ready" && (plugins ?? []).length === 0 && <p className="note">ยังไม่มีปลั๊กอินที่เชื่อมต่อ (EMPTY)</p>}
@@ -628,7 +644,7 @@ export function WorkspaceFrame({
     });
   };
   // สถานะหน้าจอ (Directive §2): แยก EMPTY/UNAUTHORIZED/ERROR/LOADING/NOT CONNECTED
-  type ScreenStatus = "loading" | "unauthorized" | "error" | "not-connected" | "ready";
+  type ScreenStatus = "loading" | "unauthorized" | "forbidden" | "error" | "not-connected" | "ready";
   const [workspaceStatus, setWorkspaceStatus] = useState<ScreenStatus>("loading");
   const [pluginData, setPluginData] = useState<{ id: string; name: string; status: string }[] | null>(null);
   const [pluginStatus, setPluginStatus] = useState<ScreenStatus>("loading");
@@ -679,8 +695,13 @@ export function WorkspaceFrame({
           fetch("/api/admin/event-inbox").catch(() => null),
           fetch("/api/admin/connectors").catch(() => null),
         ]);
-        if (pulseRes.status === 401 || pulseRes.status === 403) {
+        // 401 = ยังไม่ล็อกอิน (ควรพาไปล็อกอิน) · 403 = ล็อกอินแล้วแต่สิทธิ์ไม่พอ (ห้ามพาไปล็อกอินซ้ำ)
+        if (pulseRes.status === 401) {
           if (alive) { setWorkspaceStatus("unauthorized"); setEventLoading(false); }
+          return;
+        }
+        if (pulseRes.status === 403) {
+          if (alive) { setWorkspaceStatus("forbidden"); setPluginStatus("forbidden"); setEventLoading(false); }
           return;
         }
         if (!pulseRes.ok) {
@@ -1087,7 +1108,7 @@ export function WorkspaceFrame({
       {/* Sidebar ซ้าย: กล่องข้อความทุกช่องทาง (พับได้ — Workspace เดียวกัน) */}
       {panelIsOpen && (
         <InboxSidebar
-          status={workspaceStatus === "not-connected" ? "ready" : workspaceStatus}
+          status={workspaceStatus === "not-connected" ? "ready" : workspaceStatus === "forbidden" ? "unauthorized" : workspaceStatus}
           threads={threads}
           seen={seen}
           activeId={activeThread?.id ?? null}
@@ -1196,6 +1217,7 @@ export function WorkspaceFrame({
               {workspaceStatus === "unauthorized" && (
                 <SignInPrompt onSignIn={() => router.push("/login?next=/workspace")} />
               )}
+              {workspaceStatus === "forbidden" && <PermissionNotice />}
               {workspaceStatus === "error" && <ScreenState status="error" />}
               {workspaceStatus === "ready" && (
                 <>

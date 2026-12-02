@@ -14,7 +14,11 @@ test("unauthenticated GET /admin/ide real-redirects to /login?next=... (middlewa
   const response = await page.goto("/admin/ide");
   await expect(page).toHaveURL(/\/login\?next=%2Fadmin%2Fide/);
   expect(response?.status()).toBeLessThan(400);
-  await expect(page.getByRole("heading", { name: /Sign in/ })).toBeVisible();
+  // /login is the single Thai DNA OS SSO page (email OTP) — the old English
+  // "Sign in" heading no longer exists. Assert the real form controls instead:
+  // same guarantee (an unauthenticated visitor lands on the real login UI).
+  await expect(page.getByLabel("อีเมล")).toBeVisible();
+  await expect(page.getByRole("button", { name: "ส่งรหัส OTP" })).toBeVisible();
 });
 
 test.skip("RETIRED — passwordless email-link login (no password endpoint to assert; Owner clicks the emailed link)", async ({ page }) => {
