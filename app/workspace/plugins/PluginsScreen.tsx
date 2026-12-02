@@ -14,6 +14,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { ToolPermission } from "@/core/plugins/toolPermissionPolicy";
+import { ToolCloseButton } from "../ToolPanel";
+import { TooltipLayer } from "../Tooltip";
 
 export interface PluginCard {
   id: string;
@@ -115,6 +117,7 @@ export function PluginsScreen({
 
   return (
     <main style={SHELL}>
+      <TooltipLayer />
       <div style={HEADER}>
         <div style={{ minWidth: 0 }}>
           <Link href="/workspace" style={BACK_LINK}>← กลับ Workspace</Link>
@@ -124,7 +127,11 @@ export function PluginsScreen({
             ส่วนสิทธิ์รายเครื่องมือกำหนดได้ที่แท็บ &quot;สิทธิ์&quot;
           </p>
         </div>
-        <Link href="/admin/connectors" style={PRIMARY_LINK}>จัดการการเชื่อมต่อ</Link>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <Link href="/plugins" style={SECONDARY_LINK}>ไดเรกทอรีปลั๊กอินและเครื่องมือ</Link>
+          <Link href="/admin/connectors" style={PRIMARY_LINK}>จัดการการเชื่อมต่อ</Link>
+          <ToolCloseButton label="ปิดหน้าปลั๊กอินและกลับสู่ Workspace" />
+        </div>
       </div>
 
       <div role="tablist" aria-label="ปลั๊กอิน" style={TABS}>
@@ -133,7 +140,7 @@ export function PluginsScreen({
       </div>
 
       {!canEdit && (
-        <p style={{ ...NOTE, margin: "0 0 16px", borderColor: "#e6dfd0", background: "#fdf8ee", color: "#7a6a4a" }}>
+        <p style={{ ...NOTE, margin: "0 0 16px" }}>
           โหมดตรวจ UI บนเครื่องตัวเอง (ยังไม่ล็อกอิน) — แสดงเฉพาะแค็ตตาล็อกจาก registry
           ไม่แสดงสถานะการเชื่อมต่อจริงหรือสิทธิ์จริง การเปลี่ยนค่าต้องล็อกอินด้วยบัญชีผู้ดูแล
         </p>
@@ -155,7 +162,7 @@ function TabButton({ active, onClick, children }: { active: boolean; onClick: ()
       role="tab"
       aria-selected={active}
       onClick={onClick}
-      style={{ ...TAB, borderBottom: active ? "2px solid #292724" : "2px solid transparent", color: active ? "#292724" : "#716c64" }}
+      style={{ ...TAB, borderBottom: active ? "2px solid #202020" : "2px solid transparent", color: active ? "#202020" : "#626262" }}
     >
       {children}
     </button>
@@ -201,7 +208,7 @@ function Directory({ plugins, canEdit }: { plugins: PluginCard[]; canEdit: boole
               type="button"
               aria-pressed={filter === key}
               onClick={() => setFilter(key)}
-              style={{ ...PILL, background: filter === key ? "#292724" : "#fff", color: filter === key ? "#fff" : "#5b5751" }}
+              style={{ ...PILL, background: filter === key ? "#202020" : "#fff", color: filter === key ? "#fff" : "#4d4d4d" }}
             >
               {label}
             </button>
@@ -218,7 +225,7 @@ function Directory({ plugins, canEdit }: { plugins: PluginCard[]; canEdit: boole
 
         <Section title={mine.length > 0 ? "ปลั๊กอินอื่น ๆ" : "ปลั๊กอินทั้งหมด"} count={rest.length}>
           {rest.length === 0 ? (
-            <p style={{ color: "#87817a", fontSize: 13 }}>ไม่พบปลั๊กอินที่ตรงกับเงื่อนไข</p>
+            <p style={{ color: "#626262", fontSize: 13 }}>ไม่พบปลั๊กอินที่ตรงกับเงื่อนไข</p>
           ) : (
             rest.map((p) => (
               <PluginTile key={p.id} plugin={p} canEdit={canEdit} selected={p.id === selectedId} onSelect={() => setSelectedId(p.id === selectedId ? null : p.id)} />
@@ -237,7 +244,7 @@ function Section({ title, count, children }: { title: string; count: number; chi
     <section style={{ marginBottom: 28 }}>
       <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginBottom: 10 }}>
         <h2 style={{ margin: 0, fontSize: 13, fontWeight: 600, letterSpacing: "0.01em" }}>{title}</h2>
-        <span style={{ fontSize: 11, color: "#a8a29a" }}>{count}</span>
+        <span style={{ fontSize: 11, color: "#626262" }}>{count}</span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 10 }}>{children}</div>
     </section>
@@ -255,8 +262,8 @@ function PluginTile({ plugin, canEdit, selected, onSelect }: { plugin: PluginCar
         textAlign: "left",
         padding: "12px 14px",
         borderRadius: 12,
-        border: `1px solid ${selected ? "#292724" : "#e6e0d6"}`,
-        background: "#fff",
+        border: `1px solid ${selected ? "#202020" : "#d4d4d4"}`,
+        background: "#f7f7f5",
         cursor: "pointer",
         display: "flex",
         flexDirection: "column",
@@ -270,8 +277,8 @@ function PluginTile({ plugin, canEdit, selected, onSelect }: { plugin: PluginCar
         <span aria-hidden="true" style={AVATAR}>{plugin.name.slice(0, 1).toUpperCase()}</span>
         <span style={{ fontWeight: 600, fontSize: 13.5, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{plugin.name}</span>
       </span>
-      <span style={{ fontSize: 11, color: "#87817a" }}>{HANDLER_LABEL[plugin.handler]} · {plugin.familyLabel}</span>
-      <span style={{ fontSize: 11, color: "#87817a", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+      <span style={{ fontSize: 11, color: "#626262" }}>{HANDLER_LABEL[plugin.handler]} · {plugin.familyLabel}</span>
+      <span style={{ fontSize: 11, color: "#626262", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
         {plugin.endpoint ?? "ไม่มี endpoint ที่ประกาศไว้"}
       </span>
       <span style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 6, fontSize: 11.5 }}>
@@ -288,10 +295,10 @@ function PluginFacts({ plugin, canEdit, onClose }: { plugin: PluginCard; canEdit
     <aside style={FACTS} aria-label={`รายละเอียด ${plugin.name}`}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
         <div>
-          <div style={{ fontSize: 11, color: "#87817a" }}>รายละเอียดปลั๊กอิน</div>
+          <div style={{ fontSize: 11, color: "#626262" }}>รายละเอียดปลั๊กอิน</div>
           <h2 style={{ margin: "2px 0 0", fontSize: 15 }}>{plugin.name}</h2>
         </div>
-        <button type="button" onClick={onClose} aria-label="ปิดรายละเอียด" style={CLOSE}>×</button>
+        <button type="button" onClick={onClose} aria-label="ปิดรายละเอียด" data-tooltip="ปิดรายละเอียด" data-tooltip-pos="bottom" style={CLOSE}>×</button>
       </div>
 
       <dl style={DL}>
@@ -320,8 +327,8 @@ function PluginFacts({ plugin, canEdit, onClose }: { plugin: PluginCard; canEdit
 
 function Fact({ term, value, mono, dot }: { term: string; value: string; mono?: boolean; dot?: string }) {
   return (
-    <div style={{ display: "grid", gap: 2, padding: "7px 0", borderTop: "1px solid #efe9df" }}>
-      <dt style={{ fontSize: 10.5, color: "#87817a" }}>{term}</dt>
+    <div style={{ display: "grid", gap: 2, padding: "7px 0", borderTop: "1px solid #d4d4d4" }}>
+      <dt style={{ fontSize: 10.5, color: "#626262" }}>{term}</dt>
       <dd style={{ margin: 0, fontSize: 12, fontFamily: mono ? "ui-monospace, SFMono-Regular, Menlo, monospace" : "inherit", display: "flex", alignItems: "center", gap: 6, wordBreak: "break-all" }}>
         {dot && <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 999, background: dot, flex: "0 0 6px" }} />}
         {value}
@@ -398,7 +405,7 @@ function Permissions({ canEdit, canManage }: { canEdit: boolean; canManage: bool
     );
   }
   if (loadError) return <p style={{ ...NOTE, borderColor: "#f3d6d6", background: "#fff6f6", color: "#a13a3a" }}>{loadError}</p>;
-  if (!rows) return <p style={{ color: "#87817a", fontSize: 13 }}>กำลังโหลดสิทธิ์…</p>;
+  if (!rows) return <p style={{ color: "#626262", fontSize: 13 }}>กำลังโหลดสิทธิ์…</p>;
 
   return (
     <div style={{ maxWidth: 820 }}>
@@ -418,20 +425,20 @@ function Permissions({ canEdit, canManage }: { canEdit: boolean; canManage: bool
       {grouped.map(([family, list]) => (
         <section key={family} style={{ marginBottom: 24 }}>
           <h2 style={{ margin: "0 0 8px", fontSize: 13, fontWeight: 600 }}>
-            {FAMILY_LABEL[family] ?? family} <span style={{ color: "#a8a29a", fontWeight: 400 }}>{list.length}</span>
+            {FAMILY_LABEL[family] ?? family} <span style={{ color: "#626262", fontWeight: 400 }}>{list.length}</span>
           </h2>
-          <div style={{ border: "1px solid #e6e0d6", borderRadius: 12, overflow: "hidden", background: "#fff" }}>
+          <div style={{ border: "1px solid #d4d4d4", borderRadius: 12, overflow: "hidden", background: "#f7f7f5" }}>
             {list.map((row, index) => (
               <div
                 key={row.tool}
-                style={{ padding: "10px 12px", borderTop: index === 0 ? "none" : "1px solid #f1ece3", display: "grid", gap: 8 }}
+                style={{ padding: "10px 12px", borderTop: index === 0 ? "none" : "1px solid #ececea", display: "grid", gap: 8 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
                   <span style={{ fontSize: 12.5, fontFamily: "ui-monospace, SFMono-Regular, Menlo, monospace" }}>{row.tool}</span>
                   <span style={BADGE}>{row.read_only ? "อ่านอย่างเดียว" : "เขียน/ลบ"}</span>
-                  <span style={{ fontSize: 10.5, color: "#a8a29a" }}>{row.primary_server}</span>
+                  <span style={{ fontSize: 10.5, color: "#626262" }}>{row.primary_server}</span>
                   {row.source === "stored" && <span style={{ ...BADGE, background: "#eef6ef", color: "#3e6b45" }}>ตั้งไว้แล้ว</span>}
-                  {saving === row.tool && <span style={{ fontSize: 10.5, color: "#87817a" }}>กำลังบันทึก…</span>}
+                  {saving === row.tool && <span style={{ fontSize: 10.5, color: "#626262" }}>กำลังบันทึก…</span>}
                 </div>
                 <div role="radiogroup" aria-label={`สิทธิ์ของ ${row.tool}`} style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                   {PERMISSION_OPTIONS.map((option) => {
@@ -442,8 +449,8 @@ function Permissions({ canEdit, canManage }: { canEdit: boolean; canManage: bool
                         title={option.hint}
                         style={{
                           ...RADIO,
-                          borderColor: checked ? "#292724" : "#e6e0d6",
-                          background: checked ? "#f6f3ee" : "#fff",
+                          borderColor: checked ? "#202020" : "#d4d4d4",
+                          background: checked ? "#f7f7f5" : "#fff",
                           fontWeight: checked ? 600 : 400,
                         }}
                       >
@@ -472,27 +479,38 @@ function Permissions({ canEdit, canManage }: { canEdit: boolean; canManage: bool
 
 const SHELL: React.CSSProperties = {
   minHeight: "100dvh",
-  background: "#fcfbf9",
-  color: "#292724",
+  background: "#ffffff",
+  color: "#202020",
   font: "14px/1.55 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
   padding: "24px clamp(16px, 4vw, 40px) 48px",
 };
 const HEADER: React.CSSProperties = { display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 16, flexWrap: "wrap", maxWidth: 1100 };
-const BACK_LINK: React.CSSProperties = { fontSize: 11.5, color: "#87817a", textDecoration: "none" };
-const TITLE: React.CSSProperties = { margin: "4px 0 4px", fontSize: 20, letterSpacing: "-0.01em" };
-const SUBTITLE: React.CSSProperties = { margin: 0, fontSize: 12, color: "#716c64", maxWidth: 640 };
+const BACK_LINK: React.CSSProperties = { fontSize: 11.5, color: "#626262", textDecoration: "none" };
+const TITLE: React.CSSProperties = { margin: "4px 0 4px", fontSize: 20, fontWeight: 700, letterSpacing: "-0.01em" };
+const SUBTITLE: React.CSSProperties = { margin: 0, fontSize: 12, color: "#626262", maxWidth: 640 };
 const PRIMARY_LINK: React.CSSProperties = {
   alignSelf: "flex-start",
   padding: "8px 12px",
   borderRadius: 9,
-  border: "1px solid #292724",
-  background: "#292724",
+  border: "1px solid #202020",
+  background: "#202020",
   color: "#fff",
   fontSize: 12,
   textDecoration: "none",
   whiteSpace: "nowrap",
 };
-const TABS: React.CSSProperties = { display: "flex", gap: 4, margin: "20px 0 18px", borderBottom: "1px solid #e6e0d6", maxWidth: 1100 };
+const SECONDARY_LINK: React.CSSProperties = {
+  alignSelf: "flex-start",
+  padding: "8px 12px",
+  borderRadius: 9,
+  border: "1px solid #d9d2c6",
+  background: "#fff",
+  color: "#202020",
+  fontSize: 12,
+  textDecoration: "none",
+  whiteSpace: "nowrap",
+};
+const TABS: React.CSSProperties = { display: "flex", gap: 4, margin: "20px 0 18px", borderBottom: "1px solid #d4d4d4", maxWidth: 1100 };
 const TAB: React.CSSProperties = { background: "transparent", border: 0, padding: "8px 10px", fontSize: 12.5, cursor: "pointer", font: "inherit" };
 const BODY: React.CSSProperties = { display: "flex", gap: 20, alignItems: "flex-start", maxWidth: 1100, flexWrap: "wrap" };
 const SEARCH: React.CSSProperties = {
@@ -500,20 +518,20 @@ const SEARCH: React.CSSProperties = {
   minWidth: 160,
   padding: "8px 10px",
   borderRadius: 9,
-  border: "1px solid #e6e0d6",
+  border: "1px solid #d4d4d4",
   background: "#fff",
   font: "inherit",
   fontSize: 12.5,
   color: "inherit",
 };
-const PILL: React.CSSProperties = { padding: "6px 10px", borderRadius: 999, border: "1px solid #e6e0d6", fontSize: 11.5, cursor: "pointer", font: "inherit" };
+const PILL: React.CSSProperties = { padding: "6px 10px", borderRadius: 999, border: "1px solid #d4d4d4", fontSize: 11.5, cursor: "pointer", font: "inherit" };
 const AVATAR: React.CSSProperties = {
   width: 24,
   height: 24,
   flex: "0 0 24px",
   borderRadius: 7,
-  background: "#f1ece3",
-  color: "#5b5751",
+  background: "#ececea",
+  color: "#4d4d4d",
   display: "grid",
   placeItems: "center",
   fontSize: 12,
@@ -526,32 +544,32 @@ const FACTS: React.CSSProperties = {
   top: 20,
   padding: 16,
   borderRadius: 14,
-  border: "1px solid #e6e0d6",
-  background: "#fff",
+  border: "1px solid #d4d4d4",
+  background: "#f7f7f5",
   display: "grid",
   gap: 10,
   alignContent: "start",
 };
-const CLOSE: React.CSSProperties = { border: 0, background: "transparent", fontSize: 18, lineHeight: 1, cursor: "pointer", color: "#87817a" };
+const CLOSE: React.CSSProperties = { border: 0, background: "transparent", fontSize: 18, lineHeight: 1, cursor: "pointer", color: "#626262" };
 const DL: React.CSSProperties = { margin: 0, display: "grid" };
 const NOTE: React.CSSProperties = {
   margin: 0,
   padding: "10px 12px",
   borderRadius: 10,
-  border: "1px solid #e6e0d6",
-  background: "#f8f5ef",
-  color: "#5b5751",
+  border: "1px solid #d4d4d4",
+  background: "#f7f7f5",
+  color: "#626262",
   fontSize: 11.5,
   lineHeight: 1.6,
 };
-const BADGE: React.CSSProperties = { fontSize: 10.5, padding: "1px 6px", borderRadius: 999, background: "#f1ece3", color: "#5b5751" };
+const BADGE: React.CSSProperties = { fontSize: 10.5, padding: "1px 6px", borderRadius: 999, background: "#ececea", color: "#4d4d4d" };
 const RADIO: React.CSSProperties = {
   display: "inline-flex",
   alignItems: "center",
   gap: 6,
   padding: "5px 9px",
   borderRadius: 8,
-  border: "1px solid #e6e0d6",
+  border: "1px solid #d4d4d4",
   fontSize: 11.5,
   cursor: "pointer",
 };

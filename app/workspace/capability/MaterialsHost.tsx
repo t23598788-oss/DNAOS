@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { ToolCloseButton } from "../ToolPanel";
+import { TooltipLayer } from "../Tooltip";
 
 
 /**
@@ -113,7 +115,7 @@ export function MaterialsCapabilityHost({ backHref }: { backHref: string }) {
           <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 999, background: "#eef2f7" }}>
             {r.business_type_label}
           </span>
-          <div style={{ fontSize: 10, color: "#8b8b8b", marginTop: 2 }}>{r.type_evidence}</div>
+          <div style={{ fontSize: 10, color: "#626262", marginTop: 2 }}>{r.type_evidence}</div>
         </div>
       ),
     },
@@ -124,11 +126,11 @@ export function MaterialsCapabilityHost({ backHref }: { backHref: string }) {
       width: "22rem",
       render: (r: PitRow) =>
         r.materials.length === 0 ? (
-          <span style={{ color: "#a0a0a0" }}>ยังไม่มีวัสดุผูกราคา</span>
+          <span style={{ color: "#626262" }}>ยังไม่มีวัสดุผูกราคา</span>
         ) : (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
             {r.materials.map((m: PitMaterial) => (
-              <span key={m.material_type_id} style={{ fontSize: 11, border: "1px solid #e3e3e3", borderRadius: 6, padding: "1px 6px" }}>
+              <span key={m.material_type_id} style={{ fontSize: 11, border: "1px solid #d4d4d4", borderRadius: 6, padding: "1px 6px" }}>
                 {m.name} · {m.price.toLocaleString()}/คิว
               </span>
             ))}
@@ -147,7 +149,7 @@ export function MaterialsCapabilityHost({ backHref }: { backHref: string }) {
             {r.lat.toFixed(5)}, {r.lng.toFixed(5)}
           </span>
         ) : (
-          <span style={{ color: "#a0a0a0" }}>ยังไม่มีพิกัด</span>
+          <span style={{ color: "#626262" }}>ยังไม่มีพิกัด</span>
         ),
     },
     {
@@ -172,27 +174,24 @@ export function MaterialsCapabilityHost({ backHref }: { backHref: string }) {
   });
 
   return (
-    <div style={{ minHeight: "100dvh", background: "#fafafa", fontFamily: "var(--font-sans, system-ui, sans-serif)", color: "#1c1c1c", display: "flex", flexDirection: "column" }}>
+    <div style={{ minHeight: "100dvh", background: "#f7f7f5", fontFamily: "var(--font-sans, system-ui, sans-serif)", color: "#202020", display: "flex", flexDirection: "column" }}>
+      <TooltipLayer />
       {/* เปิดความสามารถภายใน DNA OS — ไม่บังคับออกนอกเว็บแอป */}
-      <header style={{ display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", padding: "12px 18px", borderBottom: "1px solid #e6e6e6", background: "#fff" }}>
+      <header style={{ display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", padding: "12px 18px", borderBottom: "1px solid #d4d4d4", background: "#fff" }}>
         <div>
           <div style={{ fontSize: 15, fontWeight: 650 }}>DNA OS — ตารางข้อมูลวัสดุ (โฮสต์ใน Workspace เดียว · STEP 1)</div>
-          <div style={{ fontSize: 11, color: "#767676" }}>
+          <div style={{ fontSize: 11, color: "#626262" }}>
             ข้อมูลจริงผ่าน API เดิม <code>/api/admin/pits</code> · ไม่มี Engine/ตารางข้อมูลใหม่ · อ่านอย่างเดียว
           </div>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <button
-            onClick={closeView}
-            style={{ fontSize: 13, padding: "6px 12px", borderRadius: 8, border: "1px solid #d9d9d9", background: "#fff", cursor: "pointer" }}
-            title="ปิดมุมมองตาราง — กลับจุดเปิดล่าสุด (หน้าจอหลัก)"
-          >
-            ปิดมุมมอง
-          </button>
+          {/* ปิดเครื่องมือ (X) — หลักการเดียวกับ Plugin อื่นใน Workspace */}
+          <ToolCloseButton label="ปิดตารางวัสดุ — กลับหน้าจอหลัก" onClose={closeView} />
           <Link
             href={backHref}
-            style={{ fontSize: 13, padding: "6px 12px", borderRadius: 8, background: "#1c1c1c", color: "#fff", textDecoration: "none" }}
-            title="กลับหน้าจอหลัก (กล่องข้อความล่าง+ไอคอนหลักตำแหน่งเดิม)"
+            style={{ fontSize: 13, padding: "6px 12px", borderRadius: 8, background: "#202020", color: "#fff", textDecoration: "none" }}
+            data-tooltip="ปิดเครื่องมือและกลับหน้าจอหลัก"
+            data-tooltip-pos="bottom"
           >
             ← กลับสู่หน้าจอหลัก
           </Link>
@@ -206,13 +205,13 @@ export function MaterialsCapabilityHost({ backHref }: { backHref: string }) {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="ค้นหา: ชื่อบ่อ ที่อยู่ วัสดุ"
             aria-label="ค้นหาตารางวัสดุ"
-            style={{ flex: "1 1 240px", padding: "7px 10px", borderRadius: 8, border: "1px solid #d9d9d9", fontSize: 13 }}
+            style={{ flex: "1 1 240px", padding: "7px 10px", borderRadius: 8, border: "1px solid #d4d4d4", fontSize: 13 }}
           />
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
             aria-label="กรองตามประเภท"
-            style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid #d9d9d9", fontSize: 13, background: "#fff" }}
+            style={{ padding: "7px 10px", borderRadius: 8, border: "1px solid #d4d4d4", fontSize: 13, background: "#fff" }}
           >
             <option value="">ประเภท (ทั้งหมด)</option>
             {typeOptions.map((c) => (
@@ -222,7 +221,7 @@ export function MaterialsCapabilityHost({ backHref }: { backHref: string }) {
           <button
             onClick={() => void load()}
             disabled={busy}
-            style={{ padding: "7px 12px", borderRadius: 8, border: "1px solid #d9d9d9", background: "#fff", fontSize: 13, cursor: busy ? "default" : "pointer" }}
+            style={{ padding: "7px 12px", borderRadius: 8, border: "1px solid #d4d4d4", background: "#fff", fontSize: 13, cursor: busy ? "default" : "pointer" }}
           >
             {busy ? "กำลังโหลด…" : "รีเฟรช"}
           </button>
@@ -234,17 +233,17 @@ export function MaterialsCapabilityHost({ backHref }: { backHref: string }) {
           </div>
         )}
 
-        <div style={{ overflow: "auto", border: "1px solid #e6e6e6", borderRadius: 10, background: "#fff" }}>
+        <div style={{ overflow: "auto", border: "1px solid #d4d4d4", borderRadius: 10, background: "#fff" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
             <thead>
               <tr>
                 {columns.map((c) => (
                   <th
                     key={c.key}
-                    style={{ textAlign: "left", padding: "9px 12px", borderBottom: "1px solid #ececec", width: c.width, verticalAlign: "bottom" }}
+                    style={{ textAlign: "left", padding: "9px 12px", borderBottom: "1px solid #ececea", width: c.width, verticalAlign: "bottom" }}
                   >
                     <div style={{ fontWeight: 650 }}>{c.label}</div>
-                    {c.binds && <div style={{ fontWeight: 400, fontSize: 10, color: "#8b8b8b" }}>{c.binds}</div>}
+                    {c.binds && <div style={{ fontWeight: 400, fontSize: 10, color: "#626262" }}>{c.binds}</div>}
                   </th>
                 ))}
               </tr>
@@ -252,13 +251,13 @@ export function MaterialsCapabilityHost({ backHref }: { backHref: string }) {
             <tbody>
               {visible.length === 0 ? (
                 <tr>
-                  <td colSpan={columns.length} style={{ padding: "18px 12px", color: "#767676" }}>
+                  <td colSpan={columns.length} style={{ padding: "18px 12px", color: "#626262" }}>
                     {busy ? "กำลังโหลดข้อมูลจริง…" : EMPTY_TEXT}
                   </td>
                 </tr>
               ) : (
                 visible.map((r) => (
-                  <tr key={r.id} style={{ borderBottom: "1px solid #f1f1f1" }}>
+                  <tr key={r.id} style={{ borderBottom: "1px solid #ececea" }}>
                     {columns.map((c) => (
                       <td key={c.key} style={{ padding: "9px 12px", verticalAlign: "top" }}>
                         {c.render ? c.render(r) : String((r as unknown as Record<string, unknown>)[c.key] ?? "—")}
@@ -271,12 +270,12 @@ export function MaterialsCapabilityHost({ backHref }: { backHref: string }) {
           </table>
         </div>
 
-        <div style={{ fontSize: 11, color: "#767676" }}>
+        <div style={{ fontSize: 11, color: "#626262" }}>
           แสดง {visible.length} / {rows.length} รายการ · เพิ่ม/แก้ไขยังใช้ API เดิมที่ /biz (โฮสต์นี้อ่านอย่างเดียว)
         </div>
       </main>
 
-      <footer style={{ padding: "10px 18px", borderTop: "1px solid #e6e6e6", background: "#fff", fontSize: 11, color: "#767676" }}>
+      <footer style={{ padding: "10px 18px", borderTop: "1px solid #d4d4d4", background: "#fff", fontSize: 11, color: "#626262" }}>
         กล่องข้อความด้านล่าง + ไอคอนควบคุมหลัก อยู่ที่หน้าจอหลัก <Link href={backHref} style={{ color: "#1c6fd0" }}>{backHref}</Link> ตำแหน่งเดิมทุกพิกเซล (ไฟล์นี้ไม่แตะ shell)
       </footer>
     </div>

@@ -10,15 +10,28 @@
  * ปุ่มที่ยังไม่มี backend จริง = disabled ชัดเจน (ห้าม fake) ·
  * route/backend เดิมใช้ต่อ — ไม่แตะ business logic/canonical/auth/migration
  */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Ellipsis, Grid2X2, MessageSquare, Settings, FileText, MessageCircle,
+  Grid2X2, MessageSquare, MessagesSquare, Settings, FileText, MessageCircle,
   Wallet, MapPin, Briefcase, Users, ScanLine, Files, FileOutput, Printer,
-  Download, History, Paperclip, ArrowUp, Mic, X,
+  Download, History, Paperclip, ArrowUp, ArrowLeft, Mic, X,
   FileSignature, Banknote, Mountain, Server, Cloud, Search,
-  Plus, Plug,
+  Plus, Plug, Clock, LockKeyhole, ChevronLeft, ChevronRight, Image as ImageIcon,
 } from "lucide-react";
+import { WORKSPACE_TOOLS, type WorkspaceToolIcon } from "@/app/plugins/workspaceTools";
+import { InboxSidebar } from "./InboxSidebar";
+import { SettingsSidebar } from "./SettingsSidebar";
+import { TooltipLayer } from "./Tooltip";
+import {
+  formatMessageTime,
+  readInboxSeen,
+  threadsFromEvents,
+  totalUnread,
+  writeInboxSeen,
+  type InboxSeenMap,
+  type InboxThread,
+} from "./inbox";
 import { openExternal } from "@/components/admin/openExternal";
 import { OrgContextControl } from "./OrgContextControl";
 import FlexPreview from "@/presentation/viewer/FlexPreview";
@@ -124,44 +137,48 @@ async function readChatEventStream(
   return result;
 }
 
-// RUNPOD console shortcut (owner 2026-08-03): เดิมอยู่ใน IconRail ของ
-// relationships — shell ใหม่คงไว้ใน drawer (external = เปิด browser จริง
-// ไม่ใช่ navigate webview เหมือนเหตุผลเดิมที่ rail ไม่มี href)
-const RUNPOD_CONSOLE_URL = "https://console.runpod.io/pods";
+/** แผนที่ไอคอนของ registry กลาง (app/plugins/workspaceTools.ts) — ข้อมูลอยู่ที่เดียว */
+const TOOL_ICONS: Record<WorkspaceToolIcon, React.ElementType> = {
+  files: Files,
+  document: FileText,
+  line: MessageCircle,
+  finance: Wallet,
+  equipment: MapPin,
+  jobs: Briefcase,
+  partners: Users,
+  scan: ScanLine,
+  relationships: MessageSquare,
+  transactions: FileSignature,
+  debts: Banknote,
+  pits: Mountain,
+  infrastructure: Server,
+  gpu: Cloud,
+  plugins: Plug,
+  history: History,
+  clock: Clock,
+  convert: FileOutput,
+  print: Printer,
+  download: Download,
+};
 
-/** apps ตาม reference: ไฟล์·เอกสาร·LINE·การเงิน·GPS·งาน·รายชื่อ·สแกน/AI (+ความสัมพันธ์ ตามคำสั่ง map ของ Owner) */
-/** รายการถัดไป = จุดหมาย rail เดิมของ relationships ที่ย้ายมา shell (คงทางเข้าไว้ครบทุกตัว) */
-const APPS: FrameItem[] = [
-  { icon: Files, label: "ไฟล์", route: "/admin/storage" },
-  { icon: FileText, label: "เอกสาร", route: "/admin/create-document" },
-  { icon: MessageCircle, label: "LINE", route: "/admin/line-customers" },
-  { icon: Wallet, label: "การเงิน", route: "/admin/finance" },
-  { icon: MapPin, label: "เครื่องจักรและซ่อมบำรุง", route: "/admin/equipment" },
-  { icon: Briefcase, label: "งาน", route: "/admin/jobs" },
-  { icon: Users, label: "รายชื่อ", route: "/admin/partners" },
-  { icon: ScanLine, label: "สแกน / AI", route: "/admin/receipts" },
-  { icon: MessageSquare, label: "ความสัมพันธ์", route: "/admin/relationships" },
-  { icon: FileSignature, label: "รายการเอกสาร", route: "/admin/transactions" },
-  { icon: Banknote, label: "ลูกหนี้", route: "/admin/debt-tracking" },
-  { icon: Mountain, label: "บ่อวัสดุ", route: "/admin/pits" },
-  { icon: Server, label: "ค่าใช้จ่าย", route: "/admin/infrastructure" },
-  { icon: Cloud, label: "Cloud GPU", external: RUNPOD_CONSOLE_URL },
-  // ปลั๊กอิน (2026-11-29): รายการปลั๊กอิน + สิทธิ์รายเครื่องมือที่ /workspace/plugins
-  // สถานะการเชื่อมต่ออ่านจาก public.connectors ผ่านหน้า /admin/connectors — ไม่มีที่เก็บที่สอง
-  { icon: Plug, label: "ปลั๊กอิน", route: "/workspace/plugins" },
-];
+function frameItem(tool: (typeof WORKSPACE_TOOLS)[number]): FrameItem {
+  return {
+    icon: TOOL_ICONS[tool.icon],
+    label: tool.label,
+    route: tool.route,
+    external: tool.external,
+    disabledNote: tool.disabledNote,
+  };
+}
 
-/** actions ตาม reference — เหลือแค่ตัวที่มี backend จริง (ประวัติ→event-inbox) ที่เหลือ disabled */
-const ACTIONS: FrameItem[] = [
-  { icon: History, label: "ประวัติ / หลักฐาน", route: "/admin/event-inbox" },
-  { icon: FileOutput, label: "แปลงไฟล์", disabledNote: "ยังไม่มี backend แปลงไฟล์" },
-  { icon: Printer, label: "พิมพ์", disabledNote: "ใช้ในหน้าเอกสาร (ปุ่ม พิมพ์ / ส่งออก PDF)" },
-  { icon: Download, label: "ดาวน์โหลด", disabledNote: "ยังไม่มี backend ดาวน์โหลดรวม" },
-];
+/** เครื่องมือ = registry กลางตัวเดียว · ไม่มีรายการเมนูเขียนซ้ำในไฟล์นี้ */
+const APPS: FrameItem[] = WORKSPACE_TOOLS.filter((t) => t.surface === "apps").map(frameItem);
 
 /** CSS ยึด tokens + โครงสร้างของ reference (paper/ink/line/soft · edge drawer · stage โล่ง) */
 const FRAME_CSS = `
-#dna-frame{--paper:#ffffff;--ink:#36332f;--line:rgba(0,0,0,.08);--soft:#f5f5f5;position:relative;background:var(--paper);color:var(--ink);font:14px/1.6 system-ui,sans-serif;border:1px solid var(--line);border-radius:16px;overflow:hidden;height:100dvh;display:flex;flex-direction:column}
+/* มาตรฐานความคมชัด (owner 2026-12-02): พื้นหลัก #FFFFFF · พื้นที่ข้อมูล #F7F7F5 ·
+   ตัวอักษรหลัก #202020 · รอง #626262 · เส้นขอบ #D4D4D4 — ชุดเดียวกับ ToolPanel/Plugin ทุกตัว */
+#dna-frame{--paper:#ffffff;--data:#f7f7f5;--ink:#202020;--muted:#626262;--line:#d4d4d4;--soft:#f7f7f5;position:relative;background:var(--paper);color:var(--ink);font:14px/1.6 system-ui,sans-serif;border:1px solid var(--line);border-radius:16px;overflow:hidden;height:100dvh;display:flex;flex-direction:column}
 /* ── GLASS ────────────────────────────────────────────────────────────────
    ชั้นบรรยากาศ (gradient) + พื้นผิวโปร่งแสง: backdrop-filter จะมองไม่เห็นเลย
    ถ้าพื้นหลังเป็นสีเรียบ — gradient ข้างล่างคือสิ่งที่ทำให้กระจกมีอะไรให้เบลอ
@@ -180,11 +197,101 @@ const FRAME_CSS = `
 #dna-frame .corner.left{top:16px;left:14px}
 #dna-frame .corner.right{top:16px;right:14px}
 #dna-frame .corner.bottom{left:14px;bottom:16px}
-/* มุมซ้ายบน: เรียงแนวตั้ง ข้อความ → บวก (กลาง) → ตั้งค่า */
-#dna-frame .corner.settings{left:14px;top:120px}
-#dna-frame .corner.plus{left:14px;top:68px}
+/* มุมซ้ายบน = กล่องข้อความ · มุมขวาบน = การตั้งค่า (เฟือง): กรอบชัด มีมิติ */
+#dna-frame .corner.left,#dna-frame .corner.right{width:44px;height:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#fff;border:1px solid rgba(31,38,63,.16);box-shadow:0 1px 2px rgba(31,38,63,.06),0 6px 16px rgba(31,38,63,.08)}
+#dna-frame .corner.left:hover,#dna-frame .corner.right:hover{background:#f7f4ee;border-color:rgba(31,38,63,.26)}
+#dna-frame .corner.left svg,#dna-frame .corner.right svg{width:20px;height:20px}
+#dna-frame .corner.left[aria-expanded=true],#dna-frame .corner.right[aria-expanded=true]{background:#f2eee6;border-color:rgba(31,38,63,.30)}
+#dna-frame .corner-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#c93232;color:#fff;font-size:10px;line-height:17px;text-align:center;font-weight:600}
+/* รางซ้ายกลางจอ: ไอคอน Plugin / คำสั่งมองเห็นตลอด — กางแล้วจึงแสดงข้อความกำกับ */
+#dna-frame .side-rail{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;width:52px;background:var(--glass);border:1px solid var(--glass-line);border-left:none;border-radius:0 14px 14px 0;box-shadow:0 6px 18px rgba(31,38,63,.07);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+#dna-frame .side-rail--open{width:214px;align-items:stretch}
+#dna-frame .rail-item{display:flex;align-items:center;justify-content:center;gap:8px;width:40px;height:40px;min-height:40px;padding:0;font-size:13px;background:#fff;border:1px solid rgba(31,38,63,.14);box-shadow:0 1px 2px rgba(31,38,63,.05);overflow:hidden}
+#dna-frame .side-rail--open .rail-item{width:100%;justify-content:flex-start;padding:0 10px}
+#dna-frame .rail-item svg{flex:0 0 18px;width:18px;height:18px}
+#dna-frame .rail-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dna-frame .rail-item:hover{background:#f6f3ee}
+#dna-frame .rail-item[aria-pressed=true]{background:#efeae1;border-color:rgba(31,38,63,.24)}
+#dna-frame .rail-divider{width:100%;height:1px;background:var(--glass-line);margin:3px 0}
+#dna-frame .rail-extra{width:100%;min-width:0}
+#dna-frame .rail-toggle{width:100%;min-height:30px;height:30px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;color:#8a8279;box-shadow:none}
+#dna-frame .rail-toggle:hover{background:rgba(255,255,255,.7);color:#36332f}
+/* SIDEBARS (ซ้าย = กล่องข้อความ · ขวา = การตั้งค่า) — พับได้ทั้งคู่ ใช้ Workspace เดียวกัน */
+#dna-frame .workspace-sidebar{position:absolute;top:76px;bottom:76px;z-index:7;width:min(340px,calc(100% - 20px));display:flex;flex-direction:column;background:var(--glass-strong);border:1px solid var(--glass-line);border-radius:16px;box-shadow:0 14px 34px rgba(31,38,63,.12);overflow:hidden;-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+#dna-frame .inbox-sidebar{left:12px}
+/* เปิด Sidebar อยู่ — ซ่อนรางเครื่องมือไม่ให้โผล่ขอบออกมากองซ้อน */
+#dna-frame:has(.workspace-sidebar) .side-rail{opacity:0;pointer-events:none}
+#dna-frame .settings-sidebar{right:12px;width:min(320px,calc(100% - 20px))}
+#dna-frame .sb-head{display:flex;align-items:center;gap:8px;padding:12px 12px 10px;border-bottom:1px solid var(--glass-line);background:rgba(255,255,255,.55)}
+#dna-frame .sb-title{font-size:14px;font-weight:600}
+#dna-frame .sb-sub{font-size:11px;color:#8a8279}
+#dna-frame .sb-close{margin-left:auto;width:30px;height:30px;min-height:30px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:9px;background:#fff;border:1px solid rgba(31,38,63,.14)}
+#dna-frame .sb-close svg{width:15px;height:15px}
+#dna-frame .sb-body{flex:1;min-height:0;overflow-y:auto;padding:10px 10px 14px;display:flex;flex-direction:column;gap:10px}
+#dna-frame .inbox-search{display:flex;align-items:center;gap:6px;padding:0 9px;height:34px;border:1px solid rgba(31,38,63,.14);border-radius:10px;background:#fff}
+#dna-frame .inbox-search svg{width:14px;height:14px;color:#8a8279;flex:0 0 14px}
+#dna-frame .inbox-search input{flex:1;min-width:0;border:0;outline:none;background:transparent;font-size:13px}
+#dna-frame .channel-chips{display:flex;flex-wrap:wrap;gap:5px}
+#dna-frame .channel-chips button{display:inline-flex;align-items:center;gap:4px;min-height:28px;padding:3px 8px;font-size:11px;border-radius:999px;background:#fff;border:1px solid rgba(31,38,63,.14);box-shadow:none}
+#dna-frame .channel-chips button[aria-pressed=true]{background:#efeae1;border-color:rgba(31,38,63,.28)}
+#dna-frame .channel-chips svg{width:12px;height:12px;flex:0 0 12px}
+#dna-frame .chip-count{color:#8a8279;font-size:10px}
+#dna-frame .thread-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+#dna-frame .thread{display:flex;gap:10px;width:100%;text-align:left;padding:9px;min-height:0;border:1px solid transparent;border-radius:12px;background:transparent;box-shadow:none}
+#dna-frame .thread:hover{background:#fff}
+#dna-frame .thread[aria-current=true]{background:#fff;border-color:rgba(31,38,63,.18);box-shadow:0 1px 2px rgba(31,38,63,.05)}
+#dna-frame .thread-avatar{position:relative;width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:#f1ece3;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#514b45}
+#dna-frame .thread-src{position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:#fff;border:1px solid rgba(31,38,63,.16);display:flex;align-items:center;justify-content:center;color:#514b45}
+#dna-frame .thread-src svg{width:9px;height:9px}
+#dna-frame .thread-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+#dna-frame .thread-top{display:flex;align-items:baseline;gap:6px}
+#dna-frame .thread-name{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#dna-frame .thread-time{margin-left:auto;flex:0 0 auto;font-size:10.5px;color:#8a8279}
+#dna-frame .thread-subject{font-size:10.5px;color:#a09689;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dna-frame .thread-bottom{display:flex;align-items:center;gap:6px;min-width:0}
+#dna-frame .thread-preview{flex:1;min-width:0;font-size:12px;color:#6f6a62;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dna-frame .thread-unread{flex:0 0 auto;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#c93232;color:#fff;font-size:10.5px;display:inline-flex;align-items:center;justify-content:center}
+#dna-frame .inbox-empty{margin:16px 4px;line-height:1.6}
+#dna-frame .inbox-foot{margin:8px 4px 0;line-height:1.55}
+#dna-frame .sb-extra{border-top:1px solid var(--glass-line);padding:10px;max-height:38%;overflow-y:auto;background:rgba(255,255,255,.5)}
+#dna-frame .sb-signin{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border:1px solid var(--glass-line);border-radius:12px;background:#fff}
+#dna-frame .sb-signin p{margin:0;font-size:12.5px;line-height:1.6;color:#5f5a52}
+#dna-frame .sb-signin-icon{width:32px;height:32px;border-radius:9px;background:#f1ece3;display:flex;align-items:center;justify-content:center;color:#514b45}
+#dna-frame .sb-signin-icon svg{width:16px;height:16px}
+#dna-frame .sb-primary{background:#292724;border-color:#292724;color:#fff;font-size:13px;min-height:34px;padding:6px 14px;box-shadow:0 2px 6px rgba(31,38,63,.2)}
+#dna-frame .settings-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+#dna-frame .settings-item{display:flex;align-items:center;gap:10px;width:100%;min-height:0;padding:9px 10px;text-align:left;background:transparent;border:1px solid transparent;border-radius:11px;box-shadow:none}
+#dna-frame .settings-item:hover{background:#fff;border-color:rgba(31,38,63,.12)}
+#dna-frame .settings-icon{width:32px;height:32px;flex:0 0 32px;border-radius:9px;background:#f1ece3;display:flex;align-items:center;justify-content:center;color:#514b45}
+#dna-frame .settings-icon svg{width:16px;height:16px}
+#dna-frame .settings-text{flex:1;min-width:0;display:flex;flex-direction:column}
+#dna-frame .settings-label{font-size:13px;font-weight:500}
+#dna-frame .settings-desc{font-size:11px;color:#8a8279;line-height:1.4}
+#dna-frame .settings-chevron{width:14px;height:14px;flex:0 0 14px;color:#a09689}
+#dna-frame .sb-foot-note{display:flex;align-items:center;gap:6px;padding:9px 12px;border-top:1px solid var(--glass-line);font-size:10.5px;color:#8a8279;background:rgba(255,255,255,.5)}
+#dna-frame .sb-foot-note svg{width:12px;height:12px;flex:0 0 12px}
+/* จอว่าง/ยังไม่ล็อกอิน: ทางเข้าสู่ระบบแบบปกติ ไม่ใช่ข้อความ error ทางเทคนิค */
+#dna-frame .signin-card{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:26px 20px;border:1px solid var(--glass-line);border-radius:16px;background:var(--glass-strong);box-shadow:var(--glass-shadow);max-width:420px;margin:0 auto}
+#dna-frame .signin-card h3{margin:0;font-size:16px;font-weight:600}
+#dna-frame .signin-card p{margin:0;font-size:12.5px;line-height:1.6;color:#6f6a62}
+#dna-frame .signin-icon{width:44px;height:44px;border-radius:12px;background:#f1ece3;display:flex;align-items:center;justify-content:center;color:#514b45}
+#dna-frame .signin-icon svg{width:20px;height:20px}
+#dna-frame .signin-card .signin-btn{background:#292724;border-color:#292724;color:#fff;min-height:38px;padding:8px 18px;font-size:13px;box-shadow:0 2px 6px rgba(31,38,63,.2)}
+/* บทสนทนาภายนอก — พื้นที่กลางแยกจากแชทกับ AI */
+#dna-frame .thread-view{display:flex;flex-direction:column;flex:1;min-height:0;width:min(100%,760px);margin:0 auto}
+#dna-frame .thread-view-head{display:flex;align-items:center;gap:10px;padding:2px 0 12px;border-bottom:1px solid rgba(0,0,0,.07)}
+#dna-frame .thread-view-head .back{width:32px;height:32px;min-height:32px;padding:0;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid rgba(31,38,63,.16);border-radius:9px;flex:0 0 32px}
+#dna-frame .thread-view-name{font-size:14px;font-weight:600}
+#dna-frame .thread-view-meta{font-size:11px;color:#8a8279}
+#dna-frame .thread-view-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:16px 0}
+#dna-frame .thread-msg{max-width:min(78%,560px);padding:10px 13px;border-radius:14px;background:#f5f2ec;border:1px solid rgba(31,38,63,.08);font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+#dna-frame .thread-msg-at{display:block;margin-top:5px;font-size:10px;color:#8a8279}
+#dna-frame .thread-view-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--glass-line);border-radius:12px;background:#fff;font-size:12px;color:#6f6a62}
+#dna-frame .thread-view-foot svg{width:14px;height:14px;flex:0 0 14px;color:#8a8279}
 #dna-frame .stage{position:relative;flex:1 1 auto;min-height:0;padding:12px 64px 16px;display:flex;flex-direction:column}
-#dna-frame .stage--bleed{padding:76px 12px 12px}
+#dna-frame .stage--bleed{padding:76px 64px 12px}
+/* พื้นที่เครื่องมือ (children) ต้องไม่ทับไอคอนขอบจอ/รางเครื่องมือ:
+   เว้นขอบซ้าย-ขวา 64px ตามความกว้างรางพับ และเว้นด้านบนให้พ้นกล่องข้อความ/เฟือง */
 #dna-frame .edge{position:absolute;top:20px;padding:8px;z-index:6}
 /* Ellipsis ย้ายมาข้างบนแทนตำแหน่ง MessageSquare เดิม (macOS style) */
 #dna-frame .edge.right{right:14px;top:16px}
@@ -193,9 +300,6 @@ const FRAME_CSS = `
 #dna-frame .tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin-top:12px}
 #dna-frame .tools button{display:flex;align-items:center;gap:8px;justify-content:flex-start;text-align:left}
 #dna-frame .canvas{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column}
-#dna-frame .msg-panel{position:absolute;top:76px;right:12px;bottom:76px;width:min(420px,calc(100% - 24px));z-index:5;background:var(--glass-strong);border:1px solid var(--glass-line);border-radius:16px;box-shadow:var(--glass-shadow);display:flex;flex-direction:column;padding:14px;gap:10px;overflow:hidden;-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-#dna-frame .msg-panel .row strong{margin-right:auto;font-weight:500}
-#dna-frame .msg-panel .panel-body{flex:1;min-height:0;overflow:auto}
 #dna-frame .content{flex:1;padding:0 0 12px;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 #dna-frame .content--fill{padding:0;min-height:0;overflow:hidden}
 #dna-frame .content--fill>div{flex:1 1 0%;min-height:0}
@@ -206,13 +310,38 @@ const FRAME_CSS = `
 #dna-frame button[disabled]{opacity:.5;cursor:not-allowed}
 #dna-frame button[disabled]:hover{background:transparent}
 #dna-frame .blank{text-align:center;padding:42px 0}
-#dna-frame .compose{border:1px solid var(--glass-line);border-radius:18px;padding:8px 10px;max-width:760px;width:100%;margin:0 auto;background:var(--glass);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
+/* COMPOSER DOCK — กล่องคำสั่งอยู่ล่างเสมอ ไม่ขยับตอนข้อความ/สถานะเปลี่ยน */
+#dna-frame .compose-dock{position:relative;width:100%;max-width:760px;margin:0 auto;flex:0 0 auto}
+/* กล่องคำสั่งต้องแยกจากพื้นหลังขาว: พื้นอุ่นกว่านิด + ขอบชัด + เงาสองชั้น (มีมิติ) */
+#dna-frame .compose{border:1px solid rgba(31,38,63,.16);border-radius:18px;padding:8px 10px;width:100%;background:#fbf9f5;box-shadow:0 1px 2px rgba(31,38,63,.06),0 10px 26px rgba(31,38,63,.10),inset 0 1px 0 #fff}
+#dna-frame .compose:focus-within{border-color:rgba(31,38,63,.30);box-shadow:0 0 0 3px rgba(31,38,63,.06),0 1px 2px rgba(31,38,63,.06),0 12px 30px rgba(31,38,63,.12),inset 0 1px 0 #fff}
+/* สถานะกำลังทำงาน — อยู่นอก msg-list จึงไม่ดันกล่องคำสั่งให้กระโดด */
+#dna-frame .compose-status{display:flex;align-items:center;gap:6px;height:18px;padding:0 4px;font-size:11px;color:#8a8279}
+#dna-frame .compose-status .dot{width:5px;height:5px;border-radius:50%;background:#8a8279;animation:dna-pulse 1.2s ease-in-out infinite}
+@keyframes dna-pulse{0%,100%{opacity:.25}50%{opacity:1}}
+/* ATTACH MENU — ปุ่ม + ในกล่องสนทนา = เพิ่มสิ่งที่เกี่ยวกับข้อความนี้ (ไม่ใช่เมนูรวมระบบ) */
+#dna-frame .attach-wrap{position:relative;display:inline-flex}
+#dna-frame .attach-wrap svg{width:16px;height:16px;flex:0 0 16px}
+#dna-frame .attach-menu{position:absolute;left:0;bottom:calc(100% + 8px);z-index:8;width:224px;background:#fff;border:1px solid rgba(31,38,63,.16);border-radius:12px;padding:6px;box-shadow:0 14px 34px rgba(31,38,63,.16);display:flex;flex-direction:column;gap:2px;overflow:hidden}
+#dna-frame .attach-menu .note{padding:2px 8px 6px;margin:0;font-size:11px}
+/* ทุกไอคอน+ข้อความอยู่ในกรอบเดียว แนวเดียวกัน — ไอคอนไม่ล้นออกนอกกรอบ */
+#dna-frame .attach-menu button{display:flex;align-items:center;justify-content:flex-start;gap:9px;width:100%;min-width:0;min-height:38px;padding:8px 10px;border:0;border-radius:8px;font-size:13px;box-shadow:none;overflow:hidden;white-space:nowrap}
+#dna-frame .attach-menu button span{flex:1 1 auto;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis}
+#dna-frame .attach-menu button svg{width:16px;height:16px;flex:0 0 16px}
+#dna-frame .attach-menu button:hover{background:var(--soft)}
+/* จอว่าง: เนื้อหา + กล่องคำสั่งอยู่กลางเวที (hero) — พอเริ่มสนทนาย้ายลงล่างครั้งเดียว */
+#dna-frame .stage--idle{justify-content:center}
+#dna-frame .stage--idle .content{flex:0 1 auto;max-height:calc(100dvh - 280px);overflow:auto;justify-content:center}
 #dna-frame textarea{width:100%;resize:none;height:36px;min-height:36px;max-height:36px;background:transparent;border:0;outline:none}
 #dna-frame .compose .compose-tools{display:flex;align-items:center;gap:6px}
-#dna-frame .compose button{min-height:32px;width:32px;height:32px;padding:6px;display:inline-flex;align-items:center;justify-content:center}
+#dna-frame .compose button{min-height:32px;width:32px;height:32px;padding:6px;display:inline-flex;align-items:center;justify-content:center;background:#fff;border:1px solid rgba(31,38,63,.16);border-radius:9px;box-shadow:0 1px 2px rgba(31,38,63,.07);color:#4a463f}
+#dna-frame .compose button:hover{background:#f2eee6;border-color:rgba(31,38,63,.28)}
+#dna-frame .compose button[aria-pressed=true]{background:#ece6db;border-color:rgba(31,38,63,.28);color:#292724}
 #dna-frame .compose button svg{width:16px;height:16px}
 #dna-frame .compose .voice{margin-left:auto}
-#dna-frame .compose .send{margin-left:0}
+#dna-frame .compose .send{margin-left:0;background:#292724;border-color:#292724;color:#fff;box-shadow:0 2px 6px rgba(31,38,63,.22)}
+#dna-frame .compose .send:hover{background:#1f1d1b;border-color:#1f1d1b;color:#fff}
+#dna-frame .compose .send:disabled{opacity:.55}
 #dna-frame .stage:not(.stage--bleed) .content{padding-inline:0}
 #dna-frame .stage:not(.stage--bleed) .msg-list{padding:0 0 12px}
 #dna-frame .stage:not(.stage--bleed) .msg-col{width:100%}
@@ -258,8 +387,16 @@ const FRAME_CSS = `
 #dna-frame .result-timeline{max-width:820px}
 #dna-frame svg{width:18px;height:18px;vertical-align:middle}
 @media(max-width:500px){#dna-frame .stage{padding:12px 64px 12px}#dna-frame .blank{padding:24px 0}}
+/* จอแคบ: กล่องคำสั่งกว้างเกือบเต็มจอ — ยกแถบพับขึ้นเหนือกล่องเพื่อไม่ทับกัน */
+@media(max-width:1000px){#dna-frame .side-rail{top:34%}#dna-frame .side-rail--open{width:188px}}
+@media(max-width:560px){#dna-frame .workspace-sidebar{top:70px;bottom:70px}#dna-frame .inbox-sidebar,#dna-frame .settings-sidebar{width:calc(100% - 20px)}}
 /* Design Tokens (central, Directive §4) — สี/ฟอนต์/ระยะ/รัศมี กลางชุดเดียว */
-#dna-frame{--dna-color-primary:#514b45;--dna-color-surface:#ffffff;--dna-color-muted:#8a8279;--dna-color-danger:#a34a3a;--dna-color-success:#3f6b4a;--dna-font-base:'Sarabun',Tahoma,system-ui,sans-serif;--dna-space-xs:4px;--dna-space-sm:8px;--dna-space-md:12px;--dna-space-lg:16px;--dna-radius-sm:8px;--dna-radius-md:12px;--dna-radius-lg:16px}
+#dna-frame{--dna-color-primary:#514b45;--dna-color-surface:#ffffff;--dna-color-surface-data:#f7f7f5;--dna-color-ink:#202020;--dna-color-muted:#626262;--dna-color-line:#d4d4d4;--dna-color-danger:#a34a3a;--dna-color-success:#3f6b4a;--dna-font-base:'Sarabun',Tahoma,system-ui,sans-serif;--dna-space-xs:4px;--dna-space-sm:8px;--dna-space-md:12px;--dna-space-lg:16px;--dna-radius-sm:8px;--dna-radius-md:12px;--dna-radius-lg:16px}
+/* TYPOGRAPHY — ฟอนต์/ระยะบรรทัดชุดเดียวทั้ง frame (ไทยอ่านสบาย ไม่ล้น/ไม่ตัดคำผิด) */
+#dna-frame{font-family:var(--dna-font-base);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility}
+#dna-frame .bubble-dna,#dna-frame .bubble-user{line-height:1.7;overflow-wrap:anywhere;word-break:normal}
+#dna-frame .event-section__title,#dna-frame .result-title{letter-spacing:0}
+#dna-frame textarea{font-family:var(--dna-font-base);font-size:15px;line-height:1.5}
 /* Event-Driven Workspace sections (Directive §2) — Design Tokens ใช้ร่วมกัน */
 #dna-frame .event-workspace{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:12px;padding:8px 0}
 #dna-frame .event-section{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--soft)}
@@ -282,6 +419,57 @@ function ScreenState({ status, emptyLabel }: { status: "loading" | "unauthorized
   if (status === "not-connected") return <p className="note">ยังไม่ได้เชื่อมต่อ (NOT CONNECTED)</p>;
   if (status === "empty") return <p className="note">{emptyLabel ?? "ยังไม่มีข้อมูล (EMPTY)"}</p>;
   return null;
+}
+
+/** ยังไม่ล็อกอิน — ทางเข้าสู่ระบบตามปกติ (ไม่ใช่ข้อความ error ทางเทคนิค) */
+function SignInPrompt({ onSignIn }: { onSignIn: () => void }) {
+  return (
+    <div className="signin-card">
+      <span className="signin-icon" aria-hidden="true"><LockKeyhole /></span>
+      <h3>เข้าสู่ระบบเพื่อเริ่มใช้งาน</h3>
+      <p>ข้อมูลงาน ลูกค้า และเครื่องมือทั้งหมดจะแสดงหลังเข้าสู่ระบบ — พื้นที่ทำงานเดียวกันสำหรับทุกอาชีพ</p>
+      <button type="button" className="signin-btn" onClick={onSignIn}>เข้าสู่ระบบ</button>
+    </div>
+  );
+}
+
+/** บทสนทนาภายนอก (ลูกค้า) — session ของแต่ละคนแยกจากแชทกับ AI อย่างชัดเจน */
+function ThreadConversation({ thread, onBack }: { thread: InboxThread; onBack: () => void }) {
+  const channelLabel =
+    thread.channel === "line" ? "LINE"
+    : thread.channel === "facebook" ? "Facebook"
+    : thread.channel === "x" ? "X"
+    : thread.channel === "email" ? "Email"
+    : "เหตุการณ์ในระบบ";
+  return (
+    <div className="thread-view" aria-label={`บทสนทนากับ ${thread.contactName}`}>
+      <div className="thread-view-head">
+        <button type="button" className="back" onClick={onBack} aria-label="กลับไปพื้นที่ทำงาน AI" title="กลับไปพื้นที่ทำงาน">
+          <ArrowLeft />
+        </button>
+        <div>
+          <div className="thread-view-name">{thread.contactName}</div>
+          <div className="thread-view-meta">
+            {channelLabel} · {thread.subject} · session {thread.id}
+          </div>
+        </div>
+      </div>
+      <div className="thread-view-body">
+        {thread.messages.map((m) => (
+          <div key={m.id} className="thread-msg">
+            {m.text}
+            <span className="thread-msg-at">{formatMessageTime(m.at)}</span>
+          </div>
+        ))}
+      </div>
+      <div className="thread-view-foot">
+        <LockKeyhole aria-hidden="true" />
+        <span>
+          บทสนทนานี้แยกจากแชทกับ AI · การตอบกลับยังใช้แอปต้นทางของช่องทางนั้น (ยังไม่เปิดส่งจากที่นี่)
+        </span>
+      </div>
+    </div>
+  );
 }
 
 function EventSection<T>({
@@ -390,9 +578,17 @@ export function WorkspaceFrame({
   itemBadges?: Record<string, number>;
 }) {
   const router = useRouter();
-  const [drawer, setDrawer] = useState<null | "apps" | "actions">(null);
+  /** รางซ้ายกลางจอ — ไอคอน Plugin/คำสั่งมองเห็นได้ตลอด กางเพื่อดูข้อความกำกับ */
+  const [railOpen, setRailOpen] = useState(false);
+  /** เมนู + ของกล่องสนทนา = เพิ่มไฟล์/รูปในข้อความนี้เท่านั้น */
+  const [attachOpen, setAttachOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [internalPanel, setInternalPanel] = useState(false);
+  /** Sidebar ขวา: การตั้งค่า (แทนปุ่มจุดสามจุดเดิม) */
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  /** บทสนทนาภายนอกที่เลือก — session แยกจากการคุยกับ AI โดยสิ้นเชิง */
+  const [activeThread, setActiveThread] = useState<InboxThread | null>(null);
+  const [seen, setSeen] = useState<InboxSeenMap>({});
   const fileRef = useRef<HTMLInputElement>(null);
   const panelIsOpen = panelOpen ?? internalPanel;
   const setPanelOpen = (open: boolean) => {
@@ -419,6 +615,18 @@ export function WorkspaceFrame({
   // ข้อมูลมาจาก API เดิม (pulse/event-inbox/outbound-drafts) — ไม่สร้างข้อมูลปลอม
   const [eventData, setEventData] = useState<EventWorkspaceData | null>(null);
   const [eventLoading, setEventLoading] = useState<boolean>(true);
+  // Unified Inbox: เธรดบทสนทนาสร้างจากเหตุการณ์จริงที่โหลดอยู่แล้ว (ไม่มีข้อมูลตัวอย่าง)
+  const threads = useMemo(() => threadsFromEvents(eventData?.serviceEvents ?? []), [eventData]);
+  const unreadTotal = useMemo(() => totalUnread(threads, seen), [threads, seen]);
+  useEffect(() => { setSeen(readInboxSeen()); }, []);
+  const selectThread = (thread: InboxThread) => {
+    setActiveThread(thread);
+    setSeen((prev) => {
+      const next = { ...prev, [thread.id]: new Date().toISOString() };
+      writeInboxSeen(next);
+      return next;
+    });
+  };
   // สถานะหน้าจอ (Directive §2): แยก EMPTY/UNAUTHORIZED/ERROR/LOADING/NOT CONNECTED
   type ScreenStatus = "loading" | "unauthorized" | "error" | "not-connected" | "ready";
   const [workspaceStatus, setWorkspaceStatus] = useState<ScreenStatus>("loading");
@@ -447,10 +655,12 @@ export function WorkspaceFrame({
     setMessages((m) => [...m, { id: msgSeq.current, role, text, ...extra }]);
   };
 
-  // reference: Escape ปิด drawer
+  // Escape ปิดเมนูแนบไฟล์ของกล่องสนทนา
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") setDrawer(null);
+      if (e.key === "Escape") {
+        setAttachOpen(false);
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -570,21 +780,12 @@ export function WorkspaceFrame({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const toggle = (kind: "apps" | "actions") => {
-    setPanelOpen(false);
-    setDrawer((p) => (p === kind ? null : kind));
-  };
-  const go = (item: FrameItem) => {
-    if (item.disabledNote) return;
-    if (item.external) {
-      setDrawer(null);
-      void openExternal(item.external);
-      return;
-    }
-    if (!item.route) return;
-    setDrawer(null);
-    if (selfRoute && item.route === selfRoute) return;
-    router.push(item.route);
+  /** เปิด file picker เดียวของกล่องสนทนา — accept เปลี่ยนตามเมนูที่เลือกในปุ่ม + */
+  const pickFiles = (accept: string) => {
+    setAttachOpen(false);
+    if (!fileRef.current) return;
+    fileRef.current.accept = accept;
+    fileRef.current.click();
   };
 
   // textarea → /api/chat จริง (route เดิม = runCognitivePipeline · เดียวกับที่
@@ -796,115 +997,121 @@ export function WorkspaceFrame({
   return (
     <div id="dna-frame" aria-label="โครงหน้าจอ DNA OS">
       <style>{FRAME_CSS}</style>
+      {/* Tooltip มาตรฐานกลางชุดเดียว — ใช้กับไอคอนทุกตำแหน่งใน Workspace */}
+      <TooltipLayer />
 
       {/* ONE SURFACE (B): permanent header "DNA OS · พื้นที่ทำงาน" + note ถูกถอด —
           หน้าเริ่มต้น = canvas โล่งตาม Owner reference · ปุ่มควบคุมทั้งหมดอยู่ที่ขอบจอ
-          จัดตำแหน่งแบบ macOS desktop: มุมซ้ายบน = ข้อความ, มุมขวาบน = คำสั่ง (Ellipsis)
-          มุมซ้ายล่าง = Settings + ปุ่มบวก (เลือกเครื่องมือ) */}
+          มุมซ้ายบน = กล่องข้อความ · มุมขวาบน = คำสั่ง (Ellipsis) ·
+          กึ่งกลางซ้าย = แถบพับ Plugin/Settings (2026-12-02) */}
 
-      {/* มุมซ้ายบน: ปุ่มประวัติการสื่อสาร (ข้อความ) — macOS style */}
+      {/* มุมซ้ายบน: กล่องข้อความ — เปิด Sidebar ซ้าย (ทุกช่องทางรวมกัน) */}
       <button
         className="corner left"
         onClick={() => {
-          setDrawer(null);
-          if (messagePanel) setPanelOpen(!panelIsOpen);
-          else router.push("/admin/event-inbox");
+          setSettingsOpen(false);
+          setPanelOpen(!panelIsOpen);
         }}
-        aria-expanded={messagePanel ? panelIsOpen : undefined}
-        aria-label="เปิดประวัติการสื่อสาร"
+        aria-expanded={panelIsOpen}
+        aria-label="เปิดกล่องข้อความทุกช่องทาง"
+        data-tooltip="ข้อความและเหตุการณ์"
+        data-tooltip-pos="bottom"
       >
-        <MessageSquare />
+        <MessagesSquare />
+        {unreadTotal > 0 && (
+          <span className="corner-badge" aria-hidden="true">
+            {unreadTotal > 99 ? "99+" : unreadTotal}
+          </span>
+        )}
       </button>
 
-      {/* มุมขวาบน: ปุ่มคำสั่ง (Ellipsis) — ย้ายจาก edge ขึ้นมาข้างบน */}
+      {/* มุมขวาบน: การตั้งค่า (เฟือง) — เปิด Sidebar ขวา 8 หมวด */}
       <button
-        className="edge right"
-        data-drawer="actions"
-        aria-expanded={drawer === "actions"}
-        onClick={() => toggle("actions")}
-        aria-label="เปิดคำสั่งของรายการ"
-      >
-        <Ellipsis />
-      </button>
-
-      {/* มุมซ้ายล่าง: Settings + ปุ่มบวก (เปิดเครื่องมือ) — macOS dock style */}
-      <button
-        type="button"
-        aria-label="ตั้งค่า"
-        title="ตั้งค่า"
-        onClick={() => router.push("/admin/settings")}
-        className="corner settings"
+        className="corner right"
+        aria-expanded={settingsOpen}
+        onClick={() => {
+          setPanelOpen(false);
+          setSettingsOpen((v) => !v);
+        }}
+        aria-label="เปิดการตั้งค่าและจัดการ"
+        data-tooltip="ตั้งค่าบัญชีและสิทธิ์"
+        data-tooltip-pos="left"
       >
         <Settings />
       </button>
 
-      {/* ปุ่มบวกมุมซ้ายล่าง — เปิดเลือกเครื่องมือ (Apps drawer) */}
-      <button
-        type="button"
-        aria-label="เปิดเครื่องมือ"
-        title="เปิดเครื่องมือ"
-        onClick={() => {
-          setDrawer(null);
-          toggle("apps");
-        }}
-        className="corner plus"
-      >
-        <Plus />
-      </button>
+      {/* กึ่งกลางซ้าย: ราง Plugin / คำสั่งงาน — ไอคอนมองเห็นได้ตลอดเวลา */}
+      <div className={`side-rail${railOpen ? " side-rail--open" : ""}`} aria-label="เครื่องมือและคำสั่งของพื้นที่ทำงาน">
+        <button
+          type="button"
+          className="rail-item"
+          aria-label="ปลั๊กอินและเครื่องมือ"
+          data-tooltip="เครื่องมือและบริการ"
+          data-tooltip-pos="right"
+          onClick={() => router.push("/workspace/plugins")}
+        >
+          <Plug />{railOpen && <span>ปลั๊กอิน</span>}
+        </button>
+        {/* ประวัติการใช้งานและปริมาณทรัพยากร (ไอคอนนาฬิกา) */}
+        <button
+          type="button"
+          className="rail-item"
+          aria-label="ประวัติการใช้งาน"
+          data-tooltip="ประวัติการใช้งาน"
+          data-tooltip-pos="right"
+          onClick={() => { setPanelOpen(false); router.push("/workspace/usage"); }}
+        >
+          <Clock />{railOpen && <span>ประวัติการใช้งาน</span>}
+        </button>
+        {railOpen && (
+          <>
+            <div className="rail-divider" />
+            {/* บริบทองค์กร (ท่อ tenant เดิม) — ย้ายจากกล่องเครื่องมือมาไว้ที่นี่ */}
+            <div className="rail-extra"><OrgContextControl /></div>
+          </>
+        )}
+        <div className="rail-divider" />
+        <button
+          type="button"
+          className="rail-toggle"
+          aria-expanded={railOpen}
+          aria-label={railOpen ? "พับรางเครื่องมือ" : "กางรางเครื่องมือ"}
+          data-tooltip={railOpen ? "พับแถบเครื่องมือ" : "เปิดแถบเครื่องมือ"}
+          data-tooltip-pos="right"
+          onClick={() => setRailOpen((v) => !v)}
+        >
+          {railOpen ? <ChevronLeft /> : <ChevronRight />}
+        </button>
+      </div>
 
-
-      {/* แผง "ประวัติการสื่อสาร" — รูปแบบตาม reference .inbox: เปิดทับ canvas (stage ซ่อน) */}
-      {panelIsOpen && messagePanel && (
-        <aside className="msg-panel" aria-label="ประวัติการสื่อสาร">
-          <div className="row">
-            <strong>ประวัติการสื่อสาร</strong>
-            <button type="button" onClick={() => setPanelOpen(false)} aria-label="ปิดแผง">
-              <X />
-            </button>
-          </div>
-          <div className="panel-body">{messagePanel}</div>
-        </aside>
+      {/* Sidebar ซ้าย: กล่องข้อความทุกช่องทาง (พับได้ — Workspace เดียวกัน) */}
+      {panelIsOpen && (
+        <InboxSidebar
+          status={workspaceStatus === "not-connected" ? "ready" : workspaceStatus}
+          threads={threads}
+          seen={seen}
+          activeId={activeThread?.id ?? null}
+          onSelect={selectThread}
+          onClose={() => setPanelOpen(false)}
+          onSignIn={() => router.push("/login?next=/workspace")}
+          extra={messagePanel}
+        />
       )}
 
-      {!panelIsOpen && (
-      <section className={children ? "stage stage--bleed" : "stage"} data-screen="work">
+      {/* Sidebar ขวา: การตั้งค่าและจัดการ (พับได้ — Workspace เดียวกัน) */}
+      {settingsOpen && <SettingsSidebar onClose={() => setSettingsOpen(false)} />}
 
-        {drawer && (
-          <aside className="drawer">
-            <div className="row">
-              <strong>{drawer === "apps" ? "เครื่องมือ" : "คำสั่ง"}</strong>
-              <button style={{ marginLeft: "auto" }} onClick={() => setDrawer(null)} aria-label="ปิด">
-                <X />
-              </button>
-            </div>
-            {/* องค์กรปัจจุบัน (ท่อ tenant) — อยู่ในเมนูเครื่องมือเพราะเป็นบริบทของ
-                ทั้ง workspace ไม่ใช่เครื่องมือเดี่ยว · ข้อมูลมาจาก provider เดียว */}
-            {drawer === "apps" && <OrgContextControl />}
-            <div className="tools">
-              {(drawer === "apps" ? APPS : ACTIONS).map((item) => (
-                <button
-                  key={item.label}
-                  type="button"
-                  aria-disabled={!!item.disabledNote}
-                  title={item.disabledNote ?? item.route ?? item.external}
-                  onClick={() => go(item)}
-                >
-                  <item.icon size={18} /> {item.label}
-                  {(itemBadges?.[item.label] ?? 0) > 0 && (
-                    <span className="count">{itemBadges![item.label]}</span>
-                  )}
-                </button>
-              ))}
-            </div>
-            {drawer === "actions" && (
-              <p className="note" style={{ marginTop: 10 }}>
-                ปุ่มที่disabled = ยังไม่มี backend จริง — ไม่เปิดใช้เพื่อไม่ให้เข้าใจผิด
-              </p>
-            )}
-          </aside>
-        )}
+      <section
+        className={activeThread ? "stage" : children ? "stage stage--bleed" : messages.length === 0 ? "stage stage--idle" : "stage"}
+        data-screen="work"
+      >
+
 
         <div className={children ? "content content--fill" : "content"} aria-live="polite">
+          {activeThread ? (
+            <ThreadConversation thread={activeThread} onBack={() => setActiveThread(null)} />
+          ) : (
+          <>
           {messages.length > 0 && (
             <div className="msg-list">
               {messages.map((m) => {
@@ -977,7 +1184,6 @@ export function WorkspaceFrame({
               {activeExecutionEvents.length > 0 && (
                 <ExecutionTimeline events={activeExecutionEvents} active />
               )}
-              {sending && <div className="note">DNA OS กำลังประมวลผล...</div>}
               {uploading && <div className="note">กำลังอัปโหลดไฟล์...</div>}
             </div>
           )}
@@ -986,7 +1192,10 @@ export function WorkspaceFrame({
           ) : messages.length === 0 ? (
             <div className="event-workspace" aria-label="พื้นที่ทำงานตามเหตุการณ์">
               {workspaceStatus === "loading" && <ScreenState status="loading" />}
-              {workspaceStatus === "unauthorized" && <ScreenState status="unauthorized" />}
+              {/* ยังไม่ล็อกอิน = ทางเข้าสู่ระบบตามปกติ ไม่แสดง error เทคนิคกลางหน้าจอ */}
+              {workspaceStatus === "unauthorized" && (
+                <SignInPrompt onSignIn={() => router.push("/login?next=/workspace")} />
+              )}
               {workspaceStatus === "error" && <ScreenState status="error" />}
               {workspaceStatus === "ready" && (
                 <>
@@ -1013,16 +1222,37 @@ export function WorkspaceFrame({
                   </div>
                 </>
               )}
-              <div className="note" style={{ marginTop: 12 }}>พิมพ์คำสั่ง แนบไฟล์ หรือเปิดเครื่องมือด้านข้าง</div>
+              {workspaceStatus === "ready" && (
+                <div className="note" style={{ marginTop: 12 }}>พิมพ์คำสั่ง แนบไฟล์ หรือเปิดเครื่องมือด้านข้าง</div>
+              )}
             </div>
           ) : null}
+          </>
+          )}
         </div>
 
-        {/* ONE COMPOSER — ตำแหน่งเดิมด้านล่างเสมอ ทั้งตอนไม่มี entity และมี entity */}
+        {/* ONE COMPOSER — ตำแหน่งเดิมด้านล่างเสมอ ทั้งตอนไม่มี entity และมี entity
+            (ซ่อนเมื่อเปิดบทสนทนาภายนอก: session ของลูกค้าแยกจากแชทกับ AI) */}
+        {!activeThread && (
+        <div className="compose-dock">
+          <div className="compose-status" aria-live="polite">
+            {sending ? (
+              <>
+                <span className="dot" aria-hidden="true" />
+                <span>DNA OS กำลังประมวลผล...</span>
+              </>
+            ) : uploading ? (
+              <>
+                <span className="dot" aria-hidden="true" />
+                <span>กำลังอัปโหลดไฟล์...</span>
+              </>
+            ) : null}
+          </div>
         <form
           className="compose"
           onSubmit={(e) => {
             e.preventDefault();
+            setAttachOpen(false);
             void sendDraft();
           }}
         >
@@ -1040,10 +1270,30 @@ export function WorkspaceFrame({
             disabled={sending}
           />
           <div className="row compose-tools">
-            {/* ไอคอนแนบไฟล์/ไมค์/ส่ง อยู่ด้านขวาของกล่องคอมโพสต์ (ไม่ยัดใน textarea) */}
-            <button type="button" aria-label="แนบไฟล์" title="แนบไฟล์" onClick={() => fileRef.current?.click()} disabled={uploading}>
-              <Paperclip />
-            </button>
+            {/* + = เพิ่มสิ่งที่เกี่ยวกับข้อความนี้เท่านั้น (ไฟล์/รูป) — เมนูรวมระบบย้ายไป /plugins */}
+            <div className="attach-wrap">
+              <button
+                type="button"
+                aria-label="เพิ่มสิ่งที่เกี่ยวกับการสนทนานี้"
+                aria-expanded={attachOpen}
+                data-tooltip="แนบไฟล์และรูปภาพ"
+                onClick={() => setAttachOpen((v) => !v)}
+              >
+                <Plus />
+              </button>
+              {attachOpen && (
+                <div className="attach-menu" role="menu" aria-label="เพิ่มในข้อความนี้">
+                  <p className="note">เพิ่มในข้อความนี้</p>
+                  <button type="button" role="menuitem" onClick={() => pickFiles("")}>
+                    <Paperclip /> <span>แนบไฟล์</span>
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => pickFiles("image/*")}>
+                    <ImageIcon /> <span>แนบรูปภาพ</span>
+                  </button>
+                </div>
+              )}
+            </div>
+            {/* ทางเข้าแนบไฟล์มีทางเดียว = ปุ่ม + (ไม่มีการ์ดไอคอนซ้ำ) — ไมค์/ส่งอยู่ด้านขวา */}
             <input
               ref={fileRef}
               type="file"
@@ -1058,7 +1308,7 @@ export function WorkspaceFrame({
               className="voice"
               aria-pressed={voiceOn}
               aria-label="เปิดหรือปิดเสียงตอบ"
-              title={voiceOn ? "ปิดเสียงพูด" : "เปิดให้พูดคำตอบ"}
+              data-tooltip={voiceOn ? "ปิดเสียงอ่านคำตอบ" : "เปิดเสียงอ่านคำตอบ"}
               onClick={() => {
                 const next = !voiceOn;
                 setVoiceOn(next);
@@ -1068,13 +1318,14 @@ export function WorkspaceFrame({
             >
               <Mic />
             </button>
-            <button className="send" type="submit" aria-label="ส่งคำสั่ง" disabled={sending}>
+            <button className="send" type="submit" aria-label="ส่งคำสั่ง" data-tooltip="ส่งข้อความ" disabled={sending}>
               <ArrowUp />
             </button>
           </div>
         </form>
+        </div>
+        )}
       </section>
-      )}
     </div>
   );
 }
