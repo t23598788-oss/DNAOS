@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ADMIN_TIER, getAuthedUser } from "@/core/auth/session";
+import { getAuthedUser } from "@/core/auth/session";
 import { LOCAL_UI_REVIEW_HEADER } from "@/core/auth/devReviewAccess";
 import { WorkspaceFrame } from "./WorkspaceFrame";
 import { OrgContextProvider } from "./OrgContextProvider";
@@ -46,12 +46,11 @@ export default async function WorkspacePage() {
   }
 
   console.log("[TRACE-WORKSPACE]", { role: user.role, shell: "workspace-frame" });
-  // canManagePlatform = ADMIN_TIER ของ session ปัจจุบัน — ใช้คัดเฉพาะ
-  // รายการตั้งค่าระดับแพลตฟอร์ม (/admin/*) ใน SettingsSidebar. สิทธิ์ของ
-  // แต่ละหน้ายังถูกตรวจที่หน้านั้นเองอีกชั้นเสมอ (requireAuthPage)
+  // Workspace เดียวกันทุกบัญชี: ไม่ส่ง role ลงไปแบ่งหน้าจอ — สิทธิ์ของ
+  // ข้อมูล/คำสั่งถูกตรวจที่ backend ของ endpoint ที่เรียกจริง (401/403)
   return (
     <OrgContextProvider>
-      <WorkspaceFrame canManagePlatform={ADMIN_TIER.includes(user.role)} />
+      <WorkspaceFrame />
     </OrgContextProvider>
   );
 }

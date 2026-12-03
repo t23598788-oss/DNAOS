@@ -536,6 +536,46 @@ function PluginContainer({ plugins, status }: { plugins: { id: string; name: str
   );
 }
 
+// MetricSection — ตัวเลขจริงจาก API เดิม แสดงตรงกลาง Workspace
+//
+// แสดงค่าที่ API ส่งมาเท่านั้น (ไม่บวก/คูณ/แปลงหน่วยใน UI — docs/PRICING_DOMAIN.md)
+// ทุกบัญชีเห็นบล็อกเดียวกัน: สิทธิ์ของข้อมูลถูกตรวจที่ backend ของ endpoint
+// (401 = ยังไม่มี session / 403 = ล็อกอินแล้วแต่สิทธิ์ไม่พอ)
+function MetricSection({
+  title,
+  status,
+  rows,
+}: {
+  title: string;
+  status: "loading" | "unauthorized" | "forbidden" | "error" | "ready";
+  rows: Array<{ label: string; value: string }>;
+}) {
+  return (
+    <section className="event-section" aria-label={title}>
+      <h3 className="event-section__title">{title}</h3>
+      {status === "loading" && <p className="note">กำลังโหลด...</p>}
+      {status === "unauthorized" && (
+        <p className="note" style={{ color: "var(--dna-color-danger)" }}>ยังไม่มี session สำหรับอ่านข้อมูลนี้ (UNAUTHORIZED)</p>
+      )}
+      {status === "forbidden" && (
+        <p className="note" style={{ color: "var(--dna-color-danger)" }}>บัญชีนี้ไม่มีสิทธิ์อ่านข้อมูลส่วนนี้ (FORBIDDEN)</p>
+      )}
+      {status === "error" && (
+        <p className="note" style={{ color: "var(--dna-color-danger)" }}>อ่านข้อมูลไม่สำเร็จ (ERROR)</p>
+      )}
+      {status === "ready" && (
+        <ul className="event-section__list">
+          {rows.map((r) => (
+            <li key={r.label} className="event-section__item">
+              {r.label} · {r.value}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 // Unified Inbox (Directive §2): กล่องข้อความกลางทุกช่องทาง
 // ภายใน (internal chat) และภายนอก (external/LINE) แยกพื้นที่กัน
 function UnifiedInbox({ internalCount, externalCount }: { internalCount: number; externalCount: number }) {
@@ -564,7 +604,6 @@ export function WorkspaceFrame({
   composerContext,
   selfRoute,
   itemBadges,
-  canManagePlatform = false,
 }: {
   /** canvas หลัก = entity context ที่เลือก — ไม่ส่ง = หน้าโล่งตาม reference */
   children?: ReactNode;
@@ -573,10 +612,6 @@ export function WorkspaceFrame({
   /** เปิด/ปิดแผง (controlled ก็ได้ ไม่ส่งก็ใช้ state ในตัว) */
   panelOpen?: boolean;
   onPanelOpenChange?: (open: boolean) => void;
-  /** ผู้ใช้มีสิทธิ์ระดับผู้ดูแลระบบ (ADMIN_TIER) หรือไม่ — ใช้คัดเฉพาะ
-   *  รายการตั้งค่าของแพลตฟอร์ม (/admin/*) ใน SettingsSidebar
-   *  บัญชีทั่วไปต้องเห็นเฉพาะการตั้งค่าของบัญชีตัวเองเท่านั้น */
-  canManagePlatform?: boolean;
   /** Entity context for authenticated /api/chat and attachment upload. */
   composerContext?: {
     relationshipId?: string;
@@ -652,6 +687,11 @@ export function WorkspaceFrame({
   type ScreenStatus = "loading" | "unauthorized" | "forbidden" | "error" | "not-connected" | "ready";
   const [workspaceStatus, setWorkspaceStatus] = useState<ScreenStatus>("loading");
   const [pluginData, setPluginData] = useState<{ id: string; name: string; status: string }[] | null>(null);
+  // การเงิน + ทรัพยากร — ข้อมูลจริงจาก API เดิมของ DNA OS (ไม่คำนวณซ้ำใน UI)
+  const [financeData, setFinanceData] = useState<{ revenueGross: number; outstandingDebt: number; unverifiedSlips: number } | null>(null);
+  const [resourceData, setResourceData] = useState<{ pits: number; materialTypes: number } | null>(null);
+  const [financeStatus, setFinanceStatus] = useState<"loading" | "unauthorized" | "forbidden" | "error" | "ready">("loading");
+  const [resourceStatus, setResourceStatus] = useState<"loading" | "unauthorized" | "forbidden" | "error" | "ready">("loading");
   const [pluginStatus, setPluginStatus] = useState<ScreenStatus>("loading");
   const [sending, setSending] = useState(false);
   const [activeExecutionEvents, setActiveExecutionEvents] = useState<ChatExecutionEvent[]>([]);
@@ -769,6 +809,52 @@ export function WorkspaceFrame({
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // การเงิน + ทรัพยากร — อ่านค่าเดิมจาก /api/admin/finance-summary และ
+  // /api/admin/pits ตรง ๆ (ไม่บวก/คูณ/แปลงหน่วยใน UI ตาม docs/PRICING_DOMAIN.md:
+  // DNA OS แสดงตัวเลขที่ API ส่งมาเท่านั้น). สิทธิ์ของแต่ละ endpoint ถูกตรวจ
+  // ที่ backend: 401 = ยังไม่มี session (ทางเดียวที่ควรไป /login),
+  // 403 = ล็อกอินแล้วแต่สิทธิ์ไม่พอ — แสดง "ไม่มีสิทธิ์" เฉพาะส่วนนี้เท่านั้น
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const [financeRes, pitsRes] = await Promise.all([
+        fetch("/api/admin/finance-summary").catch(() => null),
+        fetch("/api/admin/pits").catch(() => null),
+      ]);
+      if (!alive) return;
+
+      const statusOf = (res: Response | null, ok: boolean): "loading" | "unauthorized" | "forbidden" | "error" | "ready" => {
+        if (!res) return ok ? "error" : "error";
+        if (res.status === 401) return "unauthorized";
+        if (res.status === 403) return "forbidden";
+        return res.ok ? "ready" : "error";
+      };
+
+      if (financeRes?.ok) {
+        const body = await financeRes.json().catch(() => null);
+        const totals = body?.totals ?? {};
+        setFinanceData({
+          revenueGross: Number(totals.revenue_gross ?? 0),
+          outstandingDebt: Number(totals.outstanding_debt ?? 0),
+          unverifiedSlips: Number(totals.unverified_transfer_slips_count ?? 0),
+        });
+      }
+      setFinanceStatus(statusOf(financeRes, !!financeRes?.ok));
+
+      if (pitsRes?.ok) {
+        const body = await pitsRes.json().catch(() => null);
+        setResourceData({
+          pits: Array.isArray(body?.pits) ? body.pits.length : 0,
+          materialTypes: Array.isArray(body?.materialTypes) ? body.materialTypes.length : 0,
+        });
+      }
+      setResourceStatus(statusOf(pitsRes, !!pitsRes?.ok));
+    })();
+    return () => {
+      alive = false;
+    };
   }, []);
 
   // Live push จาก LINE (ยุบมาจากเลขาเดิม): คำสั่งที่พิมพ์ใน LINE วิ่ง pipeline
@@ -1125,9 +1211,7 @@ export function WorkspaceFrame({
       )}
 
       {/* Sidebar ขวา: การตั้งค่าและจัดการ (พับได้ — Workspace เดียวกัน) */}
-      {settingsOpen && (
-        <SettingsSidebar onClose={() => setSettingsOpen(false)} canManagePlatform={canManagePlatform} />
-      )}
+      {settingsOpen && <SettingsSidebar onClose={() => setSettingsOpen(false)} />}
 
       <section
         className={activeThread ? "stage" : children ? "stage stage--bleed" : messages.length === 0 ? "stage stage--idle" : "stage"}
@@ -1226,6 +1310,33 @@ export function WorkspaceFrame({
               )}
               {workspaceStatus === "forbidden" && <PermissionNotice />}
               {workspaceStatus === "error" && <ScreenState status="error" />}
+              {/* การเงิน + ทรัพยากร: ค่าจริงจาก API เดิม — แสดงทุกบัญชีตามสถานะจริง
+                  ของ endpoint นั้น ๆ (ไม่ขึ้นกับสิทธิ์ของ pulse/plugins และไม่ mock) */}
+              <MetricSection
+                title="การเงิน"
+                status={financeStatus}
+                rows={
+                  financeData
+                    ? [
+                        { label: "รายได้รวม (API)", value: `฿${financeData.revenueGross.toLocaleString("th-TH")}` },
+                        { label: "ยอดค้างชำระ", value: `฿${financeData.outstandingDebt.toLocaleString("th-TH")}` },
+                        { label: "สลิปโอนรอตรวจ", value: `${financeData.unverifiedSlips} รายการ` },
+                      ]
+                    : []
+                }
+              />
+              <MetricSection
+                title="ทรัพยากร"
+                status={resourceStatus}
+                rows={
+                  resourceData
+                    ? [
+                        { label: "บ่อ/แหล่งวัสดุ", value: `${resourceData.pits} แห่ง` },
+                        { label: "ประเภทวัสดุ", value: `${resourceData.materialTypes} ประเภท` },
+                      ]
+                    : []
+                }
+              />
               {workspaceStatus === "ready" && (
                 <>
                   <UnifiedInbox internalCount={messages.length} externalCount={eventData?.pendingDecisions.length ?? 0} />

@@ -9,7 +9,7 @@
  */
 import { useRouter } from "next/navigation";
 import {
-  Bell, ChevronRight, FileText, KeyRound, Landmark, Plug, Settings,
+  Bell, ChevronRight, FileText, KeyRound, Landmark, Settings,
   ShieldCheck, Store, UserRound, X,
 } from "lucide-react";
 
@@ -36,22 +36,17 @@ const SECTIONS: SettingsSection[] = [
     icon: ShieldCheck,
     route: "/account/change-password",
   },
-  {
-    id: "plugins",
-    label: "การจัดการ Plugin และบริการ",
-    description: "เลือกเครื่องมือและบริการที่ต้องการใช้",
-    icon: Plug,
-    route: "/workspace/plugins",
-  },
+  // "ปลั๊กอิน" ไม่ซ้ำในแผงตั้งค่า — Workspace แสดง PluginContainer อยู่แล้ว
 ];
 
 /**
- * PLATFORM_SECTIONS — หน้าจอที่ต้องเป็นผู้ดูแลระบบ (ADMIN_TIER) เท่านั้น
+ * PLATFORM_SECTIONS — หน้าจอระดับแพลตฟอร์ม (เดิมต้องเป็น ADMIN_TIER)
  *
- * 2026-12-03 (owner directive): บัญชีที่ล็อกอินแล้วต้องเปิด "การตั้งค่าของ
- * ตัวเอง" ได้โดยไม่ต้องเป็น admin/employee ⇒ รายการเหล่านี้จึงแสดงเฉพาะ
- * เมื่อ canManagePlatform = true และเมื่อ clicked ในหน้าที่ไม่ได้รับสิทธิ์
- * Guard กลาง (requireAuthPage → forbidden()) ตอบ 403 โดยไม่เตะกลับไป /login
+ * 2026-12-03 (owner directive): UI ชุดเดียวกันทุกบัญชี — ไม่แบ่งเมนูตาม
+ * role ขององค์กร และไม่ซ่อนเมนูเพื่อกันสิทธิ์ (การซ่อนใน UI ไม่ใช่การรักษา
+ * ความปลอดภัย). สิทธิ์จริงถูกตรวจที่ backend ของ endpoint/หน้าที่เรียกใช้:
+ * ไม่มี session → 401 (→ login ที่เดียว), มี session แต่สิทธิ์ไม่พอ → 403
+ * (Guard กลาง requireAuthPage → forbidden() ตอบ 403 โดยไม่เตะกลับไป /login)
  */
 const PLATFORM_SECTIONS: SettingsSection[] = [
   {
@@ -98,16 +93,11 @@ const PLATFORM_SECTIONS: SettingsSection[] = [
   },
 ];
 
-export function SettingsSidebar({
-  onClose,
-  canManagePlatform = false,
-}: {
-  onClose: () => void;
-  /** มีสิทธิ์ ADMIN_TIER — แสดงรายการตั้งค่าของแพลตฟอร์ม (/admin/*) ด้วย */
-  canManagePlatform?: boolean;
-}) {
+export function SettingsSidebar({ onClose }: { onClose: () => void }) {
   const router = useRouter();
-  const sections = canManagePlatform ? [...SECTIONS, ...PLATFORM_SECTIONS] : SECTIONS;
+  // รายการเดียวกันทุกบัญชี — ไม่แบ่งชุดเมนูตาม role ใน UI
+  // สิทธิ์จริงของแต่ละหน้าตรวจที่ backend ของ endpoint นั้น (401/403)
+  const sections = [...SECTIONS, ...PLATFORM_SECTIONS];
 
   return (
     <aside className="workspace-sidebar settings-sidebar" aria-label="การตั้งค่าและจัดการ">
