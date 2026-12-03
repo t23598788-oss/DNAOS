@@ -693,6 +693,11 @@ export function WorkspaceFrame({
   const [financeStatus, setFinanceStatus] = useState<"loading" | "unauthorized" | "forbidden" | "error" | "ready">("loading");
   const [resourceStatus, setResourceStatus] = useState<"loading" | "unauthorized" | "forbidden" | "error" | "ready">("loading");
   const [pluginStatus, setPluginStatus] = useState<ScreenStatus>("loading");
+  // บัญชี/องค์กรของผู้ใช้ — จาก /api/workspace/org-context เท่านั้น
+  const [accountContext, setAccountContext] = useState<{
+    memberships: { organizationId: string; name: string; role: string }[];
+    selected: string;
+  }>({ memberships: [], selected: "" });
   const [sending, setSending] = useState(false);
   const [activeExecutionEvents, setActiveExecutionEvents] = useState<ChatExecutionEvent[]>([]);
   const [uploading, setUploading] = useState(false);
@@ -727,82 +732,49 @@ export function WorkspaceFrame({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // Event-driven status (Directive 2026-12): ไม่ใช้ข้อความทักทาย — แสดงเฉพาะ
-  // สถานะงาน/เหตุการณ์จริงที่ดึงจาก /api/admin/pulse + outbound-drafts;
-  // เงียบเมื่อไม่มีงานค้าง = canvas โล่ง (ไม่มี greeting)
+  // SIGNAL-FIRST WORKSPACE (owner directive 2026-12-04): Workspace ของทุกบัญชี
+  // อ่านจากเส้นทางที่ผูกกับ Identity ของผู้ใช้เท่านั้น — ไม่ใช้ Admin API
+  // (/api/admin/*) เป็นแหล่งข้อมูลหลักของหน้าจอผู้ใช้ทั่วไป
+  //
+  //   /api/workspace/org-context = membership ของบัญชีนี้เอง (requireAuth() ระดับ
+  //   ANY_AUTHENTICATED) · ตัวเดียวกับที่ org switcher ใช้อยู่แล้ว
+  //   live_commands (realtime ด้านล่าง) = สัญญาณรับ–ส่งที่ผูกกับบัญชี
+  //
+  // 401 = ไม่มี session (ทางเดียวที่ควรไป /login) · 403 = backend ปฏิเสธคำสั่งนี้
+  // (แสดงสถานะของบัญชี ไม่เด้งผู้ใช้ที่ล็อกอินอยู่ออกจากบัญชี)
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
-        const [pulseRes, draftsRes, eventsRes, connectorsRes] = await Promise.all([
-          fetch("/api/admin/pulse"),
-          fetch("/api/admin/outbound-drafts").catch(() => null),
-          fetch("/api/admin/event-inbox").catch(() => null),
-          fetch("/api/admin/connectors").catch(() => null),
-        ]);
-        // 401 = ยังไม่ล็อกอิน (ควรพาไปล็อกอิน) · 403 = ล็อกอินแล้วแต่สิทธิ์ไม่พอ (ห้ามพาไปล็อกอินซ้ำ)
-        if (pulseRes.status === 401) {
-          if (alive) { setWorkspaceStatus("unauthorized"); setEventLoading(false); }
-          return;
-        }
-        if (pulseRes.status === 403) {
-          if (alive) { setWorkspaceStatus("forbidden"); setPluginStatus("forbidden"); setEventLoading(false); }
-          return;
-        }
-        if (!pulseRes.ok) {
-          if (alive) { setWorkspaceStatus("error"); setEventLoading(false); }
-          return;
-        }
-        const pulse = await pulseRes.json().catch(() => null);
-        let pendingDrafts = 0;
-        let drafts: OutboundDraft[] = [];
-        if (draftsRes?.ok) {
-          const d = await draftsRes.json().catch(() => null);
-          drafts = (d?.drafts ?? []) as OutboundDraft[];
-          pendingDrafts = drafts.filter((x) => x.status === "pending_review").length;
-        }
-        let events: EventInboxItem[] = [];
-        if (eventsRes?.ok) {
-          const e = await eventsRes.json().catch(() => null);
-          events = (e?.events ?? []) as EventInboxItem[];
-        }
-        // งานที่เข้ามาใหม่ = เหตุการณ์ที่สร้างใน 24 ชม. ล่าสุด
-        const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;
-        const newEvents = events.filter((ev) => new Date(ev.created_at).getTime() >= oneDayAgo);
-        if (alive) {
-          setEventData({
-            newEvents,
-            activeJobs: (pulse?.activeJobs ?? []) as PulseJob[],
-            pendingDocs: (pulse?.pendingDocs ?? []) as PulseDoc[],
-            pendingDecisions: drafts.filter((x) => x.status === "pending_review"),
-            serviceEvents: events,
-          });
-          setWorkspaceStatus("ready");
+        const res = await fetch("/api/workspace/org-context").catch(() => null);
+        if (!alive) return;
+        if (!res) {
+          setWorkspaceStatus("error");
           setEventLoading(false);
-          // Plugin container data (connected services) — honest status
-          if (connectorsRes?.ok) {
-            const c = await connectorsRes.json().catch(() => null);
-            const list = (c?.connectors ?? []) as { id: string; name: string; status: string }[];
-            setPluginData(list);
-            setPluginStatus(list.length === 0 ? "not-connected" : "ready");
-          } else if (connectorsRes?.status === 401 || connectorsRes?.status === 403) {
-            setPluginStatus("unauthorized");
-          } else {
-            setPluginStatus(connectorsRes ? "error" : "not-connected");
-          }
+          return;
         }
-        const lines: string[] = [];
-        if (Array.isArray(pulse?.pendingDocs) && pulse.pendingDocs.length > 0)
-          lines.push(`เอกสารรอยืนยัน ${pulse.pendingDocs.length} ใบ`);
-        if (Array.isArray(pulse?.activeJobs) && pulse.activeJobs.length > 0)
-          lines.push(`งานที่กำลังเดิน ${pulse.activeJobs.length} งาน`);
-        if (pendingDrafts > 0) lines.push(`ข้อความ LINE รอเฮียอนุมัติก่อนส่งลูกค้า ${pendingDrafts} รายการ`);
-        if (!alive || lines.length === 0) return;
-        const text = `สถานะงานปัจจุบัน:\n${lines.map((l) => `• ${l}`).join("\n")}`;
-        pushMsg("ai", text, { result: { type: "text", text } });
+        if (res.status === 401) {
+          setWorkspaceStatus("unauthorized");
+          setEventLoading(false);
+          return;
+        }
+        if (!res.ok) {
+          setWorkspaceStatus(res.status === 403 ? "not-connected" : "error");
+          setEventLoading(false);
+          return;
+        }
+        const body = await res.json().catch(() => null);
+        const memberships = (body?.memberships ?? []) as { organizationId: string; name: string; role: string }[];
+        const selected = typeof body?.selected === "string" ? body.selected : "";
+        if (!alive) return;
+        setAccountContext({ memberships, selected });
+        setWorkspaceStatus("ready");
+        setEventLoading(false);
       } catch {
-        // เงียบ — ไม่บังคับข้อมูลเปิดแชต
-        if (alive) setEventLoading(false);
+        if (alive) {
+          setWorkspaceStatus("error");
+          setEventLoading(false);
+        }
       }
     })();
     return () => {
@@ -811,51 +783,6 @@ export function WorkspaceFrame({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // การเงิน + ทรัพยากร — อ่านค่าเดิมจาก /api/admin/finance-summary และ
-  // /api/admin/pits ตรง ๆ (ไม่บวก/คูณ/แปลงหน่วยใน UI ตาม docs/PRICING_DOMAIN.md:
-  // DNA OS แสดงตัวเลขที่ API ส่งมาเท่านั้น). สิทธิ์ของแต่ละ endpoint ถูกตรวจ
-  // ที่ backend: 401 = ยังไม่มี session (ทางเดียวที่ควรไป /login),
-  // 403 = ล็อกอินแล้วแต่สิทธิ์ไม่พอ — แสดง "ไม่มีสิทธิ์" เฉพาะส่วนนี้เท่านั้น
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      const [financeRes, pitsRes] = await Promise.all([
-        fetch("/api/admin/finance-summary").catch(() => null),
-        fetch("/api/admin/pits").catch(() => null),
-      ]);
-      if (!alive) return;
-
-      const statusOf = (res: Response | null, ok: boolean): "loading" | "unauthorized" | "forbidden" | "error" | "ready" => {
-        if (!res) return ok ? "error" : "error";
-        if (res.status === 401) return "unauthorized";
-        if (res.status === 403) return "forbidden";
-        return res.ok ? "ready" : "error";
-      };
-
-      if (financeRes?.ok) {
-        const body = await financeRes.json().catch(() => null);
-        const totals = body?.totals ?? {};
-        setFinanceData({
-          revenueGross: Number(totals.revenue_gross ?? 0),
-          outstandingDebt: Number(totals.outstanding_debt ?? 0),
-          unverifiedSlips: Number(totals.unverified_transfer_slips_count ?? 0),
-        });
-      }
-      setFinanceStatus(statusOf(financeRes, !!financeRes?.ok));
-
-      if (pitsRes?.ok) {
-        const body = await pitsRes.json().catch(() => null);
-        setResourceData({
-          pits: Array.isArray(body?.pits) ? body.pits.length : 0,
-          materialTypes: Array.isArray(body?.materialTypes) ? body.materialTypes.length : 0,
-        });
-      }
-      setResourceStatus(statusOf(pitsRes, !!pitsRes?.ok));
-    })();
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   // Live push จาก LINE (ยุบมาจากเลขาเดิม): คำสั่งที่พิมพ์ใน LINE วิ่ง pipeline
   // เดียวกัน (app/api/internal/line/command) แล้ว insert live_commands — จอนี้ react
@@ -1310,56 +1237,33 @@ export function WorkspaceFrame({
               )}
               {workspaceStatus === "forbidden" && <PermissionNotice />}
               {workspaceStatus === "error" && <ScreenState status="error" />}
-              {/* การเงิน + ทรัพยากร: ค่าจริงจาก API เดิม — แสดงทุกบัญชีตามสถานะจริง
-                  ของ endpoint นั้น ๆ (ไม่ขึ้นกับสิทธิ์ของ pulse/plugins และไม่ mock) */}
-              <MetricSection
-                title="การเงิน"
-                status={financeStatus}
-                rows={
-                  financeData
-                    ? [
-                        { label: "รายได้รวม (API)", value: `฿${financeData.revenueGross.toLocaleString("th-TH")}` },
-                        { label: "ยอดค้างชำระ", value: `฿${financeData.outstandingDebt.toLocaleString("th-TH")}` },
-                        { label: "สลิปโอนรอตรวจ", value: `${financeData.unverifiedSlips} รายการ` },
-                      ]
-                    : []
-                }
-              />
-              <MetricSection
-                title="ทรัพยากร"
-                status={resourceStatus}
-                rows={
-                  resourceData
-                    ? [
-                        { label: "บ่อ/แหล่งวัสดุ", value: `${resourceData.pits} แห่ง` },
-                        { label: "ประเภทวัสดุ", value: `${resourceData.materialTypes} ประเภท` },
-                      ]
-                    : []
-                }
-              />
+              {/* บัญชีของฉัน (owner directive 2026-12-04): Workspace ของผู้ใช้ทั่วไป
+                  อ่านจากเส้นทางที่ผูกกับ Identity ของบัญชีเท่านั้น — ไม่ใช้ Admin API
+                  เป็นแหล่งข้อมูลหลัก และไม่มีกล่อง FORBIDDEN ค้างกลางจอ */}
               {workspaceStatus === "ready" && (
                 <>
-                  <UnifiedInbox internalCount={messages.length} externalCount={eventData?.pendingDecisions.length ?? 0} />
-                  <PluginContainer plugins={pluginData} status={pluginStatus} />
-                  <EventSection title="งานที่เข้ามาใหม่" items={eventData?.newEvents ?? []} empty="ยังไม่มีงานที่เข้ามาใหม่" render={(ev) => (
-                    <span>{ev.title ?? ev.event_code} · {ev.event_type ?? "—"}</span>
-                  )} />
-                  <EventSection title="งานที่กำลังดำเนินการ" items={eventData?.activeJobs ?? []} empty="ยังไม่มีงานที่กำลังดำเนินการ" render={(j) => (
-                    <span>{j.order_no} · {j.status} · {j.partner}</span>
-                  )} />
-                  <EventSection title="งานค้างดำเนินการ" items={eventData?.pendingDocs ?? []} empty="ยังไม่มีงานค้าง" render={(d) => (
-                    <span>{d.number} · {d.partner} · {d.amount}</span>
-                  )} />
-                  <EventSection title="งานที่รอการตัดสินใจ" items={eventData?.pendingDecisions ?? []} empty="ยังไม่มีงานที่รอการตัดสินใจ" render={(x) => (
-                    <span>{x.proposed_text ?? "—"}</span>
-                  )} />
-                  <EventSection title="เหตุการณ์จากบริการที่เชื่อมต่อ" items={eventData?.serviceEvents ?? []} empty="ยังไม่มีเหตุการณ์จากบริการ" render={(ev) => (
-                    <span>{ev.event_code} · {ev.event_type ?? "—"} · {ev.title ?? "—"}</span>
-                  )} />
-                  <div className="event-section">
-                    <h3 className="event-section__title">การแจ้งเตือนตามการตั้งค่า</h3>
-                    <p className="note">ระบบแจ้งเตือน (notifications) ยังไม่พร้อมใช้งาน — ไม่สร้างข้อมูลปลอม</p>
-                  </div>
+                  <UnifiedInbox internalCount={messages.length} externalCount={0} />
+                  <section className="event-section" aria-label="บัญชีและองค์กรของฉัน">
+                    <h3 className="event-section__title">บัญชีและองค์กรของฉัน</h3>
+                    {accountContext.memberships.length === 0 ? (
+                      <p className="note">บัญชีนี้ยังไม่ผูกกับองค์กรใด — เข้าร่วมองค์กรก่อนรับ–ส่งสัญญาณ</p>
+                    ) : (
+                      <ul className="event-section__list">
+                        {accountContext.memberships.map((m) => (
+                          <li key={m.organizationId} className="event-section__item">
+                            {m.name} · {m.role}
+                            {m.organizationId === accountContext.selected ? " · ใช้อยู่" : ""}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </section>
+                  <section className="event-section" aria-label="สัญญาณของบัญชีนี้">
+                    <h3 className="event-section__title">สัญญาณของบัญชีนี้</h3>
+                    <p className="note">
+                      รับ–ส่งคำสั่งผ่านช่องทางที่บัญชีนี้เชื่อมไว้ (LINE / แชท) — สัญญาณที่เข้ามาจะแสดงที่นี่
+                    </p>
+                  </section>
                 </>
               )}
               {workspaceStatus === "ready" && (
