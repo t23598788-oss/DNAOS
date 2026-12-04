@@ -1,6 +1,44 @@
 #!/bin/bash
 set -e
 
+MODE="${1:---mode=full}"
+
+case "$MODE" in
+  --mode=commit|--mode=full)
+    ;;
+  *)
+    echo "ERROR: Unknown validation mode: $MODE"
+    exit 1
+    ;;
+esac
+
+echo "Validation mode: $MODE"
+
+# Validate staged source against the inspected working source.
+if [ "$MODE" = "--mode=commit" ]; then
+  python3 - <<'INDEX_CHECK'
+import subprocess
+import sys
+
+def paths(args):
+    return set(subprocess.check_output(
+        ["git", "diff", "--no-renames", "--name-only", "-z"] + args
+    ).split(b"\0")) - {b""}
+
+staged = paths(["--cached"])
+unstaged = paths([])
+conflicts = staged & unstaged
+
+if conflicts:
+    for path in sorted(conflicts):
+        print("BLOCKED: Staged/worktree mismatch:", path.decode())
+    sys.exit(1)
+
+print("PASS: Staged source consistency")
+INDEX_CHECK
+fi
+
+
 echo "=== DNA OS Pre-Commit Guard ==="
 
 # Step 0: Sync Registry และสร้าง Architecture Book ก่อนทุกอย่าง
@@ -53,12 +91,73 @@ if [ -f "$ARCH_BOOK" ]; then
     node -e "const b=require('./$ARCH_BOOK'); b.nodes.filter(n=>n.status==='BROKEN').forEach(n=>console.log('  BROKEN:',n.name_en,'|',n.error_th??''))"
     exit 1
   fi
+  if [ "$MODE" = "--mode=commit" ]; then
+    npx tsx -e '
+      import { computeRelevantPaths } from "./scripts/registry-integrity-gate";
+      import { readFileSync } from "node:fs";
+
+      const registryPath = "registry/module-registry.json";
+      const registry = JSON.parse(readFileSync(registryPath, "utf8"));
+      const book = JSON.parse(readFileSync("registry/architecture-book.json", "utf8"));
+      const relevant = computeRelevantPaths(process.cwd(), registryPath, registry.modules);
+
+      const unused = book.nodes.filter((n: any) => n.status === "UNUSED");
+      const { execFileSync } = require("node:child_process");
+
+      const head = execFileSync(
+        "git", ["rev-parse", "HEAD"],
+        { encoding: "utf8" }
+      ).trim();
+
+      const baselineRef =
+        "refs/dnaos/architecture-baselines/" + head;
+
+      let baseline;
+
+      try {
+        baseline = JSON.parse(
+          execFileSync("git", ["cat-file", "blob", baselineRef],
+            { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
+        );
+      } catch (error) {
+        console.error("BLOCKED: Cannot read verified baseline:", baselineRef);
+        console.error(error);
+        process.exit(1);
+      }
+
+      console.log("Verified architecture baseline:", head);
+
+      const previousUnused = new Set(
+        baseline.nodes
+          .filter((n: any) => n.status === "UNUSED")
+          .map((n: any) => n.name_en)
+      );
+
+      const blocking = unused.filter((n: any) =>
+        relevant.has(n.name_en) ||
+        !previousUnused.has(n.name_en)
+      );
+
+      for (const n of unused) {
+        console.log(
+          blocking.includes(n) ? "BLOCKED:" : "REVIEW:",
+          n.name_en
+        );
+      }
+
+      console.log("Scoped UNUSED:", blocking.length);
+      console.log("Out-of-scope UNUSED:", unused.length - blocking.length);
+
+      if (blocking.length > 0) process.exit(1);
+    '
+  else
   if [ "$UNUSED" -gt 0 ]; then
     echo "ERROR: มี $UNUSED โมดูล UNUSED — เพิ่ม declared_callers ใน module-registry.json หรือตั้ง entry_point: true"
     node -e "const b=require('./$ARCH_BOOK'); b.nodes.filter(n=>n.status==='UNUSED').forEach(n=>console.log('  UNUSED:',n.name_en))"
     exit 1
   fi
-  echo "Architecture OK: ${BROKEN} broken, ${UNUSED} unused"
+  fi
+  echo "Architecture check completed: ${BROKEN} broken, ${UNUSED} total unused"
 fi
 
 # Guard 1: No Supabase credentials in source
