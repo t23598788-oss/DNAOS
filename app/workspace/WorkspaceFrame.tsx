@@ -313,8 +313,22 @@ const FRAME_CSS = `
 /* COMPOSER DOCK — กล่องคำสั่งอยู่ล่างเสมอ ไม่ขยับตอนข้อความ/สถานะเปลี่ยน */
 #dna-frame .compose-dock{position:relative;width:100%;max-width:760px;margin:0 auto;flex:0 0 auto}
 /* กล่องคำสั่งต้องแยกจากพื้นหลังขาว: พื้นอุ่นกว่านิด + ขอบชัด + เงาสองชั้น (มีมิติ) */
-#dna-frame .compose{border:1px solid rgba(31,38,63,.16);border-radius:18px;padding:8px 10px;width:100%;background:#fbf9f5;box-shadow:0 1px 2px rgba(31,38,63,.06),0 10px 26px rgba(31,38,63,.10),inset 0 1px 0 #fff}
-#dna-frame .compose:focus-within{border-color:rgba(31,38,63,.30);box-shadow:0 0 0 3px rgba(31,38,63,.06),0 1px 2px rgba(31,38,63,.06),0 12px 30px rgba(31,38,63,.12),inset 0 1px 0 #fff}
+#dna-frame .compose{
+  border:1px solid rgba(0,0,0,.08);
+  border-radius:18px;
+  padding:8px 10px;
+  width:100%;
+  background:transparent;
+  box-shadow:none;
+  transition:border-color 180ms ease;
+}
+#dna-frame .compose:hover{
+  border-color:rgba(0,0,0,.22);
+}
+#dna-frame .compose:focus-within{
+  border-color:rgba(0,0,0,.30);
+  box-shadow:none;
+}
 /* สถานะกำลังทำงาน — อยู่นอก msg-list จึงไม่ดันกล่องคำสั่งให้กระโดด */
 #dna-frame .compose-status{display:flex;align-items:center;gap:6px;height:18px;padding:0 4px;font-size:11px;color:#8a8279}
 #dna-frame .compose-status .dot{width:5px;height:5px;border-radius:50%;background:#8a8279;animation:dna-pulse 1.2s ease-in-out infinite}
@@ -331,6 +345,98 @@ const FRAME_CSS = `
 #dna-frame .attach-menu button:hover{background:var(--soft)}
 /* จอว่าง: เนื้อหา + กล่องคำสั่งอยู่กลางเวที (hero) — พอเริ่มสนทนาย้ายลงล่างครั้งเดียว */
 #dna-frame .stage--idle{justify-content:center}
+
+#dna-frame .scroll-to-latest{
+  position:absolute;
+  top:-38px;
+  left:50%;
+  transform:translateX(-50%);
+  width:36px;
+  height:36px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  color:#626262;
+  z-index:6;
+}
+#dna-frame .scroll-to-latest:hover{
+  background:transparent;
+  color:#111;
+}
+
+
+#dna-frame .stage:not(.stage--idle):not(.stage--bleed):has(>.compose-dock) .content{
+  position:absolute;
+  inset:0 64px;
+  padding:0;
+  overflow:hidden;
+}
+
+#dna-frame .stage:not(.stage--idle):not(.stage--bleed):has(>.compose-dock) .msg-list{
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  padding:16px 0 160px;
+  box-sizing:border-box;
+}
+
+#dna-frame .stage:not(.stage--idle):not(.stage--bleed)>.compose-dock{
+  position:absolute;
+  bottom:16px;
+  left:50%;
+  transform:translateX(-50%);
+  width:calc(100% - 128px);
+  z-index:5;
+}
+
+#dna-frame .compose{
+  background:transparent;
+}
+
+#dna-frame .compose:hover,
+#dna-frame .compose:focus-within{
+  background:rgba(255,255,255,.85);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+}
+
+#dna-frame .msg-list{
+  align-items:center;
+}
+
+#dna-frame .msg-list > .msg-row{
+  width:100%;
+  min-width:0;
+  flex-shrink:0;
+}
+
+#dna-frame .stage:not(.stage--idle):not(.stage--bleed):has(>.compose-dock) .msg-list{
+  padding-top:40px;
+  padding-bottom:max(160px, 50dvh);
+  scroll-padding-bottom:50dvh;
+}
+
+#dna-frame .msg-list .result-block{
+  max-width:100%;
+  min-width:0;
+  overflow-x:auto;
+}
+
+#dna-frame .msg-list .bubble-error{
+  background:transparent;
+  border:none;
+  border-radius:0;
+  box-shadow:none;
+  padding:0;
+  color:#b91c1c;
+}
+
+
 #dna-frame .stage--idle .content{flex:0 1 auto;max-height:calc(100dvh - 280px);overflow:auto;justify-content:center}
 #dna-frame textarea{width:100%;resize:none;height:36px;min-height:36px;max-height:36px;background:transparent;border:0;outline:none}
 #dna-frame .compose .compose-tools{display:flex;align-items:center;gap:6px}
@@ -364,7 +470,7 @@ const FRAME_CSS = `
 #dna-frame .image-fit img{max-width:100%;max-height:60vh;width:auto;height:auto;object-fit:contain}
 /* BUSINESS RESULT PRESENTATION (spec §1): user ขวา/ตามเนื้อหา · DNA OS ซ้าย/พื้นที่ผลลัพธ์ */
 /* MESSAGE = TEXT ON THE SURFACE — ไม่มีกล่อง/กระจก · คั่นด้วยเส้นบาง ไม่ใช่ขอบ */
-#dna-frame .msg-row{display:flex;flex-direction:column;padding-bottom:20px;border-bottom:1px solid rgba(0,0,0,.045);margin-bottom:20px}
+#dna-frame .msg-row{display:flex;flex-direction:column;padding-bottom:0;border-bottom:none;margin-bottom:24px;flex-shrink:0}
 #dna-frame .msg-row:last-child{padding-bottom:0;border-bottom:none;margin-bottom:0}
 #dna-frame .msg-row-user{align-items:flex-start;width:100%}
 #dna-frame .msg-row-dna{align-items:flex-start;width:100%}
@@ -705,6 +811,47 @@ export function WorkspaceFrame({
   const [voiceOn, setVoiceOn] = useState(false);
   const voiceRef = useRef(false);
   voiceRef.current = voiceOn;
+  const resultScrollRef = useRef<HTMLDivElement>(null);
+  const followLatestRef = useRef(true);
+  const [showScrollDown, setShowScrollDown] = useState(false);
+
+  const handleResultScroll = () => {
+    const el = resultScrollRef.current;
+    if (!el) return;
+
+    const remaining =
+      el.scrollHeight - el.scrollTop - el.clientHeight;
+
+    const nearBottom = remaining <= 48;
+    followLatestRef.current = nearBottom;
+    setShowScrollDown(!nearBottom);
+  };
+
+  const scrollToLatest = () => {
+    const el = resultScrollRef.current;
+    if (!el) return;
+
+    followLatestRef.current = true;
+    el.scrollTo({
+      top: el.scrollHeight,
+      behavior: "smooth"
+    });
+  };
+
+  useEffect(() => {
+    const el = resultScrollRef.current;
+    if (!el) return;
+
+    const frame = requestAnimationFrame(() => {
+      if (followLatestRef.current) {
+        el.scrollTop = el.scrollHeight;
+      }
+      handleResultScroll();
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [messages, activeExecutionEvents]);
+
   const msgSeq = useRef(0);
   const pushMsg = (
     role: "user" | "ai" | "system",
@@ -1152,7 +1299,11 @@ export function WorkspaceFrame({
           ) : (
           <>
           {messages.length > 0 && (
-            <div className="msg-list">
+            <div
+              className="msg-list"
+              ref={resultScrollRef}
+              onScroll={handleResultScroll}
+            >
               {messages.map((m) => {
                 if (m.role === "user") {
                   // owner 2026-11-02: ชิดซ้ายเท่ากันทุกข้อความ ระบุผู้ส่งด้วย label ไม่ใช่กล่อง
@@ -1279,6 +1430,23 @@ export function WorkspaceFrame({
             (ซ่อนเมื่อเปิดบทสนทนาภายนอก: session ของลูกค้าแยกจากแชทกับ AI) */}
         {!activeThread && (
         <div className="compose-dock">
+          {showScrollDown && (
+            <button
+              type="button"
+              className="scroll-to-latest"
+              aria-label="เลื่อนไปยังผลลัพธ์ล่าสุด"
+              onClick={scrollToLatest}
+            >
+              <svg width="18" height="18"
+                viewBox="0 0 24 24"
+                fill="none" stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round">
+                <path d="M5 9l7 7 7-7" />
+              </svg>
+            </button>
+          )}
           <div className="compose-status" aria-live="polite">
             {sending ? (
               <>
