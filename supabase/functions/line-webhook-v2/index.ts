@@ -2,7 +2,7 @@
 // Dispatches every event to its single-responsibility handler module.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4"
-import { verifyLineSignature } from "./middleware/signature.ts"
+import { signatureGate } from "./middleware/signature.ts"
 import { forwardLineInbound } from "../_shared/connect-forward.ts"
 import { resolveAccountCredential } from "../_shared/connect-identity.ts"
 
@@ -64,9 +64,11 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  const valid = await verifyLineSignature(rawBody, signature, channelSecret)
-  if (!valid && channelSecret) {
-    return new Response("Unauthorized", { status: 401, headers: CORS })
+  // Fail-closed: no channel secret means nothing can be authenticated, so the
+  // request is refused instead of being processed unverified.
+  const gate = await signatureGate(rawBody, signature, channelSecret)
+  if (!gate.ok) {
+    return new Response(gate.body, { status: gate.status, headers: CORS })
   }
 
   async function processEvent(event: LineWebhookPayload["events"][number]) {

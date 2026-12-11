@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/core/auth/requireAuth";
-import { ADMIN_TIER } from "@/core/auth/session";
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session";
 import { dispatchAction, sendInvoiceToLine } from "@/gateway/actions";
 import { supabaseAdmin as supabase } from "@/services/supabase/queries";
 import { documentFlex } from "@/engines/documents/flex-template";
@@ -30,6 +30,12 @@ import {
 export async function POST(request: Request) {
   const auth = await requireAuth(ADMIN_TIER);
   if (auth instanceof NextResponse) return auth;
+
+  // P0 FINAL OWNERSHIP: the AI/evidence owner of every follow-up call is the
+  // canonical profile id — the same stable key /api/chat uses — not the
+  // transient session id (which differs when a human resolves by verified
+  // email) and never the email.
+  const actorProfileId = resolveActorProfileId(auth);
 
   const { action, preview_token, lineUserId } = await request.json();
   if (!action || !preview_token) {
@@ -67,7 +73,7 @@ export async function POST(request: Request) {
           const normalized = await normalizeGatewayResult(sendResult, {
             providerSlug: "line",
             businessAction: "invoice.send",
-            ownerId: auth.id,
+            ownerId: actorProfileId,
             actor: auth.email,
             source: "/api/chat/confirm",
           });
@@ -119,7 +125,7 @@ export async function POST(request: Request) {
       const normalized = await normalizeSendResult(lineRes, {
         providerSlug: "line",
         businessAction: `line.send_document.${doc.document_type}`,
-        ownerId: auth.id,
+        ownerId: actorProfileId,
         actor: auth.email,
         source: "/api/chat/confirm",
       });

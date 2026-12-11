@@ -23,7 +23,7 @@
 import { NextResponse } from "next/server";
 import { readFile } from "fs/promises";
 import { requireAuth } from "@/core/auth/requireAuth";
-import { ADMIN_TIER } from "@/core/auth/session";
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session";
 import { invokeAiGateway } from "@/services/ai/gateway";
 
 const SCREENSHOT_PATH = "/tmp/dna_os_screen_capture.png";
@@ -66,7 +66,8 @@ export async function POST(request: Request) {
     // Capability only — no provider, no model, no endpoint (A6.1).
     const result = await invokeAiGateway({
       origin: "api/admin/screen-vision",
-      ownerId: auth.email,
+      // Stable canonical profile id — never the email (P0 FINAL OWNERSHIP).
+      ownerId: resolveActorProfileId(auth),
       sessionId: request.headers.get("x-dna-session") ?? "screen-vision",
       capability: "screen.describe",
       effect: "analysis",

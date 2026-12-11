@@ -64,8 +64,10 @@ function LoginForm() {
       if (checking || disposed) return;
       checking = true;
       try {
-        const { data: { user }, error: authError } = await sb.auth.getUser();
-        if (authError) throw authError;
+        const { data: { user } } = await sb.auth.getUser();
+        // ไม่มี session = ผู้มาใหม่ที่ยังไม่ล็อกอิน ซึ่งเป็นสถานะปกติ — ห้าม
+        // แสดงเป็น error (เดิม getUser() คืน auth error เมื่อไม่มี session
+        // ทำให้ทุกคนที่เปิด /login ครั้งแรกเห็นแถบ "ตรวจสอบสถานะบัญชี…ไม่สำเร็จ")
         if (!user || disposed) return;
         const identity = await resolveIdentityContext(user, async ({ field, value }) => {
           const { data, error } = await sb.from("profiles").select("id, role").eq(field, value).maybeSingle();

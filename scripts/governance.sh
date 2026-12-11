@@ -102,7 +102,7 @@ run_check() {
 run_check "Type Check (tsc)" "npx tsc --noEmit" "type_check"
 
 # 2. Pre-commit Guards
-run_check "Pre-commit Guards" "bash scripts/pre-commit-check.sh" "pre_commit"
+run_check "Pre-commit Guards" "bash scripts/pre-commit-check.sh --mode=full" "pre_commit"
 
 # 3. Dead Code Policy (knip)
 # TASK-036 fix (registry/CHANGELOG.json DNA-000067): unused FILES/dependencies/

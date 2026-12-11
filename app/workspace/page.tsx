@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getAuthedUser } from "@/core/auth/session";
 import { LOCAL_UI_REVIEW_HEADER } from "@/core/auth/devReviewAccess";
 import { WorkspaceFrame } from "./WorkspaceFrame";
+import { OrgContextProvider } from "./OrgContextProvider";
 
 // BUSINESS WORKSPACE — หน้าจอใช้งานจริงเพียงหน้าจอเดียวของ DNA OS (owner, 2026-09-22)
 // (ประวัติเดิม: thin redirect → SLICE-1 authority data → SLICE-2 jobs rewire — ดู git log)
@@ -31,13 +32,25 @@ export default async function WorkspacePage() {
       requestHeaders.get(LOCAL_UI_REVIEW_HEADER) === "1";
 
     if (isLocalReview) {
+      // โหมดตรวจ UI: ไม่มี session ⇒ /api/workspace/org-context ตอบ 401 ⇒ control
+      // แสดงเฉพาะข้อความ "ยังไม่ได้ผูกองค์กร" ไม่มีข้อมูลธุรกิจใด ๆ
       console.log("[TRACE-WORKSPACE] local UI review shell (workspace-frame, no session, no data)");
-      return <WorkspaceFrame />;
+      return (
+        <OrgContextProvider>
+          <WorkspaceFrame />
+        </OrgContextProvider>
+      );
     }
 
     redirect("/login?next=/workspace");
   }
 
   console.log("[TRACE-WORKSPACE]", { role: user.role, shell: "workspace-frame" });
-  return <WorkspaceFrame />;
+  // Workspace เดียวกันทุกบัญชี: ไม่ส่ง role ลงไปแบ่งหน้าจอ — สิทธิ์ของ
+  // ข้อมูล/คำสั่งถูกตรวจที่ backend ของ endpoint ที่เรียกจริง (401/403)
+  return (
+    <OrgContextProvider>
+      <WorkspaceFrame />
+    </OrgContextProvider>
+  );
 }

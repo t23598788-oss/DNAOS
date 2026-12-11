@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
-import { ADMIN_TIER } from "@/core/auth/session"
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
 import { buildEventFromMessages, generateEventCode } from "@/engines/events/event-builder"
 import { tryAutoCreateJob, composeMissingInfoMessage, type AutoCreateEventInput } from "@/engines/jobs/auto-create"
@@ -87,7 +87,8 @@ export async function POST(_req: Request, { params }: Params) {
 
   const result = await buildEventFromMessages(messagesForBuilder, {
     origin: "api/admin/line-customers/build-event",
-    ownerId: auth.email,
+    // Stable canonical profile id — never the email (P0 FINAL OWNERSHIP).
+    ownerId: resolveActorProfileId(auth),
     sessionId: lineUserId,
   })
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 502 })

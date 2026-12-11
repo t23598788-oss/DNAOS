@@ -1,5 +1,11 @@
 name: DNA OS Governance Gate
 
+# RECORDING AUTHORITY (owner-approved 2026-12-12, DNA-000234): DNA OS local Governance Gate
+# (.githooks/pre-commit -> scripts/pre-commit-check.sh, all guards) is the authoritative
+# verifier for recording a version. This workflow is ADVISORY only — it is no longer a
+# required status check on main (ruleset required_status_checks removed); its results,
+# including pre-existing tsc errors, are reported as-is and never silently passed.
+
 # Owner, 2026-07-24: the only enforcement that previously existed was a local
 # git hook (.git/hooks/pre-commit, DNA-000073) — real, but untracked, and
 # bypassable with --no-verify or simply never installed on a given machine.

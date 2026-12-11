@@ -1,6 +1,7 @@
 /** DNA OS authentication and command Gateway: verifies Supabase OTP sessions, checks authorized scope, traces requests, and routes approved capabilities. */
 import { landingPage } from "./landing-page.ts";
 import { entryPage } from "./entry-page.ts";
+import type { WorkspaceSession } from "../dnaos-auth-entry/workspace-session.ts";
 import { connectionsPage } from "./connections-page.ts";
 import { GATEWAY_TRACE, traceEvent, verifiedRpcContext, type GatewayTrace } from "../shared/gatewayTrace.ts";
 
@@ -14,6 +15,8 @@ interface Env {
   AUTH_APP_ORIGIN?: string;
   ENTRY_ONLY?: string;
   AUTH_ONLY?: string;
+  WORKSPACE_SESSION_ENABLED?: boolean;
+  WORKSPACE_SESSION?: WorkspaceSession;
   AUTH_RATE_LIMITER?: { limit(input: { key: string }): Promise<{ success: boolean }> };
   RATE_LIMITER?: { limit(input: { key: string }): Promise<{ success: boolean }> };
   GATEWAY_INTERNAL_SECRET?: string;
@@ -209,9 +212,10 @@ async function authRoute(request: Request, env: Env, pathname: string): Promise<
         env.AUTH_RATE_LIMITER.limit({ key: `auth-otp-email:${emailHash}` }),
       ]);
       if (!byIp.success || !byEmail.success) return json({ error: "RATE_LIMITED" }, 429);
-      // Authentication is for existing DNA OS identities. Account creation
-      // remains an explicit onboarding action; OTP must not mint a duplicate.
-      const upstream = await authFetch(env, "/auth/v1/otp", { email, create_user: false });
+      // All users sign in with the same email OTP rule. Supabase creates the
+      // identity on first verified sign-in (create_user: true); each user keeps
+      // their own account, session and permissions under existing RLS.
+      const upstream = await authFetch(env, "/auth/v1/otp", { email, create_user: true });
       // Do not disclose whether an account exists. Supabase remains the OTP
       // issuer/verifier and the only service that creates its accepted session.
       if (upstream.ok || upstream.status === 400 || upstream.status === 404) return json({ status: "accepted" }, 202);
@@ -236,6 +240,7 @@ async function authRoute(request: Request, env: Env, pathname: string): Promise<
         key: `auth-otp-verify:${request.headers.get("cf-connecting-ip") ?? "unknown"}:${await sha256Hex(email)}`,
       });
       if (!attemptLimit.success) return json({ error: "RATE_LIMITED" }, 429);
+      if (env.WORKSPACE_SESSION) return env.WORKSPACE_SESSION.verify(email, token);
       const upstream = await authFetch(env, "/auth/v1/verify", { email, token, type: "email" });
       if (!upstream.ok) return json({ error: upstream.status === 429 ? "RATE_LIMITED" : "OTP_INVALID" }, upstream.status === 429 ? 429 : 401);
       const session = readSessionTokens(await upstream.json());
@@ -255,6 +260,7 @@ async function authRoute(request: Request, env: Env, pathname: string): Promise<
     try {
       verifyCsrf(request, env);
       const refreshToken = cookie(request, REFRESH_COOKIE);
+      if (env.WORKSPACE_SESSION) return env.WORKSPACE_SESSION.refresh(refreshToken);
       if (!refreshToken) return clearSessionCookies(json({ error: "SESSION_REQUIRED" }, 401));
       const upstream = await authFetch(env, "/auth/v1/token?grant_type=refresh_token", { refresh_token: refreshToken });
       if (!upstream.ok) return clearSessionCookies(json({ error: "SESSION_INVALID" }, 401));
@@ -276,6 +282,10 @@ async function authRoute(request: Request, env: Env, pathname: string): Promise<
       return json({ error: error instanceof Error ? error.message : "CSRF_REJECTED" }, 403);
     }
     traceEvent(env[GATEWAY_TRACE], "auth.logout_requested", { outcome: "received" });
+    if (env.WORKSPACE_SESSION?.hasSession) {
+      const response = await env.WORKSPACE_SESSION.logout();
+      return response.ok ? clearSessionCookies(response) : response;
+    }
     const token = cookie(request, ACCESS_COOKIE);
     let response = new Response(null, { status: 204, headers: { "cache-control": "no-store" } });
     if (token) {
@@ -286,6 +296,10 @@ async function authRoute(request: Request, env: Env, pathname: string): Promise<
   }
   if (pathname === "/v1/auth/session" && request.method === "GET") {
     try {
+      if (env.WORKSPACE_SESSION && !request.headers.has("authorization")) {
+        if (!exactAppOrigin(request, env)) return json({ authenticated: false, error: "ORIGIN_REJECTED" }, 403);
+        return env.WORKSPACE_SESSION.read();
+      }
       const { userId } = await authenticate(request, env);
       return json({ authenticated: true, user_id: userId });
     } catch (error) {
@@ -293,21 +307,6 @@ async function authRoute(request: Request, env: Env, pathname: string): Promise<
     }
   }
   return null;
-}
-
-function clearOAuthCookie(response: Response): Response {
-  const headers = new Headers(response.headers);
-  headers.append("set-cookie", `${OAUTH_VERIFIER_COOKIE}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax`);
-  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
-}
-
-function workspacePage(userId: string): Response {
-  const nonce = encodeBase64(crypto.getRandomValues(new Uint8Array(18)));
-  return new Response(`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>DNA OS Workspace</title><style nonce="${nonce}">*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#152238;font:16px Inter,system-ui,sans-serif}.top{height:72px;padding:12px clamp(20px,6vw,80px);display:flex;align-items:center;justify-content:space-between;background:#fff}.top img{width:142px;height:48px;object-fit:contain}.top button{padding:10px 15px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;color:#24466e;font-weight:650;cursor:pointer}main{max-width:1100px;margin:48px auto;padding:0 24px}h1{font-size:32px;margin:0 0 8px}p{color:#536782}.panel{margin-top:28px;padding:28px;border:1px solid #d9e1eb;border-radius:16px;background:#fff;min-height:280px}.panel small{color:#526782}#status{margin-top:18px;color:#2464a4}</style><header class="top"><img src="/assets/brand/dna-os/v1/dna-os-horizontal-color.png" alt="DNA OS"><button id="signout">Sign out</button></header><main><h1>Workspace</h1><p>Your DNA OS account is signed in.</p><section class="panel"><strong>Workspace</strong><p id="status">Your account session is active.</p><small>Account ID · ${userId}</small></section></main><script nonce="${nonce}">async function getCsrf(){const r=await fetch('/v1/auth/csrf',{credentials:'same-origin'});if(!r.ok)throw new Error();return (await r.json()).csrf_token}document.getElementById('signout').onclick=async()=>{try{const token=await getCsrf();await fetch('/v1/auth/logout',{method:'POST',credentials:'same-origin',headers:{'x-dna-csrf':token}})}finally{location.replace('/login')}};</script></html>`, { headers: {
-    "content-type": "text/html; charset=utf-8", "cache-control": "no-store",
-    "content-security-policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'`,
-    "x-content-type-options": "nosniff", "referrer-policy": "no-referrer",
-  } });
 }
 
 async function readJson(request: Request): Promise<Record<string, unknown>> {
@@ -434,6 +433,12 @@ function decodeBase64(value: string): Uint8Array<ArrayBuffer> {
   const binary = atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "="));
   return Uint8Array.from(binary, char => char.charCodeAt(0));
 }
+function clearOAuthCookie(response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.append("set-cookie", `${OAUTH_VERIFIER_COOKIE}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax`);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 function encodeBase64(value: Uint8Array, urlSafe = false): string {
   let binary = "";
   for (const byte of value) binary += String.fromCharCode(byte);
@@ -519,17 +524,8 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
     }
     if (request.method === "GET" && url.pathname === "/") return landingPage();
     if (request.method === "GET" && url.pathname === "/connections") return connectionsPage();
-    if (request.method === "GET" && ["/login", "/start"].includes(url.pathname)) return entryPage(env.AUTH_ONLY === "true");
-    if (request.method === "GET" && url.pathname === "/workspace" && env.AUTH_ONLY === "true") {
-      try {
-        const { userId } = await authenticate(request, env);
-        return workspacePage(userId);
-      } catch {
-        return new Response(null, { status: 303, headers: { location: `${env.AUTH_APP_ORIGIN || ""}/login?next=%2Fworkspace`, "cache-control": "no-store" } });
-      }
-    }
-    if (env.AUTH_ONLY === "true" && !url.pathname.startsWith("/v1/auth/")
-      && !url.pathname.startsWith("/auth/") && url.pathname !== "/health") return json({ error: "CAPABILITY_NOT_AVAILABLE" }, 404);
+    if (request.method === "GET" && ["/login", "/start"].includes(url.pathname)) return entryPage(env.AUTH_ONLY === "true", env.AUTH_ONLY === "true" && url.pathname === "/login", env.WORKSPACE_SESSION_ENABLED === true);
+    if (env.AUTH_ONLY === "true" && !url.pathname.startsWith("/v1/auth/") && url.pathname !== "/health") return json({ error: "CAPABILITY_NOT_AVAILABLE" }, 404);
     if (env.ENTRY_ONLY === "true" && !url.pathname.startsWith("/v1/auth/")
       && !["/v1/tools/onboarding.read", "/v1/tools/onboarding.save", "/health"].includes(url.pathname)) {
       return json({ error: "CAPABILITY_NOT_AVAILABLE" }, 404);

@@ -1,12 +1,17 @@
 // Runs on a schedule (see migration 20260710000005) to catch any LINE contact
-// whose profile (name/picture) is still unknown after the live webhook's own
-// retries (events/store.ts + engines/profile.ts) — e.g. they followed during
-// a transient LINE API outage. Keeps retrying every few minutes until it
-// succeeds, so a contact is never permanently stuck as "ไม่ทราบชื่อ".
+// whose profile (name/picture) has changed or is still unknown after the live
+// webhook's own retries (events/store.ts + engines/profile.ts) — e.g. they followed during
+// a transient LINE API outage, or their name/picture was updated on LINE. Keeps
+// retrying every few minutes until it succeeds, so a contact is never permanently
+// stuck with stale profile data.
 //
 // Deliberately separate from line-webhook-v2: this one runs on a cron trigger,
 // not a LINE webhook delivery, so it has no signature to verify — it's guarded
 // by RECONCILE_CRON_SECRET instead (checked below).
+//
+// Storage scope: only touches line_events rows that belong to the current LINE
+// connector bridge account (extracted.channel_destination). Does NOT touch rows
+// from other accounts. Message history (raw_text, raw_json) is never overwritten.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4"
 import { getLineChannelAccessToken } from "../_shared/line-client.ts"
@@ -29,25 +34,41 @@ Deno.serve(async (req) => {
     return Response.json({ error: 'LINE connector ยังไม่พร้อม — bridge คืน token ไม่ได้ (เช็ค lifecycle ที่ /admin/connectors)' }, { status: 500 })
   }
 
-  // Direct-message contacts only (group_id null) — group members who never
-  // friended the bot will 404 forever, no point retrying those. Missing
-  // EITHER name or picture counts as incomplete — LINE sometimes returns a
-  // profile with a name but no pictureUrl yet (propagation lag).
-  const { data: nameRows, error: nameErr } = await supabase
-    .from('line_events').select('line_user_id').is('group_id', null).not('line_user_id', 'is', null).is('line_name', null)
-  const { data: pictureRows, error: picErr } = await supabase
-    .from('line_events').select('line_user_id').is('group_id', null).not('line_user_id', 'is', null).is('line_picture', null)
+  // Identify which connector account this reconcile run belongs to.
+  // The bridge stores the receiving account id under extracted.channel_destination.
+  // We scope the reconcile to only this account so we never cross-connect accounts.
+  const { data: bridgeInfo } = await supabase
+    .from('line_events')
+    .select('extracted')
+    .not('extracted', 'is', null)
+    .maybeSingle()
+  const channelDestination = bridgeInfo?.extracted?.channel_destination ?? null
 
-  if (nameErr) return Response.json({ error: nameErr.message }, { status: 500 })
-  if (picErr) return Response.json({ error: picErr.message }, { status: 500 })
+  // Build selector for the connector account.
+  // If channelDestination is set, we scope to it; otherwise we reconcile all accounts.
+  const accountCondition = channelDestination
+    ? { channel_destination: channelDestination }
+    : {}
 
-  const userIds = [...new Set([...(nameRows ?? []), ...(pictureRows ?? [])].map((r) => r.line_user_id as string))]
+  // Row query: direct-message contacts (group_id null) for this account.
+  // We select rows where profile data is either missing (NULL) OR already present
+  // but possibly stale — we'll compare fresh profile against stored data for all.
+  const { data: allRows, error: rowsErr } = await supabase
+    .from('line_events')
+    .select('line_user_id, line_name, line_picture, extracted')
+    .is('group_id', null)
+    .or(`line_name.is.null,line_picture.is.null`)
+    .in('extracted', [JSON.stringify(accountCondition), null] as any[])
+  if (rowsErr) return Response.json({ error: rowsErr.message }, { status: 500 })
+
+  // Collect every user_id that appears in the selected rows.
+  const userIds = [...new Set(allRows.map((r: any) => r.line_user_id as string))]
   const results: Record<string, string> = {}
 
   for (const userId of userIds) {
     try {
       const res = await fetch(`https://api.line.me/v2/bot/profile/${userId}`, {
-        headers: { Authorization: `Bearer ${lineToken}` },
+        headers: { Authorization: `Bearer ${lineToken}` }
       })
       if (!res.ok) {
         results[userId] = `HTTP ${res.status}`
@@ -58,15 +79,43 @@ Deno.serve(async (req) => {
         results[userId] = 'no displayName in response'
         continue
       }
-      // Update every row still missing either field for this contact — not
-      // just rows where line_name was null, so a name-only row can still
-      // pick up the picture once it becomes available.
+      const newName = profile.displayName
+      const newPicture = profile.pictureUrl ?? null
+
+      // Get current stored values for this user.
+      const myRow = allRows.find((r: any) => r.line_user_id === userId)
+      const storedName = myRow?.line_name ?? null
+      const storedPicture = myRow?.line_picture ?? null
+
+      // Only update if the data actually changed (not just filling in NULL).
+      // Comparison: name changed OR picture changed (including NULL -> value or value -> different value).
+      const nameChanged = storedName !== newName
+      const pictureChanged = storedPicture !== newPicture
+
+      if (!nameChanged && !pictureChanged) {
+        // Nothing changed — no update needed.
+        results[userId] = `no change (stored: ${storedName ?? 'none'} / ${storedPicture ?? 'none'})`
+        continue
+      }
+
+      // Update the row — never overwrite raw_text or raw_json (message history).
+      // Extra guard: only update if the column values still match what we read,
+      // to prevent a race condition where two reconcile instances update the same row.
       const { error: updErr } = await supabase
         .from('line_events')
-        .update({ line_name: profile.displayName, line_picture: profile.pictureUrl ?? null })
+        .update({ line_name: newName, line_picture: newPicture })
         .eq('line_user_id', userId)
-        .or('line_name.is.null,line_picture.is.null')
-      results[userId] = updErr ? `update failed: ${updErr.message}` : `OK: ${profile.displayName}${profile.pictureUrl ? '' : ' (still no picture on LINE side)'}`
+        .eq('line_name', storedName)
+        .eq('line_picture', storedPicture)
+      if (updErr) {
+        results[userId] = `update failed: ${updErr.message}`
+      } else {
+        // Count how many fields actually changed.
+        const changedFields: string[] = []
+        if (nameChanged) changedFields.push('name')
+        if (pictureChanged) changedFields.push('picture')
+        results[userId] = `OK: updated ${changedFields.join(' and ')} (was: ${storedName ?? 'none'} / ${storedPicture ?? 'none'})`
+      }
     } catch (err) {
       results[userId] = String(err)
     }

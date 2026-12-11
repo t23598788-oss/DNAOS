@@ -5,4 +5,4 @@
 # core.hooksPath here on every `npm install`, so any machine/session/AI agent
 # that runs npm install gets the identical enforcement automatically — no
 # manual hook installation step to forget.
-exec bash "$(git rev-parse --show-toplevel)/scripts/pre-commit-check.sh"
+exec bash "$(git rev-parse --show-toplevel)/scripts/pre-commit-check.sh" --mode=commit

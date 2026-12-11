@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/core/auth/requireAuth";
-import { ADMIN_TIER } from "@/core/auth/session";
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session";
 import { runWithDataScope } from "@/core/authority/data-scope-context";
 import { resolveSessionDataScope } from "@/engines/authority/session-scope";
 import { runCognitivePipeline } from "@/cognitive/pipeline";
@@ -95,9 +95,14 @@ async function executeChat(
 ): Promise<ChatExecutionResult> {
   const traceId = randomUUID();
   startTrace(traceId, "[Workspace command redacted]");
+  // P0 IDENTITY: the account that owns this conversation is the canonical
+  // profile, not the transient auth user and never the email. A human who
+  // returns through a different provider resolves to the SAME profile id, so
+  // memory/history continue instead of splitting into a second account.
+  const actorProfileId = resolveActorProfileId(auth);
   let context: Parameters<typeof withExecutionContext>[0] = {
     traceId,
-    actorId: auth.id,
+    actorId: actorProfileId,
     scopeMode: "none",
     organizationIds: [],
     onEvent,
@@ -108,7 +113,7 @@ async function executeChat(
     const scope = await resolveSessionDataScope(auth);
     context = {
       traceId,
-      actorId: scope.profileId ?? auth.id,
+      actorId: scope.profileId ?? actorProfileId,
       scopeMode: scope.mode,
       organizationIds: scope.organizationIds,
       onEvent,
@@ -128,9 +133,9 @@ async function executeChat(
         const knownCustomerName = input.knownCustomerName;
         const relationshipId = input.relationshipId;
         const documentContext = input.documentContext;
-        const memorySessionKey = `u:${auth.id}:${sessionKey ? String(sessionKey) : "chat"}`;
+        const memorySessionKey = `u:${actorProfileId}:${sessionKey ? String(sessionKey) : "chat"}`;
         const gatewayContext = {
-          ownerId: auth.email,
+          ownerId: actorProfileId,
           sessionId: request.headers.get("x-dna-session") ?? memorySessionKey,
         };
 
@@ -175,7 +180,7 @@ async function executeChat(
             (result.type === "text" || result.type === "sections");
           if (bridgeEligible) {
             const localCommand = await translateLocalAiCommand(rawMessage, {
-              ownerId: auth.id,
+              ownerId: actorProfileId,
               sessionId: memorySessionKey,
             });
             if (localCommand) {
