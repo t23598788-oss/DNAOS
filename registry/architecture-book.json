@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T16:36:52.299Z",
+  "generated_at": "2026-12-11T17:53:21.159Z",
   "version": 1,
   "nodes": [
     {
@@ -17235,6 +17235,7 @@
         "module:app/api/connectors/oauth/callback/[slug]/route.ts",
         "module:app/api/connectors/webhook/[slug]/route.ts",
         "module:app/api/internal/gmail/token/route.ts",
+        "module:app/api/workspace/messages/gmailInboxAdapter.ts",
         "module:scripts/register-github-oauth-connector.ts"
       ],
       "data_tables": [
@@ -17403,6 +17404,7 @@
         "module:app/api/internal/gmail/token/route.ts",
         "module:app/api/internal/kbank/token/route.ts",
         "module:app/api/internal/line/token/route.ts",
+        "module:app/api/workspace/messages/gmailInboxAdapter.ts",
         "module:app/workspace/plugins/page.tsx",
         "module:components/admin/SystemConfigCenter.tsx",
         "module:engines/connectors/contract.ts",
@@ -90672,13 +90674,13 @@
           "name": "WorkspaceFrame",
           "kind": "function",
           "line_start": 985,
-          "line_end": 2514
+          "line_end": 2520
         },
         {
           "name": "WorkspaceToolNavigation",
           "kind": "function",
-          "line_start": 3003,
-          "line_end": 3043
+          "line_start": 3009,
+          "line_end": 3049
         }
       ],
       "import_sites": [
@@ -102664,6 +102666,7 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
+        "module:app/api/workspace/messages/gmailInboxAdapter.ts",
         "module:app/api/workspace/messages/legacyLineArchive.ts",
         "module:core/auth/requireAuth.ts",
         "module:core/auth/session.ts",
@@ -102693,20 +102696,20 @@
         {
           "name": "dynamic",
           "kind": "const",
-          "line_start": 9,
-          "line_end": 9
-        },
-        {
-          "name": "runtime",
-          "kind": "const",
           "line_start": 10,
           "line_end": 10
         },
         {
+          "name": "runtime",
+          "kind": "const",
+          "line_start": 11,
+          "line_end": 11
+        },
+        {
           "name": "GET",
           "kind": "function",
-          "line_start": 249,
-          "line_end": 449
+          "line_start": 250,
+          "line_end": 459
         }
       ],
       "import_sites": [
@@ -102739,6 +102742,11 @@
           "specifier": "./legacyLineArchive",
           "line": 7,
           "resolved_target": "app/api/workspace/messages/legacyLineArchive.ts"
+        },
+        {
+          "specifier": "./gmailInboxAdapter",
+          "line": 8,
+          "resolved_target": "app/api/workspace/messages/gmailInboxAdapter.ts"
         }
       ]
     },
@@ -103738,6 +103746,101 @@
           "line_end": 22
         }
       ]
+    },
+    {
+      "id": "module:app/api/workspace/messages/gmailInboxAdapter.ts",
+      "type": "Module",
+      "layer": "api",
+      "name_en": "app/api/workspace/messages/gmailInboxAdapter.ts",
+      "purpose_th": "ตัวเชื่อม Gmail รายบัญชีสู่ Workspace Inbox (DNA-000236): resolve connector ของผู้ลงชื่อเพียงบัญชีเดียวผ่าน connect_external_accounts + requireConnector Run gate, mint/refresh token ผ่าน gateway writer เดิม (ไม่แตะ Token Bridge ระบบการเงิน), ใช้ Gmail list/fetch/extract แบบเดียวกับ gmail-client เดิม และคืน InboxThread แบบ live อ่านอย่างเดียว ไม่บันทึก DB ไม่สร้าง OAuth/connector/Edge ใหม่ fail-closed เป็น []",
+      "exports": [
+        "GmailInboxThread",
+        "extractGmailBodyText",
+        "fetchGmailMessageById",
+        "mapGmailMessageToThread",
+        "mintAccountGmailAccessToken",
+        "readOwnerGmailThreads",
+        "searchGmailIds"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [
+        "module:core/connector-loader.ts",
+        "module:gateway/connectors.ts"
+      ],
+      "dependents": [
+        "module:app/api/workspace/messages/route.ts"
+      ],
+      "data_tables": [
+        "connect_external_accounts"
+      ],
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "GmailInboxThread",
+          "kind": "interface",
+          "line_start": 33,
+          "line_end": 46
+        },
+        {
+          "name": "extractGmailBodyText",
+          "kind": "function",
+          "line_start": 103,
+          "line_end": 111
+        },
+        {
+          "name": "searchGmailIds",
+          "kind": "function",
+          "line_start": 114,
+          "line_end": 128
+        },
+        {
+          "name": "fetchGmailMessageById",
+          "kind": "function",
+          "line_start": 131,
+          "line_end": 142
+        },
+        {
+          "name": "mapGmailMessageToThread",
+          "kind": "function",
+          "line_start": 144,
+          "line_end": 177
+        },
+        {
+          "name": "mintAccountGmailAccessToken",
+          "kind": "function",
+          "line_start": 199,
+          "line_end": 246
+        },
+        {
+          "name": "readOwnerGmailThreads",
+          "kind": "function",
+          "line_start": 253,
+          "line_end": 320
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "@/core/connector-loader",
+          "line": 2,
+          "resolved_target": "core/connector-loader.ts"
+        },
+        {
+          "specifier": "@/gateway/connectors",
+          "line": 3,
+          "resolved_target": "gateway/connectors.ts"
+        }
+      ]
     }
   ],
   "edges": [
@@ -103959,6 +104062,11 @@
     {
       "source": "layer:api",
       "target": "module:app/api/v1/workflows/route.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:api",
+      "target": "module:app/api/workspace/messages/gmailInboxAdapter.ts",
       "label": "contains"
     },
     {
@@ -120972,6 +121080,16 @@
       "label": "imports"
     },
     {
+      "source": "module:app/api/workspace/messages/gmailInboxAdapter.ts",
+      "target": "module:core/connector-loader.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/messages/gmailInboxAdapter.ts",
+      "target": "module:gateway/connectors.ts",
+      "label": "imports"
+    },
+    {
       "source": "module:app/api/workspace/messages/legacyLineArchive.ts",
       "target": "module:app/workspace/inbox.ts",
       "label": "imports"
@@ -120989,6 +121107,11 @@
     {
       "source": "module:app/api/workspace/messages/legacyLineArchive.ts",
       "target": "module:services/supabase/queries.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/messages/route.ts",
+      "target": "module:app/api/workspace/messages/gmailInboxAdapter.ts",
       "label": "imports"
     },
     {
@@ -131168,8 +131291,8 @@
     }
   ],
   "summary": {
-    "total": 1524,
-    "ok": 1524,
+    "total": 1525,
+    "ok": 1525,
     "broken": 0,
     "unused": 0,
     "unregistered": 0

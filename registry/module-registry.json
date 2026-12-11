@@ -18532,6 +18532,22 @@
         "demandWorker"
       ],
       "status": "active"
+    },
+    "app/api/workspace/messages/gmailInboxAdapter.ts": {
+      "owner": "app",
+      "layer": "api",
+      "purpose": "Gmail account connector -> Workspace Inbox adapter (DNA-000236): resolves the signed-in owner's single Gmail connector via connect_external_accounts + requireConnector Run gate, mints/refreshes its token through the existing gateway writer (never the finance Token Bridge), applies the same Gmail list/fetch/extract operations as supabase/functions/_shared/gmail-client.ts, and returns live read-only InboxThreads (channel email, canSend false, no conversationId). No DB persistence, no new OAuth/connector/Edge Function, fail-closed/fail-soft to [].",
+      "purpose_th": "ตัวเชื่อม Gmail รายบัญชีสู่ Workspace Inbox (DNA-000236): resolve connector ของผู้ลงชื่อเพียงบัญชีเดียวผ่าน connect_external_accounts + requireConnector Run gate, mint/refresh token ผ่าน gateway writer เดิม (ไม่แตะ Token Bridge ระบบการเงิน), ใช้ Gmail list/fetch/extract แบบเดียวกับ gmail-client เดิม และคืน InboxThread แบบ live อ่านอย่างเดียว ไม่บันทึก DB ไม่สร้าง OAuth/connector/Edge ใหม่ fail-closed เป็น []",
+      "exports": [
+        "GmailInboxThread",
+        "extractGmailBodyText",
+        "fetchGmailMessageById",
+        "mapGmailMessageToThread",
+        "mintAccountGmailAccessToken",
+        "readOwnerGmailThreads",
+        "searchGmailIds"
+      ],
+      "status": "active"
     }
   },
   "excluded": [

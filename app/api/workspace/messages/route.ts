@@ -5,6 +5,7 @@ import { supabaseServiceRole } from "@/services/supabase/queries";
 import { resolveActorProfileId } from "@/core/auth/session";
 import { listOwnedPlatformAccounts } from "@/engines/connect/platformAccounts";
 import { readCurrentLineAvatar, readLegacyLineArchive } from "./legacyLineArchive";
+import { readOwnerGmailThreads } from "./gmailInboxAdapter";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -433,6 +434,13 @@ export async function GET(req: Request) {
 
   const messages = error || !Array.isArray(data) ? [] : await attachEvidence(db, allowed, data, onRead);
   const legacyThreads = await readLegacyLineArchive(db, accounts, Array.isArray(data) ? data : [], onRead, ownerId).catch(() => null);
+  // Gmail account inbox (DNA-000236): opt-in additive field only. Default LINE
+  // response above is unchanged; Gmail threads are live/read-only, never
+  // persisted, and any failure yields [] without touching LINE fields.
+  const gmailThreads =
+    process.env.GMAIL_WORKSPACE_INBOX === "1" && new URL(req.url).searchParams.get("gmail") === "1"
+      ? await readOwnerGmailThreads(db, ownerId).catch(() => [])
+      : [];
   return meteredAccountJson(
     {
       ok: true,
@@ -441,6 +449,8 @@ export async function GET(req: Request) {
       conversations: conversations ?? [],
       legacyThreads: legacyThreads ?? [],
       legacyArchiveAvailable: legacyThreads !== null,
+      gmailThreads,
+      gmailAvailable: gmailThreads.length > 0,
       count: messages.length,
     },
     { headers },

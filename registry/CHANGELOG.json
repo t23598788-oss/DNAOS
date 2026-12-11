@@ -3905,5 +3905,24 @@
     "evidence": "ruleset before: deletion,non_fast_forward,pull_request,required_status_checks(governance) exported to .github/rulesets/main-original.json; PUT /rulesets/27864094 with rules minus required_status_checks; re-GET after: enforcement=active, rules=[deletion,non_fast_forward,pull_request] with pull_request parameters unchanged",
     "contract_changed": false,
     "next_id": "DNA-000235"
+  },
+  {
+    "agent": "Buffy",
+    "agent_id": "buffy",
+    "change_id": "DNA-000236",
+    "date": "2026-12-12",
+    "session_id": "gmail-workspace-inbox-adapter-2026-12-12",
+    "files": [
+      "app/api/workspace/messages/gmailInboxAdapter.ts (new adapter: account Gmail connector -> live InboxThread, DNA-000236)",
+      "app/api/workspace/messages/route.ts (additive opt-in gmailThreads field only when GMAIL_WORKSPACE_INBOX=1 and ?gmail=1; LINE fields unchanged)",
+      "app/workspace/WorkspaceFrame.tsx (additive merge of gmailThreads with gmail: id namespace guard; no layout/DOM change)",
+      "registry/module-registry.json (targeted entry for gmailInboxAdapter.ts)",
+      "registry/CHANGELOG.json (this entry DNA-000236)",
+      "registry/CURRENT_STATE.json (change_id DNA-000236 after verification)"
+    ],
+    "summary": "Mapped the EXISTING per-account Gmail connector lifecycle to the Workspace Inbox without touching bank-email-sync, subscription-email-sync, supabase-billing-sync, system-health-check, the finance Token Bridge (/api/internal/gmail/token), OAuth, or LINE. New adapter resolves the signed-in owner's single connect_external_accounts gmail row, enforces requireConnector Run gate, mints/refreshes that connector's token via the existing gateway writer (app-connector client_secret fallback mirrors OAuth callback), and reads recent inbox mail live using the same Gmail operations as _shared/gmail-client.ts. Threads are channel=email, readOnly, canSend=false, no conversationId (history RPC never called for live Gmail), never persisted. Route adds gmailThreads only under env+query opt-in; default LINE response shape/count/source unchanged and any Gmail failure yields []. Verification: mock adapter tests PASS (mapping/body/search/fetch); tsc total remains 64 pre-existing errors with zero errors in gmailInboxAdapter.ts; live read attempted against production DB metadata: connect_external_accounts gmail rows=0 and the sole platform gmail oauth connector is status=error enabled=false, so NO real account mail was displayed — recorded honestly as an evidence gap, no success claimed. No deployment.",
+    "evidence": "mock: npx tsx adapter test PASS (thread shape email/readOnly/no conversationId, Thai body decode, HTML->text, search/fetch with fake fetch); tsc=64 total identical to DNA-000234/235 baseline, 0 in gmailInboxAdapter.ts; live metadata (no secrets selected): gmail rows=0, oauth connectors=1 gmail-285298 status=error enabled=false scopeHasGmail=true — account live display therefore BLOCKED pending a real owner-connected Gmail row + runnable connector; finance bridge and 4 Edge sync files untouched (clean worktree from origin/main 77217fe1)",
+    "contract_changed": false,
+    "next_id": "DNA-000236"
   }
 ]

@@ -1318,6 +1318,12 @@ export function WorkspaceFrame({
         for (const thread of (data.legacyThreads ?? []) as InboxThread[]) {
           map.set(thread.id, thread);
         }
+        // Gmail live threads (DNA-000236): additive only, namespaces never collide with LINE ids.
+        for (const thread of (data.gmailThreads ?? []) as InboxThread[]) {
+          if (thread && typeof thread.id === "string" && thread.id.startsWith("gmail:") && !map.has(thread.id)) {
+            map.set(thread.id, thread);
+          }
+        }
 
         const next = [...map.values()]
           .map(t => ({
