@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import {
+  GMAIL_ACCOUNT_SCOPES,
+  GMAIL_CAPABILITY_GROUPS,
   GMAIL_DOWNSTREAM,
   GMAIL_NOTES,
   GMAIL_PROCESSING,
@@ -10,6 +12,8 @@ import {
   GMAIL_SILOS,
   GMAIL_TRACKING_CATEGORIES,
   GMAIL_TRACKING_DEFAULTS,
+  gmailScopeGrantedByUrls,
+  parseGmailScopeString,
   type GmailConnectionView,
   type GmailTrackingSettings,
 } from "./gmailSpecs";
@@ -27,6 +31,16 @@ const card = "space-y-3 rounded-xl border border-neutral-300 bg-white p-4";
  *   พร้อม return=/workspace/plugins?plugin=gmail
  * - ไม่มีช่องกรอก secret ใด ๆ ในหน้านี้ และไม่แสดง token
  */
+function grantedCapability(configLike: { granted_scope?: string; scope?: string }) {
+  const hasKey = typeof configLike.granted_scope === "string";
+  const urls = hasKey ? parseGmailScopeString(configLike.granted_scope) : parseGmailScopeString(configLike.scope);
+  return {
+    modify: gmailScopeGrantedByUrls(urls, "modify"),
+    labels: gmailScopeGrantedByUrls(urls, "labels"),
+    urls,
+  };
+}
+
 export function GmailConnectionForm() {
   const [state, setState] = useState<GmailConnectionView | null>(null);
   const [status, setStatus] = useState("");
@@ -78,6 +92,8 @@ export function GmailConnectionForm() {
 
   const connected = Boolean(state?.connected);
   const email = state?.email ?? null;
+  const granted = state ? grantedCapability(state) : { modify: false, labels: false, urls: [] as string[] };
+  const needsReConsent = Boolean(state?.registered && state?.credential_status === "connected" && !(granted.modify && granted.labels));
   const trackingDirty =
     GMAIL_TRACKING_CATEGORIES.some((c) => tracking[c.id] !== (state?.tracking?.[c.id] ?? GMAIL_TRACKING_DEFAULTS[c.id]));
 
@@ -124,8 +140,17 @@ export function GmailConnectionForm() {
       </div>
 
       <p className="text-sm opacity-60">
-        หน้านี้แสดง Gmail ที่ผูกกับบัญชีที่ลงชื่อและใช้สิทธิ์อ่านอย่างเดียว งานซิงก์ธนาคารและค่าบริการส่วนกลางยังใช้กล่องอีเมลของระบบเดิม
+        หน้านี้แสดง Gmail ที่ผูกกับบัญชีที่ลงชื่อและใช้สิทธิ์ตามที่ Google อนุญาตให้บัญชีนี้โดยตรง — คำสั่งส่ง/ลบ/จัดการเกิดขึ้นเฉพาะเมื่อคุณสั่งเป็นครั้ง ๆ เท่านั้น ไม่มีประมวลผลอัตโนมัติจากสิทธิ์ที่ได้รับ
       </p>
+
+      {needsReConsent && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 space-y-2">
+          <p>สิทธิ์ที่ Google เคยอนุญาตยังไม่ครอบคลุมความสามารถเต็มรูปแบบ (ต้องการ gmail.modify + gmail.labels) — กดปุ่มด้านล่างเพื่ออนุญาตอีกครั้งที่ Google</p>
+          <button type="button" onClick={() => void connect()} disabled={busy} className="rounded-xl bg-[#111111] px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
+            {busy ? "กำลังเริ่มการอนุญาต..." : "อนุญาตสิทธิ์เพิ่มเติมที่ Google"}
+          </button>
+        </div>
+      )}
 
       {state?.blocked_reason && (
         <p className="text-sm font-medium text-red-600">
@@ -230,6 +255,33 @@ export function GmailConnectionForm() {
           </div>
         ))}
         <p className="text-xs opacity-60">{GMAIL_NOTES.readOnly}</p>
+      </section>
+
+      <section className={card}>
+        <h3 className="font-bold">ความสามารถของ Gmail รายบัญชี (DNA-000239)</h3>
+        <p className="text-xs opacity-60">
+          รายการนี้คือสิ่งที่ API รองรับตามสิทธิ์ที่ Google อนุญาตให้บัญชีนี้ — ไม่มีการส่ง ลบ หรือประมวลผลอัตโนมัติ และยังไม่มีปุ่มดำเนินการในหน้านี้ (เรียกผ่าน POST /api/workspace/gmail ต่อคำสั่งเท่านั้น)
+        </p>
+        <p className="text-xs">
+          grant ปัจจุบัน: {granted.modify ? "modify ✓" : "modify ✗"} · {granted.labels ? "labels ✓" : "labels ✗"}
+          {granted.urls.length ? <> · <span className="break-all opacity-60">{granted.urls.join(" ")}</span></> : " · ยังไม่มี grant ชุดใหม่"}
+        </p>
+        <div className="space-y-3">
+          {GMAIL_CAPABILITY_GROUPS.map((group) => (
+            <div key={group.id} className="space-y-1 text-sm">
+              <p className="font-semibold">{group.title}</p>
+              <ul className="space-y-1">
+                {group.actions.map((item) => (
+                  <li key={`${group.id}:${item.action}`}>
+                    <span className="font-medium">{item.label}</span> <span className="break-all text-xs opacity-60">({item.action})</span>
+                    <span className="block text-xs opacity-60">{item.detail}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <p className="text-xs opacity-60">สิทธิ์ที่ขอ: {GMAIL_ACCOUNT_SCOPES.map((s) => s.scope).join(" + ")} — ไม่ขอสิทธิ์ลบถาวร (mail.google.com) จึงไม่มีคำสั่งลบอีเมลถาวรในระบบ</p>
       </section>
 
       <section className={card}>

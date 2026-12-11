@@ -83,6 +83,7 @@ export async function GET(req: NextRequest, { params }: Params) {
   if (new URL(authorizeUrl).hostname === "accounts.google.com") {
     url.searchParams.set("access_type", "offline")
     url.searchParams.set("prompt", "consent")
+    url.searchParams.set("include_granted_scopes", "true")
   }
 
   const response = NextResponse.redirect(url.toString())

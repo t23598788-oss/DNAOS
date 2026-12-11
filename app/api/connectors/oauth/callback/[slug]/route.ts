@@ -195,6 +195,17 @@ export async function GET(req: NextRequest, { params }: Params) {
       },
     })
 
+    // DNA-000239: record the scope Google actually granted (raw tokenBody.scope)
+    // into this connector's config only — best-effort after a successful token
+    // exchange. No token material is written to config/audit. If Google omits
+    // the scope field, the previous granted_scope is kept unchanged (platform
+    // connectors included); an explicit empty string is never fabricated.
+    if (typeof tokenBody.scope === "string") {
+      await updateConnector(connector.id, {
+        config: { granted_scope: tokenBody.scope },
+      }).catch(() => undefined)
+    }
+
     // ── ตัวตนบัญชีต้นทาง (เฉพาะ connector ที่ประกาศ identity_url ไว้) ────────
     // Google: https://www.googleapis.com/gmail/v1/users/me/profile → emailAddress
     // ล้มเหลว = ไม่บันทึกความสัมพันธ์ (fail closed) และไม่ทำให้ Connect ล้มทั้งกระบวน

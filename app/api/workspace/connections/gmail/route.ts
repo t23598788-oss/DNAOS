@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/core/auth/requireAuth";
 import { resolveActorProfileId } from "@/core/auth/session";
 import { getConnector, listConnectorsByAuthType } from "@/core/connector-loader";
-import { createConnector, deleteConnector } from "@/gateway/connectors";
+import { createConnector, deleteConnector, updateConnector } from "@/gateway/connectors";
 import {
   getAccountOwningConnector,
   listOwnedPlatformAccounts,
@@ -18,7 +18,9 @@ import {
 import { supabaseServiceRole } from "@/services/supabase/queries";
 import {
   GMAIL_PROVIDER,
+  GMAIL_REQUESTED_SCOPES,
   GMAIL_TRACKING_DEFAULTS,
+  gmailFullyGranted,
   parseGmailTrackingInput,
   readGmailTrackingSettings,
   type GmailConnectionView,
@@ -57,6 +59,7 @@ function view(
     connector_slug: connector?.slug ?? account?.connectorSlug ?? null,
     identity_verified_at: identity?.verifiedAt ?? null,
     scope: typeof cfg.scope === "string" ? cfg.scope : "",
+    granted_scope: typeof cfg.granted_scope === "string" ? cfg.granted_scope : "",
     last_error: null,
     authorize_ready: Boolean(connector),
     blocked_reason: blockedReason,
@@ -119,7 +122,8 @@ async function createAccountGmailConnection(db: Db, ownerId: string, emailHint: 
       authorize_url: appCfg.authorize_url,
       token_url: appCfg.token_url,
       client_id: appCfg.client_id,
-      scope: "https://www.googleapis.com/auth/gmail.readonly",
+      scope: GMAIL_REQUESTED_SCOPES,
+      granted_scope: "",
       identity_url: "https://www.googleapis.com/gmail/v1/users/me/profile",
       tracking: GMAIL_TRACKING_DEFAULTS,
     },
@@ -234,7 +238,24 @@ export async function POST(request: NextRequest) {
 
   let result = await readConnection();
   if (result instanceof NextResponse) return result;
-  if (result.identity_verified_at && result.credential_status === "connected") {
+  // DNA-000239 scope upgrade (connect branch only, own connector only):
+  // a legacy readonly grant does not cover write actions, so re-consent is
+  // required — upgrade requested scope + clear granted_scope (fail-closed)
+  // and fall through to authorize. Never touches secret/enabled/status or
+  // any other account/platform connector. Tracking branch returned earlier.
+  if (result.connector_slug && result.registered && !result.blocked_reason) {
+    try {
+      const accounts0 = await listOwnedPlatformAccounts(db, ownerId, GMAIL_PROVIDER);
+      const conn0 = accounts0.length === 1 ? await getConnector(db, result.connector_slug) : null;
+      if (conn0 && conn0.auth_type === "oauth" && !gmailFullyGranted(conn0.config)) {
+        await updateConnector(conn0.id, { config: { scope: GMAIL_REQUESTED_SCOPES, granted_scope: "" } });
+        result = await readConnection();
+        if (result instanceof NextResponse) return result;
+      }
+    } catch { /* fail-closed: view keeps granted_scope empty until callback records a real grant */ }
+  }
+  if (result instanceof NextResponse) return result;
+  if (result.identity_verified_at && result.credential_status === "connected" && gmailFullyGranted({ granted_scope: result.granted_scope, scope: result.scope })) {
     return NextResponse.json({ ok: true, reused: true }, { headers: NO_STORE });
   }
   if (!result.registered && !result.blocked_reason) {
