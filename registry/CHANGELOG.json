@@ -3543,5 +3543,106 @@
     ],
     "summary": "RAILWAY NATIVE CLINE RUNTIME. Linux cline 3.0.62 proven on Railway sandbox (completed, deepseek via cline account, $0.00018, 1.3s). Separate Railway service dna-os-cline-worker (project 1af5cafa, env 8/8 incl CLINE_SEED_PROVIDERS_JSON) reusing ai_tasks+ai-callback contracts; deadboard enqueues when local binary missing (userId-bound, duplicate guard) and polls synchronously; Mac watcher skips owner tasks; secrets never in prompts/logs (cookie injected server-side). Deploy-path FIX: production = INFRA project service dna-os-deadboard (c08254e4); earlier railway ups targeted duplicate project d1271290 auto-created by an old up — relinked; deployed DNA-000217 (2d5f14d0) + DNA-000218 (f6df7a97) with registry_version=2 canary proof; ai-callback edge deployed. BLOCKER at report: supabase db push hung before applying 20261011000001 (ai_tasks new columns absent) -> task-queue path fail-closed (insert error -> null -> existing behavior). Owner applies migration via SQL editor or completing push, then flow goes live with zero code change. Gates: tsc, build, census business24/monetary2 unchanged, owner-routing 15/15.",
     "contract_changed": true
+  },
+  {
+    "agent": "Buffy",
+    "agent_id": "buffy",
+    "change_id": "DNA-000219",
+    "date": "2026-12-10",
+    "session_id": "gmail-workspace-plugin-2026-12-10",
+    "files": [
+      "app/workspace/plugins/gmailSpecs.ts (NEW — scope/processing/silo/downstream/capabilities, no credentials)",
+      "app/workspace/plugins/GmailConnectionForm.tsx (NEW — Gmail settings panel in existing plugin screen)",
+      "app/api/workspace/connections/gmail/route.ts (NEW — owner-scoped status + prepare per-account connector, reuses OAuth app)",
+      "app/api/connectors/oauth/authorize/[slug]/route.ts (ownership-or-admin check + return-path cookie; state/nonce unchanged)",
+      "app/api/connectors/oauth/callback/[slug]/route.ts (state-resolved connector + redirect_uri path check + ownership + users/me/profile identity link + audit + return)",
+      "core/auth/oauthState.ts (additive: OAUTH_RETURN_COOKIE, isAllowedOAuthReturnPath with normalization, peekOAuthState)",
+      "engines/connect/platformAccounts.ts (additive: getAccountOwningConnector, isConnectorOwnedByUser)",
+      "app/workspace/plugins/PluginsScreen.tsx, page.tsx, connectionGuides.ts (gmail panel + own-account status + guide)",
+      "GMAIL_WORKSPACE_PLUGIN.md (NEW), DNA_OS_SYSTEM_OPERATING_GRAPH.md (section 10)"
+    ],
+    "summary": "Gmail plugin in Workspace using the existing OAuth engine and connector lifecycle: account-scoped ownership authorization (not ADMIN_TIER alone), users/me/profile identity verification linked to canonical owner_user_id, return to the Gmail settings panel, and documented scope/processing/silo/downstream. Local-only; no production change, no duplicate connector/DB, no credential exposure.",
+    "verification": [
+      "npx tsc --noEmit (only pre-existing TS5097)",
+      "oauthState unit run: state/nonce/expiry/return-allowlist incl. ../ traversal rejected",
+      "local HTTP: 401 without session, 307 to /login for authorize+callback",
+      "ownership: shared gmail connector has no owner row -> non-admin denied (fail closed)",
+      "oauth app resolution: exactly 1 candidate (gmail-285298)"
+    ],
+    "known_limits": [
+      "Edge functions still read via the shared connector; per-account grants have no consumer yet",
+      "OAuth app has no refresh_token; first real consent required",
+      "redirect_uri must stay the Google-registered path"
+    ],
+    "production_changed": false
+  },
+  {
+    "agent": "Buffy",
+    "agent_id": "buffy",
+    "change_id": "DNA-000220",
+    "date": "2026-12-11",
+    "session_id": "release-reconciliation-2026-12-11",
+    "files": [
+      "app/workspace/WorkspaceFrame.tsx (composer always rendered; disabled with reason when canSend=false; deployed)",
+      "app/workspace/inbox.ts (InboxThread.historySource/canSend/sendBlockedReason/legacyContactUserId contract; deployed)",
+      "app/api/workspace/messages/legacyLineArchive.ts (NEW — legacy archive read model, per-contact canSend, resolveCanonicalLineRecipient canonical LINE recipient; deployed)",
+      "app/api/workspace/messages/route.ts (uses readLegacyLineArchive; deployed)",
+      "app/api/workspace/send/route.ts (uses resolveCanonicalLineRecipient; deployed)",
+      "app/workspace/InboxSidebar.tsx (channel icons via public HTTPS URLs only; no bundler import, no local brand-icons copies; deployed)",
+      "cloudflare.config.ts (dnaos-core-runtime worker-first exclusions for /brand/connectors/* and /brand/dna-os/*; deployed via build config)",
+      "public/brand/dna-os/v1/dna-os-mark-color.svg (DELETED — untracked local copy with zero runtime references; byte-identical original remains at public/landing-preview/assets/brand/dna-os/v1/dna-os-mark-color.svg on origin/main and is the public URL source)"
+    ],
+    "summary": "Workspace inbox slices already verified and deployed to Production dnaos-core-runtime version 9c17fc92-d838-4ec1-8dc9-258aacb14237 (2026-12-11): composer always visible with disabled reason, historySource separated from canSend, legacy LINE archive threads sendable only with proven canonical recipient (fail-closed), and InboxSidebar icons loaded from public HTTPS URLs (DNA OS GitHub raw byte-identical, LINE/Messenger Simple Icons CDN byte-identical, Gmail Wikimedia Commons multicolor 2020). Release reconciliation records this deployed state; no new deployment triggered by this entry.",
+    "verification": [
+      "Production GET /workspace 200 text/html; client chunk D5G7E8Af.js (md5 79a957fdde64521d098426f2e9b500c5) contains all 4 HTTPS icon URLs and no _next media copies of the 4 icons",
+      "Production icon URLs unauthenticated: 200 image/svg+xml with real <svg content (DNA OS 153577B, LINE 1191B, Messenger 590B, Gmail 419B)",
+      "Production GET /api/workspace/messages without login 401 application/json",
+      "npx tsc --noEmit: zero errors in slice files; 8 pre-existing errors remain in unrelated files (app/workspace/usage/accountUsage.ts x5, scripts/_test-connect-crash.ts, app/api/v1/query/route.ts, app/api/admin/_lib/read-scope.ts)",
+      "npm run build:vinext exit 0 before deploy (local build only in reconciliation pass)"
+    ],
+    "known_limits": [
+      "Authenticated visual check of /workspace icons not performed with a real session in this pass; verified via served chunk + unauthenticated icon probes",
+      "Pre-existing /brand/* 404 routing behaviour on dnaos.dev untouched by this reconciliation (icons bypass it via external HTTPS URLs)",
+      "Real new-user OTP end-to-end and real LINE push to Production recipient still require owner-controlled test targets; not claimed here"
+    ],
+    "production_changed": true,
+    "cloudflare_deployment": {
+      "worker": "dnaos-core-runtime",
+      "version_id": "9c17fc92-d838-4ec1-8dc9-258aacb14237",
+      "deployed_at": "2026-12-11T15:53:43Z",
+      "build_evidence": "client chunk D5G7E8Af.js md5 79a957fdde64521d098426f2e9b500c5; vinext-client-entry-manifest.json md5 71a21a960515365f4e9c890398cd3d8b"
+    }
+  },
+  {
+    "agent": "Buffy",
+    "agent_id": "buffy",
+    "change_id": "DNA-000221",
+    "date": "2026-12-11",
+    "session_id": "release-reconciliation-2026-12-11",
+    "files": [
+      "workers/business-onboarding/index.ts (repo path; live source /Users/tam/dnaos-production-ui/business-onboarding/index.ts — OTP request create_user false->true so Supabase creates identity on first verified sign-in; deployed)",
+      "workers/auth-entry/index.ts, workers/auth-entry/package.json, workers/auth-entry/cloudflare.config.ts, workers/auth-entry/workspace-session.ts (live production-ui auth-entry sources recorded for traceability; deployed bundle byte-identical to live auth-entry/index.ts md5 11fa48bb5bb7eb02f225cf9d7df9d044)"
+    ],
+    "summary": "Auth-entry slice already deployed to Production dnaos-auth-entry version e80bd66c-6d5a-4c3d-8990-189e11b60d69 (2026-12-11T14:10:25Z, message 'Allow new users via email OTP (create_user true)'). Canonical Git home for these workers is this DNAOS repository (origin/main tree workers/auth-entry + workers/business-onboarding, merged via PR #37/#38 lineage); /Users/tam/dnaos-production-ui is a non-git deploy working copy and git-history is a local-only branch with no remote configured. Reconciliation copies live sources into repo paths on the reconciliation branch; no new deployment triggered.",
+    "verification": [
+      "Cloudflare deployments list dnaos-auth-entry latest 100% e80bd66c-6d5a-4c3d-8990-189e11b60d69 created 2026-12-11T14:10:25Z",
+      "Live diff vs git-history workers/business-onboarding/index.ts is exactly the create_user hunk (md5 live 4e4c485670514c1327f115a80bb71f7a vs git-history 5fceaf00a93115ce76f2d726c6b07f2e)",
+      "Live auth-entry/index.ts md5 identical in production-ui and git-history (11fa48bb5bb7eb02f225cf9d7df9d044); differs from origin/main (82a27edc1dcf10f1eb09814cecfada37) — origin/main predates live workspace-session behaviour, recorded not silently overwritten on main",
+      "Homepage worker dnaos-homepage latest observed 7f8c757e-2b7d-4bc8-9e8e-4401c397dfc1 (2026-12-11T13:21:09Z, legal stylesheet restore from git-history af947132); live homepage index.html md5 45ad1c8803d5a103c5fa579c0f05619e matches git-history, differs from origin/main cfc2f3c747934a50f703b7be91c056da"
+    ],
+    "known_limits": [
+      "Real new-user email OTP receive/verify journey still pending an owner-controlled new email; 8-digit OTP remains a separate 3-surface change requiring approval (login maxlength, gateway regex, Supabase otp_length)",
+      "origin/main (ef0d0a2664f3e8180533b3c524a569ed7ef361e5) and local main (7e501a7def0b059cf8d4386f591a16a6aa906b15) have diverged (48 behind / 72 ahead); reconciliation branch carries local lineage, main itself intentionally untouched in this pass"
+    ],
+    "production_changed": true,
+    "cloudflare_deployment": {
+      "worker": "dnaos-auth-entry",
+      "version_id": "e80bd66c-6d5a-4c3d-8990-189e11b60d69",
+      "deployed_at": "2026-12-11T14:10:25Z",
+      "also_observed": {
+        "dnaos-homepage": "7f8c757e-2b7d-4bc8-9e8e-4401c397dfc1 @ 2026-12-11T13:21:09Z",
+        "dnaos-core-runtime": "9c17fc92-d838-4ec1-8dc9-258aacb14237 @ 2026-12-11T15:53:43Z"
+      }
+    }
   }
 ]
