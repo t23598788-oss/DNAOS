@@ -3889,5 +3889,21 @@
     "evidence": "tsc measured 2026-12-12 on HEAD 7b40677f81a6d8ff41c5803eba052b28b140f3cd: exit 1, 64 'error TS' lines; ruleset 27864094 before: deletion+non_fast_forward+pull_request+required_status_checks(governance, strict); PR #42 head 7b40677f base ef0d0a26 mergeable=true mergeable_state=blocked solely by required check; GitHub Actions jobs never started (account billing lock annotation)",
     "contract_changed": false,
     "next_id": "DNA-000234"
+  },
+  {
+    "agent": "Buffy",
+    "agent_id": "buffy",
+    "change_id": "DNA-000235",
+    "date": "2026-12-12",
+    "session_id": "release-governance-adjustment-2026-12-12",
+    "files": [
+      ".github/rulesets/main-original.json (verbatim GitHub API export of ruleset 27864094 BEFORE adjustment; sha256 of exported /tmp copy 60c306ba395aa8c480e09faf78c65254cf8a1c179aec6661edb6bd1ba4102f19)",
+      "registry/CHANGELOG.json (this entry DNA-000235)",
+      "registry/CURRENT_STATE.json (change_id DNA-000235; ruleset state recorded after-verification)"
+    ],
+    "summary": "Executed the owner-approved ruleset adjustment authorized in DNA-000234: removed ONLY the required_status_checks rule (context 'governance', integration_id 15368, strict policy) from GitHub ruleset main id 27864094, verified by re-GET. Kept unchanged and still active: conditions refs/heads/main, deletion protection, non_fast_forward (force-push) protection, pull_request rule with identical parameters (required_review_thread_resolution=true, dismiss_stale_reviews_on_push=true, allowed merge methods merge/squash/rebase, 0 approving reviews required). DNA OS tracked pre-commit Governance Gate remains the authoritative verifier for recording a version; GitHub Actions workflow is advisory. TypeScript remains 64 pre-existing errors as recorded in DNA-000234 (not passing, not hidden). No deployment, no DNA OS internal gate rule disabled.",
+    "evidence": "ruleset before: deletion,non_fast_forward,pull_request,required_status_checks(governance) exported to .github/rulesets/main-original.json; PUT /rulesets/27864094 with rules minus required_status_checks; re-GET after: enforcement=active, rules=[deletion,non_fast_forward,pull_request] with pull_request parameters unchanged",
+    "contract_changed": false,
+    "next_id": "DNA-000235"
   }
 ]
