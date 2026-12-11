@@ -434,9 +434,11 @@ export async function GET(req: Request) {
 
   const messages = error || !Array.isArray(data) ? [] : await attachEvidence(db, allowed, data, onRead);
   const legacyThreads = await readLegacyLineArchive(db, accounts, Array.isArray(data) ? data : [], onRead, ownerId).catch(() => null);
-  // Gmail account inbox (DNA-000236): opt-in additive field only. Default LINE
-  // response above is unchanged; Gmail threads are live/read-only, never
-  // persisted, and any failure yields [] without touching LINE fields.
+  // Gmail account inbox (DNA-000236, gated per-owner in DNA-000238): additive
+  // field only, and only when the signed-in owner enabled the messages
+  // category in their own tracking settings (adapter returns [] otherwise).
+  // Default LINE response above is unchanged; Gmail threads are live/
+  // read-only, never persisted, and any failure yields [] without touching LINE fields.
   const gmailThreads =
     process.env.GMAIL_WORKSPACE_INBOX === "1" && new URL(req.url).searchParams.get("gmail") === "1"
       ? await readOwnerGmailThreads(db, ownerId).catch(() => [])

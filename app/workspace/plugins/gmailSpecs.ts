@@ -158,4 +158,114 @@ export type GmailConnectionView = {
   last_error: string | null;
   authorize_ready: boolean;
   blocked_reason: string | null;
+  /** การตั้งค่าติดตามรายบัญชี — ทุกหมวดปิดเป็นค่าเริ่มต้น */
+  tracking: GmailTrackingSettings;
 };
+
+/**
+ * หมวดข้อมูลที่ผู้ใช้เลือกติดตามได้รายบัญชี (DNA-000238).
+ *
+ * กติกาความจริง (ห้ามสัญญาเกินโค้ด): ค่าเริ่มต้นทุกหมวด = false (ไม่เปิด
+ * ประมวลผลอัตโนมัติ). `supported` = มีผู้บริโภครายบัญชีจริงในโค้ดที่อ่าน
+ * ค่านี้ — ปัจจุบันมีเฉพาะ `messages` (Workspace Inbox adapter). หมวดที่
+ * supported=false เก็บค่าไว้ได้ แต่ไม่มีการประมวลผลรายบัญชีใด ๆ เกิดขึ้น
+ * และจะไม่ใช้ connector/กล่องอีเมลระดับ platform แทนบัญชีของผู้ใช้.
+ */
+export type GmailTrackingCategoryId =
+  | "messages"
+  | "contacts"
+  | "finance"
+  | "subscriptions"
+  | "documents"
+  | "news";
+
+export type GmailTrackingSettings = Record<GmailTrackingCategoryId, boolean>;
+
+export const GMAIL_TRACKING_DEFAULTS: GmailTrackingSettings = {
+  messages: false,
+  contacts: false,
+  finance: false,
+  subscriptions: false,
+  documents: false,
+  news: false,
+};
+
+export type GmailTrackingCategory = {
+  id: GmailTrackingCategoryId;
+  label: string;
+  reads: string;
+  supported: boolean;
+  note: string;
+};
+
+export const GMAIL_TRACKING_CATEGORIES: GmailTrackingCategory[] = [
+  {
+    id: "messages",
+    label: "ข้อความและอีเมล",
+    reads: "หัวข้อ ผู้ส่ง และเนื้อความอีเมลในกล่องจดหมายของคุณ (อ่านอย่างเดียว)",
+    supported: true,
+    note: "ใช้งานผ่าน Workspace Inbox เมื่อเปิดหมวดนี้และ connector ของบัญชีคุณผ่านการอนุญาต + เปิดใช้งานแล้วเท่านั้น",
+  },
+  {
+    id: "contacts",
+    label: "ผู้ติดต่อและตัวตนบุคคล",
+    reads: "ชื่อและที่อยู่อีเมลของผู้ส่ง/ผู้รับ",
+    supported: false,
+    note: "ยังไม่รองรับรายบัญชี — ยังไม่มีตัวประมวลผลผู้ติดต่อจาก Gmail รายบัญชี",
+  },
+  {
+    id: "finance",
+    label: "ธุรกรรมทางการเงิน",
+    reads: "อีเมลยืนยันธุรกรรมธนาคาร",
+    supported: false,
+    note: "ยังไม่รองรับรายบัญชี — งานธนาคารระดับ platform เดิมไม่ถูกใช้แทนบัญชีของคุณ และไม่ถูกแก้ในรอบนี้",
+  },
+  {
+    id: "subscriptions",
+    label: "ค่าบริการและ Subscription",
+    reads: "อีเมลใบแจ้งค่าบริการรายเดือน",
+    supported: false,
+    note: "ยังไม่รองรับรายบัญชี — งาน subscription ระดับ platform เดิมไม่ถูกใช้แทนบัญชีของคุณ และไม่ถูกแก้ในรอบนี้",
+  },
+  {
+    id: "documents",
+    label: "เอกสารและใบแจ้งหนี้",
+    reads: "เอกสารและใบแจ้งหนี้ที่แนบหรืออ้างในอีเมล",
+    supported: false,
+    note: "ยังไม่รองรับรายบัญชี — ยังไม่มีตัวประมวลผลเอกสารจาก Gmail รายบัญชี",
+  },
+  {
+    id: "news",
+    label: "ข่าวสารและบริการที่ติดตาม",
+    reads: "จดหมายข่าวและการแจ้งเตือนจากบริการที่ติดตาม",
+    supported: false,
+    note: "ยังไม่รองรับรายบัญชี — ยังไม่มีตัวประมวลผลข่าวสารจาก Gmail รายบัญชี",
+  },
+];
+
+/** อ่านค่าตั้งค่าจาก config ของแถวบัญชี — ค่าที่ไม่ใช่ boolean=true ถือว่าปิดทั้งหมด (fail-closed) */
+export function readGmailTrackingSettings(config: unknown): GmailTrackingSettings {
+  const out: GmailTrackingSettings = { ...GMAIL_TRACKING_DEFAULTS };
+  if (!config || typeof config !== "object" || Array.isArray(config)) return out;
+  const tracking = (config as Record<string, unknown>).tracking;
+  if (!tracking || typeof tracking !== "object" || Array.isArray(tracking)) return out;
+  const record = tracking as Record<string, unknown>;
+  for (const category of GMAIL_TRACKING_CATEGORIES) {
+    out[category.id] = record[category.id] === true;
+  }
+  return out;
+}
+
+/**
+ * ตรวจค่าจากคำขอของผู้ใช้ — ต้องเป็น object เท่านั้น; แต่ละหมวดยอมรับเฉพาะ
+ * boolean true (อย่างอื่น = false). คีย์ที่ไม่รู้จักถูกตัดทิ้ง ไม่ถูกบันทึก.
+ */
+export function parseGmailTrackingInput(value: unknown): GmailTrackingSettings | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  const out: GmailTrackingSettings = { ...GMAIL_TRACKING_DEFAULTS };
+  for (const category of GMAIL_TRACKING_CATEGORIES) {
+    out[category.id] = record[category.id] === true;
+  }
+  return out;
+}

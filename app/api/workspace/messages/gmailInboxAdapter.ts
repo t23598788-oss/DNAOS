@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireConnector, ConnectorRejectedError } from "@/core/connector-loader";
 import { getConnectorById, updateConnector } from "@/gateway/connectors";
+import { readGmailTrackingSettings } from "@/app/workspace/plugins/gmailSpecs";
 
 /**
  * Gmail account connector -> Workspace Inbox adapter (DNA-000236).
@@ -258,7 +259,7 @@ export async function readOwnerGmailThreads(
   try {
     const { data, error } = await db
       .from("connect_external_accounts")
-      .select("provider, external_account_id, credential_ref, owner_user_id")
+      .select("provider, external_account_id, credential_ref, owner_user_id, config")
       .eq("provider", "gmail")
       .eq("owner_user_id", ownerId);
     if (error || !data || data.length !== 1) return [];
@@ -266,8 +267,13 @@ export async function readOwnerGmailThreads(
       external_account_id?: string;
       credential_ref?: string | null;
       owner_user_id?: string | null;
+      config?: unknown;
     };
     if (row.owner_user_id !== ownerId) return [];
+    // DNA-000238 gate: the account owner must explicitly enable the
+    // messages category in their own tracking settings. Default (absent
+    // or any non-true value) = no processing at all.
+    if (!readGmailTrackingSettings(row.config).messages) return [];
     const refParts = String(row.credential_ref ?? "").split(":");
     const slug = refParts.length === 3 && refParts[0] === "connectors" && refParts[2] === "secret" ? refParts[1] : "";
     const externalAccountId = typeof row.external_account_id === "string" ? row.external_account_id : "";

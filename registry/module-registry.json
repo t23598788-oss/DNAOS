@@ -17955,6 +17955,8 @@
       "purpose": "oauthState — ผูก OAuth `state` กับผู้เริ่มรายการ (auth user) + connector",
       "purpose_th": "oauthState — ผูก OAuth `state` กับผู้เริ่มรายการ (auth user) + connector",
       "exports": [
+        "OAUTH_RETURN_ALLOWED_PREFIXES",
+        "OAUTH_RETURN_COOKIE",
         "OAUTH_STATE_COOKIE",
         "OAUTH_STATE_TTL_SECONDS",
         "OAuthStateCookie",
@@ -17962,6 +17964,8 @@
         "OAuthStateVerdict",
         "createOAuthState",
         "formatOAuthState",
+        "isAllowedOAuthReturnPath",
+        "peekOAuthState",
         "verifyOAuthState"
       ],
       "status": "active"
@@ -18608,12 +18612,19 @@
         "GMAIL_SCOPES",
         "GMAIL_SETUP_STEPS",
         "GMAIL_SILOS",
+        "GMAIL_TRACKING_CATEGORIES",
+        "GMAIL_TRACKING_DEFAULTS",
         "GmailConnectionView",
         "GmailDataScope",
         "GmailDownstream",
         "GmailOAuthAppConfig",
         "GmailProcessingStage",
-        "GmailSiloTarget"
+        "GmailSiloTarget",
+        "GmailTrackingCategory",
+        "GmailTrackingCategoryId",
+        "GmailTrackingSettings",
+        "parseGmailTrackingInput",
+        "readGmailTrackingSettings"
       ],
       "status": "active"
     }

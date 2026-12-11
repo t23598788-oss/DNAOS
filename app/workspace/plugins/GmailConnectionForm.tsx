@@ -8,7 +8,10 @@ import {
   GMAIL_SCOPES,
   GMAIL_SETUP_STEPS,
   GMAIL_SILOS,
+  GMAIL_TRACKING_CATEGORIES,
+  GMAIL_TRACKING_DEFAULTS,
   type GmailConnectionView,
+  type GmailTrackingSettings,
 } from "./gmailSpecs";
 
 const FIELD =
@@ -28,6 +31,8 @@ export function GmailConnectionForm() {
   const [state, setState] = useState<GmailConnectionView | null>(null);
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
+  const [tracking, setTracking] = useState<GmailTrackingSettings>(GMAIL_TRACKING_DEFAULTS);
+  const [trackingBusy, setTrackingBusy] = useState(false);
 
   const load = async () => {
     try {
@@ -38,6 +43,7 @@ export function GmailConnectionForm() {
         return;
       }
       setState(data);
+      setTracking(data.tracking ?? GMAIL_TRACKING_DEFAULTS);
     } catch {
       setStatus("เชื่อมต่อระบบเพื่ออ่านสถานะไม่สำเร็จ");
     }
@@ -72,6 +78,32 @@ export function GmailConnectionForm() {
 
   const connected = Boolean(state?.connected);
   const email = state?.email ?? null;
+  const trackingDirty =
+    GMAIL_TRACKING_CATEGORIES.some((c) => tracking[c.id] !== (state?.tracking?.[c.id] ?? GMAIL_TRACKING_DEFAULTS[c.id]));
+
+  const saveTracking = async () => {
+    setTrackingBusy(true);
+    setStatus("");
+    try {
+      const res = await fetch("/api/workspace/connections/gmail", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tracking }),
+      });
+      const data = (await res.json().catch(() => null)) as GmailConnectionView | null;
+      if (!res.ok || !data?.ok) {
+        setStatus(`บันทึกประเภทข้อมูลไม่สำเร็จ: ${data?.blocked_reason ?? `HTTP ${res.status}`}`);
+        return;
+      }
+      setState(data);
+      setTracking(data.tracking ?? GMAIL_TRACKING_DEFAULTS);
+      setStatus("บันทึกประเภทข้อมูลของบัญชีคุณแล้ว — หมวดที่ปิดอยู่จะไม่ถูกประมวลผล");
+    } catch {
+      setStatus("บันทึกประเภทข้อมูลไม่สำเร็จ");
+    } finally {
+      setTrackingBusy(false);
+    }
+  };
 
   return (
     <div className="space-y-4">
@@ -130,6 +162,48 @@ export function GmailConnectionForm() {
           {status}
         </p>
       )}
+
+      <section className={card}>
+        <h3 className="font-bold">ประเภทข้อมูลที่ต้องการติดตาม</h3>
+        <p className="text-xs opacity-60">
+          ค่าเริ่มต้นทุกหมวดปิดอยู่ — เปิดเฉพาะหมวดที่ต้องการ และเฉพาะบัญชีของคุณเท่านั้น
+          หมวดที่ระบุว่า “ยังไม่รองรับรายบัญชี” จะบันทึกตัวเลือกไว้ แต่ยังไม่มีการประมวลผลใด ๆ
+        </p>
+        <div className="space-y-3">
+          {GMAIL_TRACKING_CATEGORIES.map((category) => (
+            <label key={category.id} className="flex items-start gap-3 text-sm">
+              <input
+                type="checkbox"
+                checked={tracking[category.id]}
+                disabled={!state?.registered || trackingBusy}
+                onChange={(event) =>
+                  setTracking((prev) => ({ ...prev, [category.id]: event.target.checked }))
+                }
+                className="mt-1"
+              />
+              <span>
+                <span className="font-semibold">{category.label}</span>
+                {" — "}
+                <span className={!category.supported ? "text-amber-700" : "opacity-80"}>
+                  {category.supported ? category.reads : "ยังไม่รองรับรายบัญชี"}
+                </span>
+                <span className="block text-xs opacity-60">{category.note}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => void saveTracking()}
+          disabled={!state?.registered || !trackingDirty || trackingBusy || Boolean(state?.blocked_reason)}
+          className="w-full rounded-xl bg-[#111111] py-3 text-sm font-medium text-white disabled:opacity-50"
+        >
+          {trackingBusy ? "กำลังบันทึก..." : "บันทึกประเภทข้อมูล"}
+        </button>
+        {!state?.registered && (
+          <p className="text-xs opacity-60">เชื่อม Gmail ของบัญชีคุณก่อนจึงจะบันทึกประเภทข้อมูลได้</p>
+        )}
+      </section>
 
       <section className={card}>
         <h3 className="font-bold">วิธีเชื่อมต่อ</h3>

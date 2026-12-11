@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T18:03:25.862Z",
+  "generated_at": "2026-12-11T18:26:25.772Z",
   "version": 1,
   "nodes": [
     {
@@ -17243,6 +17243,7 @@
         "module:app/api/connectors/oauth/callback/[slug]/route.ts",
         "module:app/api/connectors/webhook/[slug]/route.ts",
         "module:app/api/internal/gmail/token/route.ts",
+        "module:app/api/workspace/connections/gmail/route.ts",
         "module:app/api/workspace/messages/gmailInboxAdapter.ts",
         "module:scripts/register-github-oauth-connector.ts"
       ],
@@ -17911,11 +17912,15 @@
         "module:core/auth/oauthState.ts",
         "module:core/auth/session.ts",
         "module:core/connector-loader.ts",
+        "module:engines/connect/platformAccounts.ts",
         "module:gateway/connectors.ts",
         "module:services/supabase/queries.ts"
       ],
       "dependents": [],
-      "data_tables": "UNKNOWN",
+      "data_tables": [
+        "audit_logs",
+        "connect_external_accounts"
+      ],
       "business_capabilities": "UNKNOWN",
       "domain_owner": "app",
       "lifecycle_status": "active",
@@ -17931,34 +17936,39 @@
         {
           "name": "GET",
           "kind": "function",
-          "line_start": 23,
-          "line_end": 133
+          "line_start": 51,
+          "line_end": 297
         }
       ],
       "import_sites": [
         {
           "specifier": "@/gateway/connectors",
-          "line": 16,
+          "line": 28,
           "resolved_target": "gateway/connectors.ts"
         },
         {
           "specifier": "@/core/connector-loader",
-          "line": 17,
+          "line": 29,
           "resolved_target": "core/connector-loader.ts"
         },
         {
           "specifier": "@/core/auth/session",
-          "line": 18,
+          "line": 30,
           "resolved_target": "core/auth/session.ts"
         },
         {
           "specifier": "@/core/auth/oauthState",
-          "line": 19,
+          "line": 31,
           "resolved_target": "core/auth/oauthState.ts"
         },
         {
+          "specifier": "@/engines/connect/platformAccounts",
+          "line": 38,
+          "resolved_target": "engines/connect/platformAccounts.ts"
+        },
+        {
           "specifier": "@/services/supabase/queries",
-          "line": 20,
+          "line": 39,
           "resolved_target": "services/supabase/queries.ts"
         }
       ]
@@ -17978,6 +17988,7 @@
         "module:core/auth/oauthState.ts",
         "module:core/auth/session.ts",
         "module:core/connector-loader.ts",
+        "module:engines/connect/platformAccounts.ts",
         "module:services/supabase/queries.ts"
       ],
       "dependents": [],
@@ -17997,8 +18008,8 @@
         {
           "name": "GET",
           "kind": "function",
-          "line_start": 27,
-          "line_end": 89
+          "line_start": 30,
+          "line_end": 114
         }
       ],
       "import_sites": [
@@ -18014,12 +18025,17 @@
         },
         {
           "specifier": "@/core/connector-loader",
-          "line": 22,
+          "line": 24,
           "resolved_target": "core/connector-loader.ts"
         },
         {
+          "specifier": "@/engines/connect/platformAccounts",
+          "line": 25,
+          "resolved_target": "engines/connect/platformAccounts.ts"
+        },
+        {
           "specifier": "@/services/supabase/queries",
-          "line": 23,
+          "line": 26,
           "resolved_target": "services/supabase/queries.ts"
         }
       ]
@@ -101163,6 +101179,8 @@
       "name_en": "core/auth/oauthState.ts",
       "purpose_th": "oauthState — ผูก OAuth `state` กับผู้เริ่มรายการ (auth user) + connector",
       "exports": [
+        "OAUTH_RETURN_ALLOWED_PREFIXES",
+        "OAUTH_RETURN_COOKIE",
         "OAUTH_STATE_COOKIE",
         "OAUTH_STATE_TTL_SECONDS",
         "OAuthStateCookie",
@@ -101170,6 +101188,8 @@
         "OAuthStateVerdict",
         "createOAuthState",
         "formatOAuthState",
+        "isAllowedOAuthReturnPath",
+        "peekOAuthState",
         "verifyOAuthState"
       ],
       "status": "OK",
@@ -101206,40 +101226,64 @@
           "line_end": 21
         },
         {
+          "name": "OAUTH_RETURN_COOKIE",
+          "kind": "const",
+          "line_start": 33,
+          "line_end": 33
+        },
+        {
+          "name": "OAUTH_RETURN_ALLOWED_PREFIXES",
+          "kind": "const",
+          "line_start": 34,
+          "line_end": 34
+        },
+        {
+          "name": "isAllowedOAuthReturnPath",
+          "kind": "function",
+          "line_start": 36,
+          "line_end": 51
+        },
+        {
+          "name": "peekOAuthState",
+          "kind": "function",
+          "line_start": 57,
+          "line_end": 59
+        },
+        {
           "name": "OAuthStateCookie",
           "kind": "interface",
-          "line_start": 23,
-          "line_end": 32
+          "line_start": 61,
+          "line_end": 70
         },
         {
           "name": "OAuthStateFailure",
           "kind": "type",
-          "line_start": 34,
-          "line_end": 40
+          "line_start": 72,
+          "line_end": 78
         },
         {
           "name": "OAuthStateVerdict",
           "kind": "type",
-          "line_start": 42,
-          "line_end": 42
+          "line_start": 80,
+          "line_end": 80
         },
         {
           "name": "formatOAuthState",
           "kind": "function",
-          "line_start": 45,
-          "line_end": 47
+          "line_start": 83,
+          "line_end": 85
         },
         {
           "name": "createOAuthState",
           "kind": "function",
-          "line_start": 49,
-          "line_end": 62
+          "line_start": 87,
+          "line_end": 100
         },
         {
           "name": "verifyOAuthState",
           "kind": "function",
-          "line_start": 95,
-          "line_end": 121
+          "line_start": 133,
+          "line_end": 159
         }
       ]
     },
@@ -102726,7 +102770,7 @@
           "name": "GET",
           "kind": "function",
           "line_start": 250,
-          "line_end": 459
+          "line_end": 461
         }
       ],
       "import_sites": [
@@ -103782,11 +103826,13 @@
       "status": "OK",
       "runtime_entry_point": false,
       "internal_dependencies": [
+        "module:app/workspace/plugins/gmailSpecs.ts",
         "module:core/connector-loader.ts",
         "module:gateway/connectors.ts"
       ],
       "dependents": [
-        "module:app/api/workspace/messages/route.ts"
+        "module:app/api/workspace/messages/route.ts",
+        "module:tests/gmail-tracking-settings.test.ts"
       ],
       "data_tables": [
         "connect_external_accounts"
@@ -103806,44 +103852,44 @@
         {
           "name": "GmailInboxThread",
           "kind": "interface",
-          "line_start": 33,
-          "line_end": 46
+          "line_start": 34,
+          "line_end": 47
         },
         {
           "name": "extractGmailBodyText",
           "kind": "function",
-          "line_start": 103,
-          "line_end": 111
+          "line_start": 104,
+          "line_end": 112
         },
         {
           "name": "searchGmailIds",
           "kind": "function",
-          "line_start": 114,
-          "line_end": 128
+          "line_start": 115,
+          "line_end": 129
         },
         {
           "name": "fetchGmailMessageById",
           "kind": "function",
-          "line_start": 131,
-          "line_end": 142
+          "line_start": 132,
+          "line_end": 143
         },
         {
           "name": "mapGmailMessageToThread",
           "kind": "function",
-          "line_start": 144,
-          "line_end": 177
+          "line_start": 145,
+          "line_end": 178
         },
         {
           "name": "mintAccountGmailAccessToken",
           "kind": "function",
-          "line_start": 199,
-          "line_end": 246
+          "line_start": 200,
+          "line_end": 247
         },
         {
           "name": "readOwnerGmailThreads",
           "kind": "function",
-          "line_start": 253,
-          "line_end": 320
+          "line_start": 254,
+          "line_end": 326
         }
       ],
       "import_sites": [
@@ -103856,6 +103902,11 @@
           "specifier": "@/gateway/connectors",
           "line": 3,
           "resolved_target": "gateway/connectors.ts"
+        },
+        {
+          "specifier": "@/app/workspace/plugins/gmailSpecs",
+          "line": 4,
+          "resolved_target": "app/workspace/plugins/gmailSpecs.ts"
         }
       ]
     },
@@ -103884,9 +103935,12 @@
       "runtime_entry_point": false,
       "internal_dependencies": [],
       "dependents": [
+        "module:app/api/connectors/oauth/authorize/[slug]/route.ts",
+        "module:app/api/connectors/oauth/callback/[slug]/route.ts",
         "module:app/api/workspace/connections/gmail/route.ts",
         "module:app/api/workspace/messages/legacyLineArchive.ts",
-        "module:app/api/workspace/messages/route.ts"
+        "module:app/api/workspace/messages/route.ts",
+        "module:tests/oauth-connector-ownership.test.ts"
       ],
       "data_tables": [
         "connect_external_accounts"
@@ -104003,10 +104057,13 @@
         "module:core/auth/session.ts",
         "module:core/connector-loader.ts",
         "module:engines/connect/platformAccounts.ts",
+        "module:gateway/connectors.ts",
         "module:services/supabase/queries.ts"
       ],
       "dependents": [],
-      "data_tables": "UNKNOWN",
+      "data_tables": [
+        "connect_external_accounts"
+      ],
       "business_capabilities": "UNKNOWN",
       "domain_owner": "app",
       "lifecycle_status": "active",
@@ -104022,57 +104079,62 @@
         {
           "name": "dynamic",
           "kind": "const",
-          "line_start": 15,
-          "line_end": 15
+          "line_start": 27,
+          "line_end": 27
         },
         {
           "name": "runtime",
           "kind": "const",
-          "line_start": 16,
-          "line_end": 16
+          "line_start": 28,
+          "line_end": 28
         },
         {
           "name": "GET",
           "kind": "function",
-          "line_start": 84,
-          "line_end": 87
+          "line_start": 182,
+          "line_end": 185
         },
         {
           "name": "POST",
           "kind": "function",
-          "line_start": 89,
-          "line_end": 109
+          "line_start": 187,
+          "line_end": 263
         }
       ],
       "import_sites": [
         {
           "specifier": "@/core/auth/requireAuth",
-          "line": 3,
+          "line": 7,
           "resolved_target": "core/auth/requireAuth.ts"
         },
         {
           "specifier": "@/core/auth/session",
-          "line": 4,
+          "line": 8,
           "resolved_target": "core/auth/session.ts"
         },
         {
           "specifier": "@/core/connector-loader",
-          "line": 5,
+          "line": 9,
           "resolved_target": "core/connector-loader.ts"
         },
         {
+          "specifier": "@/gateway/connectors",
+          "line": 10,
+          "resolved_target": "gateway/connectors.ts"
+        },
+        {
           "specifier": "@/engines/connect/platformAccounts",
-          "line": 6,
+          "line": 11,
           "resolved_target": "engines/connect/platformAccounts.ts"
         },
         {
           "specifier": "@/services/supabase/queries",
-          "line": 12,
+          "line": 18,
           "resolved_target": "services/supabase/queries.ts"
         },
         {
           "specifier": "@/app/workspace/plugins/gmailSpecs",
-          "line": 13,
+          "line": 19,
           "resolved_target": "app/workspace/plugins/gmailSpecs.ts"
         }
       ]
@@ -104110,8 +104172,8 @@
         {
           "name": "GmailConnectionForm",
           "kind": "function",
-          "line_start": 27,
-          "line_end": 201
+          "line_start": 30,
+          "line_end": 275
         }
       ],
       "import_sites": [
@@ -104136,19 +104198,28 @@
         "GMAIL_SCOPES",
         "GMAIL_SETUP_STEPS",
         "GMAIL_SILOS",
+        "GMAIL_TRACKING_CATEGORIES",
+        "GMAIL_TRACKING_DEFAULTS",
         "GmailConnectionView",
         "GmailDataScope",
         "GmailDownstream",
         "GmailOAuthAppConfig",
         "GmailProcessingStage",
-        "GmailSiloTarget"
+        "GmailSiloTarget",
+        "GmailTrackingCategory",
+        "GmailTrackingCategoryId",
+        "GmailTrackingSettings",
+        "parseGmailTrackingInput",
+        "readGmailTrackingSettings"
       ],
       "status": "OK",
       "runtime_entry_point": false,
       "internal_dependencies": [],
       "dependents": [
         "module:app/api/workspace/connections/gmail/route.ts",
-        "module:app/workspace/plugins/GmailConnectionForm.tsx"
+        "module:app/api/workspace/messages/gmailInboxAdapter.ts",
+        "module:app/workspace/plugins/GmailConnectionForm.tsx",
+        "module:tests/gmail-tracking-settings.test.ts"
       ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
@@ -104239,7 +104310,49 @@
           "name": "GmailConnectionView",
           "kind": "type",
           "line_start": 148,
-          "line_end": 161
+          "line_end": 163
+        },
+        {
+          "name": "GmailTrackingCategoryId",
+          "kind": "type",
+          "line_start": 174,
+          "line_end": 180
+        },
+        {
+          "name": "GmailTrackingSettings",
+          "kind": "type",
+          "line_start": 182,
+          "line_end": 182
+        },
+        {
+          "name": "GMAIL_TRACKING_DEFAULTS",
+          "kind": "const",
+          "line_start": 184,
+          "line_end": 191
+        },
+        {
+          "name": "GmailTrackingCategory",
+          "kind": "type",
+          "line_start": 193,
+          "line_end": 199
+        },
+        {
+          "name": "GMAIL_TRACKING_CATEGORIES",
+          "kind": "const",
+          "line_start": 201,
+          "line_end": 244
+        },
+        {
+          "name": "readGmailTrackingSettings",
+          "kind": "function",
+          "line_start": 247,
+          "line_end": 257
+        },
+        {
+          "name": "parseGmailTrackingInput",
+          "kind": "function",
+          "line_start": 263,
+          "line_end": 271
         }
       ]
     }
@@ -120542,6 +120655,11 @@
     },
     {
       "source": "module:app/api/connectors/oauth/authorize/[slug]/route.ts",
+      "target": "module:engines/connect/platformAccounts.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/connectors/oauth/authorize/[slug]/route.ts",
       "target": "module:services/supabase/queries.ts",
       "label": "imports"
     },
@@ -120558,6 +120676,11 @@
     {
       "source": "module:app/api/connectors/oauth/callback/[slug]/route.ts",
       "target": "module:core/connector-loader.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/connectors/oauth/callback/[slug]/route.ts",
+      "target": "module:engines/connect/platformAccounts.ts",
       "label": "imports"
     },
     {
@@ -121527,7 +121650,17 @@
     },
     {
       "source": "module:app/api/workspace/connections/gmail/route.ts",
+      "target": "module:gateway/connectors.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/connections/gmail/route.ts",
       "target": "module:services/supabase/queries.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/messages/gmailInboxAdapter.ts",
+      "target": "module:app/workspace/plugins/gmailSpecs.ts",
       "label": "imports"
     },
     {
@@ -131676,8 +131809,23 @@
       "label": "imports"
     },
     {
+      "source": "module:tests/gmail-tracking-settings.test.ts",
+      "target": "module:app/api/workspace/messages/gmailInboxAdapter.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/gmail-tracking-settings.test.ts",
+      "target": "module:app/workspace/plugins/gmailSpecs.ts",
+      "label": "imports"
+    },
+    {
       "source": "module:tests/line-webhook-signature-gate.test.ts",
       "target": "module:supabase/functions/line-webhook-v2/middleware/signature.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/oauth-connector-ownership.test.ts",
+      "target": "module:engines/connect/platformAccounts.ts",
       "label": "imports"
     },
     {

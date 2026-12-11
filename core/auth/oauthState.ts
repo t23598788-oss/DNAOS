@@ -20,6 +20,44 @@ export const OAUTH_STATE_COOKIE = "dna_oauth_state";
 /** อายุของ state — 10 นาที พอสำหรับหน้า consent ของผู้ให้บริการ */
 export const OAUTH_STATE_TTL_SECONDS = 10 * 60;
 
+/**
+ * คุกกี้ปลายทางกลับหลัง consent (แยกจาก state โดยตั้งใจ).
+ *
+ * เดิม callback พาไป /admin/connectors เสมอ. Workspace plugin settings ต้อง
+ * กลับมาที่หน้าตั้งค่าของ plugin ตัวเอง — เก็บปลายทางไว้ในคุกกี้ httpOnly
+ * แยกอีกใบ เพื่อไม่ต้องเปลี่ยนรูปแบบ/การตรวจ state (nonce ยังผูก connector+ผู้ใช้
+ * เหมือนเดิมทุกประการ) และผู้เรียกหนด URL เองไม่ได้.
+ *
+ * อนุญาตเฉพาะพาธภายในที่ระบุไว้ (allowlist) — กัน open redirect.
+ */
+export const OAUTH_RETURN_COOKIE = "dna_oauth_return";
+export const OAUTH_RETURN_ALLOWED_PREFIXES = ["/workspace/plugins"] as const;
+
+export function isAllowedOAuthReturnPath(value: string | null | undefined): value is string {
+  if (!value || !value.startsWith("/") || value.startsWith("//") || value.includes("\\")) return false;
+  if (value.length > 512) return false;
+  // ต้อง normalize ก่อนตรวจ: "/workspace/plugins/../admin" ผ่าน prefix แต่ resolve ไป /admin
+  let resolved: URL;
+  try {
+    resolved = new URL(value, "https://oauth-return.invalid");
+  } catch {
+    return false;
+  }
+  if (resolved.origin !== "https://oauth-return.invalid") return false;
+  const path = resolved.pathname;
+  return OAUTH_RETURN_ALLOWED_PREFIXES.some(
+    (prefix) => path === prefix || path.startsWith(`${prefix}/`),
+  );
+}
+
+/**
+ * อ่าน state cookie แบบไม่ตัดสิน (ใช้เลือก connector ที่จะไปตรวจ state ด้วย).
+ * "อ่าน" เท่านั้น — การยอมรับยังต้องผ่าน verifyOAuthState() เท่านั้น ห้ามใช้ฟังก์ชันนี้แทน.
+ */
+export function peekOAuthState(raw: string | null): OAuthStateCookie | null {
+  return parseCookie(raw);
+}
+
 export interface OAuthStateCookie {
   /** connector id ที่เริ่มรายการนี้ */
   c: string;
