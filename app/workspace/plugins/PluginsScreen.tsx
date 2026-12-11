@@ -16,6 +16,7 @@ import Link from "next/link";
 import type { ToolPermission } from "@/core/plugins/toolPermissionPolicy";
 import { ToolCloseButton } from "../ToolPanel";
 import { TooltipLayer } from "../Tooltip";
+import { GmailConnectionForm } from "./GmailConnectionForm";
 
 export interface PluginCard {
   id: string;
@@ -320,6 +321,11 @@ function PluginFacts({ plugin, canEdit, onClose }: { plugin: PluginCard; canEdit
       {plugin.connector?.lastError && (
         <p style={{ ...NOTE, borderColor: "#f3d6d6", background: "#fff6f6", color: "#a13a3a" }}>{plugin.connector.lastError}</p>
       )}
+
+      {/* Gmail รายบัญชี: ใช้ฟอร์มเดิมที่อ่าน/ใช้ connector ของเจ้าของบัญชีเอง
+          ผ่าน /api/workspace/connections/gmail (ไม่ผูก platform mailbox ของระบบ
+          เป็นข้อมูลส่วนตัวของผู้ใช้ และไม่แตะ Token Bridge ระบบการเงิน) */}
+      {plugin.id === "gmail" && <GmailConnectionForm />}
 
       <p style={NOTE}>
         ความปลอดภัย: ปลั๊กอินไม่ได้รับ credential ในหน้านี้ — ค่าลับอยู่ใน public.connectors

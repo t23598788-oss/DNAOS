@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T17:53:21.159Z",
+  "generated_at": "2026-12-11T18:03:25.862Z",
   "version": 1,
   "nodes": [
     {
@@ -13549,6 +13549,7 @@
         "getVisibleCompanyIds",
         "supabase",
         "supabaseAdmin",
+        "supabaseServiceRole",
         "updateDebtTracking"
       ],
       "status": "OK",
@@ -13689,6 +13690,7 @@
         "module:app/api/internal/line/command/route.ts",
         "module:app/api/internal/line/document-artifact/route.ts",
         "module:app/api/internal/line/token/route.ts",
+        "module:app/api/workspace/connections/gmail/route.ts",
         "module:app/api/workspace/messages/legacyLineArchive.ts",
         "module:app/api/workspace/messages/route.ts",
         "module:app/api/workspace/org-context/route.ts",
@@ -13800,184 +13802,190 @@
           "line_end": 13
         },
         {
+          "name": "supabaseServiceRole",
+          "kind": "function",
+          "line_start": 19,
+          "line_end": 27
+        },
+        {
           "name": "supabaseAdmin",
           "kind": "function",
-          "line_start": 17,
-          "line_end": 23
+          "line_start": 29,
+          "line_end": 35
         },
         {
           "name": "getVisibleCompanyIds",
           "kind": "function",
-          "line_start": 44,
-          "line_end": 46
+          "line_start": 56,
+          "line_end": 58
         },
         {
           "name": "getOpenDebts",
           "kind": "function",
-          "line_start": 144,
-          "line_end": 168
+          "line_start": 156,
+          "line_end": 180
         },
         {
           "name": "getAllDebts",
           "kind": "function",
-          "line_start": 170,
-          "line_end": 191
+          "line_start": 182,
+          "line_end": 203
         },
         {
           "name": "getDebtTrackings",
           "kind": "function",
-          "line_start": 208,
-          "line_end": 237
+          "line_start": 220,
+          "line_end": 249
         },
         {
           "name": "createDebtTracking",
           "kind": "function",
-          "line_start": 239,
-          "line_end": 261
+          "line_start": 251,
+          "line_end": 273
         },
         {
           "name": "getDebtTrackingById",
           "kind": "function",
-          "line_start": 263,
-          "line_end": 281
+          "line_start": 275,
+          "line_end": 293
         },
         {
           "name": "updateDebtTracking",
           "kind": "function",
-          "line_start": 289,
-          "line_end": 307
+          "line_start": 301,
+          "line_end": 319
         },
         {
           "name": "deleteDebtTracking",
           "kind": "function",
-          "line_start": 309,
-          "line_end": 315
+          "line_start": 321,
+          "line_end": 327
         },
         {
           "name": "canonicalDocumentType",
           "kind": "function",
-          "line_start": 329,
-          "line_end": 331
+          "line_start": 341,
+          "line_end": 343
         },
         {
           "name": "documentTypeVariants",
           "kind": "function",
-          "line_start": 333,
-          "line_end": 335
+          "line_start": 345,
+          "line_end": 347
         },
         {
           "name": "getDocumentTypeCounts",
           "kind": "function",
-          "line_start": 339,
-          "line_end": 361
+          "line_start": 351,
+          "line_end": 373
         },
         {
           "name": "getDocuments",
           "kind": "function",
-          "line_start": 365,
-          "line_end": 405
+          "line_start": 377,
+          "line_end": 417
         },
         {
           "name": "getLatestInvoice",
           "kind": "function",
-          "line_start": 407,
-          "line_end": 428
+          "line_start": 419,
+          "line_end": 440
         },
         {
           "name": "getFirstInvoiceForPartner",
           "kind": "function",
-          "line_start": 430,
-          "line_end": 463
+          "line_start": 442,
+          "line_end": 475
         },
         {
           "name": "getReceipts",
           "kind": "function",
-          "line_start": 479,
-          "line_end": 500
+          "line_start": 491,
+          "line_end": 512
         },
         {
           "name": "getPartnerByName",
           "kind": "function",
-          "line_start": 513,
-          "line_end": 527
+          "line_start": 525,
+          "line_end": 539
         },
         {
           "name": "getDebtsByCustomerName",
           "kind": "function",
-          "line_start": 531,
-          "line_end": 555
+          "line_start": 543,
+          "line_end": 567
         },
         {
           "name": "getJobs",
           "kind": "function",
-          "line_start": 595,
-          "line_end": 621
+          "line_start": 607,
+          "line_end": 633
         },
         {
           "name": "getPartners",
           "kind": "function",
-          "line_start": 625,
-          "line_end": 636
+          "line_start": 637,
+          "line_end": 648
         },
         {
           "name": "getDebtorPartners",
           "kind": "function",
-          "line_start": 638,
-          "line_end": 648
+          "line_start": 650,
+          "line_end": 660
         },
         {
           "name": "getMaterialTypes",
           "kind": "function",
-          "line_start": 652,
-          "line_end": 663
+          "line_start": 664,
+          "line_end": 675
         },
         {
           "name": "getCustomerGps",
           "kind": "function",
-          "line_start": 670,
-          "line_end": 719
+          "line_start": 682,
+          "line_end": 731
         },
         {
           "name": "getPartnerById",
           "kind": "function",
-          "line_start": 723,
-          "line_end": 733
+          "line_start": 735,
+          "line_end": 745
         },
         {
           "name": "getDocumentsByPartner",
           "kind": "function",
-          "line_start": 735,
-          "line_end": 755
+          "line_start": 747,
+          "line_end": 767
         },
         {
           "name": "getBusinessEventsByPartner",
           "kind": "function",
-          "line_start": 757,
-          "line_end": 776
+          "line_start": 769,
+          "line_end": 788
         },
         {
           "name": "getTransactions",
           "kind": "function",
-          "line_start": 780,
-          "line_end": 813
+          "line_start": 792,
+          "line_end": 825
         },
         {
           "name": "getTransactionById",
           "kind": "function",
-          "line_start": 815,
-          "line_end": 861
+          "line_start": 827,
+          "line_end": 873
         },
         {
           "name": "getPartnersWithDocumentSummary",
           "kind": "function",
-          "line_start": 863,
-          "line_end": 926
+          "line_start": 875,
+          "line_end": 938
         },
         {
           "name": "getPendingDrafts",
           "kind": "function",
-          "line_start": 930,
-          "line_end": 932
+          "line_start": 942,
+          "line_end": 944
         }
       ],
       "import_sites": [
@@ -17404,6 +17412,7 @@
         "module:app/api/internal/gmail/token/route.ts",
         "module:app/api/internal/kbank/token/route.ts",
         "module:app/api/internal/line/token/route.ts",
+        "module:app/api/workspace/connections/gmail/route.ts",
         "module:app/api/workspace/messages/gmailInboxAdapter.ts",
         "module:app/workspace/plugins/page.tsx",
         "module:components/admin/SystemConfigCenter.tsx",
@@ -18643,6 +18652,7 @@
         "module:app/api/self-description/route.ts",
         "module:app/api/traces/route.ts",
         "module:app/api/v1/mcp/business/dispatch/route.ts",
+        "module:app/api/workspace/connections/gmail/route.ts",
         "module:app/api/workspace/messages/route.ts",
         "module:app/api/workspace/org-context/route.ts",
         "module:app/app/page.tsx",
@@ -19071,6 +19081,7 @@
         "module:app/api/self-description/route.ts",
         "module:app/api/traces/route.ts",
         "module:app/api/v1/mcp/business/dispatch/route.ts",
+        "module:app/api/workspace/connections/gmail/route.ts",
         "module:app/api/workspace/messages/route.ts",
         "module:app/api/workspace/org-context/route.ts",
         "module:app/api/workspace/send/route.ts",
@@ -100769,6 +100780,7 @@
       "internal_dependencies": [
         "module:app/workspace/ToolPanel.tsx",
         "module:app/workspace/Tooltip.tsx",
+        "module:app/workspace/plugins/GmailConnectionForm.tsx",
         "module:core/plugins/toolPermissionPolicy.ts"
       ],
       "dependents": [
@@ -100790,14 +100802,14 @@
         {
           "name": "PluginCard",
           "kind": "interface",
-          "line_start": 20,
-          "line_end": 34
+          "line_start": 21,
+          "line_end": 35
         },
         {
           "name": "PluginsScreen",
           "kind": "function",
-          "line_start": 105,
-          "line_end": 158
+          "line_start": 106,
+          "line_end": 159
         }
       ],
       "import_sites": [
@@ -100815,6 +100827,11 @@
           "specifier": "../Tooltip",
           "line": 18,
           "resolved_target": "app/workspace/Tooltip.tsx"
+        },
+        {
+          "specifier": "./GmailConnectionForm",
+          "line": 19,
+          "resolved_target": "app/workspace/plugins/GmailConnectionForm.tsx"
         }
       ]
     },
@@ -103841,6 +103858,390 @@
           "resolved_target": "gateway/connectors.ts"
         }
       ]
+    },
+    {
+      "id": "module:engines/connect/platformAccounts.ts",
+      "type": "Module",
+      "layer": "connect",
+      "name_en": "engines/connect/platformAccounts.ts",
+      "purpose_th": "การเชื่อมต่อแพลตฟอร์มรายบัญชี (Connect): แถว connect_external_accounts ถือ owner_user_id + credential_ref, ฟังก์ชันยืนยันตัวตน Gmail/เจ้าของ connector/สิทธิ์จัดการ OAuth/token รายบัญชี จัดเก็บตามของจริงจาก Local Worktree ใน DNA-000237",
+      "exports": [
+        "PlatformAccount",
+        "PlatformCredentialRecord",
+        "connectorSlugFromCredentialRef",
+        "platformCredentialRef",
+        "verifiedGmailIdentity",
+        "listOwnedPlatformAccounts",
+        "getOwnedPlatformAccount",
+        "getPlatformAccountByExternalId",
+        "getPlatformAccountForConnector",
+        "getAccountOwningConnector",
+        "canManageOAuthConnector",
+        "connectorLinkedToAnotherAccount",
+        "resolvePlatformCredential"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [],
+      "dependents": [
+        "module:app/api/workspace/connections/gmail/route.ts",
+        "module:app/api/workspace/messages/legacyLineArchive.ts",
+        "module:app/api/workspace/messages/route.ts"
+      ],
+      "data_tables": [
+        "connect_external_accounts"
+      ],
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "engines",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "PlatformAccount",
+          "kind": "interface",
+          "line_start": 14,
+          "line_end": 21
+        },
+        {
+          "name": "connectorSlugFromCredentialRef",
+          "kind": "function",
+          "line_start": 35,
+          "line_end": 41
+        },
+        {
+          "name": "platformCredentialRef",
+          "kind": "function",
+          "line_start": 43,
+          "line_end": 45
+        },
+        {
+          "name": "verifiedGmailIdentity",
+          "kind": "function",
+          "line_start": 58,
+          "line_end": 65
+        },
+        {
+          "name": "listOwnedPlatformAccounts",
+          "kind": "function",
+          "line_start": 67,
+          "line_end": 80
+        },
+        {
+          "name": "getOwnedPlatformAccount",
+          "kind": "function",
+          "line_start": 82,
+          "line_end": 89
+        },
+        {
+          "name": "getPlatformAccountByExternalId",
+          "kind": "function",
+          "line_start": 91,
+          "line_end": 104
+        },
+        {
+          "name": "getPlatformAccountForConnector",
+          "kind": "function",
+          "line_start": 106,
+          "line_end": 119
+        },
+        {
+          "name": "getAccountOwningConnector",
+          "kind": "function",
+          "line_start": 127,
+          "line_end": 138
+        },
+        {
+          "name": "canManageOAuthConnector",
+          "kind": "function",
+          "line_start": 140,
+          "line_end": 159
+        },
+        {
+          "name": "connectorLinkedToAnotherAccount",
+          "kind": "function",
+          "line_start": 161,
+          "line_end": 174
+        },
+        {
+          "name": "PlatformCredentialRecord",
+          "kind": "interface",
+          "line_start": 176,
+          "line_end": 180
+        },
+        {
+          "name": "resolvePlatformCredential",
+          "kind": "function",
+          "line_start": 182,
+          "line_end": 204
+        }
+      ]
+    },
+    {
+      "id": "module:app/api/workspace/connections/gmail/route.ts",
+      "type": "Module",
+      "layer": "api",
+      "name_en": "app/api/workspace/connections/gmail/route.ts",
+      "purpose_th": "อ่าน/ใช้ connector Gmail เดิมของบัญชีที่ลงชื่อ: ยืนยันตัวตน canonical, ตรวจเจ้าของจาก connect_external_accounts แบบ fail-closed, resolve connector ด้วย slug ผ่าน getConnector, เชื่อมต่อเมื่อ identity verified + status connected + enabled เท่านั้น ไม่สร้าง connector/OAuth ซ้ำ",
+      "exports": [
+        "GET",
+        "POST",
+        "dynamic",
+        "runtime"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:app/workspace/plugins/gmailSpecs.ts",
+        "module:core/auth/requireAuth.ts",
+        "module:core/auth/session.ts",
+        "module:core/connector-loader.ts",
+        "module:engines/connect/platformAccounts.ts",
+        "module:services/supabase/queries.ts"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "dynamic",
+          "kind": "const",
+          "line_start": 15,
+          "line_end": 15
+        },
+        {
+          "name": "runtime",
+          "kind": "const",
+          "line_start": 16,
+          "line_end": 16
+        },
+        {
+          "name": "GET",
+          "kind": "function",
+          "line_start": 84,
+          "line_end": 87
+        },
+        {
+          "name": "POST",
+          "kind": "function",
+          "line_start": 89,
+          "line_end": 109
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "@/core/auth/requireAuth",
+          "line": 3,
+          "resolved_target": "core/auth/requireAuth.ts"
+        },
+        {
+          "specifier": "@/core/auth/session",
+          "line": 4,
+          "resolved_target": "core/auth/session.ts"
+        },
+        {
+          "specifier": "@/core/connector-loader",
+          "line": 5,
+          "resolved_target": "core/connector-loader.ts"
+        },
+        {
+          "specifier": "@/engines/connect/platformAccounts",
+          "line": 6,
+          "resolved_target": "engines/connect/platformAccounts.ts"
+        },
+        {
+          "specifier": "@/services/supabase/queries",
+          "line": 12,
+          "resolved_target": "services/supabase/queries.ts"
+        },
+        {
+          "specifier": "@/app/workspace/plugins/gmailSpecs",
+          "line": 13,
+          "resolved_target": "app/workspace/plugins/gmailSpecs.ts"
+        }
+      ]
+    },
+    {
+      "id": "module:app/workspace/plugins/GmailConnectionForm.tsx",
+      "type": "Module",
+      "layer": "workspace-plugins",
+      "name_en": "app/workspace/plugins/GmailConnectionForm.tsx",
+      "purpose_th": "ฟอร์มตั้งค่า Gmail ใน Workspace: อ่านสถานะจาก connections/gmail แสดงขอบเขต/ขั้นตอน/silo/downstream แบบอ่านอย่างเดียว และ redirect ไป OAuth authorize เดิม ไม่มีช่องกรอก secret/token และไม่มีสวิตช์ประเภทข้อมูล",
+      "exports": [
+        "GmailConnectionForm"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [
+        "module:app/workspace/plugins/gmailSpecs.ts"
+      ],
+      "dependents": [
+        "module:app/workspace/plugins/PluginsScreen.tsx"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "GmailConnectionForm",
+          "kind": "function",
+          "line_start": 27,
+          "line_end": 201
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "./gmailSpecs",
+          "line": 4,
+          "resolved_target": "app/workspace/plugins/gmailSpecs.ts"
+        }
+      ]
+    },
+    {
+      "id": "module:app/workspace/plugins/gmailSpecs.ts",
+      "type": "Module",
+      "layer": "app",
+      "name_en": "app/workspace/plugins/gmailSpecs.ts",
+      "purpose_th": "Gmail plugin — คำอธิบายการเชื่อมต่อ/ขอบเขตข้อมูล/เส้นทางประมวลผล (UI + route ใช้ร่วมกัน)",
+      "exports": [
+        "GMAIL_DOWNSTREAM",
+        "GMAIL_NOTES",
+        "GMAIL_PROCESSING",
+        "GMAIL_PROVIDER",
+        "GMAIL_SCOPES",
+        "GMAIL_SETUP_STEPS",
+        "GMAIL_SILOS",
+        "GmailConnectionView",
+        "GmailDataScope",
+        "GmailDownstream",
+        "GmailOAuthAppConfig",
+        "GmailProcessingStage",
+        "GmailSiloTarget"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [],
+      "dependents": [
+        "module:app/api/workspace/connections/gmail/route.ts",
+        "module:app/workspace/plugins/GmailConnectionForm.tsx"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "GMAIL_PROVIDER",
+          "kind": "const",
+          "line_start": 15,
+          "line_end": 15
+        },
+        {
+          "name": "GmailOAuthAppConfig",
+          "kind": "type",
+          "line_start": 18,
+          "line_end": 24
+        },
+        {
+          "name": "GmailDataScope",
+          "kind": "type",
+          "line_start": 26,
+          "line_end": 31
+        },
+        {
+          "name": "GMAIL_SCOPES",
+          "kind": "const",
+          "line_start": 34,
+          "line_end": 41
+        },
+        {
+          "name": "GmailProcessingStage",
+          "kind": "type",
+          "line_start": 43,
+          "line_end": 47
+        },
+        {
+          "name": "GMAIL_PROCESSING",
+          "kind": "const",
+          "line_start": 50,
+          "line_end": 71
+        },
+        {
+          "name": "GmailSiloTarget",
+          "kind": "type",
+          "line_start": 73,
+          "line_end": 77
+        },
+        {
+          "name": "GMAIL_SILOS",
+          "kind": "const",
+          "line_start": 80,
+          "line_end": 96
+        },
+        {
+          "name": "GmailDownstream",
+          "kind": "type",
+          "line_start": 98,
+          "line_end": 101
+        },
+        {
+          "name": "GMAIL_DOWNSTREAM",
+          "kind": "const",
+          "line_start": 104,
+          "line_end": 121
+        },
+        {
+          "name": "GMAIL_SETUP_STEPS",
+          "kind": "const",
+          "line_start": 124,
+          "line_end": 137
+        },
+        {
+          "name": "GMAIL_NOTES",
+          "kind": "const",
+          "line_start": 139,
+          "line_end": 146
+        },
+        {
+          "name": "GmailConnectionView",
+          "kind": "type",
+          "line_start": 148,
+          "line_end": 161
+        }
+      ]
     }
   ],
   "edges": [
@@ -104062,6 +104463,11 @@
     {
       "source": "layer:api",
       "target": "module:app/api/v1/workflows/route.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:api",
+      "target": "module:app/api/workspace/connections/gmail/route.ts",
       "label": "contains"
     },
     {
@@ -107161,6 +107567,11 @@
     },
     {
       "source": "layer:app",
+      "target": "module:app/workspace/plugins/gmailSpecs.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:app",
       "target": "module:app/workspace/plugins/page.tsx",
       "label": "contains"
     },
@@ -107577,6 +107988,11 @@
     {
       "source": "layer:config",
       "target": "module:next.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:connect",
+      "target": "module:engines/connect/platformAccounts.ts",
       "label": "contains"
     },
     {
@@ -111467,6 +111883,11 @@
     {
       "source": "layer:workers",
       "target": "module:workers/www-redirect/index.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workspace-plugins",
+      "target": "module:app/workspace/plugins/GmailConnectionForm.tsx",
       "label": "contains"
     },
     {
@@ -121080,6 +121501,36 @@
       "label": "imports"
     },
     {
+      "source": "module:app/api/workspace/connections/gmail/route.ts",
+      "target": "module:app/workspace/plugins/gmailSpecs.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/connections/gmail/route.ts",
+      "target": "module:core/auth/requireAuth.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/connections/gmail/route.ts",
+      "target": "module:core/auth/session.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/connections/gmail/route.ts",
+      "target": "module:core/connector-loader.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/connections/gmail/route.ts",
+      "target": "module:engines/connect/platformAccounts.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/connections/gmail/route.ts",
+      "target": "module:services/supabase/queries.ts",
+      "label": "imports"
+    },
+    {
       "source": "module:app/api/workspace/messages/gmailInboxAdapter.ts",
       "target": "module:core/connector-loader.ts",
       "label": "imports"
@@ -122315,6 +122766,11 @@
       "label": "imports"
     },
     {
+      "source": "module:app/workspace/plugins/GmailConnectionForm.tsx",
+      "target": "module:app/workspace/plugins/gmailSpecs.ts",
+      "label": "imports"
+    },
+    {
       "source": "module:app/workspace/plugins/PluginsScreen.tsx",
       "target": "module:app/workspace/ToolPanel.tsx",
       "label": "imports"
@@ -122322,6 +122778,11 @@
     {
       "source": "module:app/workspace/plugins/PluginsScreen.tsx",
       "target": "module:app/workspace/Tooltip.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/workspace/plugins/PluginsScreen.tsx",
+      "target": "module:app/workspace/plugins/GmailConnectionForm.tsx",
       "label": "imports"
     },
     {
@@ -131291,8 +131752,8 @@
     }
   ],
   "summary": {
-    "total": 1525,
-    "ok": 1525,
+    "total": 1529,
+    "ok": 1529,
     "broken": 0,
     "unused": 0,
     "unregistered": 0

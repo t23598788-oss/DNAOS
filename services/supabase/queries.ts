@@ -14,6 +14,18 @@ export function supabase(): SupabaseClient {
 
 // Service role client — ใช้ใน server-side API routes เท่านั้น
 // bypass RLS ทุกตาราง (ห้ามใช้ใน client components)
+let serviceRoleClient: SupabaseClient | null = null;
+/** Server-only client for callers that must never use the public key. */
+export function supabaseServiceRole(): SupabaseClient | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !key || key === process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()) {
+    return null;
+  }
+  serviceRoleClient ??= createClient(url, key, { auth: { persistSession: false } });
+  return serviceRoleClient;
+}
+
 export function supabaseAdmin(): SupabaseClient {
   if (_adminClient) return _adminClient;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;

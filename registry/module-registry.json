@@ -2519,6 +2519,7 @@
         "getVisibleCompanyIds",
         "supabase",
         "supabaseAdmin",
+        "supabaseServiceRole",
         "updateDebtTracking"
       ],
       "status": "active"
@@ -18548,6 +18549,73 @@
         "searchGmailIds"
       ],
       "status": "active"
+    },
+    "engines/connect/platformAccounts.ts": {
+      "owner": "engines",
+      "layer": "connect",
+      "purpose": "Account-scoped platform connections (Connect). ONE owner model per account-scoped platform: connect_external_accounts rows carry owner_user_id + credential_ref (connectors:<slug>:secret); verifiedGmailIdentity/listOwnedPlatformAccounts/getAccountOwningConnector/canManageOAuthConnector/resolvePlatformCredential. Stored verbatim from Local Worktree in DNA-000237 (was untracked there while origin/main routes already imported it).",
+      "purpose_th": "การเชื่อมต่อแพลตฟอร์มรายบัญชี (Connect): แถว connect_external_accounts ถือ owner_user_id + credential_ref, ฟังก์ชันยืนยันตัวตน Gmail/เจ้าของ connector/สิทธิ์จัดการ OAuth/token รายบัญชี จัดเก็บตามของจริงจาก Local Worktree ใน DNA-000237",
+      "exports": [
+        "PlatformAccount",
+        "PlatformCredentialRecord",
+        "connectorSlugFromCredentialRef",
+        "platformCredentialRef",
+        "verifiedGmailIdentity",
+        "listOwnedPlatformAccounts",
+        "getOwnedPlatformAccount",
+        "getPlatformAccountByExternalId",
+        "getPlatformAccountForConnector",
+        "getAccountOwningConnector",
+        "canManageOAuthConnector",
+        "connectorLinkedToAnotherAccount",
+        "resolvePlatformCredential"
+      ],
+      "status": "active"
+    },
+    "app/api/workspace/connections/gmail/route.ts": {
+      "owner": "app",
+      "layer": "api",
+      "purpose": "Read/reuse the signed-in owner's existing Gmail connector: GET/POST verify canonical identity (resolvedBy=id, canonicalProfileId=id, emailConfirmed), listOwnedPlatformAccounts(gmail), fail-closed on ambiguous/mismatched ownership, resolve connector by slug via core/connector-loader getConnector, connected only when identity verified + status=connected + enabled. POST returns existing OAuth authorize URL (return=/workspace/plugins?plugin=gmail) or reused; creates nothing. Stored in DNA-000237 with the single proven correction getConnectorById(slug)->getConnector(db, slug) because gateway getConnectorById matches connectors.id not slug.",
+      "purpose_th": "อ่าน/ใช้ connector Gmail เดิมของบัญชีที่ลงชื่อ: ยืนยันตัวตน canonical, ตรวจเจ้าของจาก connect_external_accounts แบบ fail-closed, resolve connector ด้วย slug ผ่าน getConnector, เชื่อมต่อเมื่อ identity verified + status connected + enabled เท่านั้น ไม่สร้าง connector/OAuth ซ้ำ",
+      "exports": [
+        "GET",
+        "POST",
+        "dynamic",
+        "runtime"
+      ],
+      "status": "active"
+    },
+    "app/workspace/plugins/GmailConnectionForm.tsx": {
+      "owner": "app",
+      "layer": "workspace-plugins",
+      "purpose": "Gmail plugin settings form (Workspace): reads GET /api/workspace/connections/gmail, shows registration/verified-email/credential status and the display-only scope/processing/silo/downstream sections from gmailSpecs, POSTs for the authorize URL then redirects to the existing OAuth authorize route. No secret inputs, no tokens, no data-type toggles. Stored verbatim in DNA-000237.",
+      "purpose_th": "ฟอร์มตั้งค่า Gmail ใน Workspace: อ่านสถานะจาก connections/gmail แสดงขอบเขต/ขั้นตอน/silo/downstream แบบอ่านอย่างเดียว และ redirect ไป OAuth authorize เดิม ไม่มีช่องกรอก secret/token และไม่มีสวิตช์ประเภทข้อมูล",
+      "exports": [
+        "GmailConnectionForm"
+      ],
+      "status": "active"
+    },
+    "app/workspace/plugins/gmailSpecs.ts": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "Gmail plugin — คำอธิบายการเชื่อมต่อ/ขอบเขตข้อมูล/เส้นทางประมวลผล (UI + route ใช้ร่วมกัน)",
+      "purpose_th": "Gmail plugin — คำอธิบายการเชื่อมต่อ/ขอบเขตข้อมูล/เส้นทางประมวลผล (UI + route ใช้ร่วมกัน)",
+      "exports": [
+        "GMAIL_DOWNSTREAM",
+        "GMAIL_NOTES",
+        "GMAIL_PROCESSING",
+        "GMAIL_PROVIDER",
+        "GMAIL_SCOPES",
+        "GMAIL_SETUP_STEPS",
+        "GMAIL_SILOS",
+        "GmailConnectionView",
+        "GmailDataScope",
+        "GmailDownstream",
+        "GmailOAuthAppConfig",
+        "GmailProcessingStage",
+        "GmailSiloTarget"
+      ],
+      "status": "active"
     }
   },
   "excluded": [
@@ -18994,6 +19062,13 @@
       "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
       "last_status": "active",
       "purpose_th": "Client-side analytics helper."
+    },
+    {
+      "path": "app/api/workspace/plugins/gmailSpecs.ts",
+      "retired_at": "2026-12-11T18:03:24.150Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "ข้อมูลอธิบาย Gmail plugin แบบอ่านอย่างเดียวที่ route/UI ใช้ร่วมกัน: provider, scope gmail.readonly เดียว, ขั้นตอนประมวลผล/silo/downstream และชนิดข้อมูล ответаสถานะ — ไม่มี credential และไม่มีสวิตช์เลือกประเภทข้อมูลรายบัญชี"
     }
   ]
 }
