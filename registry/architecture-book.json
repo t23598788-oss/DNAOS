@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T18:26:25.772Z",
+  "generated_at": "2026-12-11T18:59:00.066Z",
   "version": 1,
   "nodes": [
     {
@@ -13691,6 +13691,7 @@
         "module:app/api/internal/line/document-artifact/route.ts",
         "module:app/api/internal/line/token/route.ts",
         "module:app/api/workspace/connections/gmail/route.ts",
+        "module:app/api/workspace/gmail/route.ts",
         "module:app/api/workspace/messages/legacyLineArchive.ts",
         "module:app/api/workspace/messages/route.ts",
         "module:app/api/workspace/org-context/route.ts",
@@ -17244,6 +17245,7 @@
         "module:app/api/connectors/webhook/[slug]/route.ts",
         "module:app/api/internal/gmail/token/route.ts",
         "module:app/api/workspace/connections/gmail/route.ts",
+        "module:app/api/workspace/gmail/gmailAccount.ts",
         "module:app/api/workspace/messages/gmailInboxAdapter.ts",
         "module:scripts/register-github-oauth-connector.ts"
       ],
@@ -17414,6 +17416,7 @@
         "module:app/api/internal/kbank/token/route.ts",
         "module:app/api/internal/line/token/route.ts",
         "module:app/api/workspace/connections/gmail/route.ts",
+        "module:app/api/workspace/gmail/gmailAccount.ts",
         "module:app/api/workspace/messages/gmailInboxAdapter.ts",
         "module:app/workspace/plugins/page.tsx",
         "module:components/admin/SystemConfigCenter.tsx",
@@ -17937,7 +17940,7 @@
           "name": "GET",
           "kind": "function",
           "line_start": 51,
-          "line_end": 297
+          "line_end": 308
         }
       ],
       "import_sites": [
@@ -18009,7 +18012,7 @@
           "name": "GET",
           "kind": "function",
           "line_start": 30,
-          "line_end": 114
+          "line_end": 115
         }
       ],
       "import_sites": [
@@ -18669,6 +18672,7 @@
         "module:app/api/traces/route.ts",
         "module:app/api/v1/mcp/business/dispatch/route.ts",
         "module:app/api/workspace/connections/gmail/route.ts",
+        "module:app/api/workspace/gmail/route.ts",
         "module:app/api/workspace/messages/route.ts",
         "module:app/api/workspace/org-context/route.ts",
         "module:app/app/page.tsx",
@@ -19098,6 +19102,7 @@
         "module:app/api/traces/route.ts",
         "module:app/api/v1/mcp/business/dispatch/route.ts",
         "module:app/api/workspace/connections/gmail/route.ts",
+        "module:app/api/workspace/gmail/route.ts",
         "module:app/api/workspace/messages/route.ts",
         "module:app/api/workspace/org-context/route.ts",
         "module:app/api/workspace/send/route.ts",
@@ -103831,6 +103836,7 @@
         "module:gateway/connectors.ts"
       ],
       "dependents": [
+        "module:app/api/workspace/gmail/gmailAccount.ts",
         "module:app/api/workspace/messages/route.ts",
         "module:tests/gmail-tracking-settings.test.ts"
       ],
@@ -104079,26 +104085,26 @@
         {
           "name": "dynamic",
           "kind": "const",
-          "line_start": 27,
-          "line_end": 27
+          "line_start": 29,
+          "line_end": 29
         },
         {
           "name": "runtime",
           "kind": "const",
-          "line_start": 28,
-          "line_end": 28
+          "line_start": 30,
+          "line_end": 30
         },
         {
           "name": "GET",
           "kind": "function",
-          "line_start": 182,
-          "line_end": 185
+          "line_start": 186,
+          "line_end": 189
         },
         {
           "name": "POST",
           "kind": "function",
-          "line_start": 187,
-          "line_end": 263
+          "line_start": 191,
+          "line_end": 284
         }
       ],
       "import_sites": [
@@ -104172,8 +104178,8 @@
         {
           "name": "GmailConnectionForm",
           "kind": "function",
-          "line_start": 30,
-          "line_end": 275
+          "line_start": 44,
+          "line_end": 327
         }
       ],
       "import_sites": [
@@ -104191,24 +104197,40 @@
       "name_en": "app/workspace/plugins/gmailSpecs.ts",
       "purpose_th": "Gmail plugin — คำอธิบายการเชื่อมต่อ/ขอบเขตข้อมูล/เส้นทางประมวลผล (UI + route ใช้ร่วมกัน)",
       "exports": [
+        "GMAIL_ACCOUNT_SCOPES",
+        "GMAIL_CAPABILITY_GROUPS",
         "GMAIL_DOWNSTREAM",
         "GMAIL_NOTES",
         "GMAIL_PROCESSING",
         "GMAIL_PROVIDER",
+        "GMAIL_REQUESTED_SCOPES",
+        "GMAIL_REQUESTED_SCOPE_IDS",
         "GMAIL_SCOPES",
+        "GMAIL_SCOPE_URLS",
         "GMAIL_SETUP_STEPS",
         "GMAIL_SILOS",
         "GMAIL_TRACKING_CATEGORIES",
         "GMAIL_TRACKING_DEFAULTS",
+        "GmailCapabilityAction",
+        "GmailCapabilityGroup",
         "GmailConnectionView",
         "GmailDataScope",
         "GmailDownstream",
         "GmailOAuthAppConfig",
         "GmailProcessingStage",
+        "GmailScopeId",
         "GmailSiloTarget",
         "GmailTrackingCategory",
         "GmailTrackingCategoryId",
         "GmailTrackingSettings",
+        "gmailAnyScopeGranted",
+        "gmailCatalogActions",
+        "gmailFullyGranted",
+        "gmailScopeGranted",
+        "gmailScopeGrantedByUrls",
+        "grantedGmailScopeUrls",
+        "normalizeGmailScopeUrl",
+        "parseGmailScopeString",
         "parseGmailTrackingInput",
         "readGmailTrackingSettings"
       ],
@@ -104217,8 +104239,10 @@
       "internal_dependencies": [],
       "dependents": [
         "module:app/api/workspace/connections/gmail/route.ts",
+        "module:app/api/workspace/gmail/gmailAccount.ts",
         "module:app/api/workspace/messages/gmailInboxAdapter.ts",
         "module:app/workspace/plugins/GmailConnectionForm.tsx",
+        "module:tests/gmail-operations.test.ts",
         "module:tests/gmail-tracking-settings.test.ts"
       ],
       "data_tables": "UNKNOWN",
@@ -104310,49 +104334,461 @@
           "name": "GmailConnectionView",
           "kind": "type",
           "line_start": 148,
-          "line_end": 163
+          "line_end": 165
         },
         {
           "name": "GmailTrackingCategoryId",
           "kind": "type",
-          "line_start": 174,
-          "line_end": 180
+          "line_start": 176,
+          "line_end": 182
         },
         {
           "name": "GmailTrackingSettings",
           "kind": "type",
-          "line_start": 182,
-          "line_end": 182
+          "line_start": 184,
+          "line_end": 184
         },
         {
           "name": "GMAIL_TRACKING_DEFAULTS",
           "kind": "const",
-          "line_start": 184,
-          "line_end": 191
+          "line_start": 186,
+          "line_end": 193
         },
         {
           "name": "GmailTrackingCategory",
           "kind": "type",
-          "line_start": 193,
-          "line_end": 199
+          "line_start": 195,
+          "line_end": 201
         },
         {
           "name": "GMAIL_TRACKING_CATEGORIES",
           "kind": "const",
-          "line_start": 201,
-          "line_end": 244
+          "line_start": 203,
+          "line_end": 246
         },
         {
           "name": "readGmailTrackingSettings",
           "kind": "function",
-          "line_start": 247,
-          "line_end": 257
+          "line_start": 249,
+          "line_end": 259
         },
         {
           "name": "parseGmailTrackingInput",
           "kind": "function",
-          "line_start": 263,
-          "line_end": 271
+          "line_start": 265,
+          "line_end": 273
+        },
+        {
+          "name": "GmailScopeId",
+          "kind": "type",
+          "line_start": 282,
+          "line_end": 282
+        },
+        {
+          "name": "GMAIL_SCOPE_URLS",
+          "kind": "const",
+          "line_start": 284,
+          "line_end": 292
+        },
+        {
+          "name": "GMAIL_REQUESTED_SCOPE_IDS",
+          "kind": "const",
+          "line_start": 294,
+          "line_end": 294
+        },
+        {
+          "name": "GMAIL_REQUESTED_SCOPES",
+          "kind": "const",
+          "line_start": 296,
+          "line_end": 296
+        },
+        {
+          "name": "GMAIL_ACCOUNT_SCOPES",
+          "kind": "const",
+          "line_start": 298,
+          "line_end": 311
+        },
+        {
+          "name": "normalizeGmailScopeUrl",
+          "kind": "function",
+          "line_start": 314,
+          "line_end": 321
+        },
+        {
+          "name": "parseGmailScopeString",
+          "kind": "function",
+          "line_start": 323,
+          "line_end": 331
+        },
+        {
+          "name": "grantedGmailScopeUrls",
+          "kind": "function",
+          "line_start": 339,
+          "line_end": 346
+        },
+        {
+          "name": "gmailScopeGrantedByUrls",
+          "kind": "function",
+          "line_start": 348,
+          "line_end": 353
+        },
+        {
+          "name": "gmailScopeGranted",
+          "kind": "function",
+          "line_start": 355,
+          "line_end": 357
+        },
+        {
+          "name": "gmailAnyScopeGranted",
+          "kind": "function",
+          "line_start": 359,
+          "line_end": 362
+        },
+        {
+          "name": "gmailFullyGranted",
+          "kind": "function",
+          "line_start": 364,
+          "line_end": 366
+        },
+        {
+          "name": "GmailCapabilityAction",
+          "kind": "type",
+          "line_start": 368,
+          "line_end": 374
+        },
+        {
+          "name": "GmailCapabilityGroup",
+          "kind": "type",
+          "line_start": 376,
+          "line_end": 380
+        },
+        {
+          "name": "GMAIL_CAPABILITY_GROUPS",
+          "kind": "const",
+          "line_start": 383,
+          "line_end": 465
+        },
+        {
+          "name": "gmailCatalogActions",
+          "kind": "function",
+          "line_start": 467,
+          "line_end": 478
+        }
+      ]
+    },
+    {
+      "id": "module:app/api/workspace/gmail/route.ts",
+      "type": "Module",
+      "layer": "app",
+      "name_en": "app/api/workspace/gmail/route.ts",
+      "purpose_th": "POST /api/workspace/gmail — per-request Gmail operations for the signed-in",
+      "exports": [
+        "GET",
+        "POST",
+        "dynamic",
+        "runtime"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:app/api/workspace/gmail/gmailAccount.ts",
+        "module:core/auth/requireAuth.ts",
+        "module:core/auth/session.ts",
+        "module:services/supabase/queries.ts"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "dynamic",
+          "kind": "const",
+          "line_start": 16,
+          "line_end": 16
+        },
+        {
+          "name": "runtime",
+          "kind": "const",
+          "line_start": 17,
+          "line_end": 17
+        },
+        {
+          "name": "GET",
+          "kind": "function",
+          "line_start": 35,
+          "line_end": 37
+        },
+        {
+          "name": "POST",
+          "kind": "function",
+          "line_start": 39,
+          "line_end": 78
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "@/core/auth/requireAuth",
+          "line": 7,
+          "resolved_target": "core/auth/requireAuth.ts"
+        },
+        {
+          "specifier": "@/core/auth/session",
+          "line": 8,
+          "resolved_target": "core/auth/session.ts"
+        },
+        {
+          "specifier": "@/services/supabase/queries",
+          "line": 9,
+          "resolved_target": "services/supabase/queries.ts"
+        },
+        {
+          "specifier": "./gmailAccount",
+          "line": 10,
+          "resolved_target": "app/api/workspace/gmail/gmailAccount.ts"
+        }
+      ]
+    },
+    {
+      "id": "module:app/api/workspace/gmail/gmailAccount.ts",
+      "type": "Module",
+      "layer": "app",
+      "name_en": "app/api/workspace/gmail/gmailAccount.ts",
+      "purpose_th": "Gmail account operations (DNA-000239) — stateless per-owner dispatch layer.",
+      "exports": [
+        "GMAIL_ACTIONS",
+        "GMAIL_API_BASE",
+        "GMAIL_FETCH_TIMEOUT_MS",
+        "GMAIL_MAX_ATTACHMENTS_TOTAL_BYTES",
+        "GMAIL_MAX_ATTACHMENT_BYTES",
+        "GMAIL_MAX_ATTACHMENT_COUNT",
+        "GMAIL_MAX_BATCH_IDS",
+        "GMAIL_MAX_RESULTS",
+        "GmailAction",
+        "GmailAttachmentInput",
+        "GmailOpErrorCode",
+        "GmailOperationError",
+        "GmailRawInput",
+        "ResolvedGmailAccount",
+        "assertGmailScope",
+        "buildRawMessage",
+        "decodeBase64Input",
+        "encodeRawMessage",
+        "executeGmailOperation",
+        "gmailActionScopeIds",
+        "gmailCatalogMatchesAllowlist",
+        "gmailCatalogScopeMapMatches",
+        "resolveGmailAccount",
+        "runGmailOperation",
+        "validateAttachments"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [
+        "module:app/api/workspace/messages/gmailInboxAdapter.ts",
+        "module:app/workspace/plugins/gmailSpecs.ts",
+        "module:core/connector-loader.ts",
+        "module:gateway/connectors.ts"
+      ],
+      "dependents": [
+        "module:app/api/workspace/gmail/route.ts",
+        "module:tests/gmail-operations.test.ts"
+      ],
+      "data_tables": [
+        "connect_external_accounts"
+      ],
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "GMAIL_API_BASE",
+          "kind": "const",
+          "line_start": 26,
+          "line_end": 26
+        },
+        {
+          "name": "GMAIL_MAX_RESULTS",
+          "kind": "const",
+          "line_start": 27,
+          "line_end": 27
+        },
+        {
+          "name": "GMAIL_MAX_BATCH_IDS",
+          "kind": "const",
+          "line_start": 28,
+          "line_end": 28
+        },
+        {
+          "name": "GMAIL_MAX_ATTACHMENT_COUNT",
+          "kind": "const",
+          "line_start": 29,
+          "line_end": 29
+        },
+        {
+          "name": "GMAIL_MAX_ATTACHMENT_BYTES",
+          "kind": "const",
+          "line_start": 30,
+          "line_end": 30
+        },
+        {
+          "name": "GMAIL_MAX_ATTACHMENTS_TOTAL_BYTES",
+          "kind": "const",
+          "line_start": 31,
+          "line_end": 31
+        },
+        {
+          "name": "GMAIL_FETCH_TIMEOUT_MS",
+          "kind": "const",
+          "line_start": 32,
+          "line_end": 32
+        },
+        {
+          "name": "GmailAction",
+          "kind": "type",
+          "line_start": 34,
+          "line_end": 41
+        },
+        {
+          "name": "GMAIL_ACTIONS",
+          "kind": "const",
+          "line_start": 43,
+          "line_end": 51
+        },
+        {
+          "name": "gmailActionScopeIds",
+          "kind": "function",
+          "line_start": 82,
+          "line_end": 84
+        },
+        {
+          "name": "GmailOpErrorCode",
+          "kind": "type",
+          "line_start": 86,
+          "line_end": 89
+        },
+        {
+          "name": "GmailOperationError",
+          "kind": "class",
+          "line_start": 91,
+          "line_end": 96
+        },
+        {
+          "name": "GmailAttachmentInput",
+          "kind": "type",
+          "line_start": 147,
+          "line_end": 147
+        },
+        {
+          "name": "GmailRawInput",
+          "kind": "type",
+          "line_start": 148,
+          "line_end": 153
+        },
+        {
+          "name": "decodeBase64Input",
+          "kind": "function",
+          "line_start": 165,
+          "line_end": 168
+        },
+        {
+          "name": "validateAttachments",
+          "kind": "function",
+          "line_start": 169,
+          "line_end": 193
+        },
+        {
+          "name": "buildRawMessage",
+          "kind": "function",
+          "line_start": 194,
+          "line_end": 241
+        },
+        {
+          "name": "encodeRawMessage",
+          "kind": "function",
+          "line_start": 242,
+          "line_end": 244
+        },
+        {
+          "name": "ResolvedGmailAccount",
+          "kind": "type",
+          "line_start": 247,
+          "line_end": 251
+        },
+        {
+          "name": "resolveGmailAccount",
+          "kind": "function",
+          "line_start": 253,
+          "line_end": 281
+        },
+        {
+          "name": "assertGmailScope",
+          "kind": "function",
+          "line_start": 283,
+          "line_end": 289
+        },
+        {
+          "name": "executeGmailOperation",
+          "kind": "function",
+          "line_start": 342,
+          "line_end": 534
+        },
+        {
+          "name": "runGmailOperation",
+          "kind": "function",
+          "line_start": 537,
+          "line_end": 554
+        },
+        {
+          "name": "gmailCatalogMatchesAllowlist",
+          "kind": "function",
+          "line_start": 556,
+          "line_end": 561
+        },
+        {
+          "name": "gmailCatalogScopeMapMatches",
+          "kind": "function",
+          "line_start": 563,
+          "line_end": 572
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "@/core/connector-loader",
+          "line": 11,
+          "resolved_target": "core/connector-loader.ts"
+        },
+        {
+          "specifier": "@/gateway/connectors",
+          "line": 12,
+          "resolved_target": "gateway/connectors.ts"
+        },
+        {
+          "specifier": "@/app/workspace/plugins/gmailSpecs",
+          "line": 13,
+          "resolved_target": "app/workspace/plugins/gmailSpecs.ts"
+        },
+        {
+          "specifier": "@/app/api/workspace/messages/gmailInboxAdapter",
+          "line": 20,
+          "resolved_target": "app/api/workspace/messages/gmailInboxAdapter.ts"
         }
       ]
     }
@@ -107236,6 +107672,16 @@
     {
       "source": "layer:app",
       "target": "module:app/api/v1/mcp/registry/commands/route.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:app",
+      "target": "module:app/api/workspace/gmail/gmailAccount.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:app",
+      "target": "module:app/api/workspace/gmail/route.ts",
       "label": "contains"
     },
     {
@@ -121659,6 +122105,46 @@
       "label": "imports"
     },
     {
+      "source": "module:app/api/workspace/gmail/gmailAccount.ts",
+      "target": "module:app/api/workspace/messages/gmailInboxAdapter.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/gmail/gmailAccount.ts",
+      "target": "module:app/workspace/plugins/gmailSpecs.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/gmail/gmailAccount.ts",
+      "target": "module:core/connector-loader.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/gmail/gmailAccount.ts",
+      "target": "module:gateway/connectors.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/gmail/route.ts",
+      "target": "module:app/api/workspace/gmail/gmailAccount.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/gmail/route.ts",
+      "target": "module:core/auth/requireAuth.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/gmail/route.ts",
+      "target": "module:core/auth/session.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/gmail/route.ts",
+      "target": "module:services/supabase/queries.ts",
+      "label": "imports"
+    },
+    {
       "source": "module:app/api/workspace/messages/gmailInboxAdapter.ts",
       "target": "module:app/workspace/plugins/gmailSpecs.ts",
       "label": "imports"
@@ -131809,6 +132295,16 @@
       "label": "imports"
     },
     {
+      "source": "module:tests/gmail-operations.test.ts",
+      "target": "module:app/api/workspace/gmail/gmailAccount.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/gmail-operations.test.ts",
+      "target": "module:app/workspace/plugins/gmailSpecs.ts",
+      "label": "imports"
+    },
+    {
       "source": "module:tests/gmail-tracking-settings.test.ts",
       "target": "module:app/api/workspace/messages/gmailInboxAdapter.ts",
       "label": "imports"
@@ -131900,8 +132396,8 @@
     }
   ],
   "summary": {
-    "total": 1529,
-    "ok": 1529,
+    "total": 1531,
+    "ok": 1531,
     "broken": 0,
     "unused": 0,
     "unregistered": 0
