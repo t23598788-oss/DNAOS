@@ -3872,5 +3872,22 @@
     ],
     "evidence": "merge parents 42715906+ef0d0a26; Cloudflare dnaos-core-runtime 9c17fc92-d838-4ec1-8dc9-258aacb14237, dnaos-auth-entry e80bd66c-6d5a-4c3d-8990-189e11b60d69, dnaos-homepage 7f8c757e-2b7d-4bc8-9e8e-4401c397dfc1 (no new deployment)",
     "next_id": "DNA-000233"
+  },
+  {
+    "agent": "Buffy",
+    "agent_id": "buffy",
+    "change_id": "DNA-000234",
+    "date": "2026-12-12",
+    "session_id": "release-governance-adjustment-2026-12-12",
+    "files": [
+      ".github/workflows/governance.yml (header: GitHub Actions workflow is advisory/non-blocking; DNA OS local Governance Gate via .githooks/pre-commit -> scripts/pre-commit-check.sh is the authoritative gate for recording a version)",
+      "registry/CHANGELOG.json (this entry DNA-000234; corrects DNA-000233/CURRENT_STATE tsc count from 8 to measured 64)",
+      "registry/CURRENT_STATE.json (change_id DNA-000234; tsc 64 recorded honestly with file distribution; no claim of full pass)",
+      "GitHub ruleset main (id 27864094): required_status_checks rule for context 'governance' REMOVED under owner approval 2026-12-12; deletion, non_fast_forward and pull_request rules (incl. required_review_thread_resolution) KEPT unchanged"
+    ],
+    "summary": "Owner-approved Release Governance adjustment: DNA OS is the primary verifier for recording a version; GitHub Actions is no longer a mandatory recording condition. Basis is existing same-commit evidence on merge commit 7b40677f: tracked pre-commit hook (scripts/pre-commit-check.sh --mode=commit) passed all guards when that commit was created, architecture book 1524 modules Broken 0/Unused 0/Unregistered 0, PR #42 has no review threads/comments/reviews pending. TypeScript is NOT fully passing and is recorded as-is: npx tsc --noEmit measured on 7b40677f = 64 errors (app/api/workspace/messages/route.ts 27, app/workspace/WorkspaceFrame.tsx 19, app/api/workspace/send/route.ts 7, app/api/workspace/messages/legacyLineArchive.ts 7, dna-os-mcp-server 4). This corrects the 'tsc 8' figure written in DNA-000233/CURRENT_STATE. No code outside governance/registry scope was changed to make GitHub accept the merge, no gate rule inside DNA OS was disabled, force-push protection kept. NO new deployment.",
+    "evidence": "tsc measured 2026-12-12 on HEAD 7b40677f81a6d8ff41c5803eba052b28b140f3cd: exit 1, 64 'error TS' lines; ruleset 27864094 before: deletion+non_fast_forward+pull_request+required_status_checks(governance, strict); PR #42 head 7b40677f base ef0d0a26 mergeable=true mergeable_state=blocked solely by required check; GitHub Actions jobs never started (account billing lock annotation)",
+    "contract_changed": false,
+    "next_id": "DNA-000234"
   }
 ]
