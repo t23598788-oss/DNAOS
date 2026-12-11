@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T18:59:00.066Z",
+  "generated_at": "2026-12-11T19:31:16.610Z",
   "version": 1,
   "nodes": [
     {
@@ -84246,6 +84246,7 @@
         "module:app/admin/ui-gallery/_lib/BusinessDisplayRenderer.tsx",
         "module:app/admin/ui-gallery/business-display/page.tsx",
         "module:app/api/chat/_lib/chatResultTypes.ts",
+        "module:app/workspace/WorkspaceFrame.tsx",
         "module:app/workspace/_lib/businessTools.ts",
         "module:app/workspace/_lib/jobDisplayModel.ts"
       ],
@@ -84736,7 +84737,8 @@
         "module:presentation/viewer/Viewer.tsx"
       ],
       "dependents": [
-        "module:app/admin/ui-gallery/business-display/page.tsx"
+        "module:app/admin/ui-gallery/business-display/page.tsx",
+        "module:app/workspace/WorkspaceFrame.tsx"
       ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
@@ -90661,9 +90663,11 @@
       "status": "OK",
       "runtime_entry_point": false,
       "internal_dependencies": [
+        "module:app/admin/ui-gallery/_lib/BusinessDisplayRenderer.tsx",
+        "module:app/admin/ui-gallery/_lib/businessDisplayModel.ts",
         "module:app/api/chat/_lib/chatResultTypes.ts",
         "module:app/plugins/workspaceTools.ts",
-        "module:app/workspace/BusinessSidebar.ts",
+        "module:app/workspace/BusinessSidebar.tsx",
         "module:app/workspace/InboxSidebar.tsx",
         "module:app/workspace/OrgContextControl.tsx",
         "module:app/workspace/SettingsSidebar.tsx",
@@ -90674,8 +90678,6 @@
         "module:components/admin/openExternal.ts",
         "module:components/admin/ttsSpeak.ts",
         "module:presentation/ai/RichText.tsx",
-        "module:presentation/business-display/BusinessDisplayRenderer.ts",
-        "module:presentation/business-display/businessDisplayModel.ts",
         "module:presentation/panels/PartnerTimeline.tsx",
         "module:presentation/viewer/FlexPreview.tsx",
         "module:presentation/viewer/Viewer.tsx",
@@ -90705,14 +90707,14 @@
         {
           "name": "WorkspaceFrame",
           "kind": "function",
-          "line_start": 985,
-          "line_end": 2520
+          "line_start": 1086,
+          "line_end": 3143
         },
         {
           "name": "WorkspaceToolNavigation",
           "kind": "function",
-          "line_start": 3009,
-          "line_end": 3049
+          "line_start": 3604,
+          "line_end": 3644
         }
       ],
       "import_sites": [
@@ -90739,7 +90741,7 @@
         {
           "specifier": "./BusinessSidebar",
           "line": 29,
-          "resolved_target": "app/workspace/BusinessSidebar.ts"
+          "resolved_target": "app/workspace/BusinessSidebar.tsx"
         },
         {
           "specifier": "./SettingsSidebar",
@@ -90758,62 +90760,62 @@
         },
         {
           "specifier": "./systemRuns",
-          "line": 47,
+          "line": 48,
           "resolved_target": "app/workspace/systemRuns.ts"
         },
         {
           "specifier": "@/components/admin/openExternal",
-          "line": 48,
+          "line": 49,
           "resolved_target": "components/admin/openExternal.ts"
         },
         {
           "specifier": "./OrgContextControl",
-          "line": 49,
+          "line": 50,
           "resolved_target": "app/workspace/OrgContextControl.tsx"
         },
         {
           "specifier": "@/presentation/viewer/FlexPreview",
-          "line": 50,
+          "line": 51,
           "resolved_target": "presentation/viewer/FlexPreview.tsx"
         },
         {
           "specifier": "@/presentation/viewer/Viewer",
-          "line": 51,
+          "line": 52,
           "resolved_target": "presentation/viewer/Viewer.tsx"
         },
         {
           "specifier": "@/presentation/ai/RichText",
-          "line": 52,
+          "line": 53,
           "resolved_target": "presentation/ai/RichText.tsx"
         },
         {
           "specifier": "@/presentation/panels/PartnerTimeline",
-          "line": 53,
+          "line": 54,
           "resolved_target": "presentation/panels/PartnerTimeline.tsx"
         },
         {
-          "specifier": "@/presentation/business-display/BusinessDisplayRenderer",
-          "line": 54,
-          "resolved_target": "presentation/business-display/BusinessDisplayRenderer.ts"
+          "specifier": "@/app/admin/ui-gallery/_lib/BusinessDisplayRenderer",
+          "line": 55,
+          "resolved_target": "app/admin/ui-gallery/_lib/BusinessDisplayRenderer.tsx"
         },
         {
-          "specifier": "@/presentation/business-display/businessDisplayModel",
-          "line": 55,
-          "resolved_target": "presentation/business-display/businessDisplayModel.ts"
+          "specifier": "@/app/admin/ui-gallery/_lib/businessDisplayModel",
+          "line": 56,
+          "resolved_target": "app/admin/ui-gallery/_lib/businessDisplayModel.ts"
         },
         {
           "specifier": "@/app/api/chat/_lib/chatResultTypes",
-          "line": 56,
+          "line": 57,
           "resolved_target": "app/api/chat/_lib/chatResultTypes.ts"
         },
         {
           "specifier": "@/components/admin/ttsSpeak",
-          "line": 57,
+          "line": 58,
           "resolved_target": "components/admin/ttsSpeak.ts"
         },
         {
           "specifier": "@/services/supabase/browser",
-          "line": 58,
+          "line": 59,
           "resolved_target": "services/supabase/browser.ts"
         }
       ]
@@ -101843,6 +101845,7 @@
       "purpose_th": "สัญญา interface ของ Unified Inbox (type สำหรับ UI + ตัวช่วย seen store); InboxThread มี historySource, canSend, sendBlockedReason, readOnly และ legacyContactUserId (DNA-000220)",
       "exports": [
         "ContactLifecycleStatus",
+        "GmailAttachmentRef",
         "HeldLinePhoto",
         "INBOX_CHANNELS",
         "InboxChannel",
@@ -101875,7 +101878,8 @@
       "dependents": [
         "module:app/api/workspace/messages/legacyLineArchive.ts",
         "module:app/workspace/InboxSidebar.tsx",
-        "module:app/workspace/WorkspaceFrame.tsx"
+        "module:app/workspace/WorkspaceFrame.tsx",
+        "module:app/workspace/systemRuns.ts"
       ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
@@ -101921,130 +101925,136 @@
           "line_end": 52
         },
         {
-          "name": "InboxMessage",
+          "name": "GmailAttachmentRef",
           "kind": "interface",
           "line_start": 54,
-          "line_end": 79
+          "line_end": 59
+        },
+        {
+          "name": "InboxMessage",
+          "kind": "interface",
+          "line_start": 61,
+          "line_end": 87
         },
         {
           "name": "ContactLifecycleStatus",
           "kind": "type",
-          "line_start": 81,
-          "line_end": 81
+          "line_start": 89,
+          "line_end": 89
         },
         {
           "name": "StoredInboxMessage",
           "kind": "interface",
-          "line_start": 83,
-          "line_end": 89
+          "line_start": 91,
+          "line_end": 97
         },
         {
           "name": "StoredInboxConversation",
           "kind": "interface",
-          "line_start": 91,
-          "line_end": 98
+          "line_start": 99,
+          "line_end": 106
         },
         {
           "name": "storedInboxMessage",
           "kind": "function",
-          "line_start": 100,
-          "line_end": 107
+          "line_start": 108,
+          "line_end": 115
         },
         {
           "name": "storedInboxThread",
           "kind": "function",
-          "line_start": 109,
-          "line_end": 130
+          "line_start": 117,
+          "line_end": 138
         },
         {
           "name": "InboxThread",
           "kind": "interface",
-          "line_start": 132,
-          "line_end": 166
+          "line_start": 140,
+          "line_end": 183
         },
         {
           "name": "HeldLinePhoto",
           "kind": "interface",
-          "line_start": 168,
-          "line_end": 171
+          "line_start": 185,
+          "line_end": 188
         },
         {
           "name": "lineContactKey",
           "kind": "function",
-          "line_start": 173,
-          "line_end": 176
+          "line_start": 190,
+          "line_end": 193
         },
         {
           "name": "currentLinePhoto",
           "kind": "function",
-          "line_start": 178,
-          "line_end": 183
+          "line_start": 195,
+          "line_end": 200
         },
         {
           "name": "threadsFromEvents",
           "kind": "function",
-          "line_start": 204,
-          "line_end": 233
+          "line_start": 221,
+          "line_end": 250
         },
         {
           "name": "InboxSeenMap",
           "kind": "type",
-          "line_start": 238,
-          "line_end": 238
+          "line_start": 255,
+          "line_end": 255
         },
         {
           "name": "readInboxSeen",
           "kind": "function",
-          "line_start": 240,
-          "line_end": 249
+          "line_start": 257,
+          "line_end": 266
         },
         {
           "name": "writeInboxSeen",
           "kind": "function",
-          "line_start": 251,
-          "line_end": 258
+          "line_start": 268,
+          "line_end": 275
         },
         {
           "name": "unreadCount",
           "kind": "function",
-          "line_start": 260,
-          "line_end": 266
+          "line_start": 277,
+          "line_end": 283
         },
         {
           "name": "totalUnread",
           "kind": "function",
-          "line_start": 268,
-          "line_end": 270
+          "line_start": 285,
+          "line_end": 287
         },
         {
           "name": "formatInboxTime",
           "kind": "function",
-          "line_start": 273,
-          "line_end": 281
+          "line_start": 290,
+          "line_end": 298
         },
         {
           "name": "formatMessageTime",
           "kind": "function",
-          "line_start": 283,
-          "line_end": 287
+          "line_start": 300,
+          "line_end": 304
         },
         {
           "name": "WORKSPACE_HISTORY_DAYS",
           "kind": "const",
-          "line_start": 293,
-          "line_end": 293
+          "line_start": 310,
+          "line_end": 310
         },
         {
           "name": "workspaceHistoryWindow",
           "kind": "function",
-          "line_start": 295,
-          "line_end": 307
+          "line_start": 312,
+          "line_end": 324
         },
         {
           "name": "loadWorkspaceHistory",
           "kind": "function",
-          "line_start": 311,
-          "line_end": 347
+          "line_start": 328,
+          "line_end": 364
         }
       ]
     },
@@ -102153,7 +102163,8 @@
       "name_en": "app/workspace/SettingsSidebar.tsx",
       "purpose_th": "SettingsSidebar — Sidebar ด้านขวาของ Workspace (UI-only)",
       "exports": [
-        "SettingsSidebar"
+        "SettingsSidebar",
+        "WorkspaceAccountProfile"
       ],
       "status": "OK",
       "runtime_entry_point": false,
@@ -102175,10 +102186,16 @@
       "related_services": "UNKNOWN",
       "symbols": [
         {
+          "name": "WorkspaceAccountProfile",
+          "kind": "interface",
+          "line_start": 27,
+          "line_end": 32
+        },
+        {
           "name": "SettingsSidebar",
           "kind": "function",
-          "line_start": 96,
-          "line_end": 147
+          "line_start": 106,
+          "line_end": 157
         }
       ]
     },
@@ -103838,6 +103855,7 @@
       "dependents": [
         "module:app/api/workspace/gmail/gmailAccount.ts",
         "module:app/api/workspace/messages/route.ts",
+        "module:tests/gmail-inbox-adapter.test.ts",
         "module:tests/gmail-tracking-settings.test.ts"
       ],
       "data_tables": [
@@ -103859,43 +103877,43 @@
           "name": "GmailInboxThread",
           "kind": "interface",
           "line_start": 34,
-          "line_end": 47
+          "line_end": 55
         },
         {
           "name": "extractGmailBodyText",
           "kind": "function",
-          "line_start": 104,
-          "line_end": 112
+          "line_start": 112,
+          "line_end": 120
         },
         {
           "name": "searchGmailIds",
           "kind": "function",
-          "line_start": 115,
-          "line_end": 129
+          "line_start": 123,
+          "line_end": 137
         },
         {
           "name": "fetchGmailMessageById",
           "kind": "function",
-          "line_start": 132,
-          "line_end": 143
+          "line_start": 140,
+          "line_end": 151
         },
         {
           "name": "mapGmailMessageToThread",
           "kind": "function",
-          "line_start": 145,
-          "line_end": 178
+          "line_start": 175,
+          "line_end": 218
         },
         {
           "name": "mintAccountGmailAccessToken",
           "kind": "function",
-          "line_start": 200,
-          "line_end": 247
+          "line_start": 240,
+          "line_end": 287
         },
         {
           "name": "readOwnerGmailThreads",
           "kind": "function",
-          "line_start": 254,
-          "line_end": 326
+          "line_start": 294,
+          "line_end": 366
         }
       ],
       "import_sites": [
@@ -104718,55 +104736,55 @@
           "name": "buildRawMessage",
           "kind": "function",
           "line_start": 194,
-          "line_end": 241
+          "line_end": 243
         },
         {
           "name": "encodeRawMessage",
           "kind": "function",
-          "line_start": 242,
-          "line_end": 244
+          "line_start": 244,
+          "line_end": 246
         },
         {
           "name": "ResolvedGmailAccount",
           "kind": "type",
-          "line_start": 247,
-          "line_end": 251
+          "line_start": 249,
+          "line_end": 253
         },
         {
           "name": "resolveGmailAccount",
           "kind": "function",
-          "line_start": 253,
-          "line_end": 281
+          "line_start": 255,
+          "line_end": 283
         },
         {
           "name": "assertGmailScope",
           "kind": "function",
-          "line_start": 283,
-          "line_end": 289
+          "line_start": 285,
+          "line_end": 291
         },
         {
           "name": "executeGmailOperation",
           "kind": "function",
-          "line_start": 342,
-          "line_end": 534
+          "line_start": 344,
+          "line_end": 536
         },
         {
           "name": "runGmailOperation",
           "kind": "function",
-          "line_start": 537,
-          "line_end": 554
+          "line_start": 539,
+          "line_end": 556
         },
         {
           "name": "gmailCatalogMatchesAllowlist",
           "kind": "function",
-          "line_start": 556,
-          "line_end": 561
+          "line_start": 558,
+          "line_end": 563
         },
         {
           "name": "gmailCatalogScopeMapMatches",
           "kind": "function",
-          "line_start": 563,
-          "line_end": 572
+          "line_start": 565,
+          "line_end": 574
         }
       ],
       "import_sites": [
@@ -104789,6 +104807,108 @@
           "specifier": "@/app/api/workspace/messages/gmailInboxAdapter",
           "line": 20,
           "resolved_target": "app/api/workspace/messages/gmailInboxAdapter.ts"
+        }
+      ]
+    },
+    {
+      "id": "module:app/workspace/systemRuns.ts",
+      "type": "Module",
+      "layer": "app",
+      "name_en": "app/workspace/systemRuns.ts",
+      "purpose_th": "One stored pipeline event, read back from the existing business_events log.",
+      "exports": [
+        "SYSTEM_STEP_LABEL",
+        "SystemRun",
+        "SystemRunEvent",
+        "threadsFromSystemRuns"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [
+        "module:app/workspace/inbox.ts"
+      ],
+      "dependents": [
+        "module:app/workspace/WorkspaceFrame.tsx"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "SystemRunEvent",
+          "kind": "interface",
+          "line_start": 4,
+          "line_end": 14
+        },
+        {
+          "name": "SystemRun",
+          "kind": "interface",
+          "line_start": 16,
+          "line_end": 25
+        },
+        {
+          "name": "SYSTEM_STEP_LABEL",
+          "kind": "const",
+          "line_start": 27,
+          "line_end": 35
+        },
+        {
+          "name": "threadsFromSystemRuns",
+          "kind": "function",
+          "line_start": 48,
+          "line_end": 76
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "./inbox",
+          "line": 1,
+          "resolved_target": "app/workspace/inbox.ts"
+        }
+      ]
+    },
+    {
+      "id": "module:app/workspace/BusinessSidebar.tsx",
+      "type": "Module",
+      "layer": "app",
+      "name_en": "app/workspace/BusinessSidebar.tsx",
+      "purpose_th": "BusinessSidebar — ฝั่งขวาของ Workspace เดียว",
+      "exports": [
+        "BusinessSidebar"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [],
+      "dependents": [
+        "module:app/workspace/WorkspaceFrame.tsx"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "BusinessSidebar",
+          "kind": "function",
+          "line_start": 39,
+          "line_end": 129
         }
       ]
     }
@@ -108041,6 +108161,11 @@
     },
     {
       "source": "layer:app",
+      "target": "module:app/workspace/BusinessSidebar.tsx",
+      "label": "contains"
+    },
+    {
+      "source": "layer:app",
       "target": "module:app/workspace/DesktopWorkspaceShell.tsx",
       "label": "contains"
     },
@@ -108132,6 +108257,11 @@
     {
       "source": "layer:app",
       "target": "module:app/workspace/plugins/page.tsx",
+      "label": "contains"
+    },
+    {
+      "source": "layer:app",
+      "target": "module:app/workspace/systemRuns.ts",
       "label": "contains"
     },
     {
@@ -123196,6 +123326,16 @@
     },
     {
       "source": "module:app/workspace/WorkspaceFrame.tsx",
+      "target": "module:app/admin/ui-gallery/_lib/BusinessDisplayRenderer.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/workspace/WorkspaceFrame.tsx",
+      "target": "module:app/admin/ui-gallery/_lib/businessDisplayModel.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/workspace/WorkspaceFrame.tsx",
       "target": "module:app/api/chat/_lib/chatResultTypes.ts",
       "label": "imports"
     },
@@ -123206,7 +123346,7 @@
     },
     {
       "source": "module:app/workspace/WorkspaceFrame.tsx",
-      "target": "module:app/workspace/BusinessSidebar.ts",
+      "target": "module:app/workspace/BusinessSidebar.tsx",
       "label": "imports"
     },
     {
@@ -123262,16 +123402,6 @@
     {
       "source": "module:app/workspace/WorkspaceFrame.tsx",
       "target": "module:presentation/ai/RichText.tsx",
-      "label": "imports"
-    },
-    {
-      "source": "module:app/workspace/WorkspaceFrame.tsx",
-      "target": "module:presentation/business-display/BusinessDisplayRenderer.ts",
-      "label": "imports"
-    },
-    {
-      "source": "module:app/workspace/WorkspaceFrame.tsx",
-      "target": "module:presentation/business-display/businessDisplayModel.ts",
       "label": "imports"
     },
     {
@@ -123437,6 +123567,11 @@
     {
       "source": "module:app/workspace/plugins/page.tsx",
       "target": "module:services/supabase/queries.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/workspace/systemRuns.ts",
+      "target": "module:app/workspace/inbox.ts",
       "label": "imports"
     },
     {
@@ -132295,6 +132430,11 @@
       "label": "imports"
     },
     {
+      "source": "module:tests/gmail-inbox-adapter.test.ts",
+      "target": "module:app/api/workspace/messages/gmailInboxAdapter.ts",
+      "label": "imports"
+    },
+    {
       "source": "module:tests/gmail-operations.test.ts",
       "target": "module:app/api/workspace/gmail/gmailAccount.ts",
       "label": "imports"
@@ -132396,8 +132536,8 @@
     }
   ],
   "summary": {
-    "total": 1531,
-    "ok": 1531,
+    "total": 1533,
+    "ok": 1533,
     "broken": 0,
     "unused": 0,
     "unregistered": 0

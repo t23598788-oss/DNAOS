@@ -18102,6 +18102,7 @@
       "purpose_th": "สัญญา interface ของ Unified Inbox (type สำหรับ UI + ตัวช่วย seen store); InboxThread มี historySource, canSend, sendBlockedReason, readOnly และ legacyContactUserId (DNA-000220)",
       "exports": [
         "ContactLifecycleStatus",
+        "GmailAttachmentRef",
         "HeldLinePhoto",
         "INBOX_CHANNELS",
         "InboxChannel",
@@ -18159,7 +18160,8 @@
       "purpose": "SettingsSidebar — Sidebar ด้านขวาของ Workspace (UI-only)",
       "purpose_th": "SettingsSidebar — Sidebar ด้านขวาของ Workspace (UI-only)",
       "exports": [
-        "SettingsSidebar"
+        "SettingsSidebar",
+        "WorkspaceAccountProfile"
       ],
       "status": "active"
     },
@@ -18688,6 +18690,29 @@
         "resolveGmailAccount",
         "runGmailOperation",
         "validateAttachments"
+      ],
+      "status": "active"
+    },
+    "app/workspace/systemRuns.ts": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "One stored pipeline event, read back from the existing business_events log.",
+      "purpose_th": "One stored pipeline event, read back from the existing business_events log.",
+      "exports": [
+        "SYSTEM_STEP_LABEL",
+        "SystemRun",
+        "SystemRunEvent",
+        "threadsFromSystemRuns"
+      ],
+      "status": "active"
+    },
+    "app/workspace/BusinessSidebar.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "BusinessSidebar — ฝั่งขวาของ Workspace เดียว",
+      "purpose_th": "BusinessSidebar — ฝั่งขวาของ Workspace เดียว",
+      "exports": [
+        "BusinessSidebar"
       ],
       "status": "active"
     }
