@@ -51,7 +51,15 @@ export function contactStatusLabel(status: ContactLifecycleStatus | undefined): 
   return status === "BLOCKED" ? "ถูกบล็อก" : "";
 }
 
+export interface GmailAttachmentRef {
+  filename: string;
+  mimeType?: string;
+  attachmentId: string;
+  size?: number;
+}
+
 export interface InboxMessage {
+  attachments?: GmailAttachmentRef[];
   evidence?: {
     messageStatus: string | null;
     deliveryStatus: string | null;
@@ -155,6 +163,15 @@ export interface InboxThread {
   avatarUrl?: string;
   lineContactId?: string;
   profilePhotoAt?: string;
+  /** Gmail live thread identity (DNA-000240) — present only on live Gmail
+   *  threads so the existing composer/thread view can call the existing
+   *  POST /api/workspace/gmail operations with explicit per-request commands. */
+  gmail?: {
+    threadId: string;
+    messageId: string;
+    from?: string;
+    labelIds: string[];
+  };
   subject: string;
   preview: string;
   lastAt: string;

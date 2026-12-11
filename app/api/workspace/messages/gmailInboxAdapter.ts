@@ -1,7 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireConnector, ConnectorRejectedError } from "@/core/connector-loader";
 import { getConnectorById, updateConnector } from "@/gateway/connectors";
-import { readGmailTrackingSettings } from "@/app/workspace/plugins/gmailSpecs";
+import { readGmailTrackingSettings, gmailAnyScopeGranted } from "@/app/workspace/plugins/gmailSpecs";
 
 /**
  * Gmail account connector -> Workspace Inbox adapter (DNA-000236).
@@ -39,10 +39,18 @@ export interface GmailInboxThread {
   subject: string;
   preview: string;
   lastAt: string;
-  messages: Array<{ id: string; at: string; text: string; direction: "in" }>;
-  readOnly: true;
-  canSend: false;
-  sendBlockedReason: string;
+  /** Gmail live identity for the existing composer operations (DNA-000240). */
+  gmail: { threadId: string; messageId: string; from?: string; labelIds: string[] };
+  messages: Array<{
+    id: string;
+    at: string;
+    text: string;
+    direction: "in" | "out";
+    attachments?: Array<{ filename: string; mimeType?: string; attachmentId: string; size?: number }>;
+  }>;
+  readOnly: boolean;
+  canSend: boolean;
+  sendBlockedReason: string | null;
   historySource: "gmail_live";
 }
 
@@ -142,9 +150,32 @@ export async function fetchGmailMessageById(
   return (await res.json().catch(() => null)) as Record<string, unknown> | null;
 }
 
+function extractAttachmentRefs(payload: Record<string, unknown> | null): Array<{ filename: string; mimeType?: string; attachmentId: string; size?: number }> {
+  const out: Array<{ filename: string; mimeType?: string; attachmentId: string; size?: number }> = [];
+  const walk = (part: Record<string, unknown> | null) => {
+    if (!part) return;
+    const body = asRecord(part.body);
+    const filename = typeof part.filename === "string" ? part.filename : "";
+    const attachmentId = typeof body?.attachmentId === "string" ? body.attachmentId : "";
+    if (filename && attachmentId) {
+      out.push({
+        filename,
+        mimeType: typeof part.mimeType === "string" ? part.mimeType : undefined,
+        attachmentId,
+        size: typeof body?.size === "number" ? body.size : undefined,
+      });
+    }
+    const parts = Array.isArray(part.parts) ? part.parts : [];
+    for (const child of parts) walk(asRecord(child));
+  };
+  walk(payload);
+  return out;
+}
+
 export function mapGmailMessageToThread(
   msg: Record<string, unknown>,
   externalAccountId: string,
+  granted?: unknown,
 ): GmailInboxThread | null {
   const id = typeof msg.id === "string" ? msg.id : null;
   if (!id) return null;
@@ -161,18 +192,27 @@ export function mapGmailMessageToThread(
       : new Date(0).toISOString();
   const body = extractGmailBodyText(payload).trim();
   const preview = body.slice(0, 280);
+  const gmailId = typeof msg.id === "string" ? msg.id : id;
+  const gmailThreadId = typeof msg.threadId === "string" ? msg.threadId : gmailId;
+  const labelIds = Array.isArray(msg.labelIds)
+    ? msg.labelIds.filter((v): v is string => typeof v === "string")
+    : [];
+  const canSend = granted !== undefined && gmailAnyScopeGranted(granted, ["send", "modify", "compose"]);
   return {
-    id: `gmail:${externalAccountId}:${id}`,
+    id: `gmail:${externalAccountId}:${gmailId}`,
     channel: "email",
     contactName: from,
     externalAccountId,
+    gmail: { threadId: gmailThreadId, messageId: gmailId, from, labelIds },
     subject,
     preview,
     lastAt: at,
-    messages: [{ id: `gmail:${id}`, at, text: body || subject, direction: "in" }],
-    readOnly: true,
-    canSend: false,
-    sendBlockedReason: "Gmail เป็นช่องทางอ่านอย่างเดียวจาก Workspace",
+    messages: [{ id: `gmail:${gmailId}`, at, text: body || subject, direction: "in", attachments: extractAttachmentRefs(payload) }],
+    readOnly: !canSend,
+    canSend,
+    sendBlockedReason: canSend
+      ? null
+      : "บัญชี Gmail นี้ยังไม่ได้อนุญาตสิทธิ์ส่ง/เขียน (modify/send/compose) — กดอนุญาตสิทธิ์ที่หน้าเชื่อมต่อ Gmail ก่อนจึงจะส่งจาก Workspace ได้",
     historySource: "gmail_live",
   };
 }
@@ -315,7 +355,7 @@ export async function readOwnerGmailThreads(
       const msg = await withTimeout(fetchGmailMessageById(token, id, opts.fetchFn ?? fetch))
         .catch(() => null);
       if (!msg) continue;
-      const thread = mapGmailMessageToThread(msg, externalAccountId);
+      const thread = mapGmailMessageToThread(msg, externalAccountId, record.config ?? row.config);
       if (thread) threads.push(thread);
     }
     threads.sort((a, b) => Date.parse(b.lastAt) - Date.parse(a.lastAt));

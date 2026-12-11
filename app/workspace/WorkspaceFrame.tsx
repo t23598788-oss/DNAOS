@@ -43,6 +43,7 @@ import {
   type ContactLifecycleStatus,
   type InboxSeenMap,
   type InboxThread,
+  type InboxMessage,
 } from "./inbox";
 import { threadsFromSystemRuns, type SystemRun } from "./systemRuns";
 import { openExternal } from "@/components/admin/openExternal";
@@ -51,8 +52,8 @@ import FlexPreview from "@/presentation/viewer/FlexPreview";
 import Viewer from "@/presentation/viewer/Viewer";
 import { RichText } from "@/presentation/ai/RichText";
 import { PartnerTimelineList, PartnerSummaryCard } from "@/presentation/panels/PartnerTimeline";
-import { BusinessDisplayRenderer } from "@/presentation/business-display/BusinessDisplayRenderer";
-import type { BusinessDisplayModel } from "@/presentation/business-display/businessDisplayModel";
+import { BusinessDisplayRenderer } from "@/app/admin/ui-gallery/_lib/BusinessDisplayRenderer";
+import type { BusinessDisplayModel } from "@/app/admin/ui-gallery/_lib/businessDisplayModel";
 import { sectionsToBlocks, type ChatResult, type ResultSectionLike } from "@/app/api/chat/_lib/chatResultTypes";
 import { speak } from "@/components/admin/ttsSpeak";
 import { createBrowserSupabase } from "@/services/supabase/browser";
@@ -445,6 +446,11 @@ flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;
 #dna-frame .blank{text-align:center;padding:42px 0}
 /* COMPOSER DOCK — กล่องคำสั่งอยู่ล่างเสมอ ไม่ขยับตอนข้อความ/สถานะเปลี่ยน */
 #dna-frame .compose-dock{position:relative;width:100%;max-width:760px;margin:0 auto;flex:0 0 auto}
+#dna-frame .gmail-compose-extra{display:flex;flex-direction:column;gap:6px;margin-bottom:6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff}
+#dna-frame .gmail-compose-extra input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:36px;background:#fff;width:100%}
+#dna-frame .gmail-compose-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#dna-frame .gmail-compose-row button{min-height:34px;padding:6px 10px;font-size:12px}
+#dna-frame .gmail-status{font-size:12px;color:#475467;word-break:break-word}
 /* กล่องคำสั่งต้องแยกจากพื้นหลังขาว: พื้นอุ่นกว่านิด + ขอบชัด + เงาสองชั้น (มีมิติ) */
 #dna-frame .compose{
   border:1px solid rgba(0,0,0,.08);
@@ -721,7 +727,88 @@ function normalizeContactStatus(value: unknown): ContactLifecycleStatus {
 }
 
 /** บทสนทนาภายนอก (ลูกค้า) — session ของแต่ละคนแยกจากแชทกับ AI อย่างชัดเจน */
-function ThreadConversation({ thread, onBack, onSend, sending, scrollRef, onScroll, onAvatarError }: { scrollRef?: React.Ref<HTMLDivElement>; onScroll?: () => void; onAvatarError?: (thread: InboxThread) => void; thread: InboxThread; onBack: () => void; onSend?: (text: string) => Promise<void>; sending?: boolean }) {
+// ── Gmail live helpers (DNA-000240) — client projection of Gmail API full
+// payloads onto the EXISTING InboxThread/InboxMessage shapes only. No new
+// screen/store: text is decoded from the payload Gmail returns for this
+// owner's mailbox; nothing is persisted client-side beyond current view state.
+function gmailB64urlToText(data: string): string {
+  try {
+    const b64 = data.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (data.length % 4)) % 4);
+    const binary = atob(b64);
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    return new TextDecoder("utf-8").decode(bytes);
+  } catch { return ""; }
+}
+function gmailHeaderOf(payload: Record<string, unknown> | null, name: string): string {
+  const headers = payload?.headers;
+  if (!Array.isArray(headers)) return "";
+  for (const h of headers) {
+    const rec = h && typeof h === "object" ? (h as Record<string, unknown>) : null;
+    if (rec && String(rec.name ?? "").toLowerCase() === name.toLowerCase()) return String(rec.value ?? "");
+  }
+  return "";
+}
+function gmailPartText(payload: Record<string, unknown> | null, mimeType: string): string | null {
+  if (!payload) return null;
+  const body = payload.body && typeof payload.body === "object" ? (payload.body as Record<string, unknown>) : null;
+  if (payload.mimeType === mimeType && typeof body?.data === "string") return gmailB64urlToText(body.data);
+  const parts = Array.isArray(payload.parts) ? payload.parts : [];
+  for (const part of parts) {
+    const found = gmailPartText(part && typeof part === "object" ? (part as Record<string, unknown>) : null, mimeType);
+    if (found) return found;
+  }
+  return null;
+}
+function gmailHtmlToPlain(html: string): string {
+  return html.replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|tr)>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&nbsp;/gi, " ").replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"');
+}
+function extractGmailClientText(payload: Record<string, unknown> | null): string {
+  const plain = gmailPartText(payload, "text/plain");
+  if (plain) return plain;
+  const html = gmailPartText(payload, "text/html");
+  if (html) return gmailHtmlToPlain(html);
+  const body = payload?.body && typeof payload.body === "object" ? (payload.body as Record<string, unknown>) : null;
+  return typeof body?.data === "string" ? gmailHtmlToPlain(gmailB64urlToText(body.data)) : "";
+}
+function gmailAttachmentRefsOf(payload: Record<string, unknown> | null): NonNullable<InboxMessage["attachments"]> {
+  const out: NonNullable<InboxMessage["attachments"]> = [];
+  const walk = (part: Record<string, unknown> | null) => {
+    if (!part) return;
+    const body = part.body && typeof part.body === "object" ? (part.body as Record<string, unknown>) : null;
+    const filename = typeof part.filename === "string" ? part.filename : "";
+    const attachmentId = typeof body?.attachmentId === "string" ? body.attachmentId : "";
+    if (filename && attachmentId) out.push({ filename, mimeType: typeof part.mimeType === "string" ? part.mimeType : undefined, attachmentId, size: typeof body?.size === "number" ? body.size : undefined });
+    const parts = Array.isArray(part.parts) ? part.parts : [];
+    for (const child of parts) walk(child && typeof child === "object" ? (child as Record<string, unknown>) : null);
+  };
+  walk(payload);
+  return out;
+}
+function gmailFullToInboxMessage(msg: Record<string, unknown>): InboxMessage {
+  const payload = msg.payload && typeof msg.payload === "object" ? (msg.payload as Record<string, unknown>) : null;
+  const labelIds = Array.isArray(msg.labelIds) ? msg.labelIds.filter((v): v is string => typeof v === "string") : [];
+  const dateRaw = gmailHeaderOf(payload, "Date");
+  const parsed = dateRaw ? Date.parse(dateRaw) : NaN;
+  const internal = typeof msg.internalDate === "string" ? Number(msg.internalDate) : NaN;
+  const at = Number.isFinite(parsed) ? new Date(parsed).toISOString() : Number.isFinite(internal) ? new Date(internal).toISOString() : new Date(0).toISOString();
+  const subject = gmailHeaderOf(payload, "Subject");
+  return {
+    id: `gmail:${String(msg.id ?? "")}`,
+    at,
+    text: extractGmailClientText(payload).trim() || subject,
+    direction: labelIds.includes("SENT") ? "out" : "in",
+    attachments: gmailAttachmentRefsOf(payload),
+  };
+}
+async function fileToGmailAttachment(file: File): Promise<{ filename: string; mimeType?: string; contentBase64: string }> {
+  const buf = new Uint8Array(await file.arrayBuffer());
+  let binary = "";
+  const CHUNK = 0x8000;
+  for (let i = 0; i < buf.length; i += CHUNK) binary += String.fromCharCode(...buf.subarray(i, i + CHUNK));
+  return { filename: file.name, mimeType: file.type || undefined, contentBase64: btoa(binary) };
+}
+
+function ThreadConversation({ thread, onBack, onSend, sending, scrollRef, onScroll, onAvatarError, footer, onAttachmentDownload }: { scrollRef?: React.Ref<HTMLDivElement>; onScroll?: () => void; onAvatarError?: (thread: InboxThread) => void; thread: InboxThread; onBack: () => void; onSend?: (text: string) => Promise<void>; sending?: boolean; footer?: ReactNode; onAttachmentDownload?: (message: InboxMessage, att: NonNullable<InboxMessage["attachments"]>[number]) => void }) {
   const channelLabel =
     thread.channel === "line" ? "LINE"
     : thread.channel === "facebook" ? "Facebook"
@@ -883,11 +970,25 @@ function ThreadConversation({ thread, onBack, onSend, sending, scrollRef, onScro
                   </span>
                 )}
               </div>
+              {m.attachments && m.attachments.length > 0 && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 2, marginTop: 4, maxWidth: "100%" }}>
+                  {m.attachments.map((att) => (
+                    <button
+                      key={att.attachmentId}
+                      type="button"
+                      onClick={() => onAttachmentDownload?.(m, att)}
+                      style={{ alignSelf: m.direction === "out" ? "flex-end" : "flex-start", fontSize: 12, color: "#2563eb", background: "none", border: 0, padding: 0, cursor: "pointer", textDecoration: "underline", textAlign: "left" }}
+                    >
+                      📎 {att.filename}{att.size ? ` (${Math.max(1, Math.round(att.size / 1024))} KB)` : ""}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         ))}
       </div>
-      
+      {footer}
     </div>
   );
 }
@@ -1028,6 +1129,19 @@ export function WorkspaceFrame({
   /** เมนู + ของกล่องสนทนา = เพิ่มไฟล์/รูปในข้อความนี้เท่านั้น */
   const [attachOpen, setAttachOpen] = useState(false);
   const [draft, setDraft] = useState("");
+  // ── Gmail live composition state (DNA-000240) — view-state only in the
+  // existing composer: staged files/mode/draft-id are never sent until the
+  // owner explicitly presses send/save-draft. No persistence, no auto-send.
+  const [gmailBusy, setGmailBusy] = useState(false);
+  const [gmailComposerMode, setGmailComposerMode] = useState<"reply" | "new" | "forward">("reply");
+  const [gmailTo, setGmailTo] = useState("");
+  const [gmailSubject, setGmailSubject] = useState("");
+  const [gmailFiles, setGmailFiles] = useState<File[]>([]);
+  const [gmailDraftId, setGmailDraftId] = useState<string | null>(null);
+  const [gmailStatus, setGmailStatus] = useState<string | null>(null);
+  const [gmailLabels, setGmailLabels] = useState<Array<{ id: string; name: string }>>([]);
+  const [gmailLabelName, setGmailLabelName] = useState("");
+  const [gmailMenuOpen, setGmailMenuOpen] = useState(false);
   const [internalPanel, setInternalPanel] = useState(false);
   /** Sidebar ขวา: การตั้งค่า (แทนปุ่มจุดสามจุดเดิม) */
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -1198,7 +1312,7 @@ export function WorkspaceFrame({
       busy = true;
 
       try {
-        const res = await fetch("/api/workspace/messages", {
+        const res = await fetch("/api/workspace/messages?gmail=1", {
           cache: "no-store",
           credentials: "same-origin",
           signal: controller.signal,
@@ -1605,6 +1719,422 @@ export function WorkspaceFrame({
     });
   };
 
+  const isGmailThread = Boolean(activeThread && activeThread.channel === "email" && activeThread.gmail);
+  // ── Gmail client (DNA-000240) — thin client of the EXISTING
+  // POST /api/workspace/gmail only. Every call is an explicit button/submit
+  // action; nothing polls, auto-sends, auto-saves, or processes from a grant.
+  const gmailFetchResult = async (action: string, params: Record<string, unknown>) => {
+    const res = await fetch("/api/workspace/gmail", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, params }),
+    });
+    const data = await res.json().catch(() => null) as { ok?: boolean; error?: string; result?: unknown } | null;
+    if (!res.ok || !data?.ok) {
+      const code = typeof data?.error === "string" && /^[A-Z_]{1,60}$/.test(data.error) ? data.error : `HTTP_${res.status}`;
+      throw new Error(code);
+    }
+    return data.result;
+  };
+  const latestGmailMessageId = () => {
+    const thread = activeThread;
+    if (!thread?.gmail) return null;
+    return thread.gmail.messageId;
+  };
+  const appendGmailSent = (text: string, subject?: string) => {
+    setActiveThread((prev) => {
+      if (!prev || prev.channel !== "email") return prev;
+      const bodyLabel = subject ? `${subject}\n${text}` : text;
+      return {
+        ...prev,
+        messages: [...prev.messages, { id: `gmail-out-${Date.now()}`, at: new Date().toISOString(), text: bodyLabel, direction: "out" }],
+        preview: text,
+        lastAt: new Date().toISOString(),
+      };
+    });
+  };
+  const stageGmailFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setGmailFiles((prev) => [...prev, ...Array.from(files)].slice(0, 10));
+  };
+  const sendGmailFromComposer = async (text: string) => {
+    const thread = activeThread;
+    if (!thread?.gmail || thread.canSend !== true) return;
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      const attachments = await Promise.all(gmailFiles.map(fileToGmailAttachment));
+      const base = { body: text, ...(attachments.length ? { attachments } : {}) };
+      let sentId: string | null = null;
+      if (gmailComposerMode === "reply") {
+        const id = latestGmailMessageId();
+        if (!id) throw new Error("GMAIL_MESSAGE_UNAVAILABLE");
+        const r = await gmailFetchResult("replyMessage", { id, threadId: thread.gmail.threadId, ...base });
+        sentId = (r && typeof r === "object" && typeof (r as Record<string, unknown>).id === "string") ? String((r as Record<string, unknown>).id) : null;
+      } else if (gmailComposerMode === "forward") {
+        const id = latestGmailMessageId();
+        const to = gmailTo.split(/[,;]/).map((s) => s.trim()).filter(Boolean);
+        if (!id || to.length === 0) throw new Error("GMAIL_RECIPIENT_REQUIRED");
+        const r = await gmailFetchResult("forwardMessage", { id, to, body: text, ...(attachments.length ? { attachments } : {}) });
+        sentId = (r && typeof r === "object" && typeof (r as Record<string, unknown>).id === "string") ? String((r as Record<string, unknown>).id) : null;
+      } else {
+        const to = gmailTo.split(/[,;]/).map((s) => s.trim()).filter(Boolean);
+        if (to.length === 0) throw new Error("GMAIL_RECIPIENT_REQUIRED");
+        const r = await gmailFetchResult("sendMessage", { to, subject: gmailSubject || undefined, ...base });
+        sentId = (r && typeof r === "object" && typeof (r as Record<string, unknown>).id === "string") ? String((r as Record<string, unknown>).id) : null;
+      }
+      if (gmailComposerMode === "reply") appendGmailSent(text);
+      else if (gmailComposerMode === "forward") appendGmailSent(text, gmailSubject || "ส่งต่อ");
+      else appendGmailSent(text, gmailSubject || undefined);
+      if (sentId) {
+        void gmailFetchResult("getMessage", { id: sentId }).then((full) => {
+          if (!full || typeof full !== "object") return;
+          const msg = gmailFullToInboxMessage(full as Record<string, unknown>);
+          if (!msg.text.trim()) return;
+          setActiveThread((prev) => {
+            if (!prev || prev.channel !== "email") return prev;
+            if (prev.messages.some((m) => m.id === msg.id)) return prev;
+            return { ...prev, messages: [...prev.messages, msg], preview: msg.text, lastAt: msg.at };
+          });
+        }).catch(() => null);
+      }
+      setGmailFiles([]);
+      setGmailDraftId(null);
+      setGmailTo("");
+      setGmailSubject("");
+      setGmailStatus("ส่งอีเมลแล้ว");
+    } catch (error) {
+      setGmailStatus(`ส่งอีเมลไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_SEND_FAILED"}`);
+      throw error;
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const saveGmailDraftFromComposer = async () => {
+    const thread = activeThread;
+    if (!thread?.gmail || thread.canSend !== true) return;
+    const text = draft.trim();
+    if (!text && gmailFiles.length === 0 && gmailComposerMode !== "new") return;
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      const attachments = await Promise.all(gmailFiles.map(fileToGmailAttachment));
+      let draftId: string | null = gmailDraftId;
+      if (gmailComposerMode === "reply") {
+        const id = latestGmailMessageId();
+        if (!id) throw new Error("GMAIL_MESSAGE_UNAVAILABLE");
+        if (draftId) {
+          await gmailFetchResult("updateDraft", { id: draftId, to: thread.gmail.from ? [thread.gmail.from] : undefined, body: text, subject: /^re:/i.test(thread.subject) ? thread.subject : `Re: ${thread.subject}`, ...(attachments.length ? { attachments } : {}) });
+        } else {
+          const r = await gmailFetchResult("createDraft", { to: thread.gmail.from ? [thread.gmail.from] : undefined, body: text, subject: /^re:/i.test(thread.subject) ? thread.subject : `Re: ${thread.subject}`, threadId: thread.gmail.threadId, ...(attachments.length ? { attachments } : {}) });
+          draftId = (r && typeof r === "object" && typeof (r as Record<string, unknown>).id === "string") ? String((r as Record<string, unknown>).id) : null;
+        }
+      } else if (gmailComposerMode === "forward") {
+        const to = gmailTo.split(/[,;]/).map((s) => s.trim()).filter(Boolean);
+        if (to.length === 0) throw new Error("GMAIL_RECIPIENT_REQUIRED");
+        if (draftId) {
+          await gmailFetchResult("updateDraft", { id: draftId, to, subject: gmailSubject || undefined, body: text, ...(attachments.length ? { attachments } : {}) });
+        } else {
+          const r = await gmailFetchResult("createDraft", { to, subject: gmailSubject || undefined, body: text, ...(attachments.length ? { attachments } : {}) });
+          draftId = (r && typeof r === "object" && typeof (r as Record<string, unknown>).id === "string") ? String((r as Record<string, unknown>).id) : null;
+        }
+      } else {
+        const to = gmailTo.split(/[,;]/).map((s) => s.trim()).filter(Boolean);
+        if (to.length === 0) throw new Error("GMAIL_RECIPIENT_REQUIRED");
+        if (draftId) {
+          await gmailFetchResult("updateDraft", { id: draftId, to, subject: gmailSubject || undefined, body: text, ...(attachments.length ? { attachments } : {}) });
+        } else {
+          const r = await gmailFetchResult("createDraft", { to, subject: gmailSubject || undefined, body: text, ...(attachments.length ? { attachments } : {}) });
+          draftId = (r && typeof r === "object" && typeof (r as Record<string, unknown>).id === "string") ? String((r as Record<string, unknown>).id) : null;
+        }
+      }
+      setGmailDraftId(draftId);
+      setGmailStatus(draftId ? `บันทึกฉบับร่างแล้ว (${draftId}) — กดส่งฉบับร่างในเมนู Gmail เพื่อส่ง` : "บันทึกฉบับร่างแล้ว");
+    } catch (error) {
+      setGmailStatus(`บันทึกฉบับร่างไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_DRAFT_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const loadGmailThreadFull = async () => {
+    const thread = activeThread;
+    if (!thread?.gmail) return;
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      const r = await gmailFetchResult("getThread", { id: thread.gmail.threadId });
+      const msgs = r && typeof r === "object" && Array.isArray((r as Record<string, unknown>).messages) ? (r as Record<string, unknown>).messages as Array<Record<string, unknown>> : [];
+      if (msgs.length) {
+        const mapped = msgs.map(gmailFullToInboxMessage);
+        setActiveThread((prev) => prev && prev.gmail ? { ...prev, messages: mapped, preview: mapped[mapped.length - 1]?.text ?? prev.preview, lastAt: mapped[mapped.length - 1]?.at ?? prev.lastAt, gmail: { ...prev.gmail, messageId: String(msgs[msgs.length - 1].id ?? prev.gmail.messageId), labelIds: Array.isArray(msgs[msgs.length - 1].labelIds) ? (msgs[msgs.length - 1].labelIds as string[]) : prev.gmail.labelIds } } : prev);
+      }
+      setGmailStatus(msgs.length ? `อ่านเธรด Gmail แล้ว (${msgs.length} ฉบับ)` : "อ่านเธรด Gmail แล้ว");
+    } catch (error) {
+      setGmailStatus(`อ่านเธรดไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_THREAD_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const gmailTrashOrRestore = async () => {
+    const thread = activeThread;
+    if (!thread?.gmail) return;
+    if (!window.confirm(thread.gmail.labelIds.includes("TRASH") ? "กู้คืนอีเมลนี้จากถังขยะ?”" : "ย้ายอีเมลนี้ลงถังขยะ? (กู้คืนได้)")) return;
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      const inTrash = thread.gmail.labelIds.includes("TRASH");
+      await gmailFetchResult(inTrash ? "untrashMessage" : "trashMessage", { id: latestGmailMessageId() });
+      setActiveThread((prev) => {
+        if (!prev?.gmail) return prev;
+        const labelIds = inTrash ? prev.gmail.labelIds.filter((l) => l !== "TRASH") : [...new Set([...prev.gmail.labelIds, "TRASH"])];
+        return { ...prev, gmail: { ...prev.gmail, labelIds }, preview: prev.preview };
+      });
+      setGmailStatus(inTrash ? "กู้คืนจากถังขยะแล้ว" : "ย้ายลงถังขยะแล้ว");
+    } catch (error) {
+      setGmailStatus(`จัดการถังขยะไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_TRASH_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const gmailMarkReadToggle = async () => {
+    const thread = activeThread;
+    if (!thread?.gmail) return;
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      const isUnread = thread.gmail.labelIds.includes("UNREAD");
+      await gmailFetchResult("modifyMessage", { id: latestGmailMessageId(), ...(isUnread ? { removeLabelIds: ["UNREAD"] } : { addLabelIds: ["UNREAD"] }) });
+      setActiveThread((prev) => {
+        if (!prev?.gmail) return prev;
+        const labelIds = isUnread ? prev.gmail.labelIds.filter((l) => l !== "UNREAD") : [...new Set([...prev.gmail.labelIds, "UNREAD"])];
+        return { ...prev, gmail: { ...prev.gmail, labelIds } };
+      });
+      setGmailStatus(isUnread ? "ทำเครื่องหมายว่าอ่านแล้ว" : "ทำเครื่องหมายว่ายังไม่ได้อ่าน");
+    } catch (error) {
+      setGmailStatus(`เปลี่ยนสถานะอ่านไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_MODIFY_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const gmailLoadLabels = async () => {
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      const r = await gmailFetchResult("listLabels", {});
+      const labels = r && typeof r === "object" && Array.isArray((r as Record<string, unknown>).labels) ? (r as Record<string, unknown>).labels as Array<Record<string, unknown>> : [];
+      setGmailLabels(labels.filter((l) => typeof l.id === "string").map((l) => ({ id: String(l.id), name: typeof l.name === "string" ? l.name : String(l.id) })));
+      setGmailStatus(labels.length ? `ป้ายกำกับ ${labels.length} รายการ` : "ยังไม่มีป้ายกำกับ");
+    } catch (error) {
+      setGmailStatus(`อ่านป้ายกำกับไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_LABELS_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const gmailToggleLabel = async (labelId: string) => {
+    const thread = activeThread;
+    if (!thread?.gmail) return;
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      const has = thread.gmail.labelIds.includes(labelId);
+      await gmailFetchResult("modifyMessage", { id: latestGmailMessageId(), ...(has ? { removeLabelIds: [labelId] } : { addLabelIds: [labelId] }) });
+      setActiveThread((prev) => {
+        if (!prev?.gmail) return prev;
+        const labelIds = has ? prev.gmail.labelIds.filter((l) => l !== labelId) : [...new Set([...prev.gmail.labelIds, labelId])];
+        return { ...prev, gmail: { ...prev.gmail, labelIds } };
+      });
+      setGmailStatus(has ? "ถอดป้ายกำกับแล้ว" : "ติดป้ายกำกับแล้ว");
+    } catch (error) {
+      setGmailStatus(`จัดการป้ายกำกับไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_LABEL_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const gmailCreateLabel = async () => {
+    const name = gmailLabelName.trim();
+    if (!name) return;
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      await gmailFetchResult("createLabel", { name });
+      setGmailLabelName("");
+      setGmailStatus(`สร้างป้าย “${name}” แล้ว`);
+      await gmailLoadLabels();
+    } catch (error) {
+      setGmailStatus(`สร้างป้ายไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_LABEL_CREATE_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const gmailDeleteLabel = async (labelId: string) => {
+    if (!window.confirm("ลบป้ายกำกับนี้? (ลบเฉพาะป้าย ไม่ใช่อีเมล)")) return;
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      await gmailFetchResult("deleteLabel", { id: labelId });
+      setGmailLabels((prev) => prev.filter((l) => l.id !== labelId));
+      setGmailStatus("ลบป้ายกำกับแล้ว");
+    } catch (error) {
+      setGmailStatus(`ลบป้ายไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_LABEL_DELETE_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const gmailDownloadAttachment = async (message: InboxMessage, att: NonNullable<InboxMessage["attachments"]>[number]) => {
+    const gmailMessageId = message.id.startsWith("gmail:") ? message.id.slice("gmail:".length) : (activeThread?.gmail?.messageId ?? "");
+    if (!gmailMessageId) return;
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      const r = await gmailFetchResult("getAttachment", { messageId: gmailMessageId, attachmentId: att.attachmentId });
+      const data = r && typeof r === "object" ? String((r as Record<string, unknown>).data ?? "") : "";
+      if (!data) throw new Error("GMAIL_ATTACHMENT_EMPTY");
+      const b64 = data.replace(/-/g, "+").replace(/_/g, "/");
+      const binary = atob(b64);
+      const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+      const blob = new Blob([bytes], { type: att.mimeType || "application/octet-stream" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = att.filename || "attachment";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+      setGmailStatus(`ดาวน์โหลดไฟล์แนบไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_ATTACHMENT_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const gmailSendSavedDraft = async () => {
+    if (!gmailDraftId) return;
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      await gmailFetchResult("sendDraft", { id: gmailDraftId });
+      setGmailDraftId(null);
+      setGmailFiles([]);
+      setGmailStatus("ส่งฉบับร่างแล้ว");
+    } catch (error) {
+      setGmailStatus(`ส่งฉบับร่างไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_DRAFT_SEND_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const gmailDeleteSavedDraft = async () => {
+    if (!gmailDraftId) return;
+    if (!window.confirm("ลบฉบับร่างนี้ถาวร? (เฉพาะร่าง)")) return;
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      await gmailFetchResult("deleteDraft", { id: gmailDraftId });
+      setGmailDraftId(null);
+      setGmailStatus("ลบฉบับร่างแล้ว");
+    } catch (error) {
+      setGmailStatus(`ลบฉบับร่างไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_DRAFT_DELETE_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const gmailListDrafts = async () => {
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      const r = await gmailFetchResult("listDrafts", {});
+      const drafts = r && typeof r === "object" && Array.isArray((r as Record<string, unknown>).drafts) ? (r as Record<string, unknown>).drafts as Array<Record<string, unknown>> : [];
+      setGmailStatus(drafts.length ? `ฉบับร่างในกล่องจดหมาย: ${drafts.length} ฉบับ — กดอ่านฉบับร่างเพื่อโหลดฉบับล่าสุด` : "ไม่มีฉบับร่างใน Gmail");
+      const first = drafts[0];
+      if (first && typeof first.id === "string") setGmailDraftId(String(first.id));
+    } catch (error) {
+      setGmailStatus(`อ่านรายการฉบับร่างไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_DRAFTS_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const gmailLoadDraft = async () => {
+    if (!gmailDraftId) return;
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      const r = await gmailFetchResult("getDraft", { id: gmailDraftId });
+      const msg = r && typeof r === "object" ? (r as Record<string, unknown>).message as Record<string, unknown> | undefined : undefined;
+      if (msg) {
+        const mapped = gmailFullToInboxMessage(msg);
+        setDraft(mapped.text);
+        const payload = msg.payload && typeof msg.payload === "object" ? (msg.payload as Record<string, unknown>) : null;
+        setGmailTo(gmailHeaderOf(payload, "To"));
+        setGmailSubject(gmailHeaderOf(payload, "Subject"));
+      }
+      setGmailStatus("อ่านฉบับร่างแล้ว");
+    } catch (error) {
+      setGmailStatus(`อ่านฉบับร่างไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_DRAFT_LOAD_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const gmailMailboxTools = async (action: "getProfile" | "watchMailbox" | "stopWatch") => {
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      const r = await gmailFetchResult(action, {});
+      const rec = r && typeof r === "object" ? (r as Record<string, unknown>) : {};
+      if (action === "getProfile") setGmailStatus(`โปรไฟล์กล่องจดหมาย: อีเมล ${String(rec.emailAddress ?? "-")} · ข้อความทั้งหมด ${String(rec.messagesTotal ?? "-")} · เธรด ${String(rec.threadsTotal ?? "-")}`);
+      else if (action === "watchMailbox") setGmailStatus(rec.watch_saved ? "เริ่มติดตามกล่องจดหมายแล้ว" : "เริ่มติดตามกล่องจดหมายแล้ว");
+      else setGmailStatus("หยุดติดตามกล่องจดหมายแล้ว");
+    } catch (error) {
+      setGmailStatus(`ดำเนินการไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_MAILBOX_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const gmailSearchInbox = async () => {
+    const q = gmailSubject.trim() || draft.trim();
+    if (!q) { setGmailStatus("พิมพ์คำค้นในช่องค้นหา Gmail หรือหัวข้อก่อน"); return; }
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      const r = await gmailFetchResult("listMessages", { q, maxResults: 20 });
+      const msgs = r && typeof r === "object" && Array.isArray((r as Record<string, unknown>).messages) ? (r as Record<string, unknown>).messages as Array<Record<string, unknown>> : [];
+      setGmailStatus(msgs.length ? `ผลค้นหา Gmail: ${msgs.length} ฉบับ — เปิดเธรดจากรายการในกล่องข้อความหลัก` : "ไม่พบอีเมลตามคำค้น");
+    } catch (error) {
+      setGmailStatus(`ค้นหาไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_SEARCH_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const gmailListThreads = async () => {
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      const r = await gmailFetchResult("listThreads", { maxResults: 20 });
+      const threads = r && typeof r === "object" && Array.isArray((r as Record<string, unknown>).threads) ? (r as Record<string, unknown>).threads as Array<Record<string, unknown>> : [];
+      setGmailStatus(threads.length ? `เธรด Gmail: ${threads.length} รายการ — โหลดรายการหลักใหม่อัตโนมัติเมื่อกลับไปกล่องข้อความ` : "ไม่มีเธรด Gmail");
+    } catch (error) {
+      setGmailStatus(`อ่านรายการเธรดไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_THREADS_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
+  const gmailSyncHistory = async () => {
+    const thread = activeThread;
+    setGmailBusy(true);
+    setGmailStatus(null);
+    try {
+      const profile = await gmailFetchResult("getProfile", {});
+      const historyId = profile && typeof profile === "object" ? String((profile as Record<string, unknown>).historyId ?? "") : "";
+      if (!historyId) throw new Error("GMAIL_HISTORY_ID_UNAVAILABLE");
+      if (!thread?.gmail) { setGmailStatus("เลือกเธรด Gmail ก่อนจึงจะตรวจประวัติการเปลี่ยนแปลงได้"); return; }
+      const r = await gmailFetchResult("listHistory", { startHistoryId: historyId });
+      const hist = r && typeof r === "object" && Array.isArray((r as Record<string, unknown>).history) ? (r as Record<string, unknown>).history as Array<unknown> : [];
+      setGmailStatus(hist.length ? `การเปลี่ยนแปลงล่าสุด: ${hist.length} รายการ` : "ไม่มีการเปลี่ยนแปลงใหม่จากจุดปัจจุบัน");
+    } catch (error) {
+      setGmailStatus(`ตรวจประวัติไม่สำเร็จ: ${error instanceof Error ? error.message : "GMAIL_HISTORY_FAILED"}`);
+    } finally {
+      setGmailBusy(false);
+    }
+  };
   const sendLineFromWorkspace = async (text: string) => {
     if (!activeThread || activeThread.channel !== "line") return;
     if (activeThread.canSend === false) return;
@@ -1864,6 +2394,16 @@ export function WorkspaceFrame({
     }
     if (activeThread) {
       if (composerDisabled) return;
+      if (activeThread.channel === "email" && activeThread.gmail) {
+        try {
+          await sendGmailFromComposer(text);
+          setDraft(current => current === text ? "" : current);
+        } catch (error) {
+          window.alert(error instanceof Error
+            ? error.message : "GMAIL_SEND_FAILED");
+        }
+        return;
+      }
       if (activeThread.channel !== "line") return;
       try {
         await sendLineFromWorkspace(text);
@@ -2016,6 +2556,11 @@ export function WorkspaceFrame({
     if (!files || files.length === 0 || uploading) return;
     if (publicPreview) {
       router.push("/login?next=/workspace");
+      return;
+    }
+    if (activeThread && activeThread.channel === "email" && activeThread.gmail) {
+      await stageGmailFiles(files);
+      if (fileRef.current) fileRef.current.value = "";
       return;
     }
     for (const file of Array.from(files)) {
@@ -2285,8 +2830,39 @@ export function WorkspaceFrame({
                 historyScrollAnchor.current = null;
                 setActiveThread(null);
               }}
-              onSend={sendLineFromWorkspace}
-              sending={sendingLine}
+              onSend={activeThread.channel === "email" && activeThread.gmail ? sendGmailFromComposer : sendLineFromWorkspace}
+              sending={activeThread.channel === "email" ? gmailBusy : sendingLine}
+              onAttachmentDownload={activeThread.channel === "email" ? gmailDownloadAttachment : undefined}
+              footer={activeThread.channel === "email" && activeThread.gmail ? (
+                <div style={{ borderTop: "1px solid var(--line)", padding: "8px 12px", display: "flex", flexDirection: "column", gap: 6 }}>
+                  <div className="gmail-compose-row">
+                    <button type="button" disabled={gmailBusy} onClick={() => void loadGmailThreadFull()}>อ่านเธรดเต็ม</button>
+                    <button type="button" disabled={gmailBusy || activeThread.canSend !== true} onClick={() => void gmailMarkReadToggle()}>{activeThread.gmail.labelIds.includes("UNREAD") ? "ทำเครื่องหมายอ่านแล้ว" : "ทำเครื่องหมายยังไม่ได้อ่าน"}</button>
+                    <button type="button" disabled={gmailBusy || activeThread.canSend !== true} onClick={() => void gmailTrashOrRestore()}>{activeThread.gmail.labelIds.includes("TRASH") ? "กู้คืนจากถังขยะ" : "ย้ายลงถังขยะ"}</button>
+                    <button type="button" disabled={gmailBusy} onClick={() => void gmailLoadLabels()}>{gmailLabels.length ? `ป้าย ${gmailLabels.length} รายการ` : "โหลดป้ายกำกับ"}</button>
+                  </div>
+                  {gmailLabels.length > 0 && (
+                    <div className="gmail-compose-row" aria-label="ป้ายกำกับ Gmail">
+                      {gmailLabels.slice(0, 20).map((label) => (
+                        <span key={label.id} style={{ display: "inline-flex", gap: 2, alignItems: "center" }}>
+                          <button type="button" disabled={gmailBusy || activeThread.canSend !== true} aria-pressed={activeThread.gmail?.labelIds.includes(label.id)} onClick={() => void gmailToggleLabel(label.id)}>{activeThread.gmail?.labelIds.includes(label.id) ? "✓ " : ""}{label.name}</button>
+                          <button type="button" disabled={gmailBusy} aria-label={`ลบป้าย ${label.name}`} onClick={() => void gmailDeleteLabel(label.id)}>×</button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="gmail-compose-row">
+                    <input aria-label="ชื่อป้ายกำกับใหม่" placeholder="ชื่อป้ายใหม่" value={gmailLabelName} onChange={(e) => setGmailLabelName(e.target.value)} style={{ flex: 1, minWidth: 120, minHeight: 34, padding: "6px 8px", border: "1px solid var(--line)", borderRadius: 8 }} />
+                    <button type="button" disabled={gmailBusy || !gmailLabelName.trim()} onClick={() => void gmailCreateLabel()}>สร้างป้าย</button>
+                    <button type="button" disabled={gmailBusy} onClick={() => { setGmailComposerMode("new"); setGmailTo(""); setGmailSubject(""); }}>เขียนอีเมลใหม่</button>
+                    <button type="button" disabled={gmailBusy} onClick={() => setGmailComposerMode("forward")}>ส่งต่อ</button>
+                    <button type="button" disabled={gmailBusy} onClick={() => setGmailComposerMode("reply")}>ตอบกลับ</button>
+                  </div>
+                  {activeThread.canSend !== true && (
+                    <p className="note" style={{ margin: 0 }}>ยังไม่ได้อนุญาตสิทธิ์ส่ง Gmail — <a href="/workspace/plugins?plugin=gmail" style={{ color: "#2563eb" }}>กดอนุญาตสิทธิ์ Google ที่หน้าเชื่อมต่อ Gmail</a></p>
+                  )}
+                </div>
+              ) : undefined}
             />
           ) : (
           <>
@@ -2422,6 +2998,8 @@ export function WorkspaceFrame({
           <div className="compose-status" aria-live="polite">
             {composerBlockedReason ? (
               <span>{composerBlockedReason}</span>
+            ) : gmailStatus ? (
+              <span className="gmail-status">{gmailStatus}</span>
             ) : sending ? (
               <>
                 <span className="dot" aria-hidden="true" />
@@ -2434,6 +3012,45 @@ export function WorkspaceFrame({
               </>
             ) : null}
           </div>
+          {isGmailThread && (
+            <div className="gmail-compose-extra" aria-label="ตัวเลือกอีเมล Gmail">
+              <div className="gmail-compose-row" role="tablist" aria-label="โหมดเขียน Gmail">
+                <button type="button" disabled={gmailBusy} aria-pressed={gmailComposerMode === "reply"} onClick={() => setGmailComposerMode("reply")}>ตอบกลับ</button>
+                <button type="button" disabled={gmailBusy} aria-pressed={gmailComposerMode === "new"} onClick={() => setGmailComposerMode("new")}>เขียนใหม่</button>
+                <button type="button" disabled={gmailBusy} aria-pressed={gmailComposerMode === "forward"} onClick={() => setGmailComposerMode("forward")}>ส่งต่อ</button>
+                <button type="button" disabled={gmailBusy || activeThread?.canSend !== true} onClick={() => void saveGmailDraftFromComposer()}>{gmailDraftId ? "บันทึกฉบับร่าง (อัปเดต)" : "บันทึกฉบับร่าง"}</button>
+                {gmailDraftId && <button type="button" disabled={gmailBusy} onClick={() => void gmailSendSavedDraft()}>ส่งฉบับร่าง</button>}
+                {gmailDraftId && <button type="button" disabled={gmailBusy} onClick={() => void gmailDeleteSavedDraft()}>ลบฉบับร่าง</button>}
+                <button type="button" disabled={gmailBusy} onClick={() => void gmailListDrafts()}>ฉบับร่างใน Gmail</button>
+                {gmailDraftId && <button type="button" disabled={gmailBusy} onClick={() => void gmailLoadDraft()}>อ่านฉบับร่าง</button>}
+              </div>
+              {gmailComposerMode !== "reply" && (
+                <input aria-label="ผู้รับอีเมล" placeholder="ผู้รับ (คั่นด้วย , หรือ ;)" value={gmailTo} onChange={(e) => setGmailTo(e.target.value)} disabled={gmailBusy} />
+              )}
+              {(gmailComposerMode === "new" || gmailComposerMode === "forward") && (
+                <input aria-label="หัวข้ออีเมล" placeholder={gmailComposerMode === "forward" ? "หัวข้อ (ว่าง = Fwd: เดิม)" : "หัวข้อ"} value={gmailSubject} onChange={(e) => setGmailSubject(e.target.value)} disabled={gmailBusy} />
+              )}
+              {gmailFiles.length > 0 && (
+                <div className="gmail-compose-row" aria-label="ไฟล์แนบ Gmail">
+                  {gmailFiles.map((f, i) => (
+                    <span key={`${f.name}-${i}`} style={{ display: "inline-flex", gap: 4, alignItems: "center", fontSize: 12 }}>
+                      📎 {f.name} ({Math.max(1, Math.round(f.size / 1024))} KB)
+                      <button type="button" disabled={gmailBusy} aria-label={`นำไฟล์ ${f.name} ออก`} onClick={() => setGmailFiles((prev) => prev.filter((_, j) => j !== i))}>×</button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="gmail-compose-row">
+                <button type="button" disabled={gmailBusy} onClick={() => void gmailMailboxTools("getProfile")}>โปรไฟล์กล่องจดหมาย</button>
+                <button type="button" disabled={gmailBusy} onClick={() => void gmailMailboxTools("watchMailbox")}>เริ่มติดตามกล่องจดหมาย</button>
+                <button type="button" disabled={gmailBusy} onClick={() => void gmailMailboxTools("stopWatch")}>หยุดติดตามกล่องจดหมาย</button>
+                <button type="button" disabled={gmailBusy} onClick={() => void gmailSyncHistory()}>ตรวจประวัติล่าสุด</button>
+                <button type="button" disabled={gmailBusy} onClick={() => void gmailListThreads()}>รายการเธรด</button>
+                <button type="button" disabled={gmailBusy} onClick={() => void gmailSearchInbox()}>ค้นหาใน Gmail</button>
+                <span className="note">ค้นหาใช้ข้อความในกล่องเขียน/ช่องหัวข้อเป็นคำค้น</span>
+              </div>
+            </div>
+          )}
         <form
           className={`compose${listening ? " listening" : ""}`}
           onPointerEnter={(event) => {
@@ -2459,7 +3076,7 @@ export function WorkspaceFrame({
                 if (!sending && !uploading && draft.trim()) e.currentTarget.form?.requestSubmit();
               }
             }}
-            disabled={sending || sendingLine || composerDisabled}
+            disabled={sending || sendingLine || gmailBusy || composerDisabled}
           />
           <div className="row compose-tools">
             {/* + = เพิ่มสิ่งที่เกี่ยวกับข้อความนี้เท่านั้น (ไฟล์/รูป) — เมนูรวมระบบย้ายไป /plugins */}
@@ -2483,6 +3100,12 @@ export function WorkspaceFrame({
                   <button type="button" role="menuitem" onClick={() => pickFiles("image/*")}>
                     <ImageIcon /> <span>แนบรูปภาพ</span>
                   </button>
+                  {isGmailThread && (
+                    <>
+                      <button type="button" role="menuitem" disabled={gmailBusy} onClick={() => { setAttachOpen(false); void saveGmailDraftFromComposer(); }}>บันทึกฉบับร่าง</button>
+                      <button type="button" role="menuitem" disabled={gmailBusy} onClick={() => { setAttachOpen(false); setGmailMenuOpen((v) => !v); }}>ป้ายกำกับและถังขยะ</button>
+                    </>
+                  )}
                 </div>
               )}
             </div>
@@ -2508,7 +3131,7 @@ export function WorkspaceFrame({
             >
               <Mic />
             </button>
-            <button className="send" type="submit" aria-label="ส่งคำสั่ง" data-tooltip="ส่งข้อความ" disabled={sending || sendingLine || composerDisabled}>
+            <button className="send" type="submit" aria-label="ส่งคำสั่ง" data-tooltip="ส่งข้อความ" disabled={sending || sendingLine || gmailBusy || composerDisabled}>
               <ArrowUp />
             </button>
           </div>
@@ -2747,9 +3370,6 @@ function printHtml(html: string) {
 function DocumentResultView({
   title,
   html,
-  documentPageWidth,
-  documentPageHeight,
-  documentSheets,
 }: Extract<ChatResult, { type: "document" }>) {
   const model: BusinessDisplayModel = {
     id: "chat-document",
@@ -2761,9 +3381,6 @@ function DocumentResultView({
         id: "doc",
         title,
         html,
-        ...(documentPageWidth && documentPageHeight
-          ? { documentPageWidth, documentPageHeight, documentSheets }
-          : {}),
       },
     ],
   };
@@ -2944,28 +3561,6 @@ function ChatResultView({ result, fallbackText }: { result: ChatResult; fallback
             />
           </div>
         </>
-      );
-    case "narrative":
-      // คำอธิบายเชิงธุรกิจ (system guide): หัวข้อ → ย่อหน้า → ลิงก์หน้าจอจริง
-      // ไม่ใช่ตาราง/field-value และไม่มีตัวเลขทางเทคนิค
-      return (
-        <div className="result-block narrative-block">
-          <div className="result-title">{result.title}</div>
-          {result.paragraphs.map((paragraph, i) => (
-            <p key={i} className="narrative-paragraph">
-              <RichText text={paragraph} />
-            </p>
-          ))}
-          {result.links.length > 0 && (
-            <div className="msg-actions narrative-links">
-              {result.links.map((link) => (
-                <a key={link.href} className="attachment-link" href={link.href}>
-                  {link.label}
-                </a>
-              ))}
-            </div>
-          )}
-        </div>
       );
     case "confirmation":
       return (

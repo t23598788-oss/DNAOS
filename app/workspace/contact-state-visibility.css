@@ -1,0 +1,2 @@
+
+.contact-state:not(.contact-state--blocked) { display: none !important; }

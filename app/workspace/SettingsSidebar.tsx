@@ -21,6 +21,16 @@ interface SettingsSection {
   route: string;
 }
 
+/** โปรไฟล์บัญชีที่ WorkspaceFrame ส่งลงมา (DNA-000240: ชนิดนี้ถูกอ้างโดย
+ *  WorkspaceFrame เดิมอยู่แล้ว แต่ไฟล์ใน branch นี้ยังไม่ export — เพิ่มเฉพาะ
+ *  ชนิดและ prop ที่จำเป็น ไม่เปลี่ยนเนื้อหา/เส้นทางเดิมของ sidebar) */
+export interface WorkspaceAccountProfile {
+  email: string;
+  emailConfirmed?: boolean;
+  displayName: string | null;
+  displayNameUnavailable: boolean;
+}
+
 const SECTIONS: SettingsSection[] = [
   {
     id: "profile",
@@ -93,7 +103,7 @@ const PLATFORM_SECTIONS: SettingsSection[] = [
   },
 ];
 
-export function SettingsSidebar({ onClose }: { onClose: () => void }) {
+export function SettingsSidebar({ onClose, profile }: { onClose: () => void; profile?: WorkspaceAccountProfile | null }) {
   const router = useRouter();
   // รายการเดียวกันทุกบัญชี — ไม่แบ่งชุดเมนูตาม role ใน UI
   // สิทธิ์จริงของแต่ละหน้าตรวจที่ backend ของ endpoint นั้น (401/403)

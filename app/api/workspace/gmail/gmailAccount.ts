@@ -146,7 +146,7 @@ function listQueryParams(params: Params): string {
 // ── Raw RFC822 builder (lf → CRLF, RFC2047 subject, base64 attachments) ──
 export type GmailAttachmentInput = { filename: string; mimeType?: string; contentBase64: string };
 export type GmailRawInput = {
-  to?: string[] | string; cc?: string; bcc?: string;
+  from?: string; to?: string[] | string; cc?: string; bcc?: string;
   subject?: string; body?: string; text?: string; html?: string;
   inReplyTo?: string; references?: string; threadId?: string;
   attachments?: GmailAttachmentInput[];
@@ -196,6 +196,8 @@ export function buildRawMessage(input: GmailRawInput): string {
   const subject = encodeHeaderValue(input.subject ?? "");
   const plain = input.body ?? input.text ?? "";
   const lines: string[] = [];
+  const from = (input.from ?? "").replace(/[\r\n]+/g, " ").trim();
+  if (from) lines.push(`From: ${from}`);
   if (to) lines.push(`To: ${to}`);
   const cc = addrList(input.cc); if (cc) lines.push(`Cc: ${cc}`);
   const bcc = addrList(input.bcc); if (bcc) lines.push(`Bcc: ${bcc}`);
