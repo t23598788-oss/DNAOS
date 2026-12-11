@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T16:27:45.553Z",
+  "generated_at": "2026-12-11T16:36:52.299Z",
   "version": 1,
   "nodes": [
     {
@@ -653,18 +653,12 @@
       "name_en": "app/page.tsx",
       "purpose_th": "Root Domain UI Conversion: จุดตรวจสิทธิ์ (Server Component) ของ \"/\" — เรียก requireAuthPage(ADMIN_TIER) แล้ว render OperationalWorkspace.tsx เพราะ \"/\" กลายเป็น Owner Control Center แล้ว ไม่ใช่หน้าเว็บสาธารณะ",
       "exports": [
-        "PublicHomePage",
-        "metadata",
-        "revalidate"
+        "HomePage",
+        "metadata"
       ],
       "status": "OK",
       "runtime_entry_point": true,
-      "internal_dependencies": [
-        "module:components/public/LineContactButton.tsx",
-        "module:components/public/PublicPriceTable.tsx",
-        "module:core/public-catalog/policy.ts",
-        "module:services/public-catalog/reader.ts"
-      ],
+      "internal_dependencies": [],
       "dependents": [],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
@@ -680,44 +674,16 @@
       "related_services": "UNKNOWN",
       "symbols": [
         {
-          "name": "revalidate",
-          "kind": "const",
-          "line_start": 34,
-          "line_end": 34
-        },
-        {
           "name": "metadata",
           "kind": "const",
-          "line_start": 36,
-          "line_end": 41
+          "line_start": 3,
+          "line_end": 6
         },
         {
-          "name": "PublicHomePage",
+          "name": "HomePage",
           "kind": "function",
-          "line_start": 84,
-          "line_end": 352
-        }
-      ],
-      "import_sites": [
-        {
-          "specifier": "@/services/public-catalog/reader",
-          "line": 8,
-          "resolved_target": "services/public-catalog/reader.ts"
-        },
-        {
-          "specifier": "@/core/public-catalog/policy",
-          "line": 9,
-          "resolved_target": "core/public-catalog/policy.ts"
-        },
-        {
-          "specifier": "@/components/public/LineContactButton",
-          "line": 10,
-          "resolved_target": "components/public/LineContactButton.tsx"
-        },
-        {
-          "specifier": "@/components/public/PublicPriceTable",
-          "line": 11,
-          "resolved_target": "components/public/PublicPriceTable.tsx"
+          "line_start": 8,
+          "line_end": 18
         }
       ]
     },
@@ -45335,7 +45301,7 @@
           "name": "SettingsPage",
           "kind": "function",
           "line_start": 32,
-          "line_end": 97
+          "line_end": 110
         }
       ],
       "import_sites": [
@@ -81822,7 +81788,7 @@
           "name": "presentationAssets",
           "kind": "const",
           "line_start": 29,
-          "line_end": 78
+          "line_end": 106
         }
       ]
     },
@@ -84141,31 +84107,31 @@
           "name": "BRAND_ASSETS",
           "kind": "const",
           "line_start": 49,
-          "line_end": 191
+          "line_end": 179
         },
         {
           "name": "PROVIDER_BRANDS",
           "kind": "const",
-          "line_start": 195,
-          "line_end": 216
+          "line_start": 183,
+          "line_end": 204
         },
         {
           "name": "INTERNAL_CAPABILITY_IDENTITIES",
           "kind": "const",
-          "line_start": 218,
-          "line_end": 225
+          "line_start": 206,
+          "line_end": 213
         },
         {
           "name": "BUSINESS_MODULE_ICONS",
           "kind": "const",
-          "line_start": 229,
-          "line_end": 243
+          "line_start": 217,
+          "line_end": 231
         },
         {
           "name": "VISUAL_ASSET_SOURCE_NOTES",
           "kind": "const",
-          "line_start": 245,
-          "line_end": 251
+          "line_start": 233,
+          "line_end": 239
         }
       ]
     },
@@ -94850,7 +94816,6 @@
         "module:app/api/admin/publications/route.ts",
         "module:app/api/public/products/[slug]/route.ts",
         "module:app/api/public/products/route.ts",
-        "module:app/page.tsx",
         "module:app/products/[slug]/page.tsx",
         "module:app/products/catalog/page.tsx",
         "module:app/sitemap.ts",
@@ -95405,117 +95370,6 @@
       ]
     },
     {
-      "id": "module:components/public/PublicPriceTable.tsx",
-      "type": "Module",
-      "layer": "components",
-      "name_en": "components/public/PublicPriceTable.tsx",
-      "purpose_th": "Public price table (2026-10-24) — columns required by the owner:",
-      "exports": [
-        "PublicPriceTable",
-        "PublicPriceTableProps"
-      ],
-      "status": "OK",
-      "runtime_entry_point": false,
-      "internal_dependencies": [
-        "module:components/public/LineContactButton.tsx",
-        "module:core/public-catalog/policy.ts"
-      ],
-      "dependents": [
-        "module:app/page.tsx"
-      ],
-      "data_tables": "UNKNOWN",
-      "business_capabilities": "UNKNOWN",
-      "domain_owner": "components",
-      "lifecycle_status": "active",
-      "deprecated": false,
-      "event_producer": "UNKNOWN",
-      "event_consumer": "UNKNOWN",
-      "related_workflows": "UNKNOWN",
-      "related_business_events": "UNKNOWN",
-      "related_documents": "UNKNOWN",
-      "related_commands": "UNKNOWN",
-      "related_services": "UNKNOWN",
-      "symbols": [
-        {
-          "name": "PublicPriceTableProps",
-          "kind": "interface",
-          "line_start": 34,
-          "line_end": 40
-        },
-        {
-          "name": "PublicPriceTable",
-          "kind": "function",
-          "line_start": 46,
-          "line_end": 211
-        }
-      ],
-      "import_sites": [
-        {
-          "specifier": "@/components/public/LineContactButton",
-          "line": 18,
-          "resolved_target": "components/public/LineContactButton.tsx"
-        },
-        {
-          "specifier": "@/core/public-catalog/policy",
-          "line": 19,
-          "resolved_target": "core/public-catalog/policy.ts"
-        }
-      ]
-    },
-    {
-      "id": "module:components/public/LineContactButton.tsx",
-      "type": "Module",
-      "layer": "components",
-      "name_en": "components/public/LineContactButton.tsx",
-      "purpose_th": "LINE OA contact button (2026-10-24 public entry pass).",
-      "exports": [
-        "LineContactButton",
-        "LineContactButtonProps"
-      ],
-      "status": "OK",
-      "runtime_entry_point": false,
-      "internal_dependencies": [
-        "module:components/public/LineContactButtonClient.tsx"
-      ],
-      "dependents": [
-        "module:app/page.tsx",
-        "module:components/public/PublicPriceTable.tsx"
-      ],
-      "data_tables": "UNKNOWN",
-      "business_capabilities": "UNKNOWN",
-      "domain_owner": "components",
-      "lifecycle_status": "active",
-      "deprecated": false,
-      "event_producer": "UNKNOWN",
-      "event_consumer": "UNKNOWN",
-      "related_workflows": "UNKNOWN",
-      "related_business_events": "UNKNOWN",
-      "related_documents": "UNKNOWN",
-      "related_commands": "UNKNOWN",
-      "related_services": "UNKNOWN",
-      "symbols": [
-        {
-          "name": "LineContactButtonProps",
-          "kind": "interface",
-          "line_start": 26,
-          "line_end": 33
-        },
-        {
-          "name": "LineContactButton",
-          "kind": "function",
-          "line_start": 53,
-          "line_end": 69
-        }
-      ],
-      "import_sites": [
-        {
-          "specifier": "./LineContactButtonClient",
-          "line": 24,
-          "resolved_target": "components/public/LineContactButtonClient.tsx"
-        }
-      ]
-    },
-    {
       "id": "module:core/public-catalog/structured-data.ts",
       "type": "Module",
       "layer": "core",
@@ -95599,9 +95453,7 @@
       "dependents": [
         "module:app/api/admin/publications/route.ts",
         "module:app/api/public/products/route.ts",
-        "module:app/page.tsx",
         "module:app/products/catalog/page.tsx",
-        "module:components/public/PublicPriceTable.tsx",
         "module:core/public-catalog/authority.ts",
         "module:core/public-catalog/structured-data.ts",
         "module:scripts/public-catalog-authority-audit.ts",
@@ -100054,58 +99906,6 @@
       ]
     },
     {
-      "id": "module:components/public/LineContactButtonClient.tsx",
-      "type": "Module",
-      "layer": "components",
-      "name_en": "components/public/LineContactButtonClient.tsx",
-      "purpose_th": "Thin click-tracking wrapper for the SERVER-rendered LINE CTA.",
-      "exports": [
-        "LineContactButtonClient",
-        "LineContactButtonClientProps"
-      ],
-      "status": "OK",
-      "runtime_entry_point": false,
-      "internal_dependencies": [
-        "module:core/analytics.ts"
-      ],
-      "dependents": [
-        "module:components/public/LineContactButton.tsx"
-      ],
-      "data_tables": "UNKNOWN",
-      "business_capabilities": "UNKNOWN",
-      "domain_owner": "components",
-      "lifecycle_status": "active",
-      "deprecated": false,
-      "event_producer": "UNKNOWN",
-      "event_consumer": "UNKNOWN",
-      "related_workflows": "UNKNOWN",
-      "related_business_events": "UNKNOWN",
-      "related_documents": "UNKNOWN",
-      "related_commands": "UNKNOWN",
-      "related_services": "UNKNOWN",
-      "symbols": [
-        {
-          "name": "LineContactButtonClientProps",
-          "kind": "interface",
-          "line_start": 21,
-          "line_end": 25
-        },
-        {
-          "name": "LineContactButtonClient",
-          "kind": "function",
-          "line_start": 27,
-          "line_end": 39
-        }
-      ],
-      "import_sites": [
-        {
-          "specifier": "@/core/analytics",
-          "line": 19,
-          "resolved_target": "core/analytics.ts"
-        }
-      ]
-    },
-    {
       "id": "module:app/playground/layout.tsx",
       "type": "Module",
       "layer": "app",
@@ -100225,42 +100025,6 @@
           "kind": "function",
           "line_start": 23,
           "line_end": 25
-        }
-      ]
-    },
-    {
-      "id": "module:core/analytics.ts",
-      "type": "Module",
-      "layer": "core",
-      "name_en": "core/analytics.ts",
-      "purpose_th": "Client-side analytics helper.",
-      "exports": [
-        "trackEvent"
-      ],
-      "status": "OK",
-      "runtime_entry_point": false,
-      "internal_dependencies": [],
-      "dependents": [
-        "module:components/public/LineContactButtonClient.tsx"
-      ],
-      "data_tables": "UNKNOWN",
-      "business_capabilities": "UNKNOWN",
-      "domain_owner": "core",
-      "lifecycle_status": "active",
-      "deprecated": false,
-      "event_producer": "UNKNOWN",
-      "event_consumer": "UNKNOWN",
-      "related_workflows": "UNKNOWN",
-      "related_business_events": "UNKNOWN",
-      "related_documents": "UNKNOWN",
-      "related_commands": "UNKNOWN",
-      "related_services": "UNKNOWN",
-      "symbols": [
-        {
-          "name": "trackEvent",
-          "kind": "function",
-          "line_start": 17,
-          "line_end": 22
         }
       ]
     },
@@ -101697,6 +101461,7 @@
         "module:workers/shared/gatewayTrace.ts"
       ],
       "dependents": [
+        "module:workers/auth-entry/index.ts",
         "module:workers/dnaos-auth-entry/index.ts"
       ],
       "data_tables": "UNKNOWN",
@@ -101715,8 +101480,8 @@
         {
           "name": "default",
           "kind": "default",
-          "line_start": 815,
-          "line_end": 848
+          "line_start": 854,
+          "line_end": 887
         }
       ],
       "import_sites": [
@@ -103064,6 +102829,913 @@
           "specifier": "@/app/workspace/inbox",
           "line": 4,
           "resolved_target": "app/workspace/inbox.ts"
+        }
+      ]
+    },
+    {
+      "id": "module:scripts/register-development-change-set.ts",
+      "type": "Module",
+      "layer": "scripts",
+      "name_en": "scripts/register-development-change-set.ts",
+      "purpose_th": "DNA OS MODULE: Register one capability-sized DNA bundle, its Git-tracked files,",
+      "exports": [],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "scripts",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN"
+    },
+    {
+      "id": "module:scripts/record-development-event.ts",
+      "type": "Module",
+      "layer": "scripts",
+      "name_en": "scripts/record-development-event.ts",
+      "purpose_th": "บันทึกรหัสคอมมิต migration ผลตรวจ และ deployment ลง ledger ประวัติพัฒนาแบบแก้ย้อนหลังไม่ได้",
+      "exports": [],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "scripts",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN"
+    },
+    {
+      "id": "module:scripts/read-development-history.ts",
+      "type": "Module",
+      "layer": "scripts",
+      "name_en": "scripts/read-development-history.ts",
+      "purpose_th": "อ่านประวัติพัฒนาแบบจำกัดและไม่ปนข้อมูลลับ เพื่อให้ AI หรือผู้ดูแลทำงานต่อจากหลักฐานที่บันทึกไว้",
+      "exports": [],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "scripts",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/shared/workerIdentity.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/shared/workerIdentity.ts",
+      "purpose_th": "Shared adapter and service-principal validation helpers for Gateway-only ingestion Workers.",
+      "exports": [
+        "AdapterPrincipal",
+        "BoundaryError",
+        "UUID_RE",
+        "WorkerDatabaseEnv",
+        "callServiceRpc",
+        "digestReference",
+        "recordAuthorizationRejection",
+        "requireGatewayPrincipal",
+        "rpcReasonCode",
+        "rpcStatus",
+        "safeFailureLog"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [],
+      "dependents": [
+        "module:workers/demand-ingest/index.ts",
+        "module:workers/fulfillment-ingest/index.ts",
+        "module:workers/stock-ingest/index.ts"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "AdapterPrincipal",
+          "kind": "interface",
+          "line_start": 2,
+          "line_end": 7
+        },
+        {
+          "name": "WorkerDatabaseEnv",
+          "kind": "interface",
+          "line_start": 9,
+          "line_end": 13
+        },
+        {
+          "name": "BoundaryError",
+          "kind": "class",
+          "line_start": 15,
+          "line_end": 22
+        },
+        {
+          "name": "requireGatewayPrincipal",
+          "kind": "function",
+          "line_start": 35,
+          "line_end": 49
+        },
+        {
+          "name": "digestReference",
+          "kind": "function",
+          "line_start": 51,
+          "line_end": 55
+        },
+        {
+          "name": "callServiceRpc",
+          "kind": "function",
+          "line_start": 57,
+          "line_end": 79
+        },
+        {
+          "name": "recordAuthorizationRejection",
+          "kind": "function",
+          "line_start": 87,
+          "line_end": 108
+        },
+        {
+          "name": "safeFailureLog",
+          "kind": "function",
+          "line_start": 110,
+          "line_end": 123
+        },
+        {
+          "name": "rpcReasonCode",
+          "kind": "function",
+          "line_start": 125,
+          "line_end": 128
+        },
+        {
+          "name": "rpcStatus",
+          "kind": "function",
+          "line_start": 130,
+          "line_end": 139
+        }
+      ]
+    },
+    {
+      "id": "module:workers/www-redirect/index.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/www-redirect/index.ts",
+      "purpose_th": "purpose: Canonicalize www requests to the apex host without routing static requests through the homepage Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 2,
+          "line_end": 15
+        }
+      ]
+    },
+    {
+      "id": "module:workers/stock-ingest/vite.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/stock-ingest/vite.config.ts",
+      "purpose_th": "Vite and Cloudflare plugin configuration for building the stock-ingest Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 5,
+          "line_end": 7
+        }
+      ]
+    },
+    {
+      "id": "module:workers/stock-ingest/index.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/stock-ingest/index.ts",
+      "purpose_th": "Gateway-only stock ingestion Worker; validates adapter identity and delegates tenant authorization to the existing database RPC.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:workers/shared/workerIdentity.ts"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 119,
+          "line_end": 129
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "../shared/workerIdentity.ts",
+          "line": 2,
+          "resolved_target": "workers/shared/workerIdentity.ts"
+        }
+      ]
+    },
+    {
+      "id": "module:workers/stock-ingest/cloudflare.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/stock-ingest/cloudflare.config.ts",
+      "purpose_th": "Cloudflare service configuration for the stock-ingest Worker.",
+      "exports": [
+        "stockWorker"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [],
+      "dependents": [
+        "module:workers/business-onboarding/cloudflare.config.ts"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "stockWorker",
+          "kind": "const",
+          "line_start": 4,
+          "line_end": 17
+        },
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 19,
+          "line_end": 21
+        }
+      ]
+    },
+    {
+      "id": "module:workers/landing-entry/index.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/landing-entry/index.ts",
+      "purpose_th": "purpose: Serve the public DNA OS landing page and its assets on the root domain route.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 6,
+          "line_end": 10
+        }
+      ]
+    },
+    {
+      "id": "module:workers/fulfillment-ingest/vite.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/fulfillment-ingest/vite.config.ts",
+      "purpose_th": "Vite and Cloudflare plugin configuration for building the fulfillment-ingest Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 5,
+          "line_end": 7
+        }
+      ]
+    },
+    {
+      "id": "module:workers/fulfillment-ingest/index.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/fulfillment-ingest/index.ts",
+      "purpose_th": "Gateway-only fulfillment ingestion Worker; validates adapter identity and delegates reservation and tenant authorization to the existing database RPC.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:workers/shared/workerIdentity.ts"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 116,
+          "line_end": 126
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "../shared/workerIdentity.ts",
+          "line": 2,
+          "resolved_target": "workers/shared/workerIdentity.ts"
+        }
+      ]
+    },
+    {
+      "id": "module:workers/fulfillment-ingest/cloudflare.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/fulfillment-ingest/cloudflare.config.ts",
+      "purpose_th": "Cloudflare service configuration for the fulfillment-ingest Worker.",
+      "exports": [
+        "fulfillmentWorker"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [],
+      "dependents": [
+        "module:workers/business-onboarding/cloudflare.config.ts"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "fulfillmentWorker",
+          "kind": "const",
+          "line_start": 4,
+          "line_end": 17
+        },
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 19,
+          "line_end": 21
+        }
+      ]
+    },
+    {
+      "id": "module:workers/auth-entry/vite.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/auth-entry/vite.config.ts",
+      "purpose_th": "Vite and Cloudflare plugin configuration for building the DNA OS Gateway Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 5,
+          "line_end": 5
+        }
+      ]
+    },
+    {
+      "id": "module:workers/auth-entry/index.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/auth-entry/index.ts",
+      "purpose_th": "Public auth-only surface. The business Gateway is never exposed by this Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:workers/business-onboarding/index.ts"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 29,
+          "line_end": 46
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "../business-onboarding/index.ts",
+          "line": 2,
+          "resolved_target": "workers/business-onboarding/index.ts"
+        }
+      ]
+    },
+    {
+      "id": "module:workers/auth-entry/cloudflare.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/auth-entry/cloudflare.config.ts",
+      "purpose_th": "Production configuration for the isolated DNA OS login surface.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 4,
+          "line_end": 35
+        }
+      ]
+    },
+    {
+      "id": "module:workers/business-onboarding/vite.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/business-onboarding/vite.config.ts",
+      "purpose_th": "Vite and Cloudflare plugin configuration for building the DNA OS Gateway Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 5,
+          "line_end": 5
+        }
+      ]
+    },
+    {
+      "id": "module:workers/business-onboarding/landing-page.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/business-onboarding/landing-page.ts",
+      "purpose_th": "Public explanation surface. Diagrams are illustrative, never live telemetry.",
+      "exports": [
+        "landingPage"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [],
+      "dependents": [
+        "module:workers/business-onboarding/index.ts"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "landingPage",
+          "kind": "function",
+          "line_start": 2,
+          "line_end": 37
+        }
+      ]
+    },
+    {
+      "id": "module:workers/business-onboarding/entry-page.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/business-onboarding/entry-page.ts",
+      "purpose_th": "Same-origin entry surface. No database client, access token or third-party script.",
+      "exports": [
+        "entryPage"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [],
+      "dependents": [
+        "module:workers/business-onboarding/index.ts"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "entryPage",
+          "kind": "function",
+          "line_start": 2,
+          "line_end": 149
+        }
+      ]
+    },
+    {
+      "id": "module:workers/business-onboarding/connections-page.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/business-onboarding/connections-page.ts",
+      "purpose_th": "Integration workbench: documented data pipes, not provider connection telemetry.",
+      "exports": [
+        "connectionsPage"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [],
+      "dependents": [
+        "module:workers/business-onboarding/index.ts"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "connectionsPage",
+          "kind": "function",
+          "line_start": 2,
+          "line_end": 93
+        }
+      ]
+    },
+    {
+      "id": "module:workers/business-onboarding/cloudflare.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/business-onboarding/cloudflare.config.ts",
+      "purpose_th": "Cloudflare bindings and service configuration for the DNA OS authentication and command Gateway.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:workers/demand-ingest/cloudflare.config.ts",
+        "module:workers/fulfillment-ingest/cloudflare.config.ts",
+        "module:workers/stock-ingest/cloudflare.config.ts"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 7,
+          "line_end": 35
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "../stock-ingest/cloudflare.config.ts",
+          "line": 3,
+          "resolved_target": "workers/stock-ingest/cloudflare.config.ts"
+        },
+        {
+          "specifier": "../demand-ingest/cloudflare.config.ts",
+          "line": 4,
+          "resolved_target": "workers/demand-ingest/cloudflare.config.ts"
+        },
+        {
+          "specifier": "../fulfillment-ingest/cloudflare.config.ts",
+          "line": 5,
+          "resolved_target": "workers/fulfillment-ingest/cloudflare.config.ts"
+        }
+      ]
+    },
+    {
+      "id": "module:workers/demand-ingest/vite.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/demand-ingest/vite.config.ts",
+      "purpose_th": "Vite and Cloudflare plugin configuration for building the demand-ingest Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 5,
+          "line_end": 7
+        }
+      ]
+    },
+    {
+      "id": "module:workers/demand-ingest/index.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/demand-ingest/index.ts",
+      "purpose_th": "Gateway-only demand ingestion Worker; validates adapter identity and delegates tenant authorization to the existing database RPC.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:workers/shared/workerIdentity.ts"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 118,
+          "line_end": 128
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "../shared/workerIdentity.ts",
+          "line": 2,
+          "resolved_target": "workers/shared/workerIdentity.ts"
+        }
+      ]
+    },
+    {
+      "id": "module:workers/demand-ingest/cloudflare.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/demand-ingest/cloudflare.config.ts",
+      "purpose_th": "Cloudflare service configuration for the demand-ingest Worker.",
+      "exports": [
+        "demandWorker"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [],
+      "dependents": [
+        "module:workers/business-onboarding/cloudflare.config.ts"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "demandWorker",
+          "kind": "const",
+          "line_start": 4,
+          "line_end": 18
+        },
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 20,
+          "line_end": 22
         }
       ]
     }
@@ -106701,21 +107373,6 @@
     },
     {
       "source": "layer:components",
-      "target": "module:components/public/LineContactButton.tsx",
-      "label": "contains"
-    },
-    {
-      "source": "layer:components",
-      "target": "module:components/public/LineContactButtonClient.tsx",
-      "label": "contains"
-    },
-    {
-      "source": "layer:components",
-      "target": "module:components/public/PublicPriceTable.tsx",
-      "label": "contains"
-    },
-    {
-      "source": "layer:components",
       "target": "module:components/pwa/PwaRegistration.tsx",
       "label": "contains"
     },
@@ -106812,11 +107469,6 @@
     {
       "source": "layer:config",
       "target": "module:next.config.ts",
-      "label": "contains"
-    },
-    {
-      "source": "layer:core",
-      "target": "module:core/analytics.ts",
       "label": "contains"
     },
     {
@@ -109616,6 +110268,11 @@
     },
     {
       "source": "layer:scripts",
+      "target": "module:scripts/read-development-history.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:scripts",
       "target": "module:scripts/readiness-test.ts",
       "label": "contains"
     },
@@ -109631,12 +110288,22 @@
     },
     {
       "source": "layer:scripts",
+      "target": "module:scripts/record-development-event.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:scripts",
       "target": "module:scripts/record-validation.ts",
       "label": "contains"
     },
     {
       "source": "layer:scripts",
       "target": "module:scripts/recovery-test.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:scripts",
+      "target": "module:scripts/register-development-change-set.ts",
       "label": "contains"
     },
     {
@@ -110576,7 +111243,62 @@
     },
     {
       "source": "layer:workers",
+      "target": "module:workers/auth-entry/cloudflare.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/auth-entry/index.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/auth-entry/vite.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/business-onboarding/cloudflare.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/business-onboarding/connections-page.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/business-onboarding/entry-page.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
       "target": "module:workers/business-onboarding/index.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/business-onboarding/landing-page.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/business-onboarding/vite.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/demand-ingest/cloudflare.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/demand-ingest/index.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/demand-ingest/vite.config.ts",
       "label": "contains"
     },
     {
@@ -110591,7 +111313,52 @@
     },
     {
       "source": "layer:workers",
+      "target": "module:workers/fulfillment-ingest/cloudflare.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/fulfillment-ingest/index.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/fulfillment-ingest/vite.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/landing-entry/index.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
       "target": "module:workers/shared/gatewayTrace.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/shared/workerIdentity.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/stock-ingest/cloudflare.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/stock-ingest/index.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/stock-ingest/vite.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/www-redirect/index.ts",
       "label": "contains"
     },
     {
@@ -120580,26 +121347,6 @@
       "label": "imports"
     },
     {
-      "source": "module:app/page.tsx",
-      "target": "module:components/public/LineContactButton.tsx",
-      "label": "imports"
-    },
-    {
-      "source": "module:app/page.tsx",
-      "target": "module:components/public/PublicPriceTable.tsx",
-      "label": "imports"
-    },
-    {
-      "source": "module:app/page.tsx",
-      "target": "module:core/public-catalog/policy.ts",
-      "label": "imports"
-    },
-    {
-      "source": "module:app/page.tsx",
-      "target": "module:services/public-catalog/reader.ts",
-      "label": "imports"
-    },
-    {
       "source": "module:app/partner/layout.tsx",
       "target": "module:components/workspace/WorkspaceShell.tsx",
       "label": "imports"
@@ -122167,26 +122914,6 @@
     {
       "source": "module:components/line/ContactSettingsModal.tsx",
       "target": "module:registry/contact-settings-categories.ts",
-      "label": "imports"
-    },
-    {
-      "source": "module:components/public/LineContactButton.tsx",
-      "target": "module:components/public/LineContactButtonClient.tsx",
-      "label": "imports"
-    },
-    {
-      "source": "module:components/public/LineContactButtonClient.tsx",
-      "target": "module:core/analytics.ts",
-      "label": "imports"
-    },
-    {
-      "source": "module:components/public/PublicPriceTable.tsx",
-      "target": "module:components/public/LineContactButton.tsx",
-      "label": "imports"
-    },
-    {
-      "source": "module:components/public/PublicPriceTable.tsx",
-      "target": "module:core/public-catalog/policy.ts",
       "label": "imports"
     },
     {
@@ -130370,6 +131097,26 @@
       "label": "imports"
     },
     {
+      "source": "module:workers/auth-entry/index.ts",
+      "target": "module:workers/business-onboarding/index.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:workers/business-onboarding/cloudflare.config.ts",
+      "target": "module:workers/demand-ingest/cloudflare.config.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:workers/business-onboarding/cloudflare.config.ts",
+      "target": "module:workers/fulfillment-ingest/cloudflare.config.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:workers/business-onboarding/cloudflare.config.ts",
+      "target": "module:workers/stock-ingest/cloudflare.config.ts",
+      "label": "imports"
+    },
+    {
       "source": "module:workers/business-onboarding/index.ts",
       "target": "module:workers/business-onboarding/connections-page.ts",
       "label": "imports"
@@ -130395,6 +131142,11 @@
       "label": "imports"
     },
     {
+      "source": "module:workers/demand-ingest/index.ts",
+      "target": "module:workers/shared/workerIdentity.ts",
+      "label": "imports"
+    },
+    {
       "source": "module:workers/dnaos-auth-entry/index.ts",
       "target": "module:workers/business-onboarding/index.ts",
       "label": "imports"
@@ -130403,11 +131155,21 @@
       "source": "module:workers/dnaos-auth-entry/index.ts",
       "target": "module:workers/dnaos-auth-entry/workspace-session.ts",
       "label": "imports"
+    },
+    {
+      "source": "module:workers/fulfillment-ingest/index.ts",
+      "target": "module:workers/shared/workerIdentity.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:workers/stock-ingest/index.ts",
+      "target": "module:workers/shared/workerIdentity.ts",
+      "label": "imports"
     }
   ],
   "summary": {
-    "total": 1505,
-    "ok": 1505,
+    "total": 1524,
+    "ok": 1524,
     "broken": 0,
     "unused": 0,
     "unregistered": 0

@@ -1,0 +1,72 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; base-uri 'none'; form-action 'none'"><title>การเชื่อมต่อ · DNA OS</title><link rel="stylesheet" href="/assets/fonts/dna-fonts.css"><style>body{margin:0;background:#fff;color:#111;font-family:"Noto Serif Thai",serif}a.connection-tile{color:inherit;text-decoration:none;box-sizing:border-box}a.connection-tile:hover,a.connection-tile:focus-visible{outline:2px solid #17446a;outline-offset:1px}</style></head><body><main class="connection-directory" style="min-height:100dvh;background:#ffffff;color:#202020;font-family:var(--font-ui, inherit);font-size:15px;line-height:1.55;padding:24px clamp(16px, 3vw, 40px);width:100%;margin:0 auto;box-sizing:border-box"><style>
+.dna-tip{position:fixed;z-index:2147483000;pointer-events:none;
+  max-width:min(280px,calc(100vw - 16px));padding:4px 9px;
+  background:#202020;color:#ffffff;border:1px solid #202020;border-radius:6px;
+  font-family:var(--dna-font-base,'Sarabun',Tahoma,system-ui,sans-serif);
+  font-size:11.5px;font-weight:500;line-height:1.5;letter-spacing:.1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  box-shadow:0 4px 14px rgba(32,32,32,.22);animation:dna-tip-in .12s ease-out}
+@keyframes dna-tip-in{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dna-tip{animation:none}}
+</style><style>
+
+        .connection-directory {
+          max-width: 1080px;
+        }
+        .connection-directory:has(.connection-panel) {
+          max-width: 1440px;
+        }
+        .connection-body {
+          display: grid;
+          gap: 24px;
+          align-items: start;
+        }
+        .connection-body:has(.connection-panel) {
+          grid-template-columns: minmax(0, 1fr) minmax(365px, 44%);
+        }
+        @media (max-width: 850px) {
+          .connection-body:has(.connection-panel) {
+            display: flex;
+            flex-direction: column-reverse;
+          }
+          .connection-body > * {
+            width: 100%;
+          }
+        }
+        .connection-back {
+          transition: background 150ms ease,
+                      transform 150ms ease;
+        }
+
+        .connection-back:hover {
+          background: #ededed !important;
+        }
+
+        .connection-back:active {
+          transform: scale(0.94);
+        }
+
+        .connection-back:focus-visible {
+          outline: 2px solid #999;
+          outline-offset: 2px;
+        }
+
+
+        html:has(.connection-tile),
+        body:has(.connection-tile) {
+          background: #ffffff !important;
+        }
+
+        .connection-tile:not(:disabled):hover {
+          background: #f3f3f3 !important;
+        }
+        .connection-panel :is(.opacity-50, .opacity-60, .opacity-70) {
+          opacity: 1;
+          color: var(--ink-secondary, #4a4d52);
+        }
+        .connection-panel .text-xs { font-size: .8125rem; }
+        .connection-tile:focus-visible {
+          outline: 2px solid #999;
+          outline-offset: 2px;
+        }
+      </style><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1100px"><div style="min-width:0"><div style="display:flex;align-items:center;gap:12px"><a class="connection-back" aria-label="กลับหน้าจอหลัก" title="กลับหน้าจอหลัก" style="display:grid;place-items:center;width:36px;height:36px;color:#202020;border-radius:8px" href="/workspace"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5L5 12L12 19"></path></svg></a><h1 style="margin:4px 0 4px;font-size:26px;font-weight:700;color:#1c1d1f">การเชื่อมต่อ</h1></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"></div></div><div class="connection-body"><div style="min-width:0"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px"><div style="position:relative;flex:1 1 200px;min-width:160px"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#4a4d52;pointer-events:none"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg></div></div><section style="margin-bottom:28px"><div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px"><h2 style="margin:0;font-size:16px;font-weight:700">ระบบงาน DNA OS</h2><span style="font-size:13px;color:#4a4d52">1</span></div><div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 176px), 1fr));gap:10px"><a class="connection-tile" href="/assets/workspace-preview/dna-os" style="display: grid; grid-template-columns: minmax(0px, 1fr) auto; align-items: center; gap: 8px; min-height: 74px; padding: 8px 12px; border-radius: 10px; border: 1px solid rgb(229, 227, 222); background: rgb(255, 255, 255); color: rgb(28, 29, 31); text-align: left; font: inherit; cursor: pointer;"><span style="display:grid;gap:3px;min-width:0"><span style="font-size:15px;font-weight:700;line-height:1.35;overflow-wrap:anywhere">DNA OS</span><span style="display:flex;gap:5px;align-items:baseline;font-size:13px;line-height:1.4;color:#40444b">ERP · เอกสาร · การเงิน</span></span><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg></a></div></section><section style="margin-bottom:28px"><div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px"><h2 style="margin:0;font-size:16px;font-weight:700">การสื่อสาร</h2><span style="font-size:13px;color:#4a4d52">1</span></div><div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 176px), 1fr));gap:10px"><a class="connection-tile" href="/assets/workspace-preview/line" style="display: grid; grid-template-columns: minmax(0px, 1fr) auto; align-items: center; gap: 8px; min-height: 74px; padding: 8px 12px; border-radius: 10px; border: 1px solid rgb(229, 227, 222); background: rgb(255, 255, 255); color: rgb(28, 29, 31); text-align: left; font: inherit; cursor: pointer;"><span style="display:grid;gap:3px;min-width:0"><span style="font-size:15px;font-weight:700;line-height:1.35;overflow-wrap:anywhere">LINE Official Account</span><span style="display:flex;gap:5px;align-items:baseline;font-size:13px;line-height:1.4;color:#40444b"><span aria-hidden="true" style="width:6px;height:6px;flex-shrink:0;border-radius:999px;background:#c9c3b8"></span>ยังยืนยันสถานะไม่ได้</span></span><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"></path><circle cx="12" cy="12" r="3"></circle></svg></a></div></section></div></div></main></body></html>

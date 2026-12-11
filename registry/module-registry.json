@@ -68,9 +68,8 @@
       "purpose": "Root Domain UI Conversion: Server Component gate for \"/\" — calls requireAuthPage(ADMIN_TIER) then renders OperationalWorkspace.tsx. \"/\" is the Owner Control Center now, not a public landing page.",
       "purpose_th": "Root Domain UI Conversion: จุดตรวจสิทธิ์ (Server Component) ของ \"/\" — เรียก requireAuthPage(ADMIN_TIER) แล้ว render OperationalWorkspace.tsx เพราะ \"/\" กลายเป็น Owner Control Center แล้ว ไม่ใช่หน้าเว็บสาธารณะ",
       "exports": [
-        "PublicHomePage",
-        "metadata",
-        "revalidate"
+        "HomePage",
+        "metadata"
       ],
       "status": "active"
     },
@@ -16874,28 +16873,6 @@
       ],
       "status": "active"
     },
-    "components/public/PublicPriceTable.tsx": {
-      "owner": "components",
-      "layer": "components",
-      "purpose": "Public price table (2026-10-24) — columns required by the owner:",
-      "purpose_th": "Public price table (2026-10-24) — columns required by the owner:",
-      "exports": [
-        "PublicPriceTable",
-        "PublicPriceTableProps"
-      ],
-      "status": "active"
-    },
-    "components/public/LineContactButton.tsx": {
-      "owner": "components",
-      "layer": "components",
-      "purpose": "LINE OA contact button (2026-10-24 public entry pass).",
-      "purpose_th": "LINE OA contact button (2026-10-24 public entry pass).",
-      "exports": [
-        "LineContactButton",
-        "LineContactButtonProps"
-      ],
-      "status": "active"
-    },
     "core/public-catalog/structured-data.ts": {
       "owner": "core",
       "layer": "core",
@@ -17736,17 +17713,6 @@
       ],
       "status": "active"
     },
-    "components/public/LineContactButtonClient.tsx": {
-      "owner": "components",
-      "layer": "components",
-      "purpose": "Thin click-tracking wrapper for the SERVER-rendered LINE CTA.",
-      "purpose_th": "Thin click-tracking wrapper for the SERVER-rendered LINE CTA.",
-      "exports": [
-        "LineContactButtonClient",
-        "LineContactButtonClientProps"
-      ],
-      "status": "active"
-    },
     "app/playground/layout.tsx": {
       "owner": "app",
       "layer": "app",
@@ -17777,16 +17743,6 @@
       "exports": [
         "SegmentLayout",
         "metadata"
-      ],
-      "status": "active"
-    },
-    "core/analytics.ts": {
-      "owner": "core",
-      "layer": "core",
-      "purpose": "Client-side analytics helper.",
-      "purpose_th": "Client-side analytics helper.",
-      "exports": [
-        "trackEvent"
       ],
       "status": "active"
     },
@@ -18327,6 +18283,255 @@
         "readLegacyLineArchive"
       ],
       "status": "active"
+    },
+    "scripts/register-development-change-set.ts": {
+      "owner": "scripts",
+      "layer": "scripts",
+      "purpose": "DNA OS MODULE: Register one capability-sized DNA bundle, its Git-tracked files,",
+      "purpose_th": "DNA OS MODULE: Register one capability-sized DNA bundle, its Git-tracked files,",
+      "exports": [],
+      "status": "active"
+    },
+    "scripts/record-development-event.ts": {
+      "owner": "scripts",
+      "layer": "scripts",
+      "purpose": "Append immutable commit, migration, verification and deployment references to the development provenance ledger.",
+      "purpose_th": "บันทึกรหัสคอมมิต migration ผลตรวจ และ deployment ลง ledger ประวัติพัฒนาแบบแก้ย้อนหลังไม่ได้",
+      "exports": [],
+      "status": "active",
+      "entry_point": true
+    },
+    "scripts/read-development-history.ts": {
+      "owner": "scripts",
+      "layer": "scripts",
+      "purpose": "Read bounded, sanitized development provenance for an AI or release operator to resume work from recorded evidence.",
+      "purpose_th": "อ่านประวัติพัฒนาแบบจำกัดและไม่ปนข้อมูลลับ เพื่อให้ AI หรือผู้ดูแลทำงานต่อจากหลักฐานที่บันทึกไว้",
+      "exports": [],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/shared/workerIdentity.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Shared adapter and service-principal validation helpers for Gateway-only ingestion Workers.",
+      "purpose_th": "Shared adapter and service-principal validation helpers for Gateway-only ingestion Workers.",
+      "exports": [
+        "AdapterPrincipal",
+        "BoundaryError",
+        "UUID_RE",
+        "WorkerDatabaseEnv",
+        "callServiceRpc",
+        "digestReference",
+        "recordAuthorizationRejection",
+        "requireGatewayPrincipal",
+        "rpcReasonCode",
+        "rpcStatus",
+        "safeFailureLog"
+      ],
+      "status": "active"
+    },
+    "workers/www-redirect/index.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "purpose: Canonicalize www requests to the apex host without routing static requests through the homepage Worker.",
+      "purpose_th": "purpose: Canonicalize www requests to the apex host without routing static requests through the homepage Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/stock-ingest/vite.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Vite and Cloudflare plugin configuration for building the stock-ingest Worker.",
+      "purpose_th": "Vite and Cloudflare plugin configuration for building the stock-ingest Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/stock-ingest/index.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Gateway-only stock ingestion Worker; validates adapter identity and delegates tenant authorization to the existing database RPC.",
+      "purpose_th": "Gateway-only stock ingestion Worker; validates adapter identity and delegates tenant authorization to the existing database RPC.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/stock-ingest/cloudflare.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Cloudflare service configuration for the stock-ingest Worker.",
+      "purpose_th": "Cloudflare service configuration for the stock-ingest Worker.",
+      "exports": [
+        "stockWorker"
+      ],
+      "status": "active"
+    },
+    "workers/landing-entry/index.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "purpose: Serve the public DNA OS landing page and its assets on the root domain route.",
+      "purpose_th": "purpose: Serve the public DNA OS landing page and its assets on the root domain route.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/fulfillment-ingest/vite.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Vite and Cloudflare plugin configuration for building the fulfillment-ingest Worker.",
+      "purpose_th": "Vite and Cloudflare plugin configuration for building the fulfillment-ingest Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/fulfillment-ingest/index.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Gateway-only fulfillment ingestion Worker; validates adapter identity and delegates reservation and tenant authorization to the existing database RPC.",
+      "purpose_th": "Gateway-only fulfillment ingestion Worker; validates adapter identity and delegates reservation and tenant authorization to the existing database RPC.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/fulfillment-ingest/cloudflare.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Cloudflare service configuration for the fulfillment-ingest Worker.",
+      "purpose_th": "Cloudflare service configuration for the fulfillment-ingest Worker.",
+      "exports": [
+        "fulfillmentWorker"
+      ],
+      "status": "active"
+    },
+    "workers/auth-entry/vite.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Vite and Cloudflare plugin configuration for building the DNA OS Gateway Worker.",
+      "purpose_th": "Vite and Cloudflare plugin configuration for building the DNA OS Gateway Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/auth-entry/index.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Public auth-only surface. The business Gateway is never exposed by this Worker.",
+      "purpose_th": "Public auth-only surface. The business Gateway is never exposed by this Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/auth-entry/cloudflare.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Production configuration for the isolated DNA OS login surface.",
+      "purpose_th": "Production configuration for the isolated DNA OS login surface.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/business-onboarding/vite.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Vite and Cloudflare plugin configuration for building the DNA OS Gateway Worker.",
+      "purpose_th": "Vite and Cloudflare plugin configuration for building the DNA OS Gateway Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/business-onboarding/landing-page.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Public explanation surface. Diagrams are illustrative, never live telemetry.",
+      "purpose_th": "Public explanation surface. Diagrams are illustrative, never live telemetry.",
+      "exports": [
+        "landingPage"
+      ],
+      "status": "active"
+    },
+    "workers/business-onboarding/entry-page.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Same-origin entry surface. No database client, access token or third-party script.",
+      "purpose_th": "Same-origin entry surface. No database client, access token or third-party script.",
+      "exports": [
+        "entryPage"
+      ],
+      "status": "active"
+    },
+    "workers/business-onboarding/connections-page.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Integration workbench: documented data pipes, not provider connection telemetry.",
+      "purpose_th": "Integration workbench: documented data pipes, not provider connection telemetry.",
+      "exports": [
+        "connectionsPage"
+      ],
+      "status": "active"
+    },
+    "workers/business-onboarding/cloudflare.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Cloudflare bindings and service configuration for the DNA OS authentication and command Gateway.",
+      "purpose_th": "Cloudflare bindings and service configuration for the DNA OS authentication and command Gateway.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/demand-ingest/vite.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Vite and Cloudflare plugin configuration for building the demand-ingest Worker.",
+      "purpose_th": "Vite and Cloudflare plugin configuration for building the demand-ingest Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/demand-ingest/index.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Gateway-only demand ingestion Worker; validates adapter identity and delegates tenant authorization to the existing database RPC.",
+      "purpose_th": "Gateway-only demand ingestion Worker; validates adapter identity and delegates tenant authorization to the existing database RPC.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/demand-ingest/cloudflare.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Cloudflare service configuration for the demand-ingest Worker.",
+      "purpose_th": "Cloudflare service configuration for the demand-ingest Worker.",
+      "exports": [
+        "demandWorker"
+      ],
+      "status": "active"
     }
   },
   "excluded": [
@@ -18742,6 +18947,34 @@
     {
       "path": "lib/analytics.ts",
       "retired_at": "2026-11-09T20:08:55.687Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Client-side analytics helper."
+    },
+    {
+      "path": "components/public/PublicPriceTable.tsx",
+      "retired_at": "2026-12-11T16:35:35.318Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Public price table (2026-10-24) — columns required by the owner:"
+    },
+    {
+      "path": "components/public/LineContactButton.tsx",
+      "retired_at": "2026-12-11T16:35:35.318Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "LINE OA contact button (2026-10-24 public entry pass)."
+    },
+    {
+      "path": "components/public/LineContactButtonClient.tsx",
+      "retired_at": "2026-12-11T16:35:35.319Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Thin click-tracking wrapper for the SERVER-rendered LINE CTA."
+    },
+    {
+      "path": "core/analytics.ts",
+      "retired_at": "2026-12-11T16:36:50.558Z",
       "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
       "last_status": "active",
       "purpose_th": "Client-side analytics helper."

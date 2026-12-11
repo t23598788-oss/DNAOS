@@ -1528,20 +1528,6 @@
     "summary": "Owner (2026-08-09) switched MANAGER-07 from Task Manager mode to Factory Resource Manager mode — survey the factory's real resources before dispatching any work. Built registry/FACTORY_RESOURCE_REGISTRY.json from 11 real sources (workerRegistry.ts's 10 WorkerType, services/ai/gateway.ts's 9 AiCapability + 2 providers, connector-lifecycle.json's 5 locked stages + 7 auth types, factory-registry.json's 12 factories, infrastructure.json's 13 services, executionRegistry.ts's 16 registered Tools, capability-registry.json's 202 capabilities/54 dependencies, 60 registry/*.json files + 1109 module-registry.json entries, 3 real Validator modules, package.json's build scripts, deploy-gate.ts/deploymentRuntime.ts/vercel.json) — nothing fabricated, every count sourced directly. Built registry/CAPABILITY_RESOURCE_MAP.json via a real mechanical join: every one of the 202 capabilities names its own OwnerModule (capability-registry.json), joined against factory-registry.json's ownedModules — 202/202 matched (0 unmapped), broken down by factory x category. Found and disclosed a real, honest gap rather than inventing one: no registry anywhere maps a capability to a specific WorkerType (the 10 Workers are capability-CLASS-level, not linked 1:1 to the 202 fine-grained capabilities) — recorded as gap_capability_to_worker_type, not silently filled with a guess. Updated MANAGER_07_BOARD.json with the owner's Task->Capability->Department->Worker->Evidence->Factory dispatch_policy (a policy description citing real enforcing files, not new runtime code) and 5 new board columns (factory_resources/available_workers/available_connectors/available_capabilities/blocked_resources). blocked_resources honestly lists anthropic (pending_credential) and openai (removed, DNA-000078) as the 2 real blocked AI providers, plus connector-lifecycle.json's locked stages as a resource no Department may touch without explicit Owner sign-off. No source code written, no Worker or Connector created, no build/deploy/commit run — registry/mapping work only, per the Factory Resource Manager role boundary."
   },
   {
-    "change_id": "DNA-000084",
-    "agent": "Claude",
-    "agent_id": null,
-    "agent_id_note": "Not available to this session — not guessed. Renumbered from a first-draft DNA-000082 to DNA-000084 after discovering, on the next edit, that a concurrent session had independently used DNA-000082/083 for unrelated Team Initialization work — a real change_id collision from two sessions computing 'next id' without seeing each other's concurrent write (WORK_LOCK.json no longer exists to prevent this; AI_SESSIONS.json is the current mechanism but wasn't checked before this session started writing). Cross-references to the old id in TASK_QUEUE.json/MANAGER_07_BOARD.json written earlier this same turn were corrected to DNA-000084 to match.",
-    "session_id": null,
-    "date": "2026-08-09",
-    "files": [
-      "scripts/register-known-connectors.ts (new)",
-      "package.json (connectors:register-known script added)",
-      "connectors table: +2 rows (line-messaging-api-*, supabase-management-api-*), 1 row created then flagged for removal (openai-*)"
-    ],
-    "summary": "Owner started real work on TASK-043 (🔌 Connector Department) after a chat-pasted architecture proposal (Voice Operator -> Factory Manager -> External Integration Department -> Connector Registry) turned out to already match Constitution Rules 250-252 / MANAGER_07_BOARD.json / TASK-043 almost exactly, with one genuinely new piece (🎙️ Voice Operator, OpenAI Realtime voice layer above Factory Manager — not yet declared anywhere, not built this turn). Owner chose 'start TASK-043 for real' scoped as: register the connectors on the owner's list into the existing connectors table via the existing Connect->Register->Test flow (Enable stays manual per connector-lifecycle.json), using only real credentials already in .env.local, no core changes. Registry-first check (Rule 250) found only 2 pre-existing rows (google-ai-studio, openclaw-pinto) and, critically, registry/infrastructure.json's openai entry already status=removed with CHANGELOG DNA-000078 (owner, 2026-07-25, verbatim 'เขียน AI ที่กูเอามาผูกไว้ในระบบ ChatGPT ออกไปจากระบบ good ให้ถาวรเลย' — OpenAI permanently removed after migrating all 6 real call sites to Claude) — found only AFTER already registering an openai connector row, i.e. this session's own Rule 250 check was incomplete before acting, not before writing this entry. Built scripts/register-known-connectors.ts (idempotent, only touches the table via gateway/connectors.ts per Guard A, only registers when a real credential is present, never fabricates a secret) and ran it: LINE Messaging API (api.line.me/v2/bot/info, real LINE_CHANNEL_ACCESS_TOKEN) TEST PASSED; Supabase Management API (api.supabase.com/v1/projects, real SUPABASE_MANAGEMENT_API_TOKEN, same endpoint app/api/cron/supabase-project-status already uses) TEST PASSED; OpenAI (api.openai.com/v1/models, real OPENAI_API_KEY) TEST FAILED with a genuine HTTP 401 (independently reproduced with a direct curl outside the app — the key itself is dead/revoked, not a script bug). github/vercel/anthropic/sip were intentionally left unregistered — no real credential exists in .env.local for any of them, and this session will not write a placeholder/fake secret into a table whose own tester promises real, mock-free tests. gmail has real OAuth credentials (GMAIL_CLIENT_ID/SECRET/REFRESH_TOKEN) but they don't fit this table's oauth tester, which expects a already-live access_token with no refresh support — left out rather than force a bad fit; DNA OS's existing dedicated Gmail integration (supabase/functions/_shared/gmail-client.ts) is unaffected. Pre-existing google-ai-studio and openclaw-pinto rows were left untouched. Open item, not resolved this turn: the openai connector row this session created should be deleted (it reintroduces something the owner ordered permanently removed) — a table DELETE was correctly held back pending explicit owner confirmation rather than pushed through, consistent with treating destructive writes to shared/production state as requiring a stop-and-ask, not a silent self-correction."
-  },
-  {
     "change_id": "DNA-000082",
     "agent": "Claude",
     "agent_id": null,
@@ -1571,36 +1557,18 @@
     "summary": "Owner resolved the one open Rule 251 escalation from DNA-000082 (Worker-04/Identity's blocked dispatch) via AskUserQuestion: build a real 11th WorkerType, EDGE_FUNCTION_WORKER, rather than manual handoff or accepting the 5/6 gap — an explicit, one-case exception to Rule 252's standing 'ห้ามสร้าง Worker ใหม่' default. Queued as TASK-045 with a concrete, reuse-first scope (Rule 101/103): profile-refresh.ts's existing enqueue+EdgeRuntime.waitUntil fire-and-forget pattern is the real template for how a Job Contract should reach a Supabase Edge Function, not a new synchronous mechanism invented from scratch. Per Constitution Rule 252, MANAGER-07 does not write this code itself — TASK-045 is queued in MANAGER_07_BOARD.json's 'dispatch' column for a Worker (CODE_WORKER, software-factory scope) session to pick up. team_initialization.status remains PARTIAL (5/6) — not claimed complete — until TASK-045 lands and Worker-04's dispatchable_today flips to true in a future pass."
   },
   {
-    "change_id": "DNA-000093",
+    "change_id": "DNA-000084",
     "agent": "Claude",
     "agent_id": null,
-    "agent_id_note": "Not available to this session — not guessed.",
+    "agent_id_note": "Not available to this session — not guessed. Renumbered from a first-draft DNA-000082 to DNA-000084 after discovering, on the next edit, that a concurrent session had independently used DNA-000082/083 for unrelated Team Initialization work — a real change_id collision from two sessions computing 'next id' without seeing each other's concurrent write (WORK_LOCK.json no longer exists to prevent this; AI_SESSIONS.json is the current mechanism but wasn't checked before this session started writing). Cross-references to the old id in TASK_QUEUE.json/MANAGER_07_BOARD.json written earlier this same turn were corrected to DNA-000084 to match.",
     "session_id": null,
     "date": "2026-08-09",
     "files": [
-      "registry/WORKER_IDENTITIES.json (new)",
-      "registry/WORKER_STATUS.json (new)",
-      "registry/WORKER_MESSAGE_QUEUE.json (new)",
-      "registry/WORKER_RUNTIME_MAP.json (new)",
-      "registry/MANAGER_07_BOARD.json (dispatch_gate added)"
+      "scripts/register-known-connectors.ts (new)",
+      "package.json (connectors:register-known script added)",
+      "connectors table: +2 rows (line-messaging-api-*, supabase-management-api-*), 1 row created then flagged for removal (openai-*)"
     ],
-    "summary": "Owner (2026-08-09) ordered a Worker Identity Layer before any further Capability work — MANAGER-07 must know its team before dispatching. Built the 4 requested registries. Honored the owner's own rule literally rather than pre-filling fake data: 'MANAGER-07 ห้าม dispatch จนกว่า Worker จะ register ตัวเองเข้า WORKER_IDENTITIES ทุกตัว' means registration is a real act each Worker session performs on itself — since no separate Worker session has run yet, WORKER_IDENTITIES.json's roster is honestly 0/6 registered (current_session/status/heartbeat all null/NOT_REGISTERED), not populated with invented session data. WORKER_STATUS.json reports all 6 as OFFLINE for the same real reason. WORKER_RUNTIME_MAP.json cites real evidence per Department and explicitly flags 4 runtime categories (browser/realtime/docker/background_worker) as available-but-unassigned rather than guessing them onto a Department — browser belongs to UI_WORKER, which (like ANALYSIS_WORKER/REVIEW_WORKER/SECURITY_WORKER/HUMAN_WORKER) has no seat among the 6 named Departments, a real gap beyond this file's scope. WORKER_MESSAGE_QUEUE.json's 5 real channels (owner_to_manager/manager_to_worker/worker_to_manager/worker_to_factory/factory_to_worker) start empty; ran the Step 7 simulation as a dry run only (Owner->Manager->Worker->Factory->Worker->Manager->Owner, using Worker-05/Testing as the cleanest real WorkerType match) with every entry marked simulated:true so it can never be mistaken for real dispatch history — confirmed structurally valid (a real mechanism exists at every hop) but explicitly NOT a real execution, since 0 Workers are registered. Added MANAGER_07_BOARD.json's dispatch_gate: the earlier 'dispatchable_today' flags (DNA-000082) now necessary-but-not-sufficient — real dispatch additionally requires self-registration, currently 0/6. No source code written, no Worker actually dispatched, no Worker-to-Worker channel created.",
-    "renumbered_from": "DNA-000084 (collided with the Advisor session's own DNA-000084 — this session's entry moved here per FCR-001, registry/FACTORY_CENTRAL_REGISTRY.json)"
-  },
-  {
-    "change_id": "DNA-000086",
-    "agent": "Claude",
-    "agent_id": null,
-    "agent_id_note": "Not available to this session — not guessed. Third change_id collision this same turn (first DNA-000082, second DNA-000084 — see that entry's own note): renumbered again after discovering a concurrent session had ALSO independently claimed DNA-000085 (for registry/WORKER_REGISTRATION_PROTOCOL.json) at essentially the same moment this session wrote its own DNA-000085. Cross-references to the old id written earlier this turn in TASK_QUEUE.json/MANAGER_07_BOARD.json were corrected to DNA-000086. This is now a 3-for-3 pattern, not a fluke — flagged directly to the owner in this turn's reply as a real gap worth fixing (a real lock/reservation mechanism, not sequential-id-by-convention), since CHANGELOG.json is being appended by at least 2 concurrent sessions today with nothing preventing the race.",
-    "session_id": null,
-    "date": "2026-08-09",
-    "files": [
-      "registry/infrastructure.json (openai entry: removed -> role_reassigned_not_implemented)",
-      "registry/TASK_QUEUE.json (TASK-043 closed done; TASK-046 added)",
-      "registry/MANAGER_07_BOARD.json (TASK-043 moved to done; TASK-046 added to incoming; blocked_resources/available_connectors openai notes corrected)",
-      "connectors table: -1 row (openai-ea55c1, deleted)"
-    ],
-    "summary": "Direct continuation of DNA-000084: after registering openai as a connectors-table row and independently confirming its OPENAI_API_KEY is dead (HTTP 401), a registry-first check this session should have done BEFORE registering (not after) surfaced that registry/infrastructure.json and this board's own blocked_resources already recorded openai.status=removed under owner directive DNA-000078 (2026-07-25, permanent removal of OpenAI/ChatGPT as a Business Connector, all 6 real call sites migrated to Claude). Stopped and asked the owner via AskUserQuestion rather than silently deleting or silently leaving a row that contradicts a permanent-removal directive. Owner's answer (verbatim, paraphrased structure preserved): confirmed deleting the row is correct, and clarified this is not a policy reversal — the DNA-000078 removal stays valid for OpenAI's OLD role (Business Connector/Translation); OpenAI is being registered fresh under a DIFFERENT new role, 'Front Office AI' under a new 'Owner Command Team' position, with an explicit architecture: OWNER -> Front Office AI (ChatGPT/OpenAI Realtime/Gemini/Claude/...) -> MANAGER-07 -> Workers 1-6 -> DNA OS Factory. Owner was explicit that OpenAI must not 'resurrect' in its old position — it has to be registered anew in the new role, not restored. Deleted the openai connectors-table row (via direct REST call against the connectors table, service-role authenticated — Guard A of scripts/check-connector-lifecycle.sh only constrains tracked source files to go through gateway/connectors.ts/core/connector-loader.ts, it does not and cannot gate an ad hoc authenticated API call from outside the repo; noted here for honesty about the mechanism actually used, not claimed as a gateway-function call). Updated registry/infrastructure.json's openai entry: kept the DNA-000078 removal history intact (Rule 104 — don't erase decision records), added role_reassigned_at/role_reassigned_reason/reports_to/implementation_status/credential_note fields rather than overwriting status in place, and set status=role_reassigned_not_implemented — deliberately not 'active', since zero real Realtime/voice/tool-calling code exists anywhere in this repo (grep-verified) and claiming otherwise would be exactly the kind of fabricated-enforcement problem this Constitution's rule-coverage discipline exists to prevent. Closed TASK-043 (🔌 Connector Department reorg) at the scope the owner actually gave it in DNA-000084 — done: line-messaging-api + supabase-management-api real-tested and registered; not done, no real credential: github/vercel/anthropic/sip; intentionally skipped: gmail (real creds, wrong-shaped tester). Opened TASK-046 for the real Front Office AI build, explicitly flagging the dead OpenAI key as a blocker and the Front Office-AI-to-MANAGER-07 dispatch mechanism as an undecided design question, not something to assume. No source code written; this turn was registry correction + one DB delete + a role-reassignment record, all traceable to an explicit owner decision."
+    "summary": "Owner started real work on TASK-043 (🔌 Connector Department) after a chat-pasted architecture proposal (Voice Operator -> Factory Manager -> External Integration Department -> Connector Registry) turned out to already match Constitution Rules 250-252 / MANAGER_07_BOARD.json / TASK-043 almost exactly, with one genuinely new piece (🎙️ Voice Operator, OpenAI Realtime voice layer above Factory Manager — not yet declared anywhere, not built this turn). Owner chose 'start TASK-043 for real' scoped as: register the connectors on the owner's list into the existing connectors table via the existing Connect->Register->Test flow (Enable stays manual per connector-lifecycle.json), using only real credentials already in .env.local, no core changes. Registry-first check (Rule 250) found only 2 pre-existing rows (google-ai-studio, openclaw-pinto) and, critically, registry/infrastructure.json's openai entry already status=removed with CHANGELOG DNA-000078 (owner, 2026-07-25, verbatim 'เขียน AI ที่กูเอามาผูกไว้ในระบบ ChatGPT ออกไปจากระบบ good ให้ถาวรเลย' — OpenAI permanently removed after migrating all 6 real call sites to Claude) — found only AFTER already registering an openai connector row, i.e. this session's own Rule 250 check was incomplete before acting, not before writing this entry. Built scripts/register-known-connectors.ts (idempotent, only touches the table via gateway/connectors.ts per Guard A, only registers when a real credential is present, never fabricates a secret) and ran it: LINE Messaging API (api.line.me/v2/bot/info, real LINE_CHANNEL_ACCESS_TOKEN) TEST PASSED; Supabase Management API (api.supabase.com/v1/projects, real SUPABASE_MANAGEMENT_API_TOKEN, same endpoint app/api/cron/supabase-project-status already uses) TEST PASSED; OpenAI (api.openai.com/v1/models, real OPENAI_API_KEY) TEST FAILED with a genuine HTTP 401 (independently reproduced with a direct curl outside the app — the key itself is dead/revoked, not a script bug). github/vercel/anthropic/sip were intentionally left unregistered — no real credential exists in .env.local for any of them, and this session will not write a placeholder/fake secret into a table whose own tester promises real, mock-free tests. gmail has real OAuth credentials (GMAIL_CLIENT_ID/SECRET/REFRESH_TOKEN) but they don't fit this table's oauth tester, which expects a already-live access_token with no refresh support — left out rather than force a bad fit; DNA OS's existing dedicated Gmail integration (supabase/functions/_shared/gmail-client.ts) is unaffected. Pre-existing google-ai-studio and openclaw-pinto rows were left untouched. Open item, not resolved this turn: the openai connector row this session created should be deleted (it reintroduces something the owner ordered permanently removed) — a table DELETE was correctly held back pending explicit owner confirmation rather than pushed through, consistent with treating destructive writes to shared/production state as requiring a stop-and-ask, not a silent self-correction."
   },
   {
     "change_id": "DNA-000085",
@@ -1616,17 +1584,19 @@
     "summary": "Owner (2026-08-09) identified 3 missing layers before MANAGER-07 can really control its team: Worker Registration, Worker Launch (the REGISTER message itself), and real Dispatch — explicitly NOT asking for a 7th Worker, the gap is process not headcount. Wrote registry/WORKER_REGISTRATION_PROTOCOL.json defining the REGISTER message schema, MANAGER-07's 8-step processing logic (validate id/runtime/capabilities against the real WORKER_IDENTITIES.json/WORKER_RUNTIME_MAP.json roster, never auto-create a 7th slot), a heartbeat/staleness policy modeled on AI_SESSIONS.json's existing last_seen discipline, and the owner's 8-step real Dispatch sequence gated strictly on team_initialization.status==COMPLETE. This is protocol documentation only — no registration event was fabricated, registered_count stays honestly 0/6 (unchanged from DNA-000084). The ONLY event allowed to flip PARTIAL->COMPLETE is a real 6th REGISTER message landing in registry/WORKER_MESSAGE_QUEUE.json's worker_to_manager channel — not an owner command, not this session assuming it. Real registration requires an actual separate Worker session (a human opening another VS Code/Claude Code window) to run, which this single MANAGER-07 session cannot fabricate on their behalf — stated honestly rather than simulated as if it happened."
   },
   {
-    "change_id": "DNA-000094",
+    "change_id": "DNA-000086",
     "agent": "Claude",
     "agent_id": null,
-    "agent_id_note": "Not available to this session — not guessed.",
+    "agent_id_note": "Not available to this session — not guessed. Third change_id collision this same turn (first DNA-000082, second DNA-000084 — see that entry's own note): renumbered again after discovering a concurrent session had ALSO independently claimed DNA-000085 (for registry/WORKER_REGISTRATION_PROTOCOL.json) at essentially the same moment this session wrote its own DNA-000085. Cross-references to the old id written earlier this turn in TASK_QUEUE.json/MANAGER_07_BOARD.json were corrected to DNA-000086. This is now a 3-for-3 pattern, not a fluke — flagged directly to the owner in this turn's reply as a real gap worth fixing (a real lock/reservation mechanism, not sequential-id-by-convention), since CHANGELOG.json is being appended by at least 2 concurrent sessions today with nothing preventing the race.",
     "session_id": null,
     "date": "2026-08-09",
     "files": [
-      "registry/WORKER_REGISTRATION_PROTOCOL.json (v1 -> v2, rewritten)"
+      "registry/infrastructure.json (openai entry: removed -> role_reassigned_not_implemented)",
+      "registry/TASK_QUEUE.json (TASK-043 closed done; TASK-046 added)",
+      "registry/MANAGER_07_BOARD.json (TASK-043 moved to done; TASK-046 added to incoming; blocked_resources/available_connectors openai notes corrected)",
+      "connectors table: -1 row (openai-ea55c1, deleted)"
     ],
-    "summary": "Owner (2026-08-09) replaced the passive 'Manager waits for a REGISTER message' model (v1, DNA-000085) with an active Boot->Standby lifecycle: Boot -> load own department knowledge (TEAM_ORGANIZATION.json) -> read only its own relevant registry files -> self-verify capability -> announce READY -> enter STANDBY. While STANDBY: forbidden from write/create/edit/build/deploy/test/commit, permitted only to wait/heartbeat/self-check/hold context/answer STATUS; also permanently forbidden from inventing or self-pulling work or asking Owner directly. MANAGER-07 may query STATUS (READY?/BUSY?/BLOCKED?/OFFLINE?). JobContract receipt flips STANDBY->WORKING; completion flips back. Scope kept to the Protocol file only, per owner instruction ('รายงานเฉพาะ Protocol ที่แก้') — did NOT cascade into registry/WORKER_STATUS.json's existing 5-value status_enum (IDLE/BUSY/WAITING/BLOCKED/OFFLINE, set in DNA-000084), which now uses different words than this protocol (STANDBY/WORKING); flagged this as a known, unreconciled gap inside the protocol file itself (status_query.known_gap_not_fixed_this_pass) rather than silently guessing a mapping or silently leaving it undocumented. No registration event fabricated — registry/WORKER_IDENTITIES.json remains honestly 0/6, unchanged by this pass. No source code written.",
-    "renumbered_from": "DNA-000086 (collided with the Advisor session's own DNA-000086 — this session's entry moved here per FCR-001, registry/FACTORY_CENTRAL_REGISTRY.json)"
+    "summary": "Direct continuation of DNA-000084: after registering openai as a connectors-table row and independently confirming its OPENAI_API_KEY is dead (HTTP 401), a registry-first check this session should have done BEFORE registering (not after) surfaced that registry/infrastructure.json and this board's own blocked_resources already recorded openai.status=removed under owner directive DNA-000078 (2026-07-25, permanent removal of OpenAI/ChatGPT as a Business Connector, all 6 real call sites migrated to Claude). Stopped and asked the owner via AskUserQuestion rather than silently deleting or silently leaving a row that contradicts a permanent-removal directive. Owner's answer (verbatim, paraphrased structure preserved): confirmed deleting the row is correct, and clarified this is not a policy reversal — the DNA-000078 removal stays valid for OpenAI's OLD role (Business Connector/Translation); OpenAI is being registered fresh under a DIFFERENT new role, 'Front Office AI' under a new 'Owner Command Team' position, with an explicit architecture: OWNER -> Front Office AI (ChatGPT/OpenAI Realtime/Gemini/Claude/...) -> MANAGER-07 -> Workers 1-6 -> DNA OS Factory. Owner was explicit that OpenAI must not 'resurrect' in its old position — it has to be registered anew in the new role, not restored. Deleted the openai connectors-table row (via direct REST call against the connectors table, service-role authenticated — Guard A of scripts/check-connector-lifecycle.sh only constrains tracked source files to go through gateway/connectors.ts/core/connector-loader.ts, it does not and cannot gate an ad hoc authenticated API call from outside the repo; noted here for honesty about the mechanism actually used, not claimed as a gateway-function call). Updated registry/infrastructure.json's openai entry: kept the DNA-000078 removal history intact (Rule 104 — don't erase decision records), added role_reassigned_at/role_reassigned_reason/reports_to/implementation_status/credential_note fields rather than overwriting status in place, and set status=role_reassigned_not_implemented — deliberately not 'active', since zero real Realtime/voice/tool-calling code exists anywhere in this repo (grep-verified) and claiming otherwise would be exactly the kind of fabricated-enforcement problem this Constitution's rule-coverage discipline exists to prevent. Closed TASK-043 (🔌 Connector Department reorg) at the scope the owner actually gave it in DNA-000084 — done: line-messaging-api + supabase-management-api real-tested and registered; not done, no real credential: github/vercel/anthropic/sip; intentionally skipped: gmail (real creds, wrong-shaped tester). Opened TASK-046 for the real Front Office AI build, explicitly flagging the dead OpenAI key as a blocker and the Front Office-AI-to-MANAGER-07 dispatch mechanism as an undecided design question, not something to assume. No source code written; this turn was registry correction + one DB delete + a role-reassignment record, all traceable to an explicit owner decision."
   },
   {
     "change_id": "DNA-000087",
@@ -1713,6 +1683,36 @@
       "registry/MANAGER_07_BOARD.json (control_plane block added)"
     ],
     "summary": "Owner (2026-08-09) ordered TASK-052 — Factory Control Plane: a real cross-reference layer (documents + registries only, no code/Build/Deploy/Business Logic) so Worker/Provider/Connector/Factory/Front Office/Back Office all read the same status, per the chain Provider->Capability->Connector->Department->Worker->Evidence. Explicit owner constraint honored: 'ห้ามสร้าง Worker เพิ่ม ห้ามสร้างทีมเพิ่ม' — zero new Workers, zero new teams; all 6 Departments from TASK-051 unchanged. registry/WORKER_DIRECTORY.json (which already existed from TASK-048/DNA-000082) was EXTENDED with capability_link/connector_link/service_link fields, not recreated (Rule 101/103) — the other 5 registries and CONTROL_PLANE.md are genuinely new. Built entirely from real, already-verified data: PROVIDER_DIRECTORY.json rolls up providers/*/provider.json (TASK-051, 12 entries), CONNECTOR_DIRECTORY.json cites the 4 real connector rows with CHANGELOG evidence (line-messaging-api/supabase-management-api registered+tested, google-ai-studio/openclaw-pinto pre-existing, openai deleted) and explicitly states it did not re-query the live connectors table this pass (no DB access), so it is not claimed as an exhaustive live count. SERVICE_CATALOG.json is infrastructure.json's full 13-service list — explicitly scoped broader than PROVIDER_DIRECTORY.json's 12 vendors (includes node_runtime/deno_runtime/domain, which aren't external vendors), a distinction this session made explicit as its own interpretation since the owner didn't define Service vs. Provider. CAPABILITY_DIRECTORY.json joins all 202 real capabilities to Factory (reusing CAPABILITY_RESOURCE_MAP.json's mechanical OwnerModule join) and found, honestly, only 9 of 202 (the gateway.connectors.* set) have any real connector_link — provider_link is null for all 202 because capability-registry.json records no vendor attribution anywhere, not a missed lookup. AI_TO_FACTORY_MAP.json rolled up all 18 real known AI entities (5 stale AI_SESSIONS.json rows, MANAGER-07 itself, the concurrent Advisor session — explicitly flagged as having no AI_SESSIONS.json entry of its own, same gap ROLE_ALIGNMENT_REPORT.md already found — 6 Front Office positions, all NOT_BUILT, and the 6 Workers, all still 0/6 registered) with real status only, nothing invented. CONTROL_PLANE.md disclosed rather than silently resolved a real inconsistency: the owner's stated chain order for this task (Provider->Capability->Connector->Department->Worker->Evidence) disagrees with this same session's own connectors/CONNECTOR_ROUTING_MAP.json order from TASK-051 (Provider->Connector->Capability->Worker->Factory->Evidence) — flagged for an explicit Owner decision, not reconciled by guessing which one is canonical. Also documented the Front Office/Back Office routing-through-Control-Plane rule as an explicit extension of Communication Rule 1, while noting honestly that it currently governs zero real traffic (Front Office NOT_BUILT, Back Office an unspecified placeholder). No source code written, no Worker or team created, no Build/Deploy run."
+  },
+  {
+    "change_id": "DNA-000093",
+    "agent": "Claude",
+    "agent_id": null,
+    "agent_id_note": "Not available to this session — not guessed.",
+    "session_id": null,
+    "date": "2026-08-09",
+    "files": [
+      "registry/WORKER_IDENTITIES.json (new)",
+      "registry/WORKER_STATUS.json (new)",
+      "registry/WORKER_MESSAGE_QUEUE.json (new)",
+      "registry/WORKER_RUNTIME_MAP.json (new)",
+      "registry/MANAGER_07_BOARD.json (dispatch_gate added)"
+    ],
+    "summary": "Owner (2026-08-09) ordered a Worker Identity Layer before any further Capability work — MANAGER-07 must know its team before dispatching. Built the 4 requested registries. Honored the owner's own rule literally rather than pre-filling fake data: 'MANAGER-07 ห้าม dispatch จนกว่า Worker จะ register ตัวเองเข้า WORKER_IDENTITIES ทุกตัว' means registration is a real act each Worker session performs on itself — since no separate Worker session has run yet, WORKER_IDENTITIES.json's roster is honestly 0/6 registered (current_session/status/heartbeat all null/NOT_REGISTERED), not populated with invented session data. WORKER_STATUS.json reports all 6 as OFFLINE for the same real reason. WORKER_RUNTIME_MAP.json cites real evidence per Department and explicitly flags 4 runtime categories (browser/realtime/docker/background_worker) as available-but-unassigned rather than guessing them onto a Department — browser belongs to UI_WORKER, which (like ANALYSIS_WORKER/REVIEW_WORKER/SECURITY_WORKER/HUMAN_WORKER) has no seat among the 6 named Departments, a real gap beyond this file's scope. WORKER_MESSAGE_QUEUE.json's 5 real channels (owner_to_manager/manager_to_worker/worker_to_manager/worker_to_factory/factory_to_worker) start empty; ran the Step 7 simulation as a dry run only (Owner->Manager->Worker->Factory->Worker->Manager->Owner, using Worker-05/Testing as the cleanest real WorkerType match) with every entry marked simulated:true so it can never be mistaken for real dispatch history — confirmed structurally valid (a real mechanism exists at every hop) but explicitly NOT a real execution, since 0 Workers are registered. Added MANAGER_07_BOARD.json's dispatch_gate: the earlier 'dispatchable_today' flags (DNA-000082) now necessary-but-not-sufficient — real dispatch additionally requires self-registration, currently 0/6. No source code written, no Worker actually dispatched, no Worker-to-Worker channel created.",
+    "renumbered_from": "DNA-000084 (collided with the Advisor session's own DNA-000084 — this session's entry moved here per FCR-001, registry/FACTORY_CENTRAL_REGISTRY.json)"
+  },
+  {
+    "change_id": "DNA-000094",
+    "agent": "Claude",
+    "agent_id": null,
+    "agent_id_note": "Not available to this session — not guessed.",
+    "session_id": null,
+    "date": "2026-08-09",
+    "files": [
+      "registry/WORKER_REGISTRATION_PROTOCOL.json (v1 -> v2, rewritten)"
+    ],
+    "summary": "Owner (2026-08-09) replaced the passive 'Manager waits for a REGISTER message' model (v1, DNA-000085) with an active Boot->Standby lifecycle: Boot -> load own department knowledge (TEAM_ORGANIZATION.json) -> read only its own relevant registry files -> self-verify capability -> announce READY -> enter STANDBY. While STANDBY: forbidden from write/create/edit/build/deploy/test/commit, permitted only to wait/heartbeat/self-check/hold context/answer STATUS; also permanently forbidden from inventing or self-pulling work or asking Owner directly. MANAGER-07 may query STATUS (READY?/BUSY?/BLOCKED?/OFFLINE?). JobContract receipt flips STANDBY->WORKING; completion flips back. Scope kept to the Protocol file only, per owner instruction ('รายงานเฉพาะ Protocol ที่แก้') — did NOT cascade into registry/WORKER_STATUS.json's existing 5-value status_enum (IDLE/BUSY/WAITING/BLOCKED/OFFLINE, set in DNA-000084), which now uses different words than this protocol (STANDBY/WORKING); flagged this as a known, unreconciled gap inside the protocol file itself (status_query.known_gap_not_fixed_this_pass) rather than silently guessing a mapping or silently leaving it undocumented. No registration event fabricated — registry/WORKER_IDENTITIES.json remains honestly 0/6, unchanged by this pass. No source code written.",
+    "renumbered_from": "DNA-000086 (collided with the Advisor session's own DNA-000086 — this session's entry moved here per FCR-001, registry/FACTORY_CENTRAL_REGISTRY.json)"
   },
   {
     "change_id": "DNA-000095",
@@ -3644,5 +3644,233 @@
         "dnaos-core-runtime": "9c17fc92-d838-4ec1-8dc9-258aacb14237 @ 2026-12-11T15:53:43Z"
       }
     }
+  },
+  {
+    "agent": "Codex",
+    "agent_id": "codex",
+    "change_id": "DNA-000222",
+    "date": "2026-11-23",
+    "timestamp": "2026-11-23T19:09:52+07:00",
+    "session_id": "auth-google-www-index-audit-2026-11-23",
+    "files": [
+      "docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md (records the owner-shared Google result and live www-versus-apex responses)",
+      "registry/CHANGELOG.json"
+    ],
+    "summary": "Inspected the exact Google search URL supplied by the owner in the authenticated browser. Its first result is titled 'DNA OS — Developer Portal', links to https://www.dnaos.dev/, and shows an old 8-layer architecture snippet. Read-only production HTTP checks: www.dnaos.dev/ and /login return 404 with no redirect; apex dnaos.dev/ returns 200 and the current landing title; apex /sitemap.xml returns 404. Updated the route map to identify this as a stale indexed www URL, distinguish it from the active apex site and OAuth redirects, and record the pending www-to-apex redirect/Search Console check. No DNS/Cloudflare/Search Console changes made; no tests run.",
+    "contract_changed": false
+  },
+  {
+    "agent": "Codex",
+    "agent_id": "codex",
+    "change_id": "DNA-000223",
+    "date": "2026-11-23",
+    "timestamp": "2026-11-23T19:16:49+07:00",
+    "session_id": "cloudflare-legacy-route-reconciliation-2026-11-23",
+    "files": [
+      "docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md (maps stale www search result and legacy system-map route group; records current-source versus deployed evidence)",
+      "registry/CHANGELOG.json"
+    ],
+    "summary": "Read-only reconciliation with DNS unchanged. Identified two separate route groups: (1) www.dnaos.dev root/login, shown by Google as the old Developer Portal but currently returning 404 without redirect; (2) dnaos.dev/system-map, .json, .md and -ai.zip, all returning 200. The live system map says dnaos-homepage and pins source revision 77d539c20f52860fe650d5cd47301b36cdf039e4. At that exact revision, workers/landing-entry/wrangler.jsonc declares all four system-map paths and its Worker passes requests to static assets. Current checked-in config only declares apex root and /assets/* and current source rejects all other paths, proving a production/source route-set mismatch. Cloudflare Dashboard in the existing Chrome session opened at the sign-in page, so active deployed route attachments/version could not be read. Recorded exact pending verification; no DNS, routes, Workers, or docs changed in Production; no tests run.",
+    "contract_changed": false
+  },
+  {
+    "agent": "Codex",
+    "agent_id": "codex",
+    "change_id": "DNA-000224",
+    "date": "2026-11-23",
+    "timestamp": "2026-11-23T19:23:49+07:00",
+    "session_id": "cloudflare-apex-traffic-audit-2026-11-23",
+    "files": [
+      "docs/CLOUDFLARE_TRAFFIC_AUDIT_2026-11-23.md (Cloudflare Analytics 24-hour traffic, 404 and host/path breakdown, active Worker route attachments, evidence limits, and ordered remediation)",
+      "docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md (updated signed-in Cloudflare route verification and traffic evidence timeline)",
+      "README.md (linked the Cloudflare traffic audit from the documentation index)",
+      "registry/CHANGELOG.json"
+    ],
+    "summary": "Read-only audit in the owner's signed-in Cloudflare dashboard. Analytics showed 2.25k requests in the prior 24 hours, 1.31k 404 (58.2%), 1.43k 4xx, 0.00% 5xx, 2.06k desktop requests, and 8.30% cache hit ratio. The www host had 282 404s; apex had 1.03k. Top 404 paths included /sw.js (99) and automated-looking .env, .git, and admin probes. Cloudflare Workers Routes confirmed nine apex attachments for homepage, assets, auth, and system-map routes, with no www or /sw.js route. Recorded likely causes separately from verified facts and prioritized a www-to-apex redirect, stale service-worker investigation, asset path cleanup, and production/source route reconciliation. No DNS, route, Worker, security setting, or production content changed; no tests run.",
+    "contract_changed": false
+  },
+  {
+    "agent": "Codex",
+    "agent_id": "codex",
+    "change_id": "DNA-000225",
+    "date": "2026-11-23",
+    "timestamp": "2026-11-23T19:35:00+07:00",
+    "session_id": "cloudflare-production-debt-ordering-2026-11-23",
+    "files": [
+      "workers/landing-entry/wrangler.jsonc (restores map routes, adds /sw.js and www routes)",
+      "workers/landing-entry/index.ts (preserves request paths while redirecting www to apex)",
+      "public/landing-preview/system-map.html",
+      "public/landing-preview/system-map.json",
+      "public/landing-preview/system-map.md",
+      "public/landing-preview/system-map-ai.zip",
+      "public/landing-preview/system-map-ai-README.md",
+      "public/landing-preview/sw.js (same source as public/sw.js)",
+      "public/landing-preview/assets/dna-os-mark-d.png (byte-identical copy of public/brand/dna-os-mark-d.png)",
+      "public/landing-preview/assets/dna-os-integration-generic.svg (byte-identical copy of public/brand/dna-os-integration-generic.svg)",
+      "public/landing-preview/assets/brand/dna-os/v1/* (restores the production-pinned DNA OS brand kit)",
+      "workers/business-onboarding/entry-page.ts (points sign-in artwork to the homepage Worker asset route)",
+      "docs/CLOUDFLARE_TRAFFIC_AUDIT_2026-11-23.md (corrects /sw.js finding and orders remediations)",
+      "docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md (records local route reconciliation and pending release)",
+      "registry/module-registry.json (marks the Wrangler main module as a genuine Worker entry point)",
+      "registry/CHANGELOG.json"
+    ],
+    "summary": "Addressed production debt in dependency order, locally. Verified the registered /sw.js source exists and copied it unchanged into the Worker asset bundle; restored the static system-map and brand assets/routes from the production-pinned source; mirrored the existing DNA OS assets into the homepage bundle and corrected login-page paths; prepared a www-to-apex 308 redirect preserving path and query. DNS and production were not changed. Production Worker release remains pending; legacy stamp URLs remain unresolved because their source is not identified. No tests run.",
+    "contract_changed": false
+  },
+  {
+    "agent": "Codex",
+    "agent_id": "codex",
+    "change_id": "DNA-000226",
+    "date": "2026-11-23",
+    "timestamp": "2026-11-23T19:46:03+07:00",
+    "session_id": "cloudflare-production-debt-ordering-2026-11-23",
+    "files": [
+      "components/public/PublicPriceTable.tsx (removed per owner request; no callers existed)",
+      "components/public/LineContactButton.tsx (removed with its sole unused price-table caller)",
+      "registry/module-registry.json (sync retires both removed source modules)",
+      "docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md (records owner-approved release sequence)",
+      "registry/CHANGELOG.json"
+    ],
+    "summary": "Removed the unused public price table and its sole unused LINE contact component per the owner's instruction; neither file had live callers. Recorded the required delivery sequence: publish first-screen site scope, complete identity/session/permission plumbing, finish inbound/outbound email triggers, build workspace category/icon navigation, and only then connect capability requests through the gateway to backend processors. No tests run.",
+    "contract_changed": false
+  },
+  {
+    "agent": "Codex",
+    "agent_id": "codex",
+    "change_id": "DNA-000227",
+    "date": "2026-11-23",
+    "timestamp": "2026-11-23T19:52:47+07:00",
+    "session_id": "cloudflare-production-debt-ordering-2026-11-23",
+    "files": [
+      "workers/business-onboarding/entry-page.ts (allows mobile/short screens to reach all entry and onboarding content; fixes light-theme status text contrast)",
+      "registry/architecture-book.json (refreshes generated line map for the entry-page source)",
+      "registry/CHANGELOG.json"
+    ],
+    "summary": "Addressed both unresolved GitHub review comments on the sign-in entry. The desktop frame remains fixed; narrow or short viewports can scroll vertically so the sign-in button, status feedback and expanded onboarding fields remain reachable. Changed status text to a readable dark blue on the white card. No tests run.",
+    "contract_changed": false
+  },
+  {
+    "agent": "Codex",
+    "agent_id": "codex",
+    "change_id": "DNA-000228",
+    "date": "2026-11-23",
+    "timestamp": "2026-11-23T19:55:49+07:00",
+    "session_id": "cloudflare-production-debt-ordering-2026-11-23",
+    "files": [
+      "workers/www-redirect/index.ts (isolated apex redirect preserving path and query)",
+      "workers/www-redirect/wrangler.jsonc (attaches only www.dnaos.dev/*)",
+      "workers/landing-entry/index.ts (returns to asset pass-through only)",
+      "workers/landing-entry/wrangler.jsonc (removes www route from homepage Worker)",
+      "registry/module-registry.json and registry/architecture-book.json (registers the separate redirect Worker entry point)",
+      "docs/CLOUDFLARE_TRAFFIC_AUDIT_2026-11-23.md (documents asset-first-safe routing)",
+      "docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md (records dedicated redirect Worker)",
+      "registry/CHANGELOG.json"
+    ],
+    "summary": "Addressed review feedback that Cloudflare serves matching static assets before running a Worker by isolating www-to-apex handling in a small Worker with no asset binding. This avoids forcing Worker-first processing for homepage static files. DNS stays unchanged. Deployment has not occurred.",
+    "contract_changed": false
+  },
+  {
+    "agent": "Codex",
+    "agent_id": "codex",
+    "change_id": "DNA-000229",
+    "date": "2026-11-24",
+    "timestamp": "2026-11-24T06:20:00+07:00",
+    "session_id": "auth-entry-production-live-proof-2026-11-24",
+    "files": [
+      "docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md (updates route evidence after homepage/redirect release; records the OTP request and inbox delivery as separate from completed sign-in)",
+      "registry/CHANGELOG.json"
+    ],
+    "summary": "Reconciled the authentication route map with production after PR #35 and the Cloudflare Worker releases. Confirmed homepage-to-login navigation, login/start pages, CSRF bootstrap, signed-out session response, shared logo assets, static reference routes and the www redirect. A safe malformed email request was rejected before provider send. One previously owner-authorized OTP request returned 202 and one matching sign-in email was found in the owner inbox; the code was not read or used, so session creation, cookie persistence, refresh, logout and organization permission checks remain unverified. Google/Apple/Facebook/LINE/TikTok OAuth remains unconnected and hosted template reconciliation is still pending. No Auth provider settings or secrets were changed.",
+    "contract_changed": false
+  },
+  {
+    "agent": "Codex",
+    "agent_id": "codex",
+    "change_id": "DNA-000230",
+    "date": "2026-11-24",
+    "timestamp": "2026-11-24T06:36:18+07:00",
+    "session_id": "auth-reference-settings-link-2026-11-24",
+    "files": [
+      "README.md (indexes the login identity route map as the starting reference for this work lineage)",
+      "docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md (records the live login Worker, UI/source mapping, production version, commit, and Supabase history sequences 14–15)",
+      "app/admin/settings/page.tsx (adds a Settings → System references → Login, identity & session link)",
+      "public/landing-preview/system-map.html and system-map.md (adds a compact Login & identity index with links to the live login, guide, and source files)",
+      "registry/CHANGELOG.json",
+      "registry/architecture-book.json (refreshed generated line map for SettingsPage)"
+    ],
+    "summary": "Connected the production login screen and auth Worker to the central documentation index and the Settings reference entry. The public map links back to the existing dnaos-platform identity lineage; deployment and live-route evidence remain the database events at sequences 14–15 for Worker version c23863da-109f-4d28-8f01-f525c64f3b49 and commit 16000a9d8f6bacdb3c711d0ca24397e93dcf56cb. Documentation and Settings source edits are prepared locally; homepage map and Settings-app publication are not claimed here.",
+    "contract_changed": false
+  },
+  {
+    "agent": "Codex",
+    "agent_id": "codex",
+    "change_id": "DNA-000231",
+    "date": "2026-11-24",
+    "timestamp": "2026-11-24T08:17:00+07:00",
+    "session_id": "auth-route-audit-2026-11-24",
+    "files": [
+      "workers/auth-entry/index.ts (allowlists the workspace and OAuth start/callback routes)",
+      "workers/auth-entry/cloudflare.config.ts (routes workspace and auth callback paths to the auth Worker)",
+      "workers/business-onboarding/index.ts (adds Google PKCE start/callback and session-backed workspace/logout)",
+      "workers/business-onboarding/entry-page.ts (uses the canonical color logo, official Google sign-in artwork, and workspace return path)",
+      "public/landing-preview/assets/providers/google/ (official Google sign-in asset and provenance)",
+      "public/favicon.ico, public/icons/*, public/landing-preview/favicon.ico, public/landing-preview/icons/* (current DNA OS mark and app icons)",
+      "public/manifest.json, public/landing-preview/manifest.json, public/landing-preview/index.html (PWA and page metadata point to the current brand and workspace)",
+      "workers/landing-entry/wrangler.jsonc (maps favicon, manifest, and icon paths to homepage static assets)",
+      "presentation/assets/manifest.ts (records brand asset usage)",
+      "workers/auth-entry/test-auth-surface.mjs (covers the new auth route surface)",
+      "docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md (records candidate flow, local verification, live settings, blockers, and migration-source drift)",
+      "registry/CHANGELOG.json",
+      "README.md (links the development provenance ledger from the main guide index)",
+      "docs/DEVELOPMENT_PROVENANCE_LEDGER.md (restored database-history and bundle recording guide)",
+      "scripts/register-development-change-set.ts (restored bundle registration command)",
+      "scripts/read-development-history.ts and scripts/record-development-event.ts (restore change-set reads and event linking)",
+      "supabase/migrations/20261123000002_development_change_sets.sql (restored the exact migration source already applied in production; do not reapply)",
+      "package.json (adds history read/event/bundle scripts)",
+      "registry/module-registry.json (module entry generated for the bundle-registration script)",
+      "registry/architecture-book.json (generated source index for this candidate)"
+    ],
+    "summary": "Audited the source-to-production authentication path and recorded a local release candidate for OTP/Google start → Supabase → DNA OS callback → /workspace, plus canonical brand/PWA assets. Auth typecheck, worker build, and auth-surface checks pass locally. Supabase history shows the production migration development_change_sets is already applied; this candidate restores its exact source and the history/bundle tools to the main tree. The dnaos.dev callback is allowlisted, while Site URL still points to Railway; Google provider credentials and a real end-to-end session remain unverified. This is local source preparation only: no change-set/event registration, publication, merge, or deployment is claimed. No new database event was written because the documented service-role credential is unavailable in this workspace.",
+    "contract_changed": false
+  },
+  {
+    "agent": "Codex",
+    "agent_id": "codex",
+    "change_id": "DNA-000232",
+    "date": "2026-11-24",
+    "timestamp": "2026-11-24T08:34:00+07:00",
+    "session_id": "auth-route-audit-2026-11-24",
+    "files": [
+      "public/landing-preview/api-reference.md",
+      "public/landing-preview/api-status.json",
+      "public/landing-preview/llms.txt",
+      "public/landing-preview/sitemap.xml",
+      "public/landing-preview/system-map.md",
+      "public/landing-preview/system-map.html",
+      "public/landing-preview/system-map-ai-README.md",
+      "public/landing-preview/system-map-ai.zip",
+      "public/landing-preview/index.html",
+      "workers/landing-entry/wrangler.jsonc",
+      "docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md",
+      "registry/CHANGELOG.json"
+    ],
+    "summary": "Recorded a fresh production route audit and added static, method-aware API status documentation, an AI reference index, and a search sitemap to the homepage asset candidate. The existing system-map snapshot is explicitly identified as stale; Railway/Vercel are labelled as source adapters rather than public live endpoints. robots.txt policy was inspected and left unchanged. These files are local and not deployed; production currently returns 404 for /llms.txt, /openapi.json, /sitemap.xml, /auth/google, /auth/confirm, and /workspace. No Supabase history event was written because the documented service-role credential is unavailable.",
+    "contract_changed": false
+  },
+  {
+    "agent": "Buffy",
+    "agent_id": "buffy",
+    "change_id": "DNA-000233",
+    "date": "2026-12-11",
+    "session_id": "release-baseline-merge-2026-12-11",
+    "files": [
+      "MERGE origin/main ef0d0a26 (48 commits, PR #37/#38 lineage) into local main 7e501a7d (72 commits) — no force, no discard; overlap resolved: app/page.tsx=origin iframe landing (local old page superseded), components/public/LineContactButton.tsx+PublicPriceTable.tsx+LineContactButtonClient.tsx deleted per origin 7108c6b0 (no callers in merged tree), package.json/.gitignore union auto-merged, workers/business-onboarding/index.ts union (live create_user:true + WORKSPACE_SESSION kept; origin Google OAuth /auth/google+/auth/confirm+clearOAuthCookie ported, create_user:false NOT kept)",
+      "public/landing-preview/** (live dnaos-homepage synced from /Users/tam/dnaos-production-ui/dnaos-homepage/public — index.html 45ad1c88, terms/privacy/system-map/legal-policy.css/fonts/providers/workspace-preview now in repo)",
+      "workers/landing-entry/index.ts (== live dnaos-homepage/index.ts f91fc96f) + workers/landing-entry/wrangler.jsonc routes UNION live+origin (14 dnaos.dev patterns)",
+      "registry/CHANGELOG.json union (dedupe by change_id), registry/module-registry.json + architecture-book.json regenerated by repo sync scripts",
+      "registry/CURRENT_STATE.json: DNA-000233 — Authentication slices verified/deployed (auth-entry e80bd66c create_user:true DNA-000221, PR #37/#38) recorded DONE, removed from pending owner-decision duplication; TASK-001 SSO program remains in_progress honestly (broader than verified slices), real new-user OTP live receipt remains an evidence gap not pending implementation"
+    ],
+    "evidence": "merge parents 42715906+ef0d0a26; Cloudflare dnaos-core-runtime 9c17fc92-d838-4ec1-8dc9-258aacb14237, dnaos-auth-entry e80bd66c-6d5a-4c3d-8990-189e11b60d69, dnaos-homepage 7f8c757e-2b7d-4bc8-9e8e-4401c397dfc1 (no new deployment)",
+    "next_id": "DNA-000233"
   }
 ]

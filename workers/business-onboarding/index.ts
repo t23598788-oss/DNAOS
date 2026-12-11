@@ -30,6 +30,7 @@ const MAX_BODY = 8_192;
 const ACCESS_COOKIE = "__Host-dnaos_access";
 const REFRESH_COOKIE = "__Host-dnaos_refresh";
 const CSRF_COOKIE = "__Host-dnaos_csrf";
+const OAUTH_VERIFIER_COOKIE = "__Host-dnaos_oauth_verifier";
 
 const toolManifest = {
   tools: [
@@ -155,6 +156,38 @@ async function authFetch(env: Env, path: string, body: Record<string, unknown>, 
 }
 
 async function authRoute(request: Request, env: Env, pathname: string): Promise<Response | null> {
+  if (pathname === "/auth/google" && request.method === "GET") {
+    const verifier = encodeBase64(crypto.getRandomValues(new Uint8Array(32)), true);
+    const challenge = encodeBase64(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier))), true);
+    const authorize = new URL(`${env.SUPABASE_URL.replace(/\/$/, "")}/auth/v1/authorize`);
+    authorize.searchParams.set("provider", "google");
+    authorize.searchParams.set("redirect_to", `${env.AUTH_APP_ORIGIN}/auth/confirm`);
+    authorize.searchParams.set("code_challenge", challenge);
+    authorize.searchParams.set("code_challenge_method", "s256");
+    const response = new Response(null, { status: 302, headers: { location: authorize.toString(), "cache-control": "no-store" } });
+    response.headers.append("set-cookie", sessionCookie(OAUTH_VERIFIER_COOKIE, verifier, 600));
+    return response;
+  }
+  if (pathname === "/auth/confirm" && request.method === "GET") {
+    const url = new URL(request.url);
+    const code = url.searchParams.get("code");
+    const verifier = cookie(request, OAUTH_VERIFIER_COOKIE);
+    if (!code || code.length > 4096 || !verifier) return clearOAuthCookie(Response.redirect(`${env.AUTH_APP_ORIGIN}/login?error=oauth_failed`, 303));
+    try {
+      const upstream = await authFetch(env, "/auth/v1/token?grant_type=pkce", { auth_code: code, code_verifier: verifier });
+      if (!upstream.ok) return clearOAuthCookie(Response.redirect(`${env.AUTH_APP_ORIGIN}/login?error=oauth_failed`, 303));
+      const session = readSessionTokens(await upstream.json());
+      if (env[GATEWAY_TRACE]) env[GATEWAY_TRACE]!.actorId = session.user!.id as string;
+      const response = new Response(null, { status: 303, headers: { location: `${env.AUTH_APP_ORIGIN}/workspace`, "cache-control": "no-store" } });
+      response.headers.append("set-cookie", `${OAUTH_VERIFIER_COOKIE}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax`);
+      response.headers.append("set-cookie", sessionCookie(ACCESS_COOKIE, session.access_token!, Math.min(Math.max(session.expires_in!, 60), 3600)));
+      response.headers.append("set-cookie", sessionCookie(REFRESH_COOKIE, session.refresh_token!, 60 * 60 * 24 * 30));
+      response.headers.append("set-cookie", sessionCookie(CSRF_COOKIE, encodeBase64(crypto.getRandomValues(new Uint8Array(32)), true), 3600, false));
+      return response;
+    } catch {
+      return clearOAuthCookie(Response.redirect(`${env.AUTH_APP_ORIGIN}/login?error=oauth_failed`, 303));
+    }
+  }
   if (pathname === "/v1/auth/csrf" && request.method === "GET") {
     if (!exactAppOrigin(request, env)) return json({ error: "ORIGIN_REJECTED" }, 403);
     const token = encodeBase64(crypto.getRandomValues(new Uint8Array(32)), true);
@@ -400,6 +433,12 @@ function decodeBase64(value: string): Uint8Array<ArrayBuffer> {
   const binary = atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "="));
   return Uint8Array.from(binary, char => char.charCodeAt(0));
 }
+function clearOAuthCookie(response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.append("set-cookie", `${OAUTH_VERIFIER_COOKIE}=; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax`);
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
 function encodeBase64(value: Uint8Array, urlSafe = false): string {
   let binary = "";
   for (const byte of value) binary += String.fromCharCode(byte);
