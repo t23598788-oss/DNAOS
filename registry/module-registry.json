@@ -2530,6 +2530,8 @@
       "purpose": "Verifies a LINE webhook request's HMAC-SHA256 signature against the channel secret per LINE's official signing spec.",
       "purpose_th": "ตรวจสอบลายเซ็น HMAC-SHA256 ของ LINE webhook request เทียบกับ channel secret ตามสเปกของ LINE",
       "exports": [
+        "SignatureGateResult",
+        "signatureGate",
         "verifyLineSignature"
       ],
       "status": "active"
@@ -18004,6 +18006,325 @@
         "createOAuthState",
         "formatOAuthState",
         "verifyOAuthState"
+      ],
+      "status": "active"
+    },
+    "cloudflare.config.ts": {
+      "owner": "cloudflare",
+      "layer": "config",
+      "purpose": "Cloudflare cf config for dnaos-core-runtime (vinext server entrypoint, ASSETS + KV bindings, worker-first assets with /brand/connectors/* and /brand/dna-os/* exclusions)",
+      "purpose_th": "คอนฟิก Cloudflare (cf) สำหรับ Worker dnaos-core-runtime: entrypoint เซิร์ฟเวอร์ vinext, bindings ASSETS + KV, กฎ worker-first พร้อมยกเว้น /brand/connectors/* และ /brand/dna-os/* ให้เสิร์ฟจาก Assets",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "app/forbidden.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "403 — ผู้ใช้ล็อกอินอยู่แต่ไม่มีสิทธิ์ในหน้านี้",
+      "purpose_th": "403 — ผู้ใช้ล็อกอินอยู่แต่ไม่มีสิทธิ์ในหน้านี้",
+      "exports": [
+        "Forbidden"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/shared/gatewayTrace.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Request-scoped audit trace fields and safe structured event logging for the DNA OS Gateway.",
+      "purpose_th": "Request-scoped audit trace fields and safe structured event logging for the DNA OS Gateway.",
+      "exports": [
+        "GATEWAY_TRACE",
+        "GatewayTrace",
+        "traceEvent",
+        "verifiedRpcContext"
+      ],
+      "status": "active"
+    },
+    "workers/dnaos-auth-entry/workspace-session.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Workspace session helper for dnaos-auth-entry: creates/verifies the workspace session cookie payload used by auth entry (DNA-000221)",
+      "purpose_th": "ตัวช่วย workspace session สำหรับ dnaos-auth-entry: สร้าง/ตรวจ payload คุกกี้ workspace session ที่ auth entry ใช้ (DNA-000221)",
+      "exports": [
+        "WorkspaceSession",
+        "createWorkspaceSession"
+      ],
+      "status": "active"
+    },
+    "workers/dnaos-auth-entry/index.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Public auth-only surface for dnaos-auth-entry Worker (deployed e80bd66c): verifies Supabase OTP sessions and requests email OTP with create_user:true so Supabase creates the identity on first verified sign-in; business Gateway never exposed (DNA-000221)",
+      "purpose_th": "พื้นผิว auth-only สาธารณะของ Worker dnaos-auth-entry (deployed e80bd66c): ตรวจ session OTP ของ Supabase และขอ email OTP ด้วย create_user:true ให้ Supabase สร้าง identity ครั้งแรกเมื่อ verify สำเร็จ; ไม่เปิดเผย business Gateway (DNA-000221)",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/business-onboarding/index.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "DNA OS authentication and command Gateway (repo path workers/business-onboarding/index.ts carried the deployed create_user:true OTP request; deployed as dnaos-auth-entry e80bd66c, DNA-000221)",
+      "purpose_th": "Authentication และ Command Gateway ของ DNA OS (ไฟล์ต้นทางใน repo ที่ carries คำขอ OTP create_user:true ที่ deploy จริงเป็น dnaos-auth-entry e80bd66c, DNA-000221)",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "dna-os-mcp-server/src/test-browser-login.ts": {
+      "owner": "dna-os-mcp-server",
+      "layer": "dna-os-mcp-server",
+      "purpose": "This executable is for the local acceptance run only.",
+      "purpose_th": "This executable is for the local acceptance run only.",
+      "exports": [],
+      "status": "active",
+      "entry_point": true
+    },
+    "dna-os-mcp-server/src/oauth.ts": {
+      "owner": "dna-os-mcp-server",
+      "layer": "dna-os-mcp-server",
+      "purpose": "OAuth 2.0 authentication middleware for Remote MCP server.",
+      "purpose_th": "OAuth 2.0 authentication middleware for Remote MCP server.",
+      "exports": [
+        "OAuthConfig",
+        "generateAuthorizationUrl",
+        "getOAuthMetadata",
+        "handleAuthorizeRequest",
+        "handleTokenRequest",
+        "loadOAuthConfig",
+        "mountOAuthEndpoints",
+        "startTokenCleanup",
+        "validateAccessToken"
+      ],
+      "status": "active"
+    },
+    "dna-os-mcp-server/src/index-https.ts": {
+      "owner": "dna-os-mcp-server",
+      "layer": "dna-os-mcp-server",
+      "purpose": "HTTPS version of the Streamable HTTP transport entrypoint.",
+      "purpose_th": "HTTPS version of the Streamable HTTP transport entrypoint.",
+      "exports": [
+        "startHttpsServer"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "dna-os-mcp-server/src/index-cloudflare.ts": {
+      "owner": "dna-os-mcp-server",
+      "layer": "dna-os-mcp-server",
+      "purpose": "Cloudflare Worker entry point for DNA OS MCP Server.",
+      "purpose_th": "Cloudflare Worker entry point for DNA OS MCP Server.",
+      "exports": [
+        "Env",
+        "generateAuthorizationUrl",
+        "handleNativeMode",
+        "handleOAuthAuthorize",
+        "handleOAuthDiscovery",
+        "handleOAuthToken",
+        "handleProxyMode",
+        "loadOAuthConfig",
+        "validateAccessToken"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "app/workspace/inbox.ts": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "Unified Inbox interface contract (UI-only types + seen-store helpers); InboxThread carries historySource, canSend, sendBlockedReason, readOnly and legacyContactUserId (DNA-000220)",
+      "purpose_th": "สัญญา interface ของ Unified Inbox (type สำหรับ UI + ตัวช่วย seen store); InboxThread มี historySource, canSend, sendBlockedReason, readOnly และ legacyContactUserId (DNA-000220)",
+      "exports": [
+        "ContactLifecycleStatus",
+        "HeldLinePhoto",
+        "INBOX_CHANNELS",
+        "InboxChannel",
+        "InboxChannelId",
+        "InboxMessage",
+        "InboxSeenMap",
+        "InboxSourceEvent",
+        "InboxThread",
+        "StoredInboxConversation",
+        "StoredInboxMessage",
+        "WORKSPACE_HISTORY_DAYS",
+        "contactStatusLabel",
+        "currentLinePhoto",
+        "formatInboxTime",
+        "formatMessageTime",
+        "lineContactKey",
+        "loadWorkspaceHistory",
+        "readInboxSeen",
+        "storedInboxMessage",
+        "storedInboxThread",
+        "threadsFromEvents",
+        "totalUnread",
+        "unreadCount",
+        "workspaceHistoryWindow",
+        "writeInboxSeen"
+      ],
+      "status": "active"
+    },
+    "app/workspace/Tooltip.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "Tooltip มาตรฐานกลางของ Workspace (owner 2026-12-02)",
+      "purpose_th": "Tooltip มาตรฐานกลางของ Workspace (owner 2026-12-02)",
+      "exports": [
+        "TOOLTIP_CSS",
+        "TooltipLayer"
+      ],
+      "status": "active"
+    },
+    "app/workspace/ToolPanel.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "ToolPanel — กรอบมาตรฐานของ \"พื้นที่แสดงผลเครื่องมือ\" (Plugin) ที่เปิดภายใน Workspace",
+      "purpose_th": "ToolPanel — กรอบมาตรฐานของ \"พื้นที่แสดงผลเครื่องมือ\" (Plugin) ที่เปิดภายใน Workspace",
+      "exports": [
+        "TOOL_SURFACE_CSS",
+        "ToolCloseButton",
+        "ToolPanel"
+      ],
+      "status": "active"
+    },
+    "app/workspace/SettingsSidebar.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "SettingsSidebar — Sidebar ด้านขวาของ Workspace (UI-only)",
+      "purpose_th": "SettingsSidebar — Sidebar ด้านขวาของ Workspace (UI-only)",
+      "exports": [
+        "SettingsSidebar"
+      ],
+      "status": "active"
+    },
+    "app/workspace/InboxSidebar.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "InboxSidebar — left sidebar of Workspace; channel icons load only from public HTTPS URLs (DNA OS GitHub raw, LINE/Messenger Simple Icons CDN, Gmail Wikimedia Commons), no bundler imports or local icon copies (DNA-000220)",
+      "purpose_th": "InboxSidebar — แถบด้านซ้ายของ Workspace; ไอคอนช่องทางโหลดจาก Public HTTPS URL เท่านั้น (DNA OS GitHub raw, LINE/Messenger Simple Icons CDN, Gmail Wikimedia Commons) ไม่มี bundler import และไม่มีไฟล์ไอคอนสำเนาใน source (DNA-000220)",
+      "exports": [
+        "InboxSidebar"
+      ],
+      "status": "active"
+    },
+    "app/workspace/DesktopWorkspaceShell.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "Presentation-only macOS desktop workspace. Business pages continue to run",
+      "purpose_th": "Presentation-only macOS desktop workspace. Business pages continue to run",
+      "exports": [
+        "DesktopWorkspaceShell"
+      ],
+      "status": "active",
+      "known_gap_ref": "TASK-014"
+    },
+    "app/plugins/workspaceTools.ts": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "WORKSPACE TOOL REGISTRY — รายการเครื่องมือภายใน DNA OS (static, UI-only)",
+      "purpose_th": "WORKSPACE TOOL REGISTRY — รายการเครื่องมือภายใน DNA OS (static, UI-only)",
+      "exports": [
+        "WORKSPACE_TOOLS",
+        "WORKSPACE_TOOL_GROUPS",
+        "WorkspaceTool",
+        "WorkspaceToolGroup",
+        "WorkspaceToolGroupId",
+        "WorkspaceToolIcon"
+      ],
+      "status": "active"
+    },
+    "app/workspace/usage/usageContract.ts": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "USAGE REGISTRY — INTERFACE CONTRACT (UI-only, 2026-12-02)",
+      "purpose_th": "USAGE REGISTRY — INTERFACE CONTRACT (UI-only, 2026-12-02)",
+      "exports": [
+        "USAGE_CATEGORY_LABEL",
+        "USAGE_COLUMNS",
+        "USAGE_PRIVACY_RULES",
+        "UsageColumn",
+        "UsageRecord",
+        "UsageServiceCategory",
+        "emptyUsage",
+        "formatBytes",
+        "formatCompute",
+        "formatDuration",
+        "formatThb",
+        "formatTokens",
+        "summarizeUsage"
+      ],
+      "status": "active"
+    },
+    "app/workspace/usage/page.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "/workspace/usage — ประวัติการใช้งานและปริมาณทรัพยากรของแต่ละบัญชี",
+      "purpose_th": "/workspace/usage — ประวัติการใช้งานและปริมาณทรัพยากรของแต่ละบัญชี",
+      "exports": [
+        "UsagePage",
+        "dynamic"
+      ],
+      "status": "active"
+    },
+    "app/workspace/usage/UsageScreen.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "UsageScreen — ประวัติการใช้งานและปริมาณทรัพยากรของแต่ละบัญชี (UI-only)",
+      "purpose_th": "UsageScreen — ประวัติการใช้งานและปริมาณทรัพยากรของแต่ละบัญชี (UI-only)",
+      "exports": [
+        "UsageScreen"
+      ],
+      "status": "active"
+    },
+    "app/account/settings/page.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "/account/settings — การตั้งค่าของบัญชีผู้ใช้เอง",
+      "purpose_th": "/account/settings — การตั้งค่าของบัญชีผู้ใช้เอง",
+      "exports": [
+        "AccountSettingsPage"
+      ],
+      "status": "active"
+    },
+    "app/api/workspace/send/route.ts": {
+      "owner": "app",
+      "layer": "api",
+      "purpose": "LINE Workspace outbound send — POST sends from Inbox to the canonical LINE recipient resolved via legacy archive evidence (resolveCanonicalLineRecipient, fail-closed); never trusts external_conversation_key directly (DNA-000220)",
+      "purpose_th": "ส่งข้อความ LINE ออกจาก Workspace — POST ส่งจาก Inbox ไปยังผู้รับ LINE ที่ resolve จากหลักฐาน archive แบบ canonical (fail-closed) ไม่เชื่อ external_conversation_key โดยตรง (DNA-000220)",
+      "exports": [
+        "POST",
+        "dynamic",
+        "runtime"
+      ],
+      "status": "active"
+    },
+    "app/api/workspace/messages/route.ts": {
+      "owner": "app",
+      "layer": "api",
+      "purpose": "Canonical LINE Workspace message read — GET inbox messages for owner via RPC, merged with legacy archive threads (readLegacyLineArchive) carrying per-thread historySource/canSend (DNA-000220)",
+      "purpose_th": "อ่านข้อความ LINE ของ Workspace — GET ข้อความ Inbox ของเจ้าของผ่าน RPC รวมกับบทสนทนา archive เดิม (readLegacyLineArchive) พร้อม historySource/canSend รายบทสนทนา (DNA-000220)",
+      "exports": [
+        "GET",
+        "dynamic",
+        "runtime"
+      ],
+      "status": "active"
+    },
+    "app/api/workspace/messages/legacyLineArchive.ts": {
+      "owner": "app",
+      "layer": "api",
+      "purpose": "Legacy LINE archive read model for Workspace inbox history: merges archived inbound evidence per canonical LINE user, computes per-thread historySource/canSend/sendBlockedReason, resolves the canonical send recipient fail-closed (DNA-000220)",
+      "purpose_th": "โมเดลอ่านประวัติ LINE แบบ archive สำหรับ Inbox ใน Workspace: รวมหลักฐานขาเข้าเดิมรายผู้ติดต่อ คำนวณ historySource/canSend/sendBlockedReason ต่อบทสนทนา และ resolve ผู้รับปลายทางที่ถูกต้องแบบ fail-closed (DNA-000220)",
+      "exports": [
+        "readCurrentLineAvatar",
+        "hasLegacyArchiveInboundEvidence",
+        "resolveCanonicalLineRecipient",
+        "readLegacyLineArchive"
       ],
       "status": "active"
     }

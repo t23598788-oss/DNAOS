@@ -1,4 +1,9 @@
 "use client";
+import { Globe as DnaNetworkGlobe } from "lucide-react";
+import { Volume2, VolumeX, UserRound as AccountAvatarIcon } from "lucide-react";
+
+import "./contact-state-visibility.css";
+import { loadWorkspaceHistory } from "./inbox";
 
 /**
  * WORKSPACE FRAME — BUSINESS UI SHELL ใหม่ตาม reference ของ Owner
@@ -10,36 +15,44 @@
  * ปุ่มที่ยังไม่มี backend จริง = disabled ชัดเจน (ห้าม fake) ·
  * route/backend เดิมใช้ต่อ — ไม่แตะ business logic/canonical/auth/migration
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   Grid2X2, MessageSquare, MessagesSquare, Settings, FileText, MessageCircle,
   Wallet, MapPin, Briefcase, Users, ScanLine, Files, FileOutput, Printer,
   Download, History, Paperclip, ArrowUp, ArrowLeft, Mic, X,
   FileSignature, Banknote, Mountain, Server, Cloud, Search,
-  Plus, Plug, Clock, LockKeyhole, ChevronLeft, ChevronRight, Image as ImageIcon,
+  Plus, Plug, Clock, LockKeyhole, ChevronLeft, ChevronRight, Image as ImageIcon, Building2,
 } from "lucide-react";
 import { WORKSPACE_TOOLS, type WorkspaceToolIcon } from "@/app/plugins/workspaceTools";
 import { InboxSidebar } from "./InboxSidebar";
-import { SettingsSidebar } from "./SettingsSidebar";
+import { BusinessSidebar } from "./BusinessSidebar";
+import { SettingsSidebar, type WorkspaceAccountProfile } from "./SettingsSidebar";
 import { TooltipLayer } from "./Tooltip";
 import {
+  contactStatusLabel,
   formatMessageTime,
+  currentLinePhoto,
+  lineContactKey,
+  type HeldLinePhoto,
   readInboxSeen,
-  threadsFromEvents,
+  storedInboxMessage,
+  storedInboxThread,
   totalUnread,
   writeInboxSeen,
+  type ContactLifecycleStatus,
   type InboxSeenMap,
   type InboxThread,
 } from "./inbox";
+import { threadsFromSystemRuns, type SystemRun } from "./systemRuns";
 import { openExternal } from "@/components/admin/openExternal";
 import { OrgContextControl } from "./OrgContextControl";
 import FlexPreview from "@/presentation/viewer/FlexPreview";
 import Viewer from "@/presentation/viewer/Viewer";
 import { RichText } from "@/presentation/ai/RichText";
 import { PartnerTimelineList, PartnerSummaryCard } from "@/presentation/panels/PartnerTimeline";
-import { BusinessDisplayRenderer } from "@/app/admin/ui-gallery/_lib/BusinessDisplayRenderer";
-import type { BusinessDisplayModel } from "@/app/admin/ui-gallery/_lib/businessDisplayModel";
+import { BusinessDisplayRenderer } from "@/presentation/business-display/BusinessDisplayRenderer";
+import type { BusinessDisplayModel } from "@/presentation/business-display/businessDisplayModel";
 import { sectionsToBlocks, type ChatResult, type ResultSectionLike } from "@/app/api/chat/_lib/chatResultTypes";
 import { speak } from "@/components/admin/ttsSpeak";
 import { createBrowserSupabase } from "@/services/supabase/browser";
@@ -191,17 +204,32 @@ const FRAME_CSS = `
 #dna-frame button,#dna-frame textarea{font:inherit;color:inherit}
 #dna-frame button{background:transparent;border:1px solid var(--line);border-radius:9px;padding:8px 12px;min-height:44px;cursor:pointer}
 #dna-frame button:hover,#dna-frame button[aria-pressed=true]{background:var(--soft)}
-#dna-frame button[aria-disabled=true]{opacity:.45;cursor:not-allowed}
+#dna-frame button[aria-disabled=true]{cursor:not-allowed}
+#dna-frame button[aria-disabled=true]:where(:not(.dna-network-icon)){opacity:.45}
 #dna-frame button[aria-disabled=true]:hover{background:transparent}
 #dna-frame .corner{position:absolute;z-index:4;padding:8px;background:var(--glass);border:1px solid var(--glass-line);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 #dna-frame .corner.left{top:16px;left:14px}
 #dna-frame .corner.right{top:16px;right:14px}
+#dna-frame .corner.right{
+  width:44px;height:44px;min-height:44px;
+  padding:0;display:flex;
+  align-items:center;justify-content:center;
+  border-radius:12px;
+  background:transparent;
+  border:1px solid transparent;
+  box-shadow:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  transition:none;
+}
+
 #dna-frame .corner.bottom{left:14px;bottom:16px}
 /* มุมซ้ายบน = กล่องข้อความ · มุมขวาบน = การตั้งค่า (เฟือง): กรอบชัด มีมิติ */
-#dna-frame .corner.left,#dna-frame .corner.right{width:44px;height:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#fff;border:1px solid rgba(31,38,63,.16);box-shadow:0 1px 2px rgba(31,38,63,.06),0 6px 16px rgba(31,38,63,.08)}
-#dna-frame .corner.left:hover,#dna-frame .corner.right:hover{background:#f7f4ee;border-color:rgba(31,38,63,.26)}
+#dna-frame .corner.left{width:44px;height:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:12px;background:#fff;border:1px solid rgba(31,38,63,.16);box-shadow:0 1px 2px rgba(31,38,63,.06),0 6px 16px rgba(31,38,63,.08)}
+#dna-frame .corner.left:hover,#dna-frame .corner.right:is(:hover,:focus-visible){background:#f7f4ee;border-color:rgba(31,38,63,.26)}
+#dna-frame .corner.right:hover:not(:focus-visible){outline:none}
 #dna-frame .corner.left svg,#dna-frame .corner.right svg{width:20px;height:20px}
-#dna-frame .corner.left[aria-expanded=true],#dna-frame .corner.right[aria-expanded=true]{background:#f2eee6;border-color:rgba(31,38,63,.30)}
+#dna-frame .corner.left[aria-expanded=true],#dna-frame .corner.right[aria-expanded=true]:is(:hover,:focus-visible){background:#f2eee6;border-color:rgba(31,38,63,.30)}
 #dna-frame .corner-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#c93232;color:#fff;font-size:10px;line-height:17px;text-align:center;font-weight:600}
 /* รางซ้ายกลางจอ: ไอคอน Plugin / คำสั่งมองเห็นตลอด — กางแล้วจึงแสดงข้อความกำกับ */
 #dna-frame .side-rail{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;width:52px;background:var(--glass);border:1px solid var(--glass-line);border-left:none;border-radius:0 14px 14px 0;box-shadow:0 6px 18px rgba(31,38,63,.07);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
@@ -221,7 +249,7 @@ const FRAME_CSS = `
 #dna-frame .inbox-sidebar{left:12px}
 /* เปิด Sidebar อยู่ — ซ่อนรางเครื่องมือไม่ให้โผล่ขอบออกมากองซ้อน */
 #dna-frame:has(.workspace-sidebar) .side-rail{opacity:0;pointer-events:none}
-#dna-frame .settings-sidebar{right:12px;width:min(320px,calc(100% - 20px))}
+#dna-frame .settings-sidebar{right:12px;width:min(480px,calc(100% - 20px))}
 #dna-frame .sb-head{display:flex;align-items:center;gap:8px;padding:12px 12px 10px;border-bottom:1px solid var(--glass-line);background:rgba(255,255,255,.55)}
 #dna-frame .sb-title{font-size:14px;font-weight:600}
 #dna-frame .sb-sub{font-size:11px;color:#8a8279}
@@ -259,6 +287,7 @@ const FRAME_CSS = `
 #dna-frame .sb-signin-icon{width:32px;height:32px;border-radius:9px;background:#f1ece3;display:flex;align-items:center;justify-content:center;color:#514b45}
 #dna-frame .sb-signin-icon svg{width:16px;height:16px}
 #dna-frame .sb-primary{background:#292724;border-color:#292724;color:#fff;font-size:13px;min-height:34px;padding:6px 14px;box-shadow:0 2px 6px rgba(31,38,63,.2)}
+#dna-frame .settings-hint{margin:0 4px 4px;font-size:11.5px;line-height:1.5;color:#8a8279}
 #dna-frame .settings-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 #dna-frame .settings-item{display:flex;align-items:center;gap:10px;width:100%;min-height:0;padding:9px 10px;text-align:left;background:transparent;border:1px solid transparent;border-radius:11px;box-shadow:none}
 #dna-frame .settings-item:hover{background:#fff;border-color:rgba(31,38,63,.12)}
@@ -267,9 +296,27 @@ const FRAME_CSS = `
 #dna-frame .settings-text{flex:1;min-width:0;display:flex;flex-direction:column}
 #dna-frame .settings-label{font-size:13px;font-weight:500}
 #dna-frame .settings-desc{font-size:11px;color:#8a8279;line-height:1.4}
+#dna-frame a.settings-item{color:inherit;text-decoration:none}
+#dna-frame .settings-item[aria-expanded="true"]{background:#fff;border-color:var(--glass-line)}
+#dna-frame .settings-item[aria-expanded="true"] .settings-chevron{transform:rotate(90deg)}
+#dna-frame .settings-detail{margin:4px 0 8px;padding:10px 12px;border:1px solid var(--glass-line);border-radius:11px;background:#fff;font-size:12px;line-height:1.55;overflow-wrap:anywhere}
+#dna-frame .settings-detail p,#dna-frame .settings-detail dl,#dna-frame .settings-detail dd{margin:0}
+#dna-frame .settings-detail dt{font-weight:600}
+#dna-frame .settings-detail dd+dt{margin-top:8px}
 #dna-frame .settings-chevron{width:14px;height:14px;flex:0 0 14px;color:#a09689}
 #dna-frame .sb-foot-note{display:flex;align-items:center;gap:6px;padding:9px 12px;border-top:1px solid var(--glass-line);font-size:10.5px;color:#8a8279;background:rgba(255,255,255,.5)}
 #dna-frame .sb-foot-note svg{width:12px;height:12px;flex:0 0 12px}
+/* ฝั่งขวา: ข้อมูลเจ้าของธุรกิจ — กรอบ/สีเดียวกับ Sidebar มาตรฐาน */
+#dna-frame .corner.business{top:70px}
+#dna-frame .corner.right.dna-network-icon{top:126px}
+#dna-frame .business-sidebar{right:12px;width:min(400px,calc(100% - 20px))}
+#dna-frame .biz-note{margin:2px 4px;font-size:12px;line-height:1.55;color:#8a8279}
+#dna-frame .biz-error{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+#dna-frame .biz-retry{display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:3px 9px;font-size:11.5px;border-radius:8px;border:1px solid rgba(31,38,63,.16);background:#fff;box-shadow:none}
+#dna-frame .biz-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 4px}
+#dna-frame .biz-metrics>div{padding:8px 9px;border:1px solid rgba(31,38,63,.12);border-radius:11px;background:#fff;min-width:0}
+#dna-frame .biz-metrics dt{font-size:10.5px;line-height:1.35;color:#8a8279}
+#dna-frame .biz-metrics dd{margin:2px 0 0;font-size:15px;font-weight:600;color:#292724;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* จอว่าง/ยังไม่ล็อกอิน: ทางเข้าสู่ระบบแบบปกติ ไม่ใช่ข้อความ error ทางเทคนิค */
 #dna-frame .signin-card{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:26px 20px;border:1px solid var(--glass-line);border-radius:16px;background:var(--glass-strong);box-shadow:var(--glass-shadow);max-width:420px;margin:0 auto}
 #dna-frame .signin-card h3{margin:0;font-size:16px;font-weight:600}
@@ -278,13 +325,99 @@ const FRAME_CSS = `
 #dna-frame .signin-icon svg{width:20px;height:20px}
 #dna-frame .signin-card .signin-btn{background:#292724;border-color:#292724;color:#fff;min-height:38px;padding:8px 18px;font-size:13px;box-shadow:0 2px 6px rgba(31,38,63,.2)}
 /* บทสนทนาภายนอก — พื้นที่กลางแยกจากแชทกับ AI */
-#dna-frame .thread-view{display:flex;flex-direction:column;flex:1;min-height:0;width:min(100%,760px);margin:0 auto}
-#dna-frame .thread-view-head{display:flex;align-items:center;gap:10px;padding:2px 0 12px;border-bottom:1px solid rgba(0,0,0,.07)}
-#dna-frame .thread-view-head .back{width:32px;height:32px;min-height:32px;padding:0;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid rgba(31,38,63,.16);border-radius:9px;flex:0 0 32px}
+
+#dna-frame .channel-chips{
+  padding-top:10px;
+  padding-bottom:10px;
+  overflow-y:visible;
+}
+#dna-frame .channel-chips > button{
+  position:relative;
+  overflow:visible!important;
+}
+#dna-frame .channel-chips > button > span{
+  z-index:20!important;
+}
+#dna-frame .thread-view{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;width:min(100%,760px);margin:0 auto}
+#dna-frame .thread-view-head{display:flex;align-items:center;gap:10px;
+position:absolute;top:0;left:clamp(-100px, calc(600px - 50vw), 0px);right:0;
+z-index:10;padding:2px 0 12px;
+border:0;background:transparent;
+pointer-events:none}
+
+#dna-frame .thread-view-head::before{
+  content:"";
+  position:absolute;
+  inset:-16px -16px -28px;
+  background:linear-gradient(
+    to bottom,
+    var(--paper) 0%,
+    color-mix(in srgb, var(--paper) 96%, transparent) 35%,
+    color-mix(in srgb, var(--paper) 70%, transparent) 60%,
+    transparent 100%
+  );
+  z-index:-1;
+  pointer-events:none;
+}
+#dna-frame .thread-view-head .back{
+  color:#151515;
+}
+#dna-frame .thread-view-name{
+  color:#151515;
+  font-weight:600;
+}
+#dna-frame .thread-view-head .back{width:32px;height:32px;min-height:32px;
+padding:0;display:flex;align-items:center;
+justify-content:center;background:#F0F0F0;
+border:0;box-shadow:none;border-radius:9px;
+flex:0 0 32px;pointer-events:auto;
+cursor:pointer;
+transition:transform .18s ease,background .18s ease}
 #dna-frame .thread-view-name{font-size:14px;font-weight:600}
-#dna-frame .thread-view-meta{font-size:11px;color:#8a8279}
-#dna-frame .thread-view-body{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:16px 0}
-#dna-frame .thread-msg{max-width:min(78%,560px);padding:10px 13px;border-radius:14px;background:#f5f2ec;border:1px solid rgba(31,38,63,.08);font-size:14px;line-height:1.65;overflow-wrap:anywhere}
+#dna-frame .thread-view-meta{font-size:11px;color:#8a8279;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#dna-frame .contact-state{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;border-radius:999px;font-size:10px;line-height:16px;font-weight:600;white-space:nowrap}
+#dna-frame .contact-state--added{background:#ecfdf3;color:#067647;border:1px solid #abefc6}
+#dna-frame .contact-state--blocked{background:#fef3f2;color:#b42318;border:1px solid #fecdca}
+#dna-frame .contact-state--unblocked{background:#eff8ff;color:#175cd3;border:1px solid #b2ddff}
+#dna-frame .contact-state--unknown{background:#f5f5f4;color:#6f6a62;border:1px solid #e4e0da}
+#dna-frame .contact-oa{font-size:10px;color:#8a8279;white-space:nowrap}
+
+#dna-frame .thread-view-head .back:hover{
+transform:translateX(-3px) scale(1.08);
+background:#F0F0F0
+}
+#dna-frame .thread-view-head .back:active{
+transform:scale(.92)
+}
+#dna-frame .thread-view-head .back{
+  background:#F0F0F0;
+  box-shadow:
+    0 4px 10px rgba(0,0,0,.14),
+    0 1px 3px rgba(0,0,0,.08),
+    inset 0 1px 0 rgba(255,255,255,.95);
+  transition:transform .18s ease,
+             box-shadow .18s ease;
+}
+#dna-frame .thread-view-head .back:hover{
+  transform:translate(-2px,-2px) scale(1.06);
+  box-shadow:
+    0 7px 16px rgba(0,0,0,.18),
+    inset 0 1px 0 #ffffff;
+}
+#dna-frame .thread-view-head .back:active{
+  transform:scale(.94);
+  box-shadow:0 1px 3px rgba(0,0,0,.12);
+}
+
+#dna-frame .thread-view-body{
+flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:16px 0}
+#dna-frame .thread-view .thread-view-body.msg-list{padding-top:88px!important;scroll-padding-top:88px;overflow-anchor:none}
+#dna-frame .thread-msg-row{flex-shrink:0;display:flex;align-items:flex-start;gap:8px;width:100%}
+#dna-frame .thread-msg-row.out{justify-content:flex-end}
+#dna-frame .thread-chat-avatar-slot{width:30px;height:30px;border-radius:50%;overflow:hidden;flex-shrink:0;display:grid;place-items:center;background:#f1ece3;color:#514b45}
+#dna-frame .thread-chat-avatar{display:block;width:100%;height:100%;object-fit:cover}
+#dna-frame .thread-msg-row.out .thread-msg{background:#dcf8c6}
+#dna-frame .thread-msg{width:fit-content;white-space:pre-wrap;max-width:min(78%,560px);padding:10px 13px;border-radius:14px;background:#f5f2ec;border:1px solid rgba(31,38,63,.08);font-size:14px;line-height:1.65;overflow-wrap:anywhere}
 #dna-frame .thread-msg-at{display:block;margin-top:5px;font-size:10px;color:#8a8279}
 #dna-frame .thread-view-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--glass-line);border-radius:12px;background:#fff;font-size:12px;color:#6f6a62}
 #dna-frame .thread-view-foot svg{width:14px;height:14px;flex:0 0 14px;color:#8a8279}
@@ -405,6 +538,12 @@ const FRAME_CSS = `
   -webkit-backdrop-filter:blur(16px);
 }
 
+#dna-frame .compose:not(.listening):hover,
+#dna-frame .compose:not(.listening):focus-within{
+  border-color:#3b82f6;
+  box-shadow:0 0 0 1px rgba(59,130,246,.24),0 0 16px rgba(59,130,246,.28);
+}
+
 #dna-frame .msg-list{
   align-items:center;
 }
@@ -445,9 +584,33 @@ const FRAME_CSS = `
 #dna-frame .compose button[aria-pressed=true]{background:#ece6db;border-color:rgba(31,38,63,.28);color:#292724}
 #dna-frame .compose button svg{width:16px;height:16px}
 #dna-frame .compose .voice{margin-left:auto}
+
+#dna-frame .compose.listening{
+  animation:dna-voice-glow 1.4s ease-in-out infinite;
+}
+#dna-frame .compose.listening .voice{
+  color:#f59e0b;
+}
+@keyframes dna-voice-glow{
+  0%,100%{
+    box-shadow:0 0 3px rgba(249,115,22,.25);
+  }
+  50%{
+    box-shadow:0 0 4px #f59e0b,
+               0 0 18px rgba(249,115,22,.55);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  #dna-frame .compose.listening{
+    animation:none;
+    box-shadow:0 0 5px #f59e0b;
+  }
+}
+
 #dna-frame .compose .send{margin-left:0;background:#292724;border-color:#292724;color:#fff;box-shadow:0 2px 6px rgba(31,38,63,.22)}
 #dna-frame .compose .send:hover{background:#1f1d1b;border-color:#1f1d1b;color:#fff}
 #dna-frame .compose .send:disabled{opacity:.55}
+#dna-frame .compose textarea:disabled{opacity:.55}
 #dna-frame .stage:not(.stage--bleed) .content{padding-inline:0}
 #dna-frame .stage:not(.stage--bleed) .msg-list{padding:0 0 12px}
 #dna-frame .stage:not(.stage--bleed) .msg-col{width:100%}
@@ -513,6 +676,14 @@ const FRAME_CSS = `
 #dna-frame .inbox-areas{display:grid;grid-template-columns:1fr 1fr;gap:var(--dna-space-sm);margin-top:var(--dna-space-xs)}
 #dna-frame .inbox-area{border:1px solid var(--line);border-radius:var(--dna-radius-sm);padding:var(--dna-space-sm);background:var(--soft)}
 #dna-frame .plugin-container{border:1px solid var(--line);border-radius:var(--dna-radius-md);padding:var(--dna-space-md);background:var(--dna-color-surface)}
+
+#dna-frame button:enabled:hover,
+#dna-frame a[href]:hover,
+#dna-frame summary:hover{
+  outline:1px solid #3b82f6;
+  outline-offset:-1px;
+}
+
 `;
 
 // ── Event-Driven Workspace: UI section wrapper (UI Layer only) ─────────────
@@ -528,17 +699,6 @@ function ScreenState({ status, emptyLabel }: { status: "loading" | "unauthorized
 }
 
 /** ยังไม่ล็อกอิน — ทางเข้าสู่ระบบตามปกติ (ไม่ใช่ข้อความ error ทางเทคนิค) */
-function SignInPrompt({ onSignIn }: { onSignIn: () => void }) {
-  return (
-    <div className="signin-card">
-      <span className="signin-icon" aria-hidden="true"><LockKeyhole /></span>
-      <h3>เข้าสู่ระบบเพื่อเริ่มใช้งาน</h3>
-      <p>ข้อมูลงาน ลูกค้า และเครื่องมือทั้งหมดจะแสดงหลังเข้าสู่ระบบ — พื้นที่ทำงานเดียวกันสำหรับทุกอาชีพ</p>
-      <button type="button" className="signin-btn" onClick={onSignIn}>เข้าสู่ระบบ</button>
-    </div>
-  );
-}
-
 /** ล็อกอินแล้วแต่สิทธิ์ไม่พอ (403) — คนละสถานะกับ "ยังไม่ล็อกอิน" (401)
  *
  * ก่อนหน้านี้ 403 ถูกนับเป็น unauthorized ทำให้บัญชีที่ล็อกอินจริงเห็นปุ่ม
@@ -554,14 +714,26 @@ function PermissionNotice() {
   );
 }
 
+function normalizeContactStatus(value: unknown): ContactLifecycleStatus {
+  return value === "ADDED" || value === "BLOCKED" || value === "UNBLOCKED"
+    ? value
+    : "UNKNOWN";
+}
+
 /** บทสนทนาภายนอก (ลูกค้า) — session ของแต่ละคนแยกจากแชทกับ AI อย่างชัดเจน */
-function ThreadConversation({ thread, onBack }: { thread: InboxThread; onBack: () => void }) {
+function ThreadConversation({ thread, onBack, onSend, sending, scrollRef, onScroll, onAvatarError }: { scrollRef?: React.Ref<HTMLDivElement>; onScroll?: () => void; onAvatarError?: (thread: InboxThread) => void; thread: InboxThread; onBack: () => void; onSend?: (text: string) => Promise<void>; sending?: boolean }) {
   const channelLabel =
     thread.channel === "line" ? "LINE"
     : thread.channel === "facebook" ? "Facebook"
     : thread.channel === "x" ? "X"
     : thread.channel === "email" ? "Email"
+    : thread.channel === "system" ? "DNA OS · เหตุการณ์การทำงานของระบบ"
     : "เหตุการณ์ในระบบ";
+  const statusColor = (status: string) =>
+    status === "failed" ? "#b42318"
+    : status === "blocked" ? "#b54708"
+    : status === "info" ? "#475467"
+    : "#067647";
   return (
     <div className="thread-view" aria-label={`บทสนทนากับ ${thread.contactName}`}>
       <div className="thread-view-head">
@@ -571,24 +743,151 @@ function ThreadConversation({ thread, onBack }: { thread: InboxThread; onBack: (
         <div>
           <div className="thread-view-name">{thread.contactName}</div>
           <div className="thread-view-meta">
-            {channelLabel} · {thread.subject} · session {thread.id}
+            {channelLabel}
+            {thread.channel === "line" && (
+              <>
+                <span className={`contact-state contact-state--${(thread.contactStatus ?? "UNKNOWN").toLowerCase()}`}>
+                  {contactStatusLabel(thread.contactStatus)}
+                </span>
+                {thread.externalAccountId && (
+                  <span className="contact-oa" title={thread.externalAccountId}>
+                    OA: {thread.externalAccountLabel || thread.externalAccountId}
+                  </span>
+                )}
+              </>
+            )}
+            {thread.channel === "system" && thread.runStatus
+              ? ` · ${thread.runStatus === "completed" ? "สำเร็จ" : thread.runStatus === "blocked" ? "ติดขัด" : "ล้มเหลว"}`
+              : ""}
           </div>
         </div>
       </div>
-      <div className="thread-view-body">
+      <div className="thread-view-body msg-list" ref={scrollRef} onScroll={onScroll}>
         {thread.messages.map((m) => (
-          <div key={m.id} className="thread-msg">
-            {m.text}
-            <span className="thread-msg-at">{formatMessageTime(m.at)}</span>
+          <div key={m.id}
+            className={`thread-msg-row ${m.direction === "out" ? "out" : "in"}`}>
+            {m.direction !== "out" && (thread.channel === "line" || thread.avatarUrl) && (
+              <span className="thread-chat-avatar-slot" aria-hidden="true">
+                {thread.avatarUrl ? (
+                  <img
+                    key={thread.avatarUrl}
+                    className="thread-chat-avatar"
+                    src={thread.avatarUrl}
+                    alt=""
+                    onError={() => onAvatarError?.(thread)}
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <AccountAvatarIcon size={15} />
+                )}
+              </span>
+            )}
+            <div style={{
+              display: "flex",
+              flexDirection: "column",
+              width: "fit-content",
+              maxWidth: "75%",
+              alignItems: m.direction === "out"
+                ? "flex-end" : "flex-start",
+              minWidth: 0
+            }}>
+            <div className="thread-msg" lang="th" style={{
+              whiteSpace: "pre-wrap",
+              width: "max-content",
+              maxWidth: "100%",
+              minWidth: 0,
+              wordBreak: "normal",
+              overflowWrap: "break-word",
+              boxSizing: "border-box"
+            }}>
+            {m.system && (
+              <div style={{ fontSize: 11, color: "#667085", marginBottom: 4 }}>
+                <span style={{ color: statusColor(m.system.status), fontWeight: 600 }}>
+                  {m.system.step} · {m.system.status.toUpperCase()}
+                </span>
+                {" · "}{m.system.actor} → {m.system.to}
+                {m.system.capability ? ` · ${m.system.capability}` : ""}
+                {m.system.processor ? ` · ${m.system.processor}` : ""}
+              </div>
+            )}
+            {m.media ? (
+              <div style={{minWidth: 140}}>
+                <div style={{
+                  padding: "10px 12px",
+                  borderRadius: 10,
+                  background: "rgba(128,128,128,0.10)"
+                }}>
+                  <div style={{fontWeight: 600}}>
+                    {m.media.type === "image" ? "🖼️ รูปภาพ"
+                      : m.media.type === "file" ? "📄 เอกสาร"
+                      : m.media.type === "sticker" ? "สติกเกอร์"
+                      : "ไฟล์แนบ"}
+                  </div>
+
+                  {m.media.filename && (
+                    <div>{m.media.filename}</div>
+                  )}
+
+                  {m.media.available ? (
+                    <a
+                      href={"/api/workspace/media?id=" +
+                        encodeURIComponent(m.id)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        display: "block",
+                        marginTop: 8,
+                        color: "#2563eb"
+                      }}
+                    >
+                      เปิดดูไฟล์ต้นฉบับ
+                    </a>
+                  ) : (
+                    <div style={{fontSize: 12, opacity: 0.65}}>
+                      ยังไม่มีไฟล์สำหรับแสดงผล
+                    </div>
+                  )}
+                </div>
+
+                {m.media.summary && (
+                  <div style={{
+                    fontSize: 12,
+                    marginTop: 5,
+                    opacity: 0.75
+                  }}>
+                    {m.media.summary}
+                  </div>
+                )}
+              </div>
+            ) : m.text}
+            </div>
+              <div style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 4,
+                fontSize: 9,
+                color: "#8a8279",
+                marginTop: 2
+              }}>
+                <span>{formatMessageTime(m.at)}</span>
+                {m.evidence && (
+                  <span style={{
+                    color: "#16a34a",
+                    fontSize: 10,
+                    fontWeight: 600
+                  }}>
+                    {m.evidence.messageStatus === "received"
+                      ? "✓✓"
+                      : m.evidence.deliveryStatus === "accepted"
+                        ? "✓" : ""}
+                  </span>
+                )}
+              </div>
+            </div>
           </div>
         ))}
       </div>
-      <div className="thread-view-foot">
-        <LockKeyhole aria-hidden="true" />
-        <span>
-          บทสนทนานี้แยกจากแชทกับ AI · การตอบกลับยังใช้แอปต้นทางของช่องทางนั้น (ยังไม่เปิดส่งจากที่นี่)
-        </span>
-      </div>
+      
     </div>
   );
 }
@@ -682,25 +981,6 @@ function MetricSection({
   );
 }
 
-// Unified Inbox (Directive §2): กล่องข้อความกลางทุกช่องทาง
-// ภายใน (internal chat) และภายนอก (external/LINE) แยกพื้นที่กัน
-function UnifiedInbox({ internalCount, externalCount }: { internalCount: number; externalCount: number }) {
-  return (
-    <section className="unified-inbox" aria-label="กล่องข้อความกลาง">
-      <h3 className="event-section__title">Unified Inbox — กล่องข้อความกลาง</h3>
-      <div className="inbox-areas">
-        <div className="inbox-area inbox-area--internal">
-          <strong>พื้นที่สนทนาภายใน</strong>
-          <p className="note">{internalCount > 0 ? `${internalCount} รายการ` : "ยังไม่มีข้อความ (EMPTY)"}</p>
-        </div>
-        <div className="inbox-area inbox-area--external">
-          <strong>พื้นที่สื่อสารภายนอก</strong>
-          <p className="note">{externalCount > 0 ? `${externalCount} รายการ` : "ยังไม่มีข้อความ (EMPTY)"}</p>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export function WorkspaceFrame({
   children,
@@ -710,6 +990,7 @@ export function WorkspaceFrame({
   composerContext,
   selfRoute,
   itemBadges,
+  accountProfile,
 }: {
   /** canvas หลัก = entity context ที่เลือก — ไม่ส่ง = หน้าโล่งตาม reference */
   children?: ReactNode;
@@ -738,8 +1019,10 @@ export function WorkspaceFrame({
   selfRoute?: string;
   /** ตัวเลขจริงจากชั้นข้อมูลของหน้า (key = label ของ item ใน drawer) */
   itemBadges?: Record<string, number>;
+  accountProfile?: WorkspaceAccountProfile | null;
 }) {
   const router = useRouter();
+  const workspacePath = usePathname();
   /** รางซ้ายกลางจอ — ไอคอน Plugin/คำสั่งมองเห็นได้ตลอด กางเพื่อดูข้อความกำกับ */
   const [railOpen, setRailOpen] = useState(false);
   /** เมนู + ของกล่องสนทนา = เพิ่มไฟล์/รูปในข้อความนี้เท่านั้น */
@@ -748,11 +1031,65 @@ export function WorkspaceFrame({
   const [internalPanel, setInternalPanel] = useState(false);
   /** Sidebar ขวา: การตั้งค่า (แทนปุ่มจุดสามจุดเดิม) */
   const [settingsOpen, setSettingsOpen] = useState(false);
+  /** Sidebar ขวา: ข้อมูลเจ้าของธุรกิจ (ทรัพยากร ราคา งาน เอกสาร การเงิน กิจกรรม ขนส่ง) */
+  const [businessOpen, setBusinessOpen] = useState(false);
   /** บทสนทนาภายนอกที่เลือก — session แยกจากการคุยกับ AI โดยสิ้นเชิง */
   const [activeThread, setActiveThread] = useState<InboxThread | null>(null);
+  const [sendingLine, setSendingLine] = useState(false);
+
+  const historyCursor = useRef<string | null>(null);
+  const historyRequest = useRef<AbortController | null>(null);
+  const historyScrollAnchor = useRef<{ threadId: string; height: number; top: number } | null>(null);
+
+  async function openInboxHistory(
+    thread: InboxThread,
+    before?: string
+  ) {
+    if (!thread.conversationId || historyRequest.current) return;
+    const controller = new AbortController();
+    historyRequest.current = controller;
+
+    try {
+      const result = await loadWorkspaceHistory(
+        thread.conversationId,
+        before,
+        controller.signal
+      );
+
+      if (controller.signal.aborted) return;
+
+      const incoming = result.messages.map(storedInboxMessage);
+      const scroll = resultScrollRef.current;
+      if (before && scroll) {
+        historyScrollAnchor.current = { threadId: thread.id, height: scroll.scrollHeight, top: scroll.scrollTop };
+      }
+
+      setActiveThread(current => {
+        if (!current || current.id !== thread.id) return current;
+
+        const merged = new Map(incoming.map(message => [message.id, message]));
+        current.messages.forEach(message => merged.set(message.id, message));
+
+        return {
+          ...current,
+          messages: [...merged.values()].sort(
+            (a, b) => Date.parse(a.at) - Date.parse(b.at)
+          )
+        };
+      });
+
+      historyCursor.current = result.hasMore && result.nextBefore !== before ? result.nextBefore ?? null : null;
+    } catch {
+      // Preserve the current messages and retry only on a later scroll gesture.
+    } finally {
+      if (historyRequest.current === controller) historyRequest.current = null;
+    }
+  }
+
   const [seen, setSeen] = useState<InboxSeenMap>({});
   const fileRef = useRef<HTMLInputElement>(null);
   const panelIsOpen = panelOpen ?? internalPanel;
+  const watchInbox = workspacePath === "/workspace" || panelIsOpen || activeThread?.channel === "line";
   const setPanelOpen = (open: boolean) => {
     setInternalPanel(open);
     onPanelOpenChange?.(open);
@@ -775,23 +1112,554 @@ export function WorkspaceFrame({
   }[]>([]);
   // Event-Driven Workspace (Directive §2): พื้นที่แสดงผลงาน/เหตุการณ์จริง
   // ข้อมูลมาจาก API เดิม (pulse/event-inbox/outbound-drafts) — ไม่สร้างข้อมูลปลอม
-  const [eventData, setEventData] = useState<EventWorkspaceData | null>(null);
-  const [eventLoading, setEventLoading] = useState<boolean>(true);
   // Unified Inbox: เธรดบทสนทนาสร้างจากเหตุการณ์จริงที่โหลดอยู่แล้ว (ไม่มีข้อมูลตัวอย่าง)
-  const threads = useMemo(() => threadsFromEvents(eventData?.serviceEvents ?? []), [eventData]);
+  const [conversationThreads, setConversationThreads] = useState<InboxThread[]>([]);
+  const [lineInboxStatus, setLineInboxStatus] = useState<
+    "loading" | "unauthorized" | "error" | "ready"
+  >("loading");
+  /** DNA OS system runs — durable rows read back from business_events. */
+  const [systemRuns, setSystemRuns] = useState<SystemRun[]>([]);
+  const [systemRunStatus, setSystemRunStatus] = useState<
+    "loading" | "unauthorized" | "error" | "ready"
+  >("loading");
+  const [systemMaterial, setSystemMaterial] = useState("");
+  const [startingSystemRun, setStartingSystemRun] = useState(false);
+  const [systemRunError, setSystemRunError] = useState<string | null>(null);
+  const publicPreview = accountProfile === null;
+
+  const profileEmail = accountProfile?.email;
+  const profileConfirmed = accountProfile?.emailConfirmed;
+  const [accountAvatar, setAccountAvatar] = useState<{
+    email: string; url: string;
+  } | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setAccountAvatar(null);
+
+    if (!profileEmail || !profileConfirmed) return;
+
+    async function loadAccountAvatar() {
+      try {
+        const supabase = await createBrowserSupabase();
+        const { data: { user } } = await supabase.auth.getUser();
+
+        if (!user || user.email !== profileEmail) return;
+
+        const path = user.user_metadata?.avatar_url;
+        if (typeof path !== "string" || !path) return;
+
+        const res = await fetch(
+          `/api/account/avatar?path=${encodeURIComponent(path)}`,
+          {
+            credentials: "same-origin",
+            cache: "no-store",
+            signal: controller.signal
+          }
+        );
+
+        if (!res.ok) return;
+        const json = await res.json();
+
+        if (!controller.signal.aborted &&
+            typeof json.url === "string" && profileEmail) {
+          setAccountAvatar({ email: profileEmail, url: json.url });
+        }
+      } catch {
+        // Keep the existing account button usable.
+      }
+    }
+
+    void loadAccountAvatar();
+    return () => controller.abort();
+  }, [profileEmail, profileConfirmed]);
+
+
+  useEffect(() => {
+    if (publicPreview) {
+      setLineInboxStatus("unauthorized");
+      return;
+    }
+    if (!profileEmail) return;
+    let alive = true;
+    let busy = false;
+    let dirty = false;
+    let loaded = false;
+    let started = false;
+    const controller = new AbortController();
+
+    async function loadInboxConversations() {
+      if (!alive) return;
+      if (busy) {
+        dirty = true;
+        return;
+      }
+      started = true;
+      busy = true;
+
+      try {
+        const res = await fetch("/api/workspace/messages", {
+          cache: "no-store",
+          credentials: "same-origin",
+          signal: controller.signal,
+        });
+
+        if (!alive) return;
+
+        if (!res.ok) {
+          if (loaded && res.status !== 401 && res.status !== 403) return;
+          setConversationThreads([]);
+          setActiveThread(null);
+          setLineInboxStatus(
+            res.status === 401 ? "unauthorized" : "error"
+          );
+          return;
+        }
+
+        const data = await res.json();
+        if (!alive) return;
+
+        if (data.ok !== true || !Array.isArray(data.messages)) {
+          throw new Error("INVALID_MESSAGE_RESPONSE");
+        }
+
+        const map = new Map<string, InboxThread>();
+
+        for (const m of data.messages) {
+          const account = m.external_account_id;
+          const conversation = m.conversation_id;
+          const messageId = m.message_id ?? m.id;
+
+          if (
+            typeof account !== "string" || !account ||
+            typeof conversation !== "string" || !conversation ||
+            typeof messageId !== "string" || !messageId ||
+            typeof m.occurred_at !== "string"
+          ) continue;
+
+          const id = `line:${account}:${conversation}`;
+          const at = m.occurred_at;
+          const text = typeof m.body_text === "string"
+            ? m.body_text
+            : `[${m.message_type ?? "message"}]`;
+
+          let thread = map.get(id);
+
+          if (!thread) {
+            thread = {
+              id,
+              channel: "line",
+              contactName: m.line_name || "LINE",
+              contactStatus: normalizeContactStatus(m.contact_status),
+              contactStatusAt: typeof m.contact_status_at === "string" ? m.contact_status_at : undefined,
+              contactStatusEvent: m.contact_status_event === "follow" || m.contact_status_event === "unfollow"
+                ? m.contact_status_event
+                : null,
+              externalAccountId: account,
+              externalAccountLabel: typeof m.external_account_label === "string" ? m.external_account_label : undefined,
+              subject: conversation,
+              preview: text,
+              lastAt: at,
+              messages: [],
+            };
+
+            map.set(id, thread);
+          }
+
+          // The photo and sender identity come from the newest evidenced inbound
+          // message. An outbound row or a page of old history cannot replace it.
+          if (m.direction === "in" && typeof m.line_user_id === "string" &&
+              /^U[0-9a-f]{32}$/i.test(m.line_user_id)) {
+            thread.lineContactId ??= m.line_user_id;
+            const profile = m.lineProfile;
+            // A confirmed absence is newer profile information, just like a new URL.
+            if (thread.lineContactId === m.line_user_id && profile &&
+                typeof profile.observedAt === "string" &&
+                (!thread.profilePhotoAt || Date.parse(profile.observedAt) > Date.parse(thread.profilePhotoAt))) {
+              thread.profilePhotoAt = profile.observedAt;
+              thread.avatarUrl = profile.avatarUrl ?? undefined;
+              if (typeof m.line_name === "string" && m.line_name.trim()) thread.contactName = m.line_name;
+              thread.profileKnown = true;
+            }
+          }
+
+          if (!thread.messages.some(x => x.id === messageId)) {
+            thread.messages.push({
+              id: messageId, at, text,
+              evidence: m.evidence,
+              media: m.media,
+              direction: m.direction === "out" ? "out" : "in"
+            });
+          }
+
+          if (Date.parse(at) >= Date.parse(thread.lastAt)) {
+            thread.lastAt = at;
+            thread.preview = text;
+          }
+        }
+
+        for (const row of data.conversations ?? []) {
+          const thread = storedInboxThread(row);
+          const existing = map.get(thread.id);
+          if (existing) {
+            existing.conversationId = thread.conversationId;
+            if (existing.contactName === "LINE" && row.contact_name) {
+              existing.contactName = row.contact_name;
+            }
+            if (thread.lastAt > existing.lastAt) {
+              existing.lastAt = thread.lastAt;
+              existing.preview = thread.preview;
+            }
+          } else {
+            map.set(thread.id, thread);
+          }
+        }
+
+        for (const thread of (data.legacyThreads ?? []) as InboxThread[]) {
+          map.set(thread.id, thread);
+        }
+
+        const next = [...map.values()]
+          .map(t => ({
+            ...t,
+            messages: t.messages.sort(
+              (a, b) => Date.parse(a.at) - Date.parse(b.at)
+            ),
+          }))
+          .sort(
+            (a, b) => Date.parse(b.lastAt) - Date.parse(a.lastAt)
+          );
+
+        loaded = true;
+        setConversationThreads(next);
+        setLineInboxStatus("ready");
+
+        setActiveThread(current => {
+          if (!current || current.channel === "system") return current;
+          const exact = next.find(t => t.id === current.id);
+          const contact = lineContactKey(current);
+          const updated = exact ?? (contact ? next.find(t => lineContactKey(t) === contact) : undefined);
+          if (!updated) return null;
+          const messages = new Map(current.id === updated.id
+            ? current.messages.map(message => [message.id, message]) : []);
+          updated.messages.forEach(message => messages.set(message.id, message));
+          return {
+            ...updated,
+            messages: [...messages.values()].sort((a, b) => Date.parse(a.at) - Date.parse(b.at)),
+          };
+        });
+
+      } catch {
+        if (alive && !loaded) {
+          setConversationThreads([]);
+          setActiveThread(null);
+          setLineInboxStatus("error");
+        }
+      } finally {
+        busy = false;
+        if (dirty && alive) {
+          dirty = false;
+          void loadInboxConversations();
+        }
+      }
+    }
+
+    const stream = new EventSource("/api/workspace/messages?stream=1");
+    const refresh = () => void loadInboxConversations();
+    stream.addEventListener("ready", refresh);
+    stream.addEventListener("changed", refresh);
+    // An account without an OA or a temporarily unavailable subscription can
+    // still open the inbox. EventSource reconnects without a DB-reading timer.
+    stream.onerror = () => {
+      if (!started) refresh();
+    };
+    return () => {
+      alive = false;
+      controller.abort();
+      stream.close();
+    };
+  }, [publicPreview, profileEmail]);
+
+  const loadSystemRuns = async () => {
+    try {
+      const res = await fetch("/api/workspace/system-runs", {
+        cache: "no-store",
+        credentials: "same-origin",
+      });
+      if (!res.ok) {
+        setSystemRuns([]);
+        setSystemRunStatus(res.status === 401 ? "unauthorized" : "error");
+        return;
+      }
+      const data = await res.json();
+      setSystemRuns(Array.isArray(data?.runs) ? (data.runs as SystemRun[]) : []);
+      setSystemRunStatus("ready");
+      setActiveThread((current) => {
+        if (!current || current.channel !== "system") return current;
+        return threadsFromSystemRuns(Array.isArray(data?.runs) ? (data.runs as SystemRun[]) : [])
+          .find((t) => t.id === current.id) ?? current;
+      });
+    } catch {
+      setSystemRuns([]);
+      setSystemRunStatus("error");
+    }
+  };
+
+  useEffect(() => {
+    if (publicPreview) {
+      setSystemRunStatus("unauthorized");
+      return;
+    }
+    void loadSystemRuns();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [publicPreview]);
+
+  const startSystemRun = async () => {
+    if (publicPreview) {
+      router.push("/login?next=/workspace");
+      return;
+    }
+    if (startingSystemRun) return;
+    setStartingSystemRun(true);
+    setSystemRunError(null);
+    try {
+      const res = await fetch("/api/workspace/system-runs", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(systemMaterial.trim() ? { materialText: systemMaterial.trim() } : {}),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || data?.ok !== true) {
+        setSystemRunError(`เริ่มกระบวนการไม่สำเร็จ (HTTP ${res.status})`);
+        return;
+      }
+      setSystemMaterial("");
+      const runs = await readSystemRuns();
+      setSystemRuns(runs);
+      setSystemRunStatus("ready");
+      if (typeof data.runId === "string") {
+        const created = threadsFromSystemRuns(runs).find(
+          (t) => t.id === `system:${data.runId}`,
+        );
+        if (created) selectThread(created);
+      }
+    } catch {
+      setSystemRunError("เชื่อมต่อระบบบันทึกเหตุการณ์ไม่สำเร็จ");
+    } finally {
+      setStartingSystemRun(false);
+    }
+  };
+
+  const readSystemRuns = async (): Promise<SystemRun[]> => {
+    const res = await fetch("/api/workspace/system-runs", {
+      cache: "no-store",
+      credentials: "same-origin",
+    });
+    if (!res.ok) return [];
+    const data = await res.json().catch(() => null);
+    return Array.isArray(data?.runs) ? (data.runs as SystemRun[]) : [];
+  };
+
+  const systemThreads = useMemo(() => threadsFromSystemRuns(systemRuns), [systemRuns]);
+
+  const profilePhotoStorage = profileConfirmed && profileEmail
+    ? `dna.inbox.line-photos.v1:${profileEmail}` : null;
+  const [photoCache, setPhotoCache] = useState<{
+    scope: string;
+    photos: Record<string, HeldLinePhoto>;
+  }>();
+  const [failedPhotos, setFailedPhotos] = useState<Record<string, string>>({});
+  const pendingAvatars = useRef(new Set<string>());
+  const attemptedAvatars = useRef(new Set<string>());
+  useEffect(() => {
+    if (!profilePhotoStorage) return;
+    try {
+      const raw = sessionStorage.getItem(profilePhotoStorage);
+      setPhotoCache({ scope: profilePhotoStorage, photos: raw ? JSON.parse(raw) : {} });
+    } catch {
+      setPhotoCache({ scope: profilePhotoStorage, photos: {} });
+    }
+  }, [profilePhotoStorage]);
+  useEffect(() => {
+    if (!profilePhotoStorage || photoCache?.scope !== profilePhotoStorage) return;
+    try {
+      sessionStorage.setItem(profilePhotoStorage, JSON.stringify(photoCache.photos));
+    } catch {
+      // The current photo can still be held in memory.
+    }
+  }, [photoCache, profilePhotoStorage]);
+
+  useEffect(() => {
+    if (!profilePhotoStorage || photoCache?.scope !== profilePhotoStorage) return;
+    setPhotoCache(current => {
+      if (!current || current.scope !== profilePhotoStorage) return current;
+      let photos = current.photos;
+      for (const thread of conversationThreads) {
+        const contact = lineContactKey(thread);
+        const url = thread.avatarUrl ?? null;
+        const checkedAt = thread.profilePhotoAt;
+        if (!contact || !checkedAt || !Number.isFinite(Date.parse(checkedAt))) continue;
+        const held = photos[contact];
+        if (held && Date.parse(held.checkedAt) >= Date.parse(checkedAt)) continue;
+        if (photos === current.photos) photos = { ...photos };
+        photos[contact] = { url, checkedAt };
+      }
+      return photos === current.photos ? current : { ...current, photos };
+    });
+  }, [conversationThreads, photoCache?.scope, profilePhotoStorage]);
+
+  const recoverLineAvatar = useCallback(async (thread: InboxThread) => {
+    const contact = lineContactKey(thread);
+    if (!contact || !profilePhotoStorage) return;
+    if (thread.avatarUrl) {
+      const failedUrl = thread.avatarUrl;
+      setFailedPhotos(current => current[thread.id] === failedUrl ? current : { ...current, [thread.id]: failedUrl });
+    }
+    const prefix = "legacy-line:";
+    const archived = thread.historySource === "legacy_archive" && thread.id.startsWith(prefix);
+    const id = archived ? thread.id.slice(prefix.length) : thread.conversationId;
+    if (!id) return;
+    const attempt = `${profilePhotoStorage}:${contact}:${thread.profilePhotoAt ?? ""}:${thread.avatarUrl ?? ""}`;
+    if (pendingAvatars.current.has(contact) || attemptedAvatars.current.has(attempt)) return;
+    pendingAvatars.current.add(contact);
+    attemptedAvatars.current.add(attempt);
+    try {
+      const params = new URLSearchParams({ [archived ? "archive_avatar" : "conversation_avatar"]: id });
+      const response = await fetch("/api/workspace/messages?" + params, {
+        credentials: "same-origin",
+        cache: "no-store",
+      });
+      if (!response.ok) return;
+      const { avatarUrl, checkedAt } = await response.json();
+      if ((avatarUrl !== null && (typeof avatarUrl !== "string" || !avatarUrl.startsWith("https://"))) ||
+        avatarUrl === thread.avatarUrl || typeof checkedAt !== "string") return;
+      setPhotoCache(current => ({
+        scope: profilePhotoStorage,
+        photos: {
+          ...(current?.scope === profilePhotoStorage ? current.photos : {}),
+          [contact]: { url: avatarUrl, checkedAt },
+        },
+      }));
+    } catch {
+      // Stored contact photos stay readable during a provider outage.
+    } finally {
+      pendingAvatars.current.delete(contact);
+    }
+  }, [profilePhotoStorage]);
+
+  const displayPhoto = useCallback((thread: InboxThread): InboxThread => {
+    const contact = lineContactKey(thread);
+    const held = contact && photoCache?.scope === profilePhotoStorage ? photoCache?.photos[contact] : undefined;
+    const current = currentLinePhoto(thread, held);
+    const avatarUrl = current && failedPhotos[thread.id] !== current ? current : undefined;
+    return avatarUrl === thread.avatarUrl ? thread : { ...thread, avatarUrl };
+  }, [failedPhotos, photoCache, profilePhotoStorage]);
+
+  const threads = useMemo(() => [
+    ...conversationThreads.map(displayPhoto),
+    ...systemThreads,
+  ], [conversationThreads, displayPhoto, systemThreads]);
+  const displayedThread = activeThread ? displayPhoto(activeThread) : null;
+  // ONE COMPOSER ทุกบทสนทนา: กล่องเดิมตัวเดียวแสดงเสมอ — ถ้าไม่มีสิทธิ์ส่ง ให้ปิดการส่งพร้อมเหตุผล ห้ามซ่อนกล่องและห้ามข้ามการตรวจสิทธิ์เดิม (sendDraft/sendLineFromWorkspace ยังคง guard เดิม)
+  // History source and send capability are separate. Legacy-archive history
+  // must never disable sending by age/source alone: when the server sent an
+  // explicit canSend it decides here (still re-checked at send time by the
+  // existing API + gateway gates). Legacy threads without an explicit
+  // canSend keep the previous safe behaviour (disabled with the old reason).
+  const composerBlockedReason = !activeThread
+    ? null
+    : activeThread.canSend === true
+      ? null
+      : activeThread.canSend === false
+        ? (activeThread.sendBlockedReason || "ไม่มีสิทธิ์ส่งข้อความในบทสนทนานี้")
+        : activeThread.readOnly
+          ? "บทสนทนานี้เป็นประวัติที่อ่านอย่างเดียว จึงส่งข้อความไม่ได้"
+          : activeThread.channel !== "line"
+            ? "บทสนทนานี้ยังไม่รองรับการส่งข้อความจากหน้าจอนี้"
+            : null;
+  const composerDisabled = Boolean(composerBlockedReason);
   const unreadTotal = useMemo(() => totalUnread(threads, seen), [threads, seen]);
   useEffect(() => { setSeen(readInboxSeen()); }, []);
   const selectThread = (thread: InboxThread) => {
+    historyRequest.current?.abort();
+    historyRequest.current = null;
+    historyCursor.current = null;
+    historyScrollAnchor.current = null;
+    followLatestRef.current = true;
+
     setActiveThread(thread);
+    if (thread.conversationId) void openInboxHistory(thread);
+    if (thread.channel === "line" && !thread.avatarUrl && !thread.profilePhotoAt) void recoverLineAvatar(thread);
+    setPanelOpen(false);
     setSeen((prev) => {
       const next = { ...prev, [thread.id]: new Date().toISOString() };
       writeInboxSeen(next);
       return next;
     });
   };
+
+  const sendLineFromWorkspace = async (text: string) => {
+    if (!activeThread || activeThread.channel !== "line") return;
+    if (activeThread.canSend === false) return;
+    if (activeThread.canSend === undefined && activeThread.readOnly) return;
+    if (activeThread.canSend === undefined && activeThread.historySource === "legacy_archive") return;
+    const isLegacyArchive = activeThread.historySource === "legacy_archive" || activeThread.id.startsWith("legacy-line:");
+    const parts = activeThread.id.split(":");
+    let externalAccountId: string;
+    let conversationId = "";
+    let legacyContactUserId = "";
+    if (isLegacyArchive) {
+      // Reuse the existing thread/OA/contact identity only. No new canonical
+      // conversation is created here or in the archive reader; the send API
+      // re-verifies ownership, archived inbound evidence, and permission
+      // before calling the existing LINE send gateway.
+      externalAccountId = activeThread.externalAccountId ?? "";
+      legacyContactUserId = activeThread.lineContactId ?? "";
+      if (!externalAccountId || !/^U[0-9a-f]{32}$/i.test(legacyContactUserId)) return;
+    } else {
+      // id format: line:<externalAccountId>:<conversationId>
+      if (parts.length < 3 || parts[0] !== "line") return;
+      externalAccountId = parts[1];
+      conversationId = parts.slice(2).join(":");
+    }
+    setSendingLine(true);
+    try {
+      const res = await fetch("/api/workspace/send", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(isLegacyArchive
+          ? { externalAccountId, legacyContactUserId, text }
+          : { conversationId, externalAccountId, text }),
+      });
+      if (!res.ok) {
+        const result = await res.json().catch(() => null);
+        const code = result?.error;
+        const safeCode = typeof code === "string" &&
+          /^[A-Z_]{1,60}$/.test(code)
+          ? code : "PROVIDER_ERROR";
+        throw new Error(`HTTP ${res.status} | ${safeCode}`);
+      }
+      // optimistic append to thread messages
+      setActiveThread((prev) => {
+        if (!prev || prev.id !== activeThread.id) return prev;
+        return {
+          ...prev,
+          messages: [...prev.messages, { id: `out-${Date.now()}`, at: new Date().toISOString(), text, direction: "out" }],
+          preview: text,
+          lastAt: new Date().toISOString(),
+        };
+      });
+    } finally {
+      setSendingLine(false);
+    }
+  };
   // สถานะหน้าจอ (Directive §2): แยก EMPTY/UNAUTHORIZED/ERROR/LOADING/NOT CONNECTED
   type ScreenStatus = "loading" | "unauthorized" | "forbidden" | "error" | "not-connected" | "ready";
   const [workspaceStatus, setWorkspaceStatus] = useState<ScreenStatus>("loading");
+  const screenStatus = accountProfile === undefined ? workspaceStatus
+    : accountProfile ? "ready" : "unauthorized";
   const [pluginData, setPluginData] = useState<{ id: string; name: string; status: string }[] | null>(null);
   // การเงิน + ทรัพยากร — ข้อมูลจริงจาก API เดิมของ DNA OS (ไม่คำนวณซ้ำใน UI)
   const [financeData, setFinanceData] = useState<{ revenueGross: number; outstandingDebt: number; unverifiedSlips: number } | null>(null);
@@ -799,17 +1667,71 @@ export function WorkspaceFrame({
   const [financeStatus, setFinanceStatus] = useState<"loading" | "unauthorized" | "forbidden" | "error" | "ready">("loading");
   const [resourceStatus, setResourceStatus] = useState<"loading" | "unauthorized" | "forbidden" | "error" | "ready">("loading");
   const [pluginStatus, setPluginStatus] = useState<ScreenStatus>("loading");
-  // บัญชี/องค์กรของผู้ใช้ — จาก /api/workspace/org-context เท่านั้น
-  const [accountContext, setAccountContext] = useState<{
-    memberships: { organizationId: string; name: string; role: string }[];
-    selected: string;
-  }>({ memberships: [], selected: "" });
   const [sending, setSending] = useState(false);
   const [activeExecutionEvents, setActiveExecutionEvents] = useState<ChatExecutionEvent[]>([]);
   const [uploading, setUploading] = useState(false);
   // เสียงตอบ (ยุบมาจากเลขาส่วนตัวเดิม) — voiceRef ใช้ใน realtime effect ที่ mount ครั้งเดียว
   const [voiceOn, setVoiceOn] = useState(false);
   const voiceRef = useRef(false);
+  const [listening, setListening] = useState(false);
+  const recognitionRef = useRef<any>(null);
+
+  const toggleMicrophone = () => {
+    if (recognitionRef.current) {
+      recognitionRef.current.stop();
+      return;
+    }
+
+    const Recognition =
+      (window as any).SpeechRecognition ||
+      (window as any).webkitSpeechRecognition;
+
+    if (!Recognition) {
+      alert("เบราว์เซอร์นี้ไม่รองรับการแปลงเสียงเป็นข้อความ");
+      return;
+    }
+
+    const recognition = new Recognition();
+    recognition.lang = "th-TH";
+    recognition.continuous = true;
+    recognition.interimResults = false;
+
+    recognition.onresult = (event: any) => {
+      let text = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        if (event.results[i].isFinal) {
+          text += event.results[i][0].transcript + " ";
+        }
+      }
+      if (text.trim()) {
+        setDraft(prev => (prev + " " + text).trim());
+      }
+    };
+
+    recognition.onstart = () => setListening(true);
+
+    recognition.onend = () => {
+      setListening(false);
+      recognitionRef.current = null;
+    };
+
+    recognition.onerror = (event: any) => {
+      console.error("[DNA OS STT]", event.error);
+      setListening(false);
+      recognitionRef.current = null;
+      alert("ระบบรับเสียง: " + event.error);
+    };
+
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+    } catch (error) {
+      recognitionRef.current = null;
+      setListening(false);
+      console.error("[DNA OS STT]", error);
+    }
+  };
+
   voiceRef.current = voiceOn;
   const resultScrollRef = useRef<HTMLDivElement>(null);
   const followLatestRef = useRef(true);
@@ -825,6 +1747,16 @@ export function WorkspaceFrame({
     const nearBottom = remaining <= 48;
     followLatestRef.current = nearBottom;
     setShowScrollDown(!nearBottom);
+  };
+
+  const handleThreadScroll = () => {
+    handleResultScroll();
+    const el = resultScrollRef.current;
+    const cursor = historyCursor.current;
+    if (!el || !activeThread || !cursor || historyRequest.current || historyScrollAnchor.current) return;
+    if (el.scrollHeight > el.clientHeight && el.scrollTop <= 80 && !followLatestRef.current) {
+      void openInboxHistory(activeThread, cursor);
+    }
   };
 
   const scrollToLatest = () => {
@@ -843,14 +1775,18 @@ export function WorkspaceFrame({
     if (!el) return;
 
     const frame = requestAnimationFrame(() => {
-      if (followLatestRef.current) {
+      const anchor = historyScrollAnchor.current;
+      if (anchor?.threadId === activeThread?.id && anchor) {
+        historyScrollAnchor.current = null;
+        el.scrollTop = anchor.top + (el.scrollHeight - anchor.height);
+      } else if (followLatestRef.current) {
         el.scrollTop = el.scrollHeight;
       }
       handleResultScroll();
     });
 
     return () => cancelAnimationFrame(frame);
-  }, [messages, activeExecutionEvents]);
+  }, [messages, activeExecutionEvents, activeThread]);
 
   const msgSeq = useRef(0);
   const pushMsg = (
@@ -879,96 +1815,31 @@ export function WorkspaceFrame({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  // SIGNAL-FIRST WORKSPACE (owner directive 2026-12-04): Workspace ของทุกบัญชี
-  // อ่านจากเส้นทางที่ผูกกับ Identity ของผู้ใช้เท่านั้น — ไม่ใช้ Admin API
-  // (/api/admin/*) เป็นแหล่งข้อมูลหลักของหน้าจอผู้ใช้ทั่วไป
-  //
-  //   /api/workspace/org-context = membership ของบัญชีนี้เอง (requireAuth() ระดับ
-  //   ANY_AUTHENTICATED) · ตัวเดียวกับที่ org switcher ใช้อยู่แล้ว
-  //   live_commands (realtime ด้านล่าง) = สัญญาณรับ–ส่งที่ผูกกับบัญชี
-  //
-  // 401 = ไม่มี session (ทางเดียวที่ควรไป /login) · 403 = backend ปฏิเสธคำสั่งนี้
-  // (แสดงสถานะของบัญชี ไม่เด้งผู้ใช้ที่ล็อกอินอยู่ออกจากบัญชี)
+  // Legacy embedded frames still use their existing organization context.
   useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        const res = await fetch("/api/workspace/org-context").catch(() => null);
-        if (!alive) return;
-        if (!res) {
-          setWorkspaceStatus("error");
-          setEventLoading(false);
-          return;
-        }
-        if (res.status === 401) {
-          setWorkspaceStatus("unauthorized");
-          setEventLoading(false);
-          return;
-        }
-        if (!res.ok) {
-          setWorkspaceStatus(res.status === 403 ? "not-connected" : "error");
-          setEventLoading(false);
-          return;
-        }
-        const body = await res.json().catch(() => null);
-        const memberships = (body?.memberships ?? []) as { organizationId: string; name: string; role: string }[];
-        const selected = typeof body?.selected === "string" ? body.selected : "";
-        if (!alive) return;
-        setAccountContext({ memberships, selected });
-        setWorkspaceStatus("ready");
-        setEventLoading(false);
-      } catch {
-        if (alive) {
-          setWorkspaceStatus("error");
-          setEventLoading(false);
-        }
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-
-  // Live push จาก LINE (ยุบมาจากเลขาเดิม): คำสั่งที่พิมพ์ใน LINE วิ่ง pipeline
-  // เดียวกัน (app/api/internal/line/command) แล้ว insert live_commands — จอนี้ react
-  // เหมือนพิมพ์เอง (ตอบ/พูด/พาไปหน้า)
-  useEffect(() => {
-    const supabase = createBrowserSupabase();
-    const channel = supabase
-      .channel("live_commands_frame")
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "live_commands" },
-        (payload) => {
-          const row = payload.new as {
-            reply_text: string | null;
-            navigate_url: string | null;
-            workspace: { sections?: ResultSectionLike[] } | null;
-          };
-          const blocks = row.workspace?.sections?.length ? sectionsToBlocks(row.workspace.sections) : [];
-          pushMsg(
-            "ai",
-            row.reply_text ?? "รับคำสั่งจาก LINE แล้วครับ",
-            blocks.length ? { result: { type: "sections", blocks } } : undefined,
-          );
-          if (voiceRef.current && row.reply_text) speak(row.reply_text);
-          if (row.navigate_url) {
-            setTimeout(() => router.push(row.navigate_url as string), 600);
-          }
-        },
-      )
-      .subscribe();
-    return () => {
-      supabase.removeChannel(channel);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    if (accountProfile !== undefined) return;
+    const controller = new AbortController();
+    fetch("/api/workspace/org-context", { signal: controller.signal })
+      .then((res) => {
+        if (controller.signal.aborted) return;
+        if (res.ok) setWorkspaceStatus("ready");
+        else if (res.status === 401) setWorkspaceStatus("unauthorized");
+        else if (res.status === 403) setWorkspaceStatus("not-connected");
+        else setWorkspaceStatus("error");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setWorkspaceStatus("error");
+      });
+    return () => controller.abort();
+  }, [accountProfile]);
 
   /** เปิด file picker เดียวของกล่องสนทนา — accept เปลี่ยนตามเมนูที่เลือกในปุ่ม + */
   const pickFiles = (accept: string) => {
     setAttachOpen(false);
+    if (publicPreview) {
+      router.push("/login?next=/workspace");
+      return;
+    }
     if (!fileRef.current) return;
     fileRef.current.accept = accept;
     fileRef.current.click();
@@ -980,7 +1851,23 @@ export function WorkspaceFrame({
   // cognitive/memory/session.ts) · ไม่มี knownCustomerId — shell ไม่รู้ลูกค้า
   const sendDraft = async () => {
     const text = draft.trim();
-    if (!text || sending) return;
+    if (!text || sending || sendingLine) return;
+    if (screenStatus === "unauthorized") {
+      router.push("/login?next=/workspace");
+      return;
+    }
+    if (activeThread) {
+      if (composerDisabled) return;
+      if (activeThread.channel !== "line") return;
+      try {
+        await sendLineFromWorkspace(text);
+        setDraft(current => current === text ? "" : current);
+      } catch (error) {
+        window.alert(error instanceof Error
+          ? error.message : "LINE_SEND_FAILED");
+      }
+      return;
+    }
     setDraft("");
     setSending(true);
     setActiveExecutionEvents([]);
@@ -1072,7 +1959,11 @@ export function WorkspaceFrame({
         }
 
         const result: ChatResult | undefined = data.result;
-        const structured = !!result && !["text", "confirmation", "sections"].includes(result.type);
+        // CONNECTION FIX (2026-12-11): `sections` คือผลแบบ structured ของ
+        // BusinessDisplayRenderer (ChatResultView case "sections" ด้านล่าง) —
+        // เดิมถูกนับเป็น "ไม่ structured" ทำให้ text กลายเป็น JSON.stringify(data)
+        // และแสดง Raw JSON ทับ UI ทั้งที่ server ส่ง text:"" มาตามสัญญา
+        const structured = !!result && !["text", "confirmation"].includes(result.type);
         const text = structured
           ? ""
           : typeof data.text === "string" && data.text
@@ -1117,6 +2008,10 @@ export function WorkspaceFrame({
   // documentId → ลงโฟลเดอร์ unfiled — หน้าจอเดียวกับที่ relationships เรียก)
   const uploadFiles = async (files: FileList | null) => {
     if (!files || files.length === 0 || uploading) return;
+    if (publicPreview) {
+      router.push("/login?next=/workspace");
+      return;
+    }
     for (const file of Array.from(files)) {
       pushMsg("user", `📎 แนบไฟล์ ${file.name}`);
       setUploading(true);
@@ -1196,6 +2091,7 @@ export function WorkspaceFrame({
         className="corner left"
         onClick={() => {
           setSettingsOpen(false);
+          setBusinessOpen(false);
           setPanelOpen(!panelIsOpen);
         }}
         aria-expanded={panelIsOpen}
@@ -1217,26 +2113,69 @@ export function WorkspaceFrame({
         aria-expanded={settingsOpen}
         onClick={() => {
           setPanelOpen(false);
+          setBusinessOpen(false);
           setSettingsOpen((v) => !v);
         }}
         aria-label="เปิดการตั้งค่าและจัดการ"
         data-tooltip="ตั้งค่าบัญชีและสิทธิ์"
         data-tooltip-pos="left"
       >
-        <Settings />
+        {accountAvatar && accountAvatar.email === profileEmail ? (
+          <img
+            src={accountAvatar.url}
+            alt="รูปโปรไฟล์"
+            onError={() => setAccountAvatar(null)}
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: "50%",
+              objectFit: "cover"
+            }}
+          />
+        ) : (
+          <AccountAvatarIcon />
+        )}
       </button>
+
+      {/* มุมขวาบนถัดลงมา: ฝั่งขวา — ข้อมูลเจ้าของธุรกิจ */}
+      <button
+        className="corner right business"
+        aria-expanded={businessOpen}
+        onClick={() => {
+          setPanelOpen(false);
+          setSettingsOpen(false);
+          setBusinessOpen((v) => !v);
+        }}
+        aria-label="เปิดข้อมูลธุรกิจ ทรัพยากร ราคา เอกสาร การเงิน และการขนส่ง"
+        data-tooltip="ธุรกิจของฉัน"
+        data-tooltip-pos="left"
+      >
+        <Building2 />
+      </button>
+
+      <button
+        type="button"
+        className="corner right dna-network-icon"
+        aria-label="เครือข่าย DNA OS"
+        aria-disabled="true"
+        data-tooltip="เครือข่าย DNA OS"
+        data-tooltip-pos="left"
+      >
+        <DnaNetworkGlobe />
+      </button>
+
 
       {/* กึ่งกลางซ้าย: ราง Plugin / คำสั่งงาน — ไอคอนมองเห็นได้ตลอดเวลา */}
       <div className={`side-rail${railOpen ? " side-rail--open" : ""}`} aria-label="เครื่องมือและคำสั่งของพื้นที่ทำงาน">
         <button
           type="button"
           className="rail-item"
-          aria-label="ปลั๊กอินและเครื่องมือ"
-          data-tooltip="เครื่องมือและบริการ"
+          aria-label="เชื่อมต่อ"
+          data-tooltip="เชื่อมต่อ"
           data-tooltip-pos="right"
           onClick={() => router.push("/workspace/plugins")}
         >
-          <Plug />{railOpen && <span>ปลั๊กอิน</span>}
+          <Plug />{railOpen && <span>เชื่อมต่อ</span>}
         </button>
         {/* ประวัติการใช้งานและปริมาณทรัพยากร (ไอคอนนาฬิกา) */}
         <button
@@ -1249,10 +2188,9 @@ export function WorkspaceFrame({
         >
           <Clock />{railOpen && <span>ประวัติการใช้งาน</span>}
         </button>
-        {railOpen && (
+        {railOpen && accountProfile === undefined && (
           <>
             <div className="rail-divider" />
-            {/* บริบทองค์กร (ท่อ tenant เดิม) — ย้ายจากกล่องเครื่องมือมาไว้ที่นี่ */}
             <div className="rail-extra"><OrgContextControl /></div>
           </>
         )}
@@ -1273,19 +2211,54 @@ export function WorkspaceFrame({
       {/* Sidebar ซ้าย: กล่องข้อความทุกช่องทาง (พับได้ — Workspace เดียวกัน) */}
       {panelIsOpen && (
         <InboxSidebar
-          status={workspaceStatus === "not-connected" ? "ready" : workspaceStatus === "forbidden" ? "unauthorized" : workspaceStatus}
+          status={lineInboxStatus}
           threads={threads}
           seen={seen}
           activeId={activeThread?.id ?? null}
           onSelect={selectThread}
+          onAvatarError={recoverLineAvatar}
           onClose={() => setPanelOpen(false)}
-          onSignIn={() => router.push("/login?next=/workspace")}
           extra={messagePanel}
+          systemAction={
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void startSystemRun();
+              }}
+              style={{ display: "flex", flexDirection: "column", gap: 6, padding: "10px 12px", borderBottom: "1px solid #e4e4e4" }}
+            >
+              <p className="note" style={{ margin: 0 }}>
+                เริ่มกระบวนการจริงจากเหตุการณ์คำขอล่าสุด แล้วบันทึกทุกขั้นเป็นข้อความ
+                (ตรวจสอบเท่านั้น — ไม่ส่งและไม่ออกเอกสารจริง)
+              </p>
+              <input
+                aria-label="ระบุวัสดุเมื่อคำขอเดิมไม่ชัด"
+                placeholder="วัสดุ เช่น ทรายละเอียด (ถ้าคำขอเดิมไม่ชัด)"
+                value={systemMaterial}
+                onChange={(e) => setSystemMaterial(e.target.value)}
+                disabled={startingSystemRun || systemRunStatus !== "ready"}
+                style={{ minHeight: 36, padding: "6px 8px", border: "1px solid #d4d4d4", borderRadius: 8 }}
+              />
+              <button
+                type="submit"
+                className="sb-primary"
+                disabled={startingSystemRun || systemRunStatus !== "ready"}
+              >
+                {startingSystemRun ? "กำลังประมวลผล..." : "เริ่มกระบวนการจริง"}
+              </button>
+              {systemRunStatus === "unauthorized" && <p className="note">เข้าสู่ระบบก่อนเริ่มกระบวนการ</p>}
+              {systemRunStatus === "error" && <p className="note">อ่านบันทึกเหตุการณ์ของระบบไม่สำเร็จ</p>}
+              {systemRunError && <p className="note" style={{ color: "#b42318" }}>{systemRunError}</p>}
+            </form>
+          }
         />
       )}
 
+      {/* Sidebar ขวา: ข้อมูลเจ้าของธุรกิจ (พับได้ — Workspace เดียวกัน) */}
+      {businessOpen && <BusinessSidebar onClose={() => setBusinessOpen(false)} />}
+
       {/* Sidebar ขวา: การตั้งค่าและจัดการ (พับได้ — Workspace เดียวกัน) */}
-      {settingsOpen && <SettingsSidebar onClose={() => setSettingsOpen(false)} />}
+      {settingsOpen && <SettingsSidebar onClose={() => setSettingsOpen(false)} profile={accountProfile} />}
 
       <section
         className={activeThread ? "stage" : children ? "stage stage--bleed" : messages.length === 0 ? "stage stage--idle" : "stage"}
@@ -1295,7 +2268,20 @@ export function WorkspaceFrame({
 
         <div className={children ? "content content--fill" : "content"} aria-live="polite">
           {activeThread ? (
-            <ThreadConversation thread={activeThread} onBack={() => setActiveThread(null)} />
+            <ThreadConversation
+              scrollRef={resultScrollRef}
+              onScroll={handleThreadScroll}
+              thread={displayedThread ?? activeThread}
+              onAvatarError={recoverLineAvatar}
+              onBack={() => {
+                historyRequest.current?.abort();
+                historyRequest.current = null;
+                historyScrollAnchor.current = null;
+                setActiveThread(null);
+              }}
+              onSend={sendLineFromWorkspace}
+              sending={sendingLine}
+            />
           ) : (
           <>
           {messages.length > 0 && (
@@ -1331,6 +2317,22 @@ export function WorkspaceFrame({
                       ) : null}
                       {!m.result && m.docHtml && (
                         <div className="msg-actions">
+            <button
+              type="button"
+              className="voice"
+              aria-pressed={voiceOn}
+              aria-label="เปิดหรือปิดเสียงตอบ"
+              data-tooltip={voiceOn ? "ปิดเสียงอ่านคำตอบ" : "เปิดเสียงอ่านคำตอบ"}
+              onClick={() => {
+                const next = !voiceOn;
+                setVoiceOn(next);
+                voiceRef.current = next;
+                if (!next && typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+              }}
+            >
+              {voiceOn ? <Volume2 /> : <VolumeX />}
+            </button>
+
                           <button type="button" onClick={() => openHtmlDocument(m.docHtml!)}>
                             เปิดเอกสาร (HTML เต็ม)
                           </button>
@@ -1381,54 +2383,18 @@ export function WorkspaceFrame({
             <div className="canvas">{children}</div>
           ) : messages.length === 0 ? (
             <div className="event-workspace" aria-label="พื้นที่ทำงานตามเหตุการณ์">
-              {workspaceStatus === "loading" && <ScreenState status="loading" />}
-              {/* ยังไม่ล็อกอิน = ทางเข้าสู่ระบบตามปกติ ไม่แสดง error เทคนิคกลางหน้าจอ */}
-              {workspaceStatus === "unauthorized" && (
-                <SignInPrompt onSignIn={() => router.push("/login?next=/workspace")} />
-              )}
-              {workspaceStatus === "forbidden" && <PermissionNotice />}
-              {workspaceStatus === "error" && <ScreenState status="error" />}
-              {/* บัญชีของฉัน (owner directive 2026-12-04): Workspace ของผู้ใช้ทั่วไป
-                  อ่านจากเส้นทางที่ผูกกับ Identity ของบัญชีเท่านั้น — ไม่ใช้ Admin API
-                  เป็นแหล่งข้อมูลหลัก และไม่มีกล่อง FORBIDDEN ค้างกลางจอ */}
-              {workspaceStatus === "ready" && (
-                <>
-                  <UnifiedInbox internalCount={messages.length} externalCount={0} />
-                  <section className="event-section" aria-label="บัญชีและองค์กรของฉัน">
-                    <h3 className="event-section__title">บัญชีและองค์กรของฉัน</h3>
-                    {accountContext.memberships.length === 0 ? (
-                      <p className="note">บัญชีนี้ยังไม่ผูกกับองค์กรใด — เข้าร่วมองค์กรก่อนรับ–ส่งสัญญาณ</p>
-                    ) : (
-                      <ul className="event-section__list">
-                        {accountContext.memberships.map((m) => (
-                          <li key={m.organizationId} className="event-section__item">
-                            {m.name} · {m.role}
-                            {m.organizationId === accountContext.selected ? " · ใช้อยู่" : ""}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </section>
-                  <section className="event-section" aria-label="สัญญาณของบัญชีนี้">
-                    <h3 className="event-section__title">สัญญาณของบัญชีนี้</h3>
-                    <p className="note">
-                      รับ–ส่งคำสั่งผ่านช่องทางที่บัญชีนี้เชื่อมไว้ (LINE / แชท) — สัญญาณที่เข้ามาจะแสดงที่นี่
-                    </p>
-                  </section>
-                </>
-              )}
-              {workspaceStatus === "ready" && (
-                <div className="note" style={{ marginTop: 12 }}>พิมพ์คำสั่ง แนบไฟล์ หรือเปิดเครื่องมือด้านข้าง</div>
-              )}
+              {screenStatus === "loading" && <ScreenState status="loading" />}
+              {screenStatus === "forbidden" && <PermissionNotice />}
+              {screenStatus === "error" && <ScreenState status="error" />}
+
             </div>
           ) : null}
           </>
           )}
         </div>
 
-        {/* ONE COMPOSER — ตำแหน่งเดิมด้านล่างเสมอ ทั้งตอนไม่มี entity และมี entity
-            (ซ่อนเมื่อเปิดบทสนทนาภายนอก: session ของลูกค้าแยกจากแชทกับ AI) */}
-        {!activeThread && (
+        {/* ONE COMPOSER — กล่องกลางตัวเดียวทุกบทสนทนา ตำแหน่ง/ขนาดเดิมเสมอ
+            บทที่ไม่มีสิทธิ์ส่ง: แสดงกล่องตามเดิมแต่ปิดการส่งพร้อมเหตุผล (ห้ามซ่อนกล่อง) */}
         <div className="compose-dock">
           {showScrollDown && (
             <button
@@ -1448,7 +2414,9 @@ export function WorkspaceFrame({
             </button>
           )}
           <div className="compose-status" aria-live="polite">
-            {sending ? (
+            {composerBlockedReason ? (
+              <span>{composerBlockedReason}</span>
+            ) : sending ? (
               <>
                 <span className="dot" aria-hidden="true" />
                 <span>DNA OS กำลังประมวลผล...</span>
@@ -1461,7 +2429,13 @@ export function WorkspaceFrame({
             ) : null}
           </div>
         <form
-          className="compose"
+          className={`compose${listening ? " listening" : ""}`}
+          onPointerEnter={(event) => {
+            if (event.pointerType !== "mouse") return;
+            event.currentTarget
+              .querySelector<HTMLTextAreaElement>("textarea:not(:disabled)")
+              ?.focus({ preventScroll: true });
+          }}
           onSubmit={(e) => {
             e.preventDefault();
             setAttachOpen(false);
@@ -1470,7 +2444,7 @@ export function WorkspaceFrame({
         >
           <textarea
             aria-label="คำสั่ง"
-            placeholder="พิมพ์คำสั่งกับ DNA OS…"
+            placeholder={activeThread ? "พิมพ์ข้อความ…" : "พิมพ์คำสั่งกับ DNA OS…"}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -1479,7 +2453,7 @@ export function WorkspaceFrame({
                 if (!sending && !uploading && draft.trim()) e.currentTarget.form?.requestSubmit();
               }
             }}
-            disabled={sending}
+            disabled={sending || sendingLine || composerDisabled}
           />
           <div className="row compose-tools">
             {/* + = เพิ่มสิ่งที่เกี่ยวกับข้อความนี้เท่านั้น (ไฟล์/รูป) — เมนูรวมระบบย้ายไป /plugins */}
@@ -1489,6 +2463,7 @@ export function WorkspaceFrame({
                 aria-label="เพิ่มสิ่งที่เกี่ยวกับการสนทนานี้"
                 aria-expanded={attachOpen}
                 data-tooltip="แนบไฟล์และรูปภาพ"
+                disabled={composerDisabled}
                 onClick={() => setAttachOpen((v) => !v)}
               >
                 <Plus />
@@ -1515,28 +2490,24 @@ export function WorkspaceFrame({
                 void uploadFiles(e.target.files);
               }}
             />
+
             <button
               type="button"
               className="voice"
-              aria-pressed={voiceOn}
-              aria-label="เปิดหรือปิดเสียงตอบ"
-              data-tooltip={voiceOn ? "ปิดเสียงอ่านคำตอบ" : "เปิดเสียงอ่านคำตอบ"}
-              onClick={() => {
-                const next = !voiceOn;
-                setVoiceOn(next);
-                voiceRef.current = next;
-                if (!next && typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
-              }}
+              disabled={composerDisabled}
+              aria-pressed={listening}
+              aria-label={listening ? "หยุดรับเสียง" : "รับเสียงพูด"}
+              data-tooltip={listening ? "หยุดรับเสียง" : "รับเสียงพูด"}
+              onClick={toggleMicrophone}
             >
               <Mic />
             </button>
-            <button className="send" type="submit" aria-label="ส่งคำสั่ง" data-tooltip="ส่งข้อความ" disabled={sending}>
+            <button className="send" type="submit" aria-label="ส่งคำสั่ง" data-tooltip="ส่งข้อความ" disabled={sending || sendingLine || composerDisabled}>
               <ArrowUp />
             </button>
           </div>
         </form>
         </div>
-        )}
       </section>
     </div>
   );
@@ -1767,12 +2738,28 @@ function printHtml(html: string) {
   );
 }
 
-function DocumentResultView({ title, html }: { title: string; html: string }) {
+function DocumentResultView({
+  title,
+  html,
+  documentPageWidth,
+  documentPageHeight,
+  documentSheets,
+}: Extract<ChatResult, { type: "document" }>) {
   const model: BusinessDisplayModel = {
     id: "chat-document",
     title,
     domain: "เอกสาร",
-    blocks: [{ kind: "document", id: "doc", title, html }],
+    blocks: [
+      {
+        kind: "document",
+        id: "doc",
+        title,
+        html,
+        ...(documentPageWidth && documentPageHeight
+          ? { documentPageWidth, documentPageHeight, documentSheets }
+          : {}),
+      },
+    ],
   };
   return (
     <div className="result-block">
@@ -1873,41 +2860,64 @@ function ChatResultView({ result, fallbackText }: { result: ChatResult; fallback
         </div>
       );
     case "finance_summary": {
-      // summary = field จาก canonical finance source · rows = canonical rows —
-      // BusinessDisplayRenderer = BusinessDisplayRenderer → DataTable ของระบบ (ไม่มี table ใหม่)
-      const model: BusinessDisplayModel = {
-        id: "chat-finance",
-        title: result.title,
-        domain: "การเงิน",
-        blocks: [
-          {
-            kind: "fields",
-            id: "sum",
-            title: "สรุป (canonical finance source)",
-            fields: result.summary.map((s) => ({ kind: "field" as const, id: s.id, label: s.label, value: s.value })),
-          },
-          {
-            kind: "table",
-            id: "rows",
-            title: "เอกสารในเดือนนี้ (แถวจริงจาก canonical)",
-            columns: result.table.columns,
-            rows: result.table.rows,
-          },
-        ],
-      };
+      // Workspace finance only (owner 2026-12-09): พื้นหลังเดิมของ frame
+      // (#dna-frame paper) ไม่มีกรอบครีม/ไข่ ไม่ซ้อนกรอบหลายชั้น ใช้เส้นแบ่งรายการ
+      // deviating จาก BusinessDisplayRenderer เดิมเฉพาะเคสนี้: renderer เดิมมี
+      // border #E9E1D6 + bg #FDFBF8 ซ้อน Inspector/DataTable อีกชั้น (กรอบซ้อน)
+      // ตัวเลข money ใช้ tabular-nums; รายละเอียดทางเทคนิค (notes/codes) อยู่ใน
+      // <details class="result-evidence"> "หลักฐาน" พับไว้ ไม่โชว์เป็นเนื้อหาหลัก.
+      // ข้อมูลและ renderer ของหมวดอื่นไม่เปลี่ยน.
+      const primary = result.summary.filter((f) => !/ข้อจำกัดงบฐานะการเงิน|ขอบเขตข้อมูล/.test(f.label));
+      const evidenceFields = result.summary.filter((f) => /ข้อจำกัดงบฐานะการเงิน|ขอบเขตข้อมูล/.test(f.label));
       return (
-        <div className="result-block">
-          <BusinessDisplayRenderer model={model} />
-          {result.notes.length > 0 && (
-            <div className="result-notes">
-              <RichText text={result.notes.join("\n\n")} />
+        <div className="result-block finance-simple" style={{ background: "transparent", border: "none", boxShadow: "none" }}>
+          <div className="result-title">{result.title}</div>
+          <dl style={{ margin: 0 }}>
+            {primary.map((f) => (
+              <div key={f.id} style={{ display: "flex", justifyContent: "space-between", gap: 16, padding: "6px 0", borderBottom: "1px solid var(--line, #d4d4d4)" }}>
+                <dt style={{ fontSize: 13, color: "var(--muted, #626262)" }}>{f.label}</dt>
+                <dd style={{ margin: 0, fontSize: 13, fontWeight: 600, textAlign: "right", fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" }}>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {result.table.rows.length > 0 && (
+            <div style={{ overflowX: "auto", marginTop: 8 }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", fontVariantNumeric: "tabular-nums" }}>
+                <thead>
+                  <tr>
+                    {result.table.columns.map((c) => (
+                      <th key={c.key} style={{ textAlign: "left", fontSize: 11, color: "var(--muted, #626262)", padding: "6px 8px", borderBottom: "1px solid var(--line, #d4d4d4)", whiteSpace: "nowrap" }}>{c.label}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {result.table.rows.map((row, i) => (
+                    <tr key={i}>
+                      {row.map((cellValue, j) => (
+                        <td key={j} style={{ fontSize: 12, padding: "6px 8px", borderBottom: "1px solid var(--line, #d4d4d4)", textAlign: j >= 3 ? "right" : "left", whiteSpace: "nowrap" }}>{cellValue}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
+          )}
+          {(evidenceFields.length > 0 || result.notes.length > 0) && (
+            <details className="result-evidence" style={{ marginTop: 8 }}>
+              <summary style={{ fontSize: 11, color: "var(--muted, #626262)", cursor: "pointer" }}>หลักฐานและข้อจำกัด</summary>
+              {evidenceFields.map((f) => (
+                <p key={f.id} style={{ fontSize: 11, color: "var(--muted, #626262)", margin: "4px 0" }}>{f.label}: {f.value}</p>
+              ))}
+              {result.notes.map((n, i) => (
+                <p key={i} style={{ fontSize: 11, color: "var(--muted, #626262)", margin: "4px 0" }}>{n}</p>
+              ))}
+            </details>
           )}
         </div>
       );
     }
     case "document":
-      return <DocumentResultView title={result.title} html={result.html} />;
+      return <DocumentResultView {...result} />;
     case "sections":
       // board workspace.sections (ยุบมาจากเลขาเดิม) — caption + blocks ของระบบ
       return (
@@ -1929,6 +2939,28 @@ function ChatResultView({ result, fallbackText }: { result: ChatResult; fallback
           </div>
         </>
       );
+    case "narrative":
+      // คำอธิบายเชิงธุรกิจ (system guide): หัวข้อ → ย่อหน้า → ลิงก์หน้าจอจริง
+      // ไม่ใช่ตาราง/field-value และไม่มีตัวเลขทางเทคนิค
+      return (
+        <div className="result-block narrative-block">
+          <div className="result-title">{result.title}</div>
+          {result.paragraphs.map((paragraph, i) => (
+            <p key={i} className="narrative-paragraph">
+              <RichText text={paragraph} />
+            </p>
+          ))}
+          {result.links.length > 0 && (
+            <div className="msg-actions narrative-links">
+              {result.links.map((link) => (
+                <a key={link.href} className="attachment-link" href={link.href}>
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+      );
     case "confirmation":
       return (
         <>
@@ -1937,7 +2969,7 @@ function ChatResultView({ result, fallbackText }: { result: ChatResult; fallback
               <RichText text={fallbackText} />
             </div>
           )}
-          {result.html && <DocumentResultView title="ตัวอย่างเอกสาร" html={result.html} />}
+          {result.html && <DocumentResultView type="document" title="ตัวอย่างเอกสาร" html={result.html} />}
         </>
       );
     case "file":

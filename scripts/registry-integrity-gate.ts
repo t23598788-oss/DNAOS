@@ -67,9 +67,12 @@
  */
 
 import { readFileSync, existsSync, readdirSync } from "fs";
-import { join, dirname } from "path";
+import { join, dirname, resolve } from "path";
+import { fileURLToPath } from "url";
 import { execFileSync } from "child_process";
 import { createHash } from "crypto";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 // `import type` only — both source modules call their own main() function
 // unconditionally at module scope (syncRegistry().catch(...) /
@@ -788,7 +791,16 @@ async function main() {
 // `import`ed by the test suite. Verified this guard evaluates correctly
 // under this repo's real `npx tsx` execution (direct run -> true, imported
 // -> false) before relying on it.
-if (require.main === module) {
+const isDirectRun = (() => {
+  const entry = process.argv[1];
+  if (!entry) return false;
+  try {
+    return resolve(entry) === fileURLToPath(import.meta.url);
+  } catch {
+    return false;
+  }
+})();
+if (isDirectRun) {
   main().catch((e) => {
     console.error("[registry-integrity-gate] FATAL:", e);
     process.exit(1);

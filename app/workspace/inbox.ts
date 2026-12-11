@@ -14,7 +14,7 @@
  * — ไม่ใช่สถานะอ่านแล้วระดับบัญชี และไม่ส่งกลับเซิร์ฟเวอร์
  */
 
-export type InboxChannelId = "line" | "facebook" | "x" | "email" | "other";
+export type InboxChannelId = "line" | "facebook" | "x" | "email" | "system" | "other";
 
 export interface InboxChannel {
   id: InboxChannelId;
@@ -28,6 +28,7 @@ export const INBOX_CHANNELS: InboxChannel[] = [
   { id: "facebook", label: "Facebook" },
   { id: "x", label: "X" },
   { id: "email", label: "Email" },
+  { id: "system", label: "DNA OS", note: "เหตุการณ์การทำงานของระบบ" },
   { id: "other", label: "อื่น ๆ", note: "เหตุการณ์ในระบบ" },
 ];
 
@@ -45,10 +46,87 @@ export interface InboxSourceEvent {
   companies?: { name: string } | null;
 }
 
+/** ป้ายสถานะที่ owner กำหนด: เพิ่มเพื่อน / บล็อก / ปลดบล็อก / ยังไม่ทราบสถานะ */
+export function contactStatusLabel(status: ContactLifecycleStatus | undefined): string {
+  return status === "BLOCKED" ? "ถูกบล็อก" : "";
+}
+
 export interface InboxMessage {
+  evidence?: {
+    messageStatus: string | null;
+    deliveryStatus: string | null;
+    processingStatuses: string[];
+  };
+  media?: {
+    type: string;
+    available: boolean;
+    summary?: string;
+    filename?: string;
+  };
   id: string;
   at: string;
   text: string;
+  direction?: "in" | "out";
+  /** DNA OS system-run detail (display only — comes from the stored event) */
+  system?: {
+    step: string;
+    actor: string;
+    to: string;
+    status: "ok" | "blocked" | "failed" | "info";
+    capability?: string | null;
+    processor?: string | null;
+  };
+}
+
+export type ContactLifecycleStatus = "ADDED" | "BLOCKED" | "UNBLOCKED" | "UNKNOWN";
+
+export interface StoredInboxMessage {
+  id: string;
+  direction: string;
+  body_text: string | null;
+  message_type: string | null;
+  occurred_at: string;
+}
+
+export interface StoredInboxConversation {
+  id: string;
+  channel_type: string;
+  external_account_id: string | null;
+  contact_name: string;
+  last_at: string;
+  latest: StoredInboxMessage | null;
+}
+
+export function storedInboxMessage(row: StoredInboxMessage): InboxMessage {
+  return {
+    id: row.id,
+    at: row.occurred_at,
+    text: row.body_text ?? `[${row.message_type ?? "message"}]`,
+    direction: row.direction === "out" ? "out" : "in",
+  };
+}
+
+export function storedInboxThread(row: StoredInboxConversation): InboxThread {
+  const source = row.channel_type.trim().toLowerCase();
+  const channel: InboxChannelId =
+    source === "line" ? "line"
+    : ["facebook", "messenger", "meta"].includes(source) ? "facebook"
+    : ["email", "gmail", "mail"].includes(source) ? "email"
+    : ["x", "twitter"].includes(source) ? "x"
+    : "other";
+  const latest = row.latest ? storedInboxMessage(row.latest) : null;
+
+  return {
+    id: channel === "line" ? `line:${row.external_account_id}:${row.id}` : `conversation:${row.id}`,
+    conversationId: row.id,
+    channel,
+    contactName: row.contact_name || "ไม่ระบุชื่อผู้ติดต่อ",
+    externalAccountId: row.external_account_id ?? undefined,
+    subject: row.channel_type,
+    preview: latest?.text ?? "",
+    lastAt: latest?.at ?? row.last_at,
+    messages: latest ? [latest] : [],
+  };
 }
 
 export interface InboxThread {
@@ -56,10 +134,52 @@ export interface InboxThread {
   id: string;
   channel: InboxChannelId;
   contactName: string;
+  conversationId?: string;
+  /** ประวัติข้อความมาจาก canonical store หรือ legacy archive — สถานะที่มาของข้อมูล ไม่ใช่สิทธิ์ส่ง */
+  historySource?: "canonical" | "legacy_archive";
+  /**
+   * สิทธิ์ส่งข้อความที่ server ตรวจจากข้อมูลจริงแล้ว (เจ้าของ OA + ผู้ติดต่อ + สถานะบล็อก)
+   * - undefined = ยังไม่ได้ระบุโดย server ให้ใช้พฤติกรรมเดิมของ thread นั้น (canonical LINE ส่งได้; ไม่ใช่ LINE ส่งไม่ได้)
+   * - legacy archive: server ระบุชัดตามสิทธิ์จริง ห้ามเหมารวมจากอายุ/แหล่งประวัติ
+   */
+  canSend?: boolean;
+  /** เหตุผลฝั่ง server เมื่อ canSend === false (แสดงในแถบสถานะ composer เดิม ไม่แก้หน้าตา) */
+  sendBlockedReason?: string;
+  readOnly?: boolean;
+  /** สถานะผู้ติดต่อจากเหตุการณ์จริง (follow/unfollow) — LINE OA ต้นทาง */
+  contactStatus?: ContactLifecycleStatus;
+  contactStatusAt?: string;
+  contactStatusEvent?: "follow" | "unfollow" | null;
+  externalAccountId?: string;
+  externalAccountLabel?: string;
+  avatarUrl?: string;
+  lineContactId?: string;
+  profilePhotoAt?: string;
   subject: string;
   preview: string;
   lastAt: string;
   messages: InboxMessage[];
+  profileKnown?: boolean;
+  /** system channel only: run outcome stated by the stored records */
+  runStatus?: "completed" | "blocked" | "failed";
+  runSummary?: string;
+}
+
+export interface HeldLinePhoto {
+  url: string | null;
+  checkedAt: string;
+}
+
+export function lineContactKey(thread: InboxThread): string | undefined {
+  if (thread.channel !== "line" || !thread.externalAccountId || !thread.lineContactId) return;
+  return `${thread.externalAccountId}:${thread.lineContactId}`;
+}
+
+export function currentLinePhoto(thread: InboxThread, held?: HeldLinePhoto): string | undefined {
+  if (!held) return thread.avatarUrl;
+  if (thread.profilePhotoAt &&
+      Date.parse(thread.profilePhotoAt) >= Date.parse(held.checkedAt)) return thread.avatarUrl;
+  return held.url ?? undefined;
 }
 
 function channelOf(ev: InboxSourceEvent): InboxChannelId {
@@ -139,10 +259,10 @@ export function writeInboxSeen(map: InboxSeenMap): void {
 
 export function unreadCount(thread: InboxThread, seen: InboxSeenMap): number {
   const lastSeen = seen[thread.id];
-  if (!lastSeen) return thread.messages.length;
+  if (!lastSeen) return thread.messages.filter(m => m.direction === "in").length;
   const since = Date.parse(lastSeen);
-  if (Number.isNaN(since)) return thread.messages.length;
-  return thread.messages.filter((m) => Date.parse(m.at) > since).length;
+  if (Number.isNaN(since)) return thread.messages.filter(m => m.direction === "in").length;
+  return thread.messages.filter((m) => m.direction === "in" && Date.parse(m.at) > since).length;
 }
 
 export function totalUnread(threads: InboxThread[], seen: InboxSeenMap): number {
@@ -164,4 +284,64 @@ export function formatMessageTime(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
   return `${d.toLocaleDateString("th-TH", { day: "numeric", month: "short" })} · ${d.toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" })}`;
+}
+
+
+// WORKSPACE-HISTORY-30D
+// โหลดประวัติย้อนหลังตามช่วงเวลา ไม่ลบข้อมูลต้นฉบับ
+
+export const WORKSPACE_HISTORY_DAYS = 30;
+
+export function workspaceHistoryWindow(
+  before: string = new Date().toISOString()
+) {
+  const end = new Date(before);
+  const start = new Date(
+    end.getTime() - WORKSPACE_HISTORY_DAYS * 86400000
+  );
+
+  return {
+    from: start.toISOString(),
+    before: end.toISOString(),
+  };
+}
+
+
+// WORKSPACE-HISTORY-30D
+export async function loadWorkspaceHistory(
+  conversationId: string,
+  before?: string,
+  signal?: AbortSignal
+) {
+  const params = new URLSearchParams({
+    conversation_id: conversationId,
+    history: "account",
+  });
+
+  if (before) params.set("before", before);
+
+  const response = await fetch(
+    "/api/workspace/messages?" + params.toString(),
+    {
+      cache: "no-store",
+      credentials: "same-origin",
+      signal,
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("HISTORY_UNAVAILABLE");
+  }
+
+  const data = await response.json();
+
+  if (data.ok !== true || !Array.isArray(data.messages)) {
+    throw new Error("INVALID_HISTORY_RESPONSE");
+  }
+
+  return {
+    messages: data.messages as StoredInboxMessage[],
+    nextBefore: data.next_before,
+    hasMore: data.has_more === true,
+  };
 }

@@ -7,11 +7,13 @@
  */
 
 import { readFileSync, writeFileSync, existsSync } from "fs";
-import { join } from "path";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
 import { glob } from "glob";
 import * as ts from "typescript";
 import { stableGeneratedAt } from "./lib/deterministicOutput";
 
+const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 const REGISTRY = join(ROOT, "registry");
 
@@ -519,14 +521,18 @@ async function buildArchBook() {
     // import silently resolved to a nonexistent path and never counted,
     // which is why real, actively-imported .tsx components were showing
     // up as UNUSED.
-    let target = resolvedBase.endsWith(".ts") || resolvedBase.endsWith(".tsx") ? resolvedBase : `${resolvedBase}.ts`;
+    // NodeNext ESM specifiers use ".js" for a ".ts" source file (e.g.
+    // dna-os-mcp-server/src/index-cloudflare.ts imports "./oauth.js") —
+    // normalize ".js"->".ts" before existence checks, same target either way.
+    const normalizedBase = resolvedBase.replace(/\.js$/, ".ts");
+    let target = normalizedBase.endsWith(".ts") || normalizedBase.endsWith(".tsx") ? normalizedBase : `${normalizedBase}.ts`;
     if (!existsSync(join(ROOT, target))) {
-      const tsxTarget = resolvedBase.replace(/\.tsx?$/, "") + ".tsx";
+      const tsxTarget = normalizedBase.replace(/\.tsx?$/, "") + ".tsx";
       if (existsSync(join(ROOT, tsxTarget))) {
         target = tsxTarget;
       } else {
-        const indexTsTarget = resolvedBase.replace(/\.tsx?$/, "") + "/index.ts";
-        const indexTsxTarget = resolvedBase.replace(/\.tsx?$/, "") + "/index.tsx";
+        const indexTsTarget = normalizedBase.replace(/\.tsx?$/, "") + "/index.ts";
+        const indexTsxTarget = normalizedBase.replace(/\.tsx?$/, "") + "/index.tsx";
         if (existsSync(join(ROOT, indexTsTarget))) target = indexTsTarget;
         else if (existsSync(join(ROOT, indexTsxTarget))) target = indexTsxTarget;
       }
