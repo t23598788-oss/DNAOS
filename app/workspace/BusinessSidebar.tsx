@@ -5,7 +5,7 @@
  *
  * รวมข้อมูลฝั่งเจ้าของธุรกิจไว้ที่เดียว โดยอ่านจาก API เดิม (/api/admin/pulse)
  * และเชื่อมไปหน้าธุรกิจเดิมทุกเส้นทาง (ไม่สร้างระบบ/หน้าใหม่):
- * ข้อมูลธุรกิจ · ทรัพยากร · ราคาขาย · เวลารับงาน · เอกสาร · การเงิน ·
+ * ทรัพยากร · ราคาขาย · เวลารับงาน · เอกสาร · การเงิน ·
  * กิจกรรม · การขนส่ง
  *
  * ไม่มีข้อมูลตัวอย่าง: ไม่มี session/สิทธิ์ = แสดงสถานะตามจริง
@@ -13,7 +13,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import {
-  Activity, Boxes, Briefcase, ChevronRight, FileText, RefreshCw,
+  Activity, Boxes, ChevronRight, FileText, RefreshCw,
   Truck, Wallet, X, Clock, Tag,
 } from "lucide-react";
 import Link from "next/link";
@@ -22,7 +22,6 @@ type PulseMetrics = { todayRevenue: number; activeJobs: number; pendingDocs: num
 type ReadState = "loading" | "unauthorized" | "forbidden" | "error" | "ready";
 
 const SECTIONS = [
-  { label: "ข้อมูลธุรกิจ", desc: "ข้อมูลร้าน สถานประกอบการ และทะเบียน", href: "/account/settings", icon: Briefcase },
   { label: "ทรัพยากร", desc: "สินค้า วัสดุ และราคาทุน", href: "/admin/pits", icon: Boxes },
   { label: "ข้อมูลสินค้าและราคา", desc: "กรอกข้อมูลสินค้าและราคาของแต่ละรายการให้ครบ GNEVS จะใช้ข้อมูลเหล่านี้ร่วมกับเหตุการณ์ที่บันทึกไว้ เพื่อประสานงานกับระบบหลังบ้านที่เชื่อมต่อ", href: "/admin/quotation-queue", icon: Tag },
   { label: "ระบบจัดคิวงานอัตโนมัติ", desc: "งานที่รับและกำหนดการ", href: "/admin/jobs", icon: Clock },
