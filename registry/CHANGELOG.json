@@ -4010,5 +4010,34 @@
     "evidence": "Local verification in worktree /Users/tam/dna-runtime/gmail-store-wt (base cfc1371e): baseline before 240 edits tsc=35 shown in DNA-000239 (after the blocker-only fixes in this change tsc dropped to the pre-existing out-of-scope 16: send/route 7, legacyLineArchive 4, messages/route 1, mcp-server 4 - ZERO in touched files). vitest: 30/30 PASS (gmail-operations 19 + gmail-tracking-settings 5 + oauth-connector-ownership 3 + NEW gmail-inbox-adapter 3). Dev-server local (next dev --webpack -p 3199, temp .env.local copy removed after, Turbopack skipped because temp node_modules is a symlink): GET /workspace no-session -> 200 local UI review shell (compile OK, no import errors); GET /api/workspace/gmail -> 405 METHOD_NOT_ALLOWED; POST no-origin -> 403 INVALID_ORIGIN; POST cross-origin -> 403 INVALID_ORIGIN (urllib same-origin probe also 403 because it sends no browser Origin - route compares Origin header, browser fetch is same-origin by construction); GET /api/workspace/connections/gmail no-session -> 401. NOT tested and NOT claimed: real Google consent / real mailbox send-reply-draft-label-trash against a live Google account - no granted DB row exists yet in this environment, and the existing OAuth app may still need gmail.modify/gmail.labels enabled in Google Cloud Console. Owner must press authorize on the existing GmailConnectionForm page; platform gmail-285298 untouched (error/disabled), Watch still needs a Pub/Sub topic + push consumer (not real-time).",
     "contract_changed": false,
     "next_id": "DNA-000241"
+  },
+  {
+    "change_id": "DNA-000241",
+    "agent_id": "codex",
+    "provider": "OpenAI",
+    "model": "GPT-6",
+    "session_id": "01a21818-6551-7b11-9103-107f5df0d975",
+    "date": "2026-12-14",
+    "files_modified": [
+      "app/workspace/BusinessSidebar.tsx",
+      "registry/CHANGELOG.json"
+    ],
+    "status": "done",
+    "summary": "ลบเฉพาะเมนูข้อมูลธุรกิจซ้ำจากแผงธุรกิจของฉันใน Workspace. เมนูข้อมูลธุรกิจในแผงตั้งค่าเปิดฟอร์ม /account/settings เดิม.",
+    "verification": {
+      "production_browser": "แผงธุรกิจของฉันมีเมนูเดิมอีก 7 รายการและไม่มีลิงก์ /account/settings. เมนูในแผงตั้งค่าเปิดฟอร์ม Account & Business Registration พร้อมปุ่มบันทึก. ไม่ส่งฟอร์มระหว่างทดสอบ.",
+      "release_scope": "ใช้ Worker Production รุ่นก่อนหน้าเป็นฐาน. 737 จาก 740 โมดูลตรงทุกไบต์. ต่างเฉพาะแผง Workspace และไฟล์อ้างอิงทรัพยากรหน้าจอ. Bindings 6 รายการตรงกับรุ่นเดิม."
+    },
+    "contract_changed": false,
+    "cloudflare_deployment": {
+      "worker": "dnaos-core-runtime",
+      "base_version": "e2ade1a3-8a60-40fd-8e7e-2553f5648e09",
+      "version": "bc8a2149-5ec5-4eed-8b40-ce9f0e059de7",
+      "deployment_id": "40784e02-7a0c-4e26-979c-6de0caf420c5",
+      "deployed_at": "2026-12-14T09:59:55+07:00",
+      "traffic_percent": 100,
+      "source_note": "Cloudflare ใช้แพตช์ที่ประกอบจากไฟล์ Worker เดิม. บันทึก Git นี้จัดทำย้อนหลังหลังตรวจ Production."
+    },
+    "next_task": "None for this change."
   }
 ]
