@@ -1360,6 +1360,155 @@ flowchart TD
 
 **ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) เส้นทาง MCP → Dispatcher → Reader ผ่านในสภาพแวดล้อมเดิม.
 
+
+
+##### ตัวอย่างเหตุการณ์จากภาษามนุษย์: ลูกค้า LINE → LINE OA ของธุรกิจ → DNA OS
+
+LINE ที่ลูกค้าใช้คือแอปพลิเคชันแชทบนโทรศัพท์ ส่วน LINE Official Account (OA) คือบัญชีทางการของร้านค้า โรงงาน หรือผู้ให้บริการที่ลูกค้าสนทนาด้วย ทั้งสองมีหน้าที่ต่างกัน เจ้าของธุรกิจแต่ละรายสามารถนำ OA ของตนมาเชื่อมผ่าน DNA OS Connect ตามข้อมูลบัญชีและสิทธิ์ของตนเอง โดยไม่จำเป็นต้องใช้ OA ของ DNA OS เป็นบัญชีร้านค้าร่วมกัน
+
+ตัวอย่างข้อความเพื่ออธิบายรูปแบบ: ลูกค้าพิมพ์ “ขอทราบราคาสินค้า 10 ชิ้น และเวลาจัดส่ง” หรือ “ขอจองบริการวันศุกร์” ข้อความเป็นภาษามนุษย์ ไม่ใช่โค้ดคอมพิวเตอร์ และไม่จำกัดเฉพาะธุรกิจวัสดุก่อสร้าง ตัวอย่างเหล่านี้อธิบายเจตนา ไม่ใช่การประกาศว่ามีคำสั่งสำหรับสินค้าหรือบริการทุกประเภทแล้ว
+
+```mermaid
+flowchart TD
+    U["ลูกค้า: LINE บนโทรศัพท์"] --> OA["LINE OA ของร้านค้า / ผู้ให้บริการ"]
+    OA --> W["LINE Platform ส่ง HTTPS POST / JSON Webhook"]
+    W --> ID["DNA OS: ระบุ OA จาก destination และตรวจลายเซ็น"]
+    ID --> H["ตัวรับเหตุการณ์"]
+    H --> S["บันทึกข้อความและ OA ต้นทาง"]
+    H --> C["ส่งข้อมูลไป Observe / Event Bus"]
+    S --> R["ประมวลผลข้อความตามประเภทและเงื่อนไข"]
+    R --> D["เครื่องมือที่มีอยู่ / คำตอบตามกฎ"]
+    R --> A["AI task: จำแนกหรือสกัดข้อมูลเพิ่มเติม"]
+    D --> P["ข้อความหรือ Flex JSON"]
+    A --> X["ผลการสกัดข้อมูล / Callback"]
+    X --> P
+    P --> API["LINE Messaging API"]
+    API --> U
+```
+
+ภาพนี้แสดงเส้นทาง LINE ที่พบในโค้ด ไม่ได้บังคับว่าเหตุการณ์ Observe ต้องเรียกเครื่องยนต์ทุกตัว หรือว่าข้อความทุกข้อความต้องเรียก AI
+
+**1. ภาษาที่ LINE ส่งเข้ามา — HTTPS และ JSON**
+
+เมื่อผู้ใช้ส่งข้อความ LINE Platform ส่งข้อมูล Webhook มายัง URL ที่กำหนดสำหรับ Messaging API ของ OA นั้น ตัวอย่างโครงสร้างย่อ (ค่ารหัสเป็นเพียงตัวอย่าง):
+
+```json
+{
+  "destination": "U_OA_EXAMPLE",
+  "events": [
+    {
+      "type": "message",
+      "webhookEventId": "EVENT_EXAMPLE",
+      "source": { "type": "user", "userId": "U_CUSTOMER_EXAMPLE" },
+      "message": {
+        "type": "text",
+        "id": "MESSAGE_EXAMPLE",
+        "text": "ขอทราบราคาสินค้า 10 ชิ้น และเวลาจัดส่ง"
+      },
+      "replyToken": "REPLY_TOKEN_EXAMPLE"
+    }
+  ]
+}
+```
+
+`destination` ระบุบัญชี OA ที่รับข้อความ ส่วน `source.userId` ระบุผู้ส่ง ข้อความอยู่ใน `message.text` และ `replyToken` ใช้ตอบกลับเหตุการณ์นั้น ไม่ใช่สิทธิ์เข้าถึงข้อมูลธุรกิจ
+
+**2. ระบุ OA และตรวจผู้ส่งก่อนประมวลผล**
+
+```typescript
+  if (payload.destination) {
+    const account = await resolveAccountCredential(supabase, PROVIDER, payload.destination)
+    const resolvedSecret = account?.credentialResolved ? account.credential?.channel_secret ?? null : null
+    const resolvedToken = account?.credentialResolved ? account.credential?.channel_access_token ?? null : null
+    if (resolvedSecret) {
+      channelSecret = resolvedSecret
+      channelAccessToken = resolvedToken
+    }
+  }
+```
+
+ที่มา: [LINE Webhook L57–65](supabase/functions/line-webhook-v2/index.ts#L57-L65) · [บัญชีภายนอกและ Credential ของแต่ละบัญชี](engines/connect/accounts.ts#L30-L80)
+
+ระบบใช้ข้อมูลบัญชีภายนอกในการค้นหา Channel Secret เพื่อตรวจลายเซ็นของ Webhook และอ่าน Channel Access Token สำหรับบัญชีที่ระบุ ข้อมูลลับอยู่ฝั่งระบบ ไม่อยู่ในข้อความลูกค้าหรือคำสั่ง AI ตัวรับเดิมมีค่าเริ่มต้นของบัญชีหลักอยู่ด้วย; ต้องอ่านโค้ดส่วนนี้ตามจริง ไม่ตีความว่า OA ที่ไม่รู้จักได้รับสิทธิ์ใช้บัญชีหลัก
+
+```typescript
+  const gate = await signatureGate(rawBody, signature, channelSecret)
+  if (!gate.ok) {
+    return new Response(gate.body, { status: gate.status, headers: CORS })
+  }
+```
+
+ที่มา: [การตรวจลายเซ็น L69–72](supabase/functions/line-webhook-v2/index.ts#L69-L72)
+
+**3. บันทึกข้อมูลเหตุการณ์เข้าสู่ระบบ**
+
+```typescript
+  const saved = await saveEvent(ctx.supabase, {
+    event:   ctx.event,
+    userId:  ctx.userId,
+    groupId: ctx.groupId,
+    channelDestination: ctx.channelDestination,
+    rawType: "text",
+    rawText: text,
+  })
+```
+
+ที่มา: [Text Handler L19–26](supabase/functions/line-webhook-v2/handlers/text.ts#L19-L26) · [Event Store](supabase/functions/line-webhook-v2/events/store.ts#L102-L149)
+
+ข้อมูลที่บันทึกประกอบด้วยข้อความ ผู้ส่ง บัญชี OA ต้นทาง และข้อมูลเหตุการณ์ กลไกบันทึกตรวจเหตุการณ์ซ้ำด้วย ตัวรับ Webhook ยังส่ง raw body และลายเซ็นไปยัง Observe ingress ผ่าน `forwardLineInbound()` ซึ่งแปลงรูปแบบของ LINE เป็นเหตุการณ์กลาง `message.received`, `document.received`, `location.received` หรือประเภทอื่นตามชนิดข้อมูล ก่อนบันทึกผ่าน Event Bus ขา Observe เป็นการบันทึกเหตุการณ์ ไม่ใช่คำอนุมัติให้เขียนธุรกรรม
+
+[Forward](supabase/functions/_shared/connect-forward.ts#L18-L35) · [Normalize LINE Event](engines/integration-gateway/adapters/line.ts#L67-L145) · [Observe ingress](app/api/gateway/observe/line/route.ts#L31-L67) · [Event Bus](engines/integration-gateway/event-bus/bus.ts#L31-L49) · [Evidence Store](engines/integration-gateway/evidence/store.ts#L11-L30)
+
+**4. ภาษามนุษย์ถูกประมวลผลอย่างไร และ AI อยู่ตรงไหน**
+
+Text Handler มีทางเลือกตามข้อความ เช่น ค้นสถานะงาน ประวัติซื้อ ยอดหนี้ ข้อมูลการชำระเงิน และคำตอบตามกฎ ไม่ได้ส่งทุกข้อความให้ AI คิดคำตอบเอง [Tool Router](supabase/functions/line-webhook-v2/engines/tool-router.ts#L36-L53) · [Text Handler](supabase/functions/line-webhook-v2/handlers/text.ts#L88-L205)
+
+สำหรับข้อความที่เข้าทางประมวลผลเพิ่มเติม โค้ดบันทึกงาน AI เป็นข้อมูลที่มีชนิดงาน ข้อความ และเลขอ้างอิงเหตุการณ์:
+
+```typescript
+    await ctx.supabase.from("ai_tasks").insert({
+      kind: "handle_text",
+      line_user_id: ctx.userId,
+      line_event_id: saved?.id ?? null,
+      input_text: text,
+      status: "pending",
+```
+
+ที่มา: [Text Handler L237–242](supabase/functions/line-webhook-v2/handlers/text.ts#L237-L242) (ช่วงโค้ดต้นฉบับ)
+
+เครื่องยนต์ AI ที่ทำหน้าที่สกัดข้อมูลเหตุการณ์ระบุความสามารถ `text.entity_extract` และผลกระทบ `classification` ผลลัพธ์เป็นข้อมูลมีโครงสร้าง ไม่ใช่การอนุมัติธุรกรรม [Event Builder](engines/events/event-builder.ts#L75-L118) · [AI Callback](supabase/functions/ai-callback/index.ts#L110-L147)
+
+ในส่วนรับคำสั่งภายใน DNA OS มีรูปแบบ Command Envelope ที่ประกอบด้วย `version`, `command` และ `args` ตาม [Translator](services/ai/translator.ts#L143-L160) ซึ่งเป็นกลไกแยกจาก LINE Webhook ไม่ควรเหมารวมว่าข้อความ LINE ทุกข้อความเรียก Translator โดยตรง เครื่องยนต์ที่เกี่ยวข้องรับค่าตาม Input ของตนและส่งผลตาม Output ดังที่อธิบายในหัวข้ออื่นของเอกสารนี้
+
+**5. ภาษาที่ส่งกลับไปยังโทรศัพท์ลูกค้า**
+
+ผลสำหรับลูกค้าเป็นข้อความภาษามนุษย์ หรือ Flex Message ที่มีรูปแบบการ์ด ส่วนคำสั่งที่ส่งไป LINE เป็น HTTPS POST ที่มี JSON:
+
+```typescript
+  const res = await fetch('https://api.line.me/v2/bot/message/reply', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${lineAccessToken}` },
+    body: JSON.stringify({ replyToken, messages }),
+  })
+```
+
+ที่มา: [Response Gateway L153–157](supabase/functions/line-webhook-v2/engines/response.ts#L153-L157)
+
+ตัวอย่างรูปแบบส่งกลับ (ข้อความประกอบเพื่อแสดงรูปแบบ ไม่ใช่ผลคำนวณจริง):
+
+```json
+{
+  "replyToken": "REPLY_TOKEN_EXAMPLE",
+  "messages": [
+    { "type": "text", "text": "กรุณาระบุชื่อสินค้าและสถานที่จัดส่ง" }
+  ]
+}
+```
+
+กรณีหลาย OA ต้องส่งผ่านบัญชีที่ตรงกับเหตุการณ์ต้นทาง จุดที่อ่านได้จากโค้ดเดิมคือขาเข้ามี `channelDestination` และ `channelAccessToken` ใน HandlerContext แต่ `replyMessages()` เรียก `getLineChannelAccessToken()` โดยไม่ส่งตัวระบุ OA และตัวรับ Token กลางกำหนด slug เป็น `line` จึงแสดงสองตำแหน่งนี้แยกกันเพื่อให้ผู้ก่อตั้งเห็นจุดกำหนดบัญชีขาออก ไม่เปลี่ยน Source Code ในเอกสารนี้
+
+[Response L139–164](supabase/functions/line-webhook-v2/engines/response.ts#L139-L164) · [LINE Token Client](supabase/functions/_shared/line-client.ts#L16-L30) · [Token Route](app/api/internal/line/token/route.ts#L34-L78)
+
 #### [8.3 ระบบเป็นผู้ควบคุม AI ไม่ใช่ AI เป็นผู้ควบคุมระบบ](services/ai/gateway.ts#L67-L90)
 
 **System-Controlled AI, Execution Boundary & Governance**
@@ -1534,7 +1683,7 @@ flowchart TD
 
 ที่มา: [engines/validation/dispatcher.ts L160–163](engines/validation/dispatcher.ts#L160-L163)
 
-**ขอบเขตหลักฐาน:** SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่. [DNA-000207](registry/CHANGELOG.json#L3326) (2026-10-10) เป็นหลักฐานการส่ง LINE และรับทราบชำระเงิน Production เดิม ไม่ใช่การทดสอบ material.quote.
+**ผลส่งออก:** คำสั่ง `material.quote` คืนข้อมูลราคาและต้นทุนที่คำนวณได้ ไม่ใช่คำสั่งส่งข้อความ LINE หรือยืนยันการชำระเงิน
 
 
 
@@ -2177,20 +2326,9 @@ flowchart TD
 
 macOS เป็นเครื่องที่ผู้พัฒนาใช้ทดสอบ; desktop driver เป็นเครื่องมือ local computer use ไม่ใช่ LINE OA API. LINE OA ใช้ Webhook และ Messaging API; legacy handlers ใน webhook เดิมยังมีอยู่ ไม่อ้างว่าทุก handler ย้ายเสร็จแล้ว.
 
-```mermaid
-flowchart TD
-    A["LINE Official Account"]
-    B["line-webhook-v2"]
-    C["signatureGate / forwardLineInbound"]
-    D["DNA OS Connect"]
-    E["existing handlers"]
-    F["Messaging API"]
-    G["Developer macOS"]
-    H["BaseDriver / local UI"]
-    A --> B --> C --> D
-    B --> E --> F
-    G --> H
-```
+รายละเอียดเส้นทางลูกค้า LINE OA และ Webhook อธิบายไว้ใน [หัวข้อ 8.2](#82-จากความคิดสู่คำสั่ง-และจากคำสั่งสู่การกระทำ) เพื่อไม่ให้เกิดคำอธิบายเส้นทางธุรกิจซ้ำในชั้น Plugins.
+
+
 
 ```typescript
   async launch(): Promise<StepResult> {
