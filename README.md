@@ -117,6 +117,65 @@ export function emitExecutionEvent(event: ExecutionEventInput): void {
 
 **ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) MCP → Dispatcher → Reader และการปฏิเสธคำสั่งนอกทะเบียนบน Mac; เป็น entry path ต่างจากตัวอย่าง runtime.
 
+
+**การประมวลผลในหัวข้อนี้ — ข้อมูลรับเข้า วิธีทำงาน และผลส่งออก**
+
+<a id="engine-01"></a>
+#### จำแนกเหตุการณ์
+
+- **รับเข้า:** ข้อความดิบและบริบท
+- **ประมวลผล:** สกัดข้อมูลเหตุการณ์จากข้อความโดยการจำแนก
+- **ส่งออก:** ประเภท วัสดุ จำนวน หน่วย สถานที่ เวลา ความมั่นใจ
+
+
+```mermaid
+flowchart LR
+    I["ข้อความดิบและบริบท"] --> E["buildEventFromMessages"] --> O["ประเภท วัสดุ จำนวน หน่วย สถานที่ เวลา ความมั่นใจ"]
+```
+
+```typescript
+export interface ExtractedEvent {
+  event_type: string | null
+  material_text: string | null
+  quantity: number | null
+  quantity_unit: string | null
+  destination: string | null
+  schedule_text: string | null
+  contact_name: string | null
+  contact_phone: string | null
+  status: string
+  confidence: number
+  context: Record<string, unknown>
+```
+
+[เปิด Source Code ต้นฉบับ — engines/events/event-builder.ts L44–55](engines/events/event-builder.ts#L44-L55)
+
+<a id="engine-02"></a>
+#### บันทึกเหตุการณ์
+
+- **รับเข้า:** รหัสเหตุการณ์ ประเภท เวลา ต้นทาง รายละเอียด ผู้ดำเนินการ
+- **ประมวลผล:** ตรวจสถานะและบันทึกข้อมูล
+- **ส่งออก:** ผลสำเร็จหรือข้อผิดพลาด รหัสและสถานะเหตุการณ์
+
+
+```mermaid
+flowchart LR
+    I["รหัสเหตุการณ์ ประเภท เวลา ต้นทาง รายละเอียด ผู้ดำเนินการ"] --> E["createBusinessEvent"] --> O["ผลสำเร็จหรือข้อผิดพลาด รหัสและสถานะเหตุการณ์"]
+```
+
+```typescript
+export async function createBusinessEvent(
+  db: SupabaseClient,
+  input: CreateBusinessEventInput,
+): Promise<WriteResult<{ id: string; event_code: string; status: string }>> {
+  if (!input.eventCode || !input.title) return { ok: false, error: "EVENT_REQUIRED_FIELDS" };
+  const status = input.status ?? "created";
+  if (!BUSINESS_EVENT_STATES.includes(status)) return { ok: false, error: `EVENT_UNKNOWN_STATE:${status}` };
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/event-write.ts L134–140](engines/canonical/event-write.ts#L134-L140)
+
+
 ---
 
 ### [2. ความโลภ ความต้องการ และธรรมชาติของมนุษย์](registry/CONSTITUTION.json#L213-L230)
@@ -170,6 +229,68 @@ export function resolveAuthority(input: ResolveAuthorityInput): AuthorityDecisio
 
 **ขอบเขตหลักฐาน:** [DNA-000212](registry/CHANGELOG.json#L3424) (2026-10-11) บันทึกการป้องกันการยืนยันการเงินซ้ำ ไม่ใช่การทดสอบทุกสาขา authority.
 
+
+**การประมวลผลในหัวข้อนี้ — ข้อมูลรับเข้า วิธีทำงาน และผลส่งออก**
+
+<a id="engine-03"></a>
+#### รับความต้องการจองสินค้า
+
+- **รับเข้า:** เลขความต้องการ สินค้า คลัง ปริมาณ หน่วย เวลา คีย์กันซ้ำ
+- **ประมวลผล:** ส่งคำสั่งจับคู่และจอง
+- **ส่งออก:** ผลตอบกลับการจอง
+
+
+```mermaid
+flowchart LR
+    I["เลขความต้องการ สินค้า คลัง ปริมาณ หน่วย เวลา คีย์กันซ้ำ"] --> E["demand.stock.requested"] --> O["ผลตอบกลับการจอง"]
+```
+
+```typescript
+    const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "match_and_reserve_stock_demand_for_adapter", {
+      p_request_id: principal.requestId,
+      p_demand_adapter_id: principal.adapterId,
+      p_api_token: principal.apiToken,
+      p_stock_adapter_id: env.STOCK_ADAPTER_ID,
+      p_idempotency_key: input.idempotency_key,
+      p_demand_reference: input.demand_reference,
+      p_external_item_code: input.item_code,
+      p_external_warehouse_key: input.warehouse_key,
+      p_requested_qty: input.quantity,
+      p_stock_uom: input.stock_uom,
+      p_requested_at: input.requested_at,
+    });
+```
+
+[เปิด Source Code ต้นฉบับ — workers/demand-ingest/index.ts L84–96](workers/demand-ingest/index.ts#L84-L96)
+
+<a id="engine-04"></a>
+#### ธุรกรรม
+
+- **รับเข้า:** บริษัทลูกค้า สถานที่ โครงการ ประเภทธุรกรรม ผู้ดำเนินการ คีย์กันซ้ำ
+- **ประมวลผล:** ตรวจบริบทและบันทึกคำสั่งซื้อ
+- **ส่งออก:** คำสั่งซื้อ เลขโครงการ กลุ่มเอกสาร สถานะ replay
+
+
+```mermaid
+flowchart LR
+    I["บริษัทลูกค้า สถานที่ โครงการ ประเภทธุรกรรม ผู้ดำเนินการ คีย์กันซ้ำ"] --> E["createTransaction"] --> O["คำสั่งซื้อ เลขโครงการ กลุ่มเอกสาร สถานะ replay"]
+```
+
+```typescript
+    action: "transaction.created",
+    entity_type: "customer_order",
+    entity_id: String(order.id),
+    actor,
+    company_id: ctx.customer_company_id,
+    new_value: { order_no: orderNo, project_id: projectId, document_group_id: groupId, customer_site_id: ctx.customer_site_id },
+  });
+
+  return { order: order as Record<string, unknown>, project_id: projectId, document_group_id: groupId, idempotent_replay: false };
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/transaction-write.ts L237–245](engines/canonical/transaction-write.ts#L237-L245)
+
+
 ---
 
 ### [3. มวล พลังงาน แรง และความเร่ง](engines/cost.ts#L30-L80)
@@ -209,38 +330,210 @@ export function resolveAuthority(input: ResolveAuthorityInput): AuthorityDecisio
 สมการทางฟิสิกส์ข้างต้นเป็นอุปมา ส่วนสูตรคอมพิวเตอร์ที่เชื่อมกับทรัพยากรจริงอ่านได้จากฟังก์ชันเหล่านี้ โดย `material.quote` ประสานงานผ่าน [Dispatcher](engines/validation/dispatcher.ts#L107-L181) ซึ่งเรียกหาแหล่งวัสดุ ความจุ ต้นทุน และอัตราค่าบริการ ไม่ได้เรียก `calcPricing()` ทุกครั้ง
 
 
-**มวลและพลังงาน → สูตรจริง — เส้นทางปฏิบัติและหลักฐาน**
 
-E = mc² และ F = ma เป็นอุปมาของผู้ก่อตั้ง ไม่ใช่สูตรคำนวณบัญชี. Q = ปริมาณวัสดุ, C = ความจุ, d = ระยะทางขาเดียว, r = กม./ลิตร, p = บาท/ลิตร, n = จำนวนเที่ยว. n = ceil(Q/C); ลิตรต่อเที่ยว = 2d/r; ต้นทุนน้ำมัน = (2d/r) × p × n; ต้นทุนวัสดุ = Q × ราคาต่อหน่วย. ไม่มีการคำนวณแรงนิวตันหรือความต้องการกำลังสองในฟังก์ชันเหล่านี้.
+
+
+**การประมวลผลในหัวข้อนี้ — ข้อมูลรับเข้า วิธีทำงาน และผลส่งออก**
+
+<a id="engine-05"></a>
+#### จำแนกวัสดุ
+
+- **รับเข้า:** ชื่อวัสดุ รายการชนิดวัสดุ
+- **ประมวลผล:** ค้นหาชื่อที่ตรงหรือใกล้เคียง ถ้ากำกวมคืนตัวเลือก
+- **ส่งออก:** วัสดุที่ตรงกันหรือรายการตัวเลือก
+
 
 ```mermaid
-flowchart TD
-    A["quantity"]
-    B["calcCapacity()"]
-    C["calcCost()"]
-    D["calcFuel()"]
-    E["material cost + fuel cost"]
-    A --> B --> C --> D
-    D --> E
-    C --> E
+flowchart LR
+    I["ชื่อวัสดุ รายการชนิดวัสดุ"] --> E["resolveMaterial"] --> O["วัสดุที่ตรงกันหรือรายการตัวเลือก"]
+```
+
+```typescript
+export function resolveMaterial(input: string, materialTypes: MaterialTypeRow[]): MaterialMatch {
+  const normInput = normalize(input)
+
+  // Exact name match first.
+  const exact = materialTypes.find((m) => normalize(m.name) === normInput)
+  if (exact) return { input, matched: exact, candidates: [] }
+
+  // Substring match in either direction (handles "ดินลูกรัง" vs registered
+  // "ลูกรัง", or "หินคลุก" matching "หินคลุก" exactly, or partial names).
+  const candidates = materialTypes.filter(
+    (m) => normalize(m.name).includes(normInput) || normInput.includes(normalize(m.name))
+  )
+
+  if (candidates.length === 1) return { input, matched: candidates[0], candidates: [] }
+  if (candidates.length > 1) return { input, matched: null, candidates } // ambiguous — human picks
+  return { input, matched: null, candidates: [] } // no match at all — human enters manually
+```
+
+[เปิด Source Code ต้นฉบับ — engines/material-resolver.ts L31–46](engines/material-resolver.ts#L31-L46)
+
+<a id="engine-06"></a>
+#### ค้นหาแหล่งวัสดุ
+
+- **รับเข้า:** พิกัดและประเภทวัสดุ
+- **ประมวลผล:** ค้นหาแหล่งที่ใกล้ที่สุดด้วย Haversine
+- **ส่งออก:** แหล่งวัสดุ ระยะทาง
+
+
+```mermaid
+flowchart LR
+    I["พิกัดและประเภทวัสดุ"] --> E["findNearestPit"] --> O["แหล่งวัสดุ ระยะทาง"]
+```
+
+```typescript
+  return {
+    distance_km: nearest?.distance_km ?? 0,
+    nearest_pit: nearest,
+    audit: audit("distance.nearest_pit", { lat, lng, materialTypeId }, { formula: "haversine, no minimum floor" }, { nearest, pits_checked: pits?.length ?? 0 }),
+```
+
+[เปิด Source Code ต้นฉบับ — engines/distance.ts L74–77](engines/distance.ts#L74-L77)
+
+<a id="engine-07"></a>
+#### ระยะทาง
+
+- **รับเข้า:** พิกัดต้นทางและปลายทาง
+- **ประมวลผล:** คำนวณระยะทางบนผิวโลก ไม่ใช่ระยะทางถนน
+- **ส่งออก:** ระยะทางกิโลเมตร
+
+
+```mermaid
+flowchart LR
+    I["พิกัดต้นทางและปลายทาง"] --> E["haversine"] --> O["ระยะทางกิโลเมตร"]
+```
+
+```typescript
+export function haversine(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+```
+
+[เปิด Source Code ต้นฉบับ — engines/distance.ts L17–25](engines/distance.ts#L17-L25)
+
+<a id="engine-08"></a>
+#### เลือกประเภทรถ
+
+- **รับเข้า:** ระยะทางกิโลเมตร
+- **ประมวลผล:** เลือกประเภทรถตามเกณฑ์ระยะทาง
+- **ส่งออก:** ประเภทรถ สเปก เหตุผล
+
+
+```mermaid
+flowchart LR
+    I["ระยะทางกิโลเมตร"] --> E["selectVehicle"] --> O["ประเภทรถ สเปก เหตุผล"]
+```
+
+```typescript
+export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResult {
+  let type: "รถหกล้อ" | "รถสิบล้อ" | "รถพ่วง";
+  let reason: string;
+
+  if (input.distance_km <= 30) {
+    type = "รถหกล้อ";
+    reason = `ระยะ ${input.distance_km} กม. (≤30) — รถเล็กคล่องตัวกว่า ได้ปริมาณต่อเวลามากกว่า`;
+  } else if (input.distance_km <= 100) {
+    type = "รถสิบล้อ";
+    reason = `ระยะ ${input.distance_km} กม. (31–100) — สมดุลระหว่างความจุและค่าน้ำมัน`;
+  } else {
+    type = "รถพ่วง";
+    reason = `ระยะ ${input.distance_km} กม. (>100) — รถใหญ่ลดต้นทุนต่อคิวในระยะไกล`;
+  }
+
+  const spec = SPECS[type];
+  const rules = { distance_km: input.distance_km, thresholds: "≤30: หกล้อ, 31-100: สิบล้อ, >100: พ่วง" };
+
+  return {
+    recommended_type: type,
+    spec,
+    reason,
+    audit: audit("vehicle-selector", input, rules, { recommended_type: type }),
+```
+
+[เปิด Source Code ต้นฉบับ — engines/vehicle-selector.ts L29–51](engines/vehicle-selector.ts#L29-L51)
+
+<a id="engine-09"></a>
+#### ความจุรถ
+
+- **รับเข้า:** ปริมาณวัสดุ ประเภทรถ (ถ้ามี)
+- **ประมวลผล:** หารปริมาณด้วยความจุแล้วปัดขึ้น
+- **ส่งออก:** ความจุรถ จำนวนเที่ยว
+
+
+```mermaid
+flowchart LR
+    I["ปริมาณวัสดุ ประเภทรถ (ถ้ามี)"] --> E["calcCapacity"] --> O["ความจุรถ จำนวนเที่ยว"]
 ```
 
 ```typescript
   const trips = Math.ceil(input.quantity / capacity);
 
   const rules = { vehicle_capacity_cubic: capacity, source, formula: "ceil(quantity / capacity)" };
+
+  return {
+    vehicle_capacity: capacity,
+    trips_required: trips,
+    audit: audit("capacity", input, rules, { trips_required: trips }),
 ```
 
-ที่มา: [engines/capacity.ts L48–50](engines/capacity.ts#L48-L50)
+[เปิด Source Code ต้นฉบับ — engines/capacity.ts L48–55](engines/capacity.ts#L48-L55)
+
+<a id="engine-10"></a>
+#### น้ำมัน
+
+- **รับเข้า:** ระยะทางขาเดียว จำนวนเที่ยว ประเภทรถ (ถ้ามี)
+- **ประมวลผล:** ระยะทางไปกลับหารอัตราสิ้นเปลือง คูณราคาน้ำมันและจำนวนเที่ยว
+- **ส่งออก:** ลิตรต่อเที่ยว ต้นทุนต่อเที่ยว ต้นทุนรวม
+
+ตรวจความสดของราคาน้ำมันก่อนคำนวณ: `assertNotStale([fuelPriceVerified]);` ([Source](engines/fuel.ts#L21-L34))
+
+
+```mermaid
+flowchart LR
+    I["ระยะทางขาเดียว จำนวนเที่ยว ประเภทรถ (ถ้ามี)"] --> E["calcFuel"] --> O["ลิตรต่อเที่ยว ต้นทุนต่อเที่ยว ต้นทุนรวม"]
+```
 
 ```typescript
   const roundTripKm = input.distance_km * 2;
   const litersPerTrip = roundTripKm / consumptionRate;
   const costPerTrip = litersPerTrip * fuelPrice;
   const totalCost = costPerTrip * input.trips;
+
+  const rules = {
+    fuel_price_per_liter: fuelPrice,
+    fuel_price_refreshed_at: fuelPriceVerified.refreshed_at ?? "unknown",
+    consumption_rate_km_per_liter: consumptionRate,
+    formula: "(distance*2/rate)*price",
+  };
+
+  return {
+    fuel_liters_per_trip: parseFloat(litersPerTrip.toFixed(2)),
+    fuel_cost_per_trip: parseFloat(costPerTrip.toFixed(2)),
+    total_fuel_cost: parseFloat(totalCost.toFixed(2)),
+    audit: audit("fuel", input, rules, { fuel_liters_per_trip: litersPerTrip, fuel_cost_per_trip: costPerTrip, total_fuel_cost: totalCost }),
 ```
 
-ที่มา: [engines/fuel.ts L59–62](engines/fuel.ts#L59-L62)
+[เปิด Source Code ต้นฉบับ — engines/fuel.ts L59–75](engines/fuel.ts#L59-L75)
+
+<a id="engine-11"></a>
+#### ต้นทุน
+
+- **รับเข้า:** ปริมาณ ระยะทาง จำนวนเที่ยว ประเภทวัสดุ แหล่งผลิต ประเภทรถ
+- **ประมวลผล:** ตรวจราคาวัสดุ คูณปริมาณ แล้วบวกต้นทุนน้ำมัน
+- **ส่งออก:** ต้นทุนวัสดุ ราคาต่อหน่วย ค่าน้ำมัน ต้นทุนรวม
+
+
+```mermaid
+flowchart LR
+    I["ปริมาณ ระยะทาง จำนวนเที่ยว ประเภทวัสดุ แหล่งผลิต ประเภทรถ"] --> E["calcCost"] --> O["ต้นทุนวัสดุ ราคาต่อหน่วย ค่าน้ำมัน ต้นทุนรวม"]
+```
 
 ```typescript
   assertAllKnown([materialVerified]);
@@ -254,11 +547,143 @@ flowchart TD
   });
 
   const totalCost = materialCost + fuel.total_fuel_cost;
+
+  const rules = {
+    material_price_per_unit: materialPrice,
+    formula: "(qty * material_price) + fuel_cost — real GPS distance x real pump fuel price, no fixed driver-wage constant (owner correction, 2026-07-25)",
+  };
+
+  return {
+    material_cost: parseFloat(materialCost.toFixed(2)),
+    material_unit_price: materialPrice,
+    fuel_cost: fuel.total_fuel_cost,
+    total_cost: parseFloat(totalCost.toFixed(2)),
+    audit: audit("cost", input, rules, { material_cost: materialCost, fuel_cost: fuel.total_fuel_cost, total_cost: totalCost }),
 ```
 
-ที่มา: [engines/cost.ts L58–68](engines/cost.ts#L58-L68)
+[เปิด Source Code ต้นฉบับ — engines/cost.ts L58–80](engines/cost.ts#L58-L80)
 
-**ขอบเขตหลักฐาน:** SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่.
+<a id="engine-12"></a>
+#### เสนอราคาวัสดุ
+
+- **รับเข้า:** ชื่อวัสดุ ปริมาณ พิกัด
+- **ประมวลผล:** ค้นหาวัสดุและราคาจากแหล่ง คูณปริมาณ ไม่รวมขนส่ง
+- **ส่งออก:** ราคาต่อหน่วย หน่วย แหล่ง ระยะทาง ข้อความผล
+
+
+```mermaid
+flowchart LR
+    I["ชื่อวัสดุ ปริมาณ พิกัด"] --> E["tryQuoteMaterialPrice"] --> O["ราคาต่อหน่วย หน่วย แหล่ง ระยะทาง ข้อความผล"]
+```
+
+```typescript
+  const total = unitPrice * quantity;
+
+  return {
+    ok: true,
+    text: `${material.name} ที่บ่อ "${nearest_pit.name}" (ห่างประมาณ ${nearest_pit.distance_km.toFixed(1)} กม.) ราคา ${unitPrice.toLocaleString()} บาท/คิว รวม ${quantity} คิว = ${total.toLocaleString()} บาท (ยังไม่รวมค่าขนส่งครับ)`,
+    materialName: material.name,
+    unitPrice,
+    quantityUnit: "คิว",
+    pitProfileId: nearest_pit.id,
+    distanceKm: nearest_pit.distance_km,
+```
+
+[เปิด Source Code ต้นฉบับ — engines/quote-price.ts L89–98](engines/quote-price.ts#L89-L98)
+
+<a id="engine-13"></a>
+#### บันทึกราคาวัสดุ
+
+- **รับเข้า:** แหล่งผลิต วัสดุ ราคา ผู้ดำเนินการ อำนาจ หลักฐาน
+- **ประมวลผล:** บันทึกการเปลี่ยนราคาโดยกลไก atomic ที่กำหนด
+- **ส่งออก:** สถานะเปลี่ยนราคา เลขรายการ ราคาเดิม
+
+
+```mermaid
+flowchart LR
+    I["แหล่งผลิต วัสดุ ราคา ผู้ดำเนินการ อำนาจ หลักฐาน"] --> E["ApplyPriceAtomicInput / ApplyPriceAtomicResult"] --> O["สถานะเปลี่ยนราคา เลขรายการ ราคาเดิม"]
+```
+
+```typescript
+export interface ApplyPriceAtomicInput {
+  pit_profile_id: string;
+  material_type_id: string;
+  price: number;
+  actor: string;
+  actor_profile_id: string;
+  authority: Record<string, unknown>;
+  evidence: Record<string, unknown>;
+}
+
+export interface ApplyPriceAtomicResult {
+  changed: boolean;
+  price_id: string;
+  audit_id: string | null;
+  previous_price: number | null;
+}
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/material-price-write.ts L99–114](engines/canonical/material-price-write.ts#L99-L114)
+
+<a id="engine-14"></a>
+#### ราคาขาย
+
+- **รับเข้า:** ต้นทุนรวม ต้นทุนวัสดุ ค่าน้ำมัน จำนวนเที่ยว ความเร่งด่วน
+- **ประมวลผล:** คิดค่าสึกหรอ ส่วนเพิ่ม ค่าบริการ ค่าด่วน และ VAT ตามสูตรในไฟล์
+- **ส่งออก:** ราคาก่อน VAT ราคาขาย กำไร ค่าบริการ ราคาต่อเที่ยว
+
+
+```mermaid
+flowchart LR
+    I["ต้นทุนรวม ต้นทุนวัสดุ ค่าน้ำมัน จำนวนเที่ยว ความเร่งด่วน"] --> E["calcPricing"] --> O["ราคาก่อน VAT ราคาขาย กำไร ค่าบริการ ราคาต่อเที่ยว"]
+```
+
+```typescript
+  const totalWithWear = input.total_cost + wearCost;
+  const markup = totalWithWear * (markupPercent / 100);
+  const systemFee = totalWithWear * (systemFeePercent / 100);
+  const urgentFee = input.is_urgent ? totalWithWear * (urgentFeePercent / 100) : 0;
+  const profit = markup - systemFee;
+
+  const sellingExVAT = totalWithWear + markup + urgentFee;
+  const vat = sellingExVAT * 0.07;
+  const sellingPrice = sellingExVAT + vat;
+  const pricePerTrip = input.trips > 0 ? sellingPrice / input.trips : sellingPrice;
+```
+
+[เปิด Source Code ต้นฉบับ — engines/pricing.ts L38–47](engines/pricing.ts#L38-L47)
+
+<a id="engine-15"></a>
+#### บันทึกการใช้ทรัพยากร
+
+- **รับเข้า:** แหล่งเหตุการณ์ ทรัพยากร งาน เวลาเริ่ม ชั่วโมง หลักฐาน ผู้ดำเนินการ
+- **ประมวลผล:** คำนวณราคาตามอัตราทรัพยากร ตรวจรายการซ้ำ
+- **ส่งออก:** เลขธุรกรรม สถานะซ้ำ ต้นทุนและราคาต่อหน่วย ต้นทุนรวม
+
+
+```mermaid
+flowchart LR
+    I["แหล่งเหตุการณ์ ทรัพยากร งาน เวลาเริ่ม ชั่วโมง หลักฐาน ผู้ดำเนินการ"] --> E["recordResourceTransaction"] --> O["เลขธุรกรรม สถานะซ้ำ ต้นทุนและราคาต่อหน่วย ต้นทุนรวม"]
+```
+
+```typescript
+export interface ResourceTransactionResult {
+  resource_transaction_id: string;
+  duplicate: boolean;
+  unit_cost: number;
+  unit_price: number;
+  fuel_price_reference: number;
+  gross_cost: number;
+}
+
+export interface MachineryRatesConfig {
+  base_rate_per_hour: number;
+  fuel_consumption_lph: number;
+  markup_margin: number;
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/resource-transaction-write.ts L49–61](engines/canonical/resource-transaction-write.ts#L49-L61)
+
 
 ---
 
@@ -287,27 +712,25 @@ flowchart TD
 Time Engine คำนวณเวลาจากระยะทาง ความเร็ว จำนวนเที่ยว และเวลาขนถ่าย ส่วนการทบทวนและบันทึกเหตุการณ์เป็นกลไกที่สัมพันธ์กับแนวคิด Feedback; ไม่ได้หมายความว่ามีวงจรเพิ่มรายรับไม่สิ้นสุดหรือเวลาถูกคิดเป็นเงินในทุกเส้นทางราคา
 
 
-**ระยะทาง → เวลา → Audit — เส้นทางปฏิบัติและหลักฐาน**
 
-T = ((2d/v) + L/60) × n โดย v = กม./ชม., L = นาทีขนถ่าย, n = จำนวนเที่ยว. ไม่อ้างว่า material.quote เรียก calcTime โดยตรง.
+
+
+**การประมวลผลในหัวข้อนี้ — ข้อมูลรับเข้า วิธีทำงาน และผลส่งออก**
+
+<a id="engine-16"></a>
+#### เวลา
+
+- **รับเข้า:** ระยะทางขาเดียว จำนวนเที่ยว
+- **ประมวลผล:** หารระยะทางด้วยความเร็ว คูณสอง บวกเวลาขนถ่าย แล้วคูณจำนวนเที่ยว
+- **ส่งออก:** ชั่วโมงต่อเที่ยว ชั่วโมงรวม
+
 
 ```mermaid
-flowchart TD
-    A["distance / trips"]
-    B["loadConfigs"]
-    C["calcTime()"]
-    D["hours_per_trip / total_hours / audit"]
-    A --> C
-    B --> C
-    C --> D
+flowchart LR
+    I["ระยะทางขาเดียว จำนวนเที่ยว"] --> E["calcTime"] --> O["ชั่วโมงต่อเที่ยว ชั่วโมงรวม"]
 ```
 
 ```typescript
-export async function calcTime(input: TimeInput): Promise<TimeResult> {
-  const configs = await loadConfigs(supabase());
-  const avgSpeed = getNum(configs, "avg-speed-kmh");
-  const loadUnloadMin = getNum(configs, "load-unload-minutes");
-
   const driveHours = input.distance_km / avgSpeed;
   const loadHours = loadUnloadMin / 60;
   const roundTrip = (driveHours * 2) + loadHours;
@@ -319,12 +742,158 @@ export async function calcTime(input: TimeInput): Promise<TimeResult> {
     hours_per_trip: parseFloat(roundTrip.toFixed(2)),
     total_hours: parseFloat(total.toFixed(2)),
     audit: audit("time", input, rules, { hours_per_trip: roundTrip, total_hours: total }),
-  };
 ```
 
-ที่มา: [engines/time.ts L15–31](engines/time.ts#L15-L31)
+[เปิด Source Code ต้นฉบับ — engines/time.ts L20–30](engines/time.ts#L20-L30)
 
-**ขอบเขตหลักฐาน:** SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่.
+<a id="engine-17"></a>
+#### ชั่วโมงเครื่องจักร
+
+- **รับเข้า:** สัญญาณก่อนหน้าและปัจจุบัน พร้อมเวลาและสถานะเครื่องยนต์
+- **ประมวลผล:** หาผลต่างเวลาเมื่อเข้าเงื่อนไขและจำกัดช่วงห่างสูงสุด
+- **ส่งออก:** ชั่วโมงที่เพิ่มและค่าก่อนจำกัด
+
+
+```mermaid
+flowchart LR
+    I["สัญญาณก่อนหน้าและปัจจุบัน พร้อมเวลาและสถานะเครื่องยนต์"] --> E["computeEngineHoursDelta"] --> O["ชั่วโมงที่เพิ่มและค่าก่อนจำกัด"]
+```
+
+```typescript
+export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming: TelemetryPing): EngineHoursDelta {
+  if (!previous || !previous.engineRunning || !incoming.engineRunning) {
+    return { deltaHours: 0, cappedFromHours: null }
+  }
+
+  const prevMs = new Date(previous.recordedAt).getTime()
+  const curMs = new Date(incoming.recordedAt).getTime()
+  if (!Number.isFinite(prevMs) || !Number.isFinite(curMs) || curMs <= prevMs) {
+    // Out-of-order or malformed timestamp — never subtract hours or trust
+    // a negative/zero delta as real running time.
+    return { deltaHours: 0, cappedFromHours: null }
+  }
+
+  const rawHours = (curMs - prevMs) / (1000 * 60 * 60)
+  if (rawHours > MAX_GAP_HOURS) {
+    return { deltaHours: MAX_GAP_HOURS, cappedFromHours: rawHours }
+  }
+  return { deltaHours: rawHours, cappedFromHours: null }
+```
+
+[เปิด Source Code ต้นฉบับ — engines/equipment/engine-hours.ts L42–59](engines/equipment/engine-hours.ts#L42-L59)
+
+<a id="engine-18"></a>
+#### รับการเคลื่อนไหวสต็อก
+
+- **รับเข้า:** รหัสสินค้า คลัง ปริมาณเปลี่ยน หน่วย เวลา เอกสาร คีย์กันซ้ำ
+- **ประมวลผล:** ตรวจข้อมูลและส่งคำสั่งบันทึกการเคลื่อนไหว
+- **ส่งออก:** ผลตอบกลับการบันทึก
+
+
+```mermaid
+flowchart LR
+    I["รหัสสินค้า คลัง ปริมาณเปลี่ยน หน่วย เวลา เอกสาร คีย์กันซ้ำ"] --> E["stock.movement.recorded"] --> O["ผลตอบกลับการบันทึก"]
+```
+
+```typescript
+    const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "ingest_stock_movement_for_adapter", {
+      p_request_id: principal.requestId,
+      p_adapter_id: principal.adapterId,
+      p_api_token: principal.apiToken,
+      p_idempotency_key: input.idempotency_key,
+      p_external_entry_key: input.external_entry_key,
+      p_external_item_code: input.item_code,
+      p_external_warehouse_key: input.warehouse_key,
+      p_quantity_delta: input.quantity_delta,
+      p_stock_uom: input.stock_uom,
+      p_occurred_at: input.occurred_at,
+      p_source_document_key: input.source_document_key,
+    });
+```
+
+[เปิด Source Code ต้นฉบับ — workers/stock-ingest/index.ts L89–101](workers/stock-ingest/index.ts#L89-L101)
+
+<a id="engine-19"></a>
+#### เปิดงานรถ
+
+- **รับเข้า:** เลขคำสั่งซื้อ
+- **ประมวลผล:** ตรวจ PAID และงานที่ยังเปิดอยู่
+- **ส่งออก:** ผลเปิดงาน เลขงาน หรือเหตุผล
+
+
+```mermaid
+flowchart LR
+    I["เลขคำสั่งซื้อ"] --> E["dispatchOrder"] --> O["ผลเปิดงาน เลขงาน หรือเหตุผล"]
+```
+
+```typescript
+  // 2. Only a paid order has a truck. Not an error: an unpaid order is simply
+  //    not dispatchable yet.
+  const status = typeof order.status === "string" ? order.status : "";
+  if (status !== "PAID") {
+    return { dispatched: false, reason: `order status ${status} is not PAID` };
+  }
+
+  // 3. One dedicated truck per order. A job that has not reached DELIVERED is
+  //    still in flight, so there is nothing to dispatch.
+  const { data: activeJobs, error: jobsError } = await db
+    .from("truck_jobs")
+    .select("id")
+    .eq("order_id", orderId)
+    .neq("current_status", "DELIVERED")
+    .limit(1);
+
+  if (jobsError) {
+    throw new Error(
+      `order-dispatcher: failed to read truck_jobs for order ${orderId}: ${jobsError.message}`,
+    );
+  }
+
+  const existing = (activeJobs ?? [])[0];
+  if (existing) {
+    return {
+      dispatched: false,
+      jobId: String(existing.id),
+      reason: "already dispatched",
+    };
+  }
+
+  // 4. Open the stream. broadcastJob writes the job at BROADCASTED and logs
+  //    JOB_BROADCASTED as actor "system".
+  const job = await broadcastJob(orderId, { db });
+
+  return { dispatched: true, jobId: job.id };
+```
+
+[เปิด Source Code ต้นฉบับ — engines/integration-gateway/workers/order-dispatcher.ts L98–133](engines/integration-gateway/workers/order-dispatcher.ts#L98-L133)
+
+<a id="engine-20"></a>
+#### ติดตามรถ
+
+- **รับเข้า:** งาน สถานะใหม่ ผู้ดำเนินการ
+- **ประมวลผล:** ตรวจลำดับสถานะที่อนุญาต
+- **ส่งออก:** สถานะงานที่ปรับและเหตุการณ์
+
+
+```mermaid
+flowchart LR
+    I["งาน สถานะใหม่ ผู้ดำเนินการ"] --> E["updateJobStatus"] --> O["สถานะงานที่ปรับและเหตุการณ์"]
+```
+
+```typescript
+const NEXT_STATUS: Record<TruckJobStatus, TruckJobStatus | null> = {
+  BROADCASTED: "ACCEPTED",
+  ACCEPTED: "EN_ROUTE_TO_PICKUP",
+  EN_ROUTE_TO_PICKUP: "PICKED_UP",
+  PICKED_UP: "EN_ROUTE_TO_CUSTOMER",
+  EN_ROUTE_TO_CUSTOMER: "AT_SITE",
+  AT_SITE: "DELIVERED",
+  DELIVERED: null,
+};
+```
+
+[เปิด Source Code ต้นฉบับ — engines/integration-gateway/workers/truck-tracker.ts L42–50](engines/integration-gateway/workers/truck-tracker.ts#L42-L50)
+
 
 ---
 
@@ -380,6 +949,40 @@ export function addStep(traceId: string, step: Omit<TraceStep, "seq" | "timestam
 ที่มา: [core/runtime/trace.ts L141–150](core/runtime/trace.ts#L141-L150)
 
 **ขอบเขตหลักฐาน:** [existence.json](registry/existence.json); [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) ตัวอย่าง handler ขาด declaration จึงถูกปฏิเสธ.
+
+
+**การประมวลผลในหัวข้อนี้ — ข้อมูลรับเข้า วิธีทำงาน และผลส่งออก**
+
+<a id="engine-21"></a>
+#### ยืนยันส่งมอบ
+
+- **รับเข้า:** เลขจอง เอกสาร เวลาสร้างเอกสาร เวลาถึง เวลาเกิดเหตุ คีย์กันซ้ำ
+- **ประมวลผล:** ส่งคำสั่งยืนยันการส่งมอบ
+- **ส่งออก:** ผลตอบกลับการยืนยัน
+
+
+```mermaid
+flowchart LR
+    I["เลขจอง เอกสาร เวลาสร้างเอกสาร เวลาถึง เวลาเกิดเหตุ คีย์กันซ้ำ"] --> E["fulfillment.delivery.confirmed"] --> O["ผลตอบกลับการยืนยัน"]
+```
+
+```typescript
+    const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "confirm_stock_fulfillment_for_adapter", {
+      p_request_id: principal.requestId,
+      p_adapter_id: principal.adapterId,
+      p_api_token: principal.apiToken,
+      p_reservation_id: input.reservation_id,
+      p_idempotency_key: input.idempotency_key,
+      p_document_reference: input.document_reference,
+      p_document_created_at: input.document_created_at,
+      p_arrived_at: input.arrived_at,
+      p_occurred_at: input.occurred_at,
+      p_received_at: receivedAt,
+    });
+```
+
+[เปิด Source Code ต้นฉบับ — workers/fulfillment-ingest/index.ts L87–98](workers/fulfillment-ingest/index.ts#L87-L98)
+
 
 ---
 
@@ -441,6 +1044,121 @@ flowchart TD
 ที่มา: [gateway/actions.ts L840–853](gateway/actions.ts#L840-L853)
 
 **ขอบเขตหลักฐาน:** [DNA-000212](registry/CHANGELOG.json#L3424) (2026-10-11) บันทึก token ใช้ครั้งเดียวข้าม instance และผลตรวจการเงินย้อนหลัง.
+
+
+**การประมวลผลในหัวข้อนี้ — ข้อมูลรับเข้า วิธีทำงาน และผลส่งออก**
+
+<a id="engine-22"></a>
+#### ภาษี
+
+- **รับเข้า:** จำนวนเงิน เปิดหรือปิด VAT แบบรวม/ไม่รวม VAT อัตราหัก ณ ที่จ่าย
+- **ประมวลผล:** แยกฐานและ VAT ตามโหมด หัก WHT จากยอดรวม
+- **ส่งออก:** ฐานภาษี VAT ยอดรวม WHT ยอดสุทธิ
+
+
+```mermaid
+flowchart LR
+    I["จำนวนเงิน เปิดหรือปิด VAT แบบรวม/ไม่รวม VAT อัตราหัก ณ ที่จ่าย"] --> E["calcTax"] --> O["ฐานภาษี VAT ยอดรวม WHT ยอดสุทธิ"]
+```
+
+```typescript
+  if (!vatEnabled) {
+    baseAmount = input.amount;
+    vatAmount = 0;
+    grossAmount = input.amount;
+  } else if (vatMode === "inclusive") {
+    grossAmount = input.amount;
+    baseAmount = input.amount / (1 + vatRate / 100);
+    vatAmount = grossAmount - baseAmount;
+  } else {
+    baseAmount = input.amount;
+    vatAmount = baseAmount * (vatRate / 100);
+    grossAmount = baseAmount + vatAmount;
+  }
+
+  const withholdingAmount = baseAmount * (whtPercent / 100);
+  const netAmount = grossAmount - withholdingAmount;
+
+  const rules = { vat_rate: vatRate, vat_enabled: vatEnabled, vat_mode: vatMode, withholding_percent: whtPercent };
+
+  return {
+    base_amount: parseFloat(baseAmount.toFixed(2)),
+    vat_amount: parseFloat(vatAmount.toFixed(2)),
+    gross_amount: parseFloat(grossAmount.toFixed(2)),
+    withholding_amount: parseFloat(withholdingAmount.toFixed(2)),
+    net_amount: parseFloat(netAmount.toFixed(2)),
+    audit: audit("tax", input, rules, { base_amount: baseAmount, vat_amount: vatAmount, net_amount: netAmount }),
+```
+
+[เปิด Source Code ต้นฉบับ — engines/tax.ts L31–56](engines/tax.ts#L31-L56)
+
+<a id="engine-23"></a>
+#### จัดสรรยอดชำระ
+
+- **รับเข้า:** หลักฐานชำระ รายการจัดสรรยอด ผู้ดำเนินการ
+- **ประมวลผล:** ตรวจประเภทหลักฐาน ยอด และการจัดสรรซ้ำก่อนบันทึก
+- **ส่งออก:** เลขการจัดสรร สถานะใบแจ้งหนี้ ยอดหนี้
+
+
+```mermaid
+flowchart LR
+    I["หลักฐานชำระ รายการจัดสรรยอด ผู้ดำเนินการ"] --> E["confirmPayment"] --> O["เลขการจัดสรร สถานะใบแจ้งหนี้ ยอดหนี้"]
+```
+
+```typescript
+export interface ConfirmPaymentInput {
+  receipt_document_id: string;
+  allocations: PaymentAllocationInput[];
+  actor: string;
+  /** when the evidence side has no debt_event yet, the caller can anchor it on a real ledger row */
+  debt_event_anchor?: { event_type: "receipt_received" | "interest_penalty_received"; amount: number; note?: string | null } | null;
+}
+
+export interface ConfirmPaymentResult {
+  receipt_document_id: string;
+  allocations_written: number;
+  allocation_ids: string[];
+  debt_event_id: string | null;
+  refreshed: {
+    receipt_allocation_state: "unallocated" | "partial" | "allocated";
+    invoices: { invoice_id: string; paid_amount: number; invoice_status: string }[];
+    debt_snapshot: Record<string, unknown> | null;
+  };
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/payment-write.ts L31–48](engines/canonical/payment-write.ts#L31-L48)
+
+<a id="engine-24"></a>
+#### เปลี่ยนสถานะธุรกรรม
+
+- **รับเข้า:** ประเภทธุรกรรม สถานะเหตุการณ์ คำสั่ง
+- **ประมวลผล:** ค้นหาการเปลี่ยนสถานะที่อนุญาต
+- **ส่งออก:** สถานะถัดไป เหตุการณ์ ป้ายชื่อ
+
+
+```mermaid
+flowchart LR
+    I["ประเภทธุรกรรม สถานะเหตุการณ์ คำสั่ง"] --> E["resolveTransition"] --> O["สถานะถัดไป เหตุการณ์ ป้ายชื่อ"]
+```
+
+```typescript
+export function getAvailableActions(txType: string, currentEvent: string) {
+  const workflow = getWorkflow(txType);
+  const next = getNextStep(workflow, currentEvent);
+  return next ? [next] : [];
+}
+
+/** ยืนยันว่า action นี้ถูก state และ tx_type นั้น */
+export function resolveTransition(txType: string, currentEvent: string, action: string) {
+  const workflow = getWorkflow(txType);
+  const next = getNextStep(workflow, currentEvent);
+  if (!next || next.action !== action) return undefined;
+  return { to: next.event, biz_event: next.biz_event, label: next.action_label };
+}
+```
+
+[เปิด Source Code ต้นฉบับ — engines/transactions/state-machine.ts L13–25](engines/transactions/state-machine.ts#L13-L25)
+
 
 ---
 
@@ -818,6 +1536,388 @@ flowchart TD
 
 **ขอบเขตหลักฐาน:** SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่. [DNA-000207](registry/CHANGELOG.json#L3326) (2026-10-10) เป็นหลักฐานการส่ง LINE และรับทราบชำระเงิน Production เดิม ไม่ใช่การทดสอบ material.quote.
 
+
+
+**การประมวลผลในหัวข้อนี้ — ข้อมูลรับเข้า วิธีทำงาน และผลส่งออก**
+
+<a id="engine-25"></a>
+##### คำนวณใบเสนอราคาเต็มรูปแบบ
+
+- **รับเข้า:** พิกัดหน้างาน วัสดุ ปริมาณ ประเภทรถ ความเร่งด่วน ตัวเลือกภาษี
+- **ประมวลผล:** คืนผลคำนวณรวมตามฟังก์ชันเดิม
+- **ส่งออก:** แหล่งผลิต ระยะทาง เที่ยว เวลา ต้นทุน ราคาขาย กำไร ภาษี ยอดสุทธิ
+
+
+```mermaid
+flowchart LR
+    I["พิกัดหน้างาน วัสดุ ปริมาณ ประเภทรถ ความเร่งด่วน ตัวเลือกภาษี"] --> E["calcFullQuote"] --> O["แหล่งผลิต ระยะทาง เที่ยว เวลา ต้นทุน ราคาขาย กำไร ภาษี ยอดสุทธิ"]
+```
+
+```typescript
+  return {
+    distance_km: dist.distance_km,
+    pit_name: dist.nearest_pit?.name ?? "-",
+    pit_id: dist.nearest_pit?.id ?? "-",
+    trips: cap.trips_required,
+    vehicle_capacity: cap.vehicle_capacity,
+    hours_total: time.total_hours,
+    material_cost: cost.material_cost,
+    fuel_cost: cost.fuel_cost,
+    wear_cost: pricing.wear_cost,
+    total_cost: cost.total_cost,
+    selling_price_ex_vat: pricing.selling_price_ex_vat,
+    selling_price: pricing.selling_price,
+    profit: pricing.profit,
+    vat_amount: tax.vat_amount,
+    net_amount: tax.net_amount,
+    audits,
+  };
+}
+```
+
+[เปิด Source Code ต้นฉบับ — engines/index.ts L94–112](engines/index.ts#L94-L112)
+
+<a id="engine-26"></a>
+##### ดอกเบี้ยทบต้น
+
+- **รับเข้า:** เงินต้น ค่าธรรมเนียม อัตรารายวัน จำนวนวันเกินกำหนด
+- **ประมวลผล:** ฐานเงินคูณ (1 + อัตรารายวัน) ยกกำลังจำนวนวัน
+- **ส่งออก:** ฐาน มูลค่าปัจจุบัน ดอกเบี้ย สูตร
+
+
+```mermaid
+flowchart LR
+    I["เงินต้น ค่าธรรมเนียม อัตรารายวัน จำนวนวันเกินกำหนด"] --> E["calcCompoundInterest"] --> O["ฐาน มูลค่าปัจจุบัน ดอกเบี้ย สูตร"]
+```
+
+```typescript
+export function calcCompoundInterest(input: InterestInput): InterestResult {
+  const base = input.principal + input.fee;
+  const currentValue = base * Math.pow(1 + input.dailyRate, input.daysOverdue);
+  const interestAccrued = currentValue - base;
+
+  return {
+    base,
+    currentValue: round(currentValue),
+    interestAccrued: round(interestAccrued),
+    formula: `(${fmt(input.principal)}+${fmt(input.fee)}) × (1+${input.dailyRate.toFixed(6)})^${input.daysOverdue} = ${fmt(round(currentValue))}`,
+  };
+```
+
+[เปิด Source Code ต้นฉบับ — engines/debt/interest.ts L17–27](engines/debt/interest.ts#L17-L27)
+
+<a id="engine-27"></a>
+##### ตรวจค้างชำระ
+
+- **รับเข้า:** วันครบกำหนด ชั่วโมงผ่อนผัน เวลาที่ตรวจ
+- **ประมวลผล:** เปรียบเทียบกับเวลาหมดผ่อนผัน
+- **ส่งออก:** สถานะค้างชำระ เวลาเกินกำหนด
+
+
+```mermaid
+flowchart LR
+    I["วันครบกำหนด ชั่วโมงผ่อนผัน เวลาที่ตรวจ"] --> E["checkOverdue"] --> O["สถานะค้างชำระ เวลาเกินกำหนด"]
+```
+
+```typescript
+export function checkOverdue(
+  dueDate: Date,
+  gracePeriodHours: number,
+  asOf: Date = new Date()
+): OverdueCheck {
+  const graceExpiry = new Date(dueDate.getTime() + gracePeriodHours * 3600_000);
+  const isOverdue = asOf.getTime() > graceExpiry.getTime();
+  const hoursOverdue = isOverdue
+    ? Math.floor((asOf.getTime() - graceExpiry.getTime()) / 3600_000)
+    : 0;
+
+  return { isOverdue, dueDate, graceExpiry, hoursOverdue };
+}
+```
+
+[เปิด Source Code ต้นฉบับ — engines/debt/overdue.ts L15–27](engines/debt/overdue.ts#L15-L27)
+
+<a id="engine-28"></a>
+##### คำนวณหนี้เต็มรูปแบบ
+
+- **รับเข้า:** เงินต้น ค่าธรรมเนียม วันครบกำหนด ยอดจ่าย สถานะ วันที่ตรวจ
+- **ประมวลผล:** คำนวณดอกเบี้ย ค่าติดตาม ค่าธรรมเนียม และยอดเหลือ
+- **ส่งออก:** เงินต้น ดอกเบี้ย ค่าธรรมเนียม ยอดหนี้ ยอดคงเหลือ
+
+
+```mermaid
+flowchart LR
+    I["เงินต้น ค่าธรรมเนียม วันครบกำหนด ยอดจ่าย สถานะ วันที่ตรวจ"] --> E["calcDebtFull"] --> O["เงินต้น ดอกเบี้ย ค่าธรรมเนียม ยอดหนี้ ยอดคงเหลือ"]
+```
+
+```typescript
+  const totalOutstanding = input.principal + input.feeAmount + interestAccrued + collectionFee + transactionFee;
+  const remaining = Math.max(0, totalOutstanding - paid);
+
+  const rules = {
+    interest_rate: interestRate,
+    grace_period_hours: gracePeriodHours,
+    collection_fee_rate: collectionFeeRate,
+    collection_fee_limit: collectionFeeLimit,
+    transaction_fee_rate: transactionFeeRate,
+  };
+
+  return {
+    principal: input.principal,
+    fee: input.feeAmount,
+    transactionFee: round(transactionFee),
+    status: input.status,
+    daysOverdue: days,
+    isOverdue: overdueCheck.isOverdue,
+    interestAccrued: round(interestAccrued),
+    collectionFee: round(collectionFee),
+    collectionCapped,
+    totalOutstanding: round(totalOutstanding),
+```
+
+[เปิด Source Code ต้นฉบับ — engines/debt/engine.ts L98–119](engines/debt/engine.ts#L98-L119)
+
+<a id="engine-29"></a>
+##### สรุปการเงิน
+
+- **รับเข้า:** รายได้ตามเอกสาร เงินรับยืนยัน ค่าน้ำมัน หนี้ สลิปรอตรวจ ค่าใช้จ่าย
+- **ประมวลผล:** คำนวณส่วนต่างรายได้และกระแสเงินสดจากตัวเลขรับเข้า
+- **ส่งออก:** สรุปกำไรขาดทุน เงินสด ลูกหนี้ ช่องข้อมูลที่ไม่มีค่า (null)
+
+
+```mermaid
+flowchart LR
+    I["รายได้ตามเอกสาร เงินรับยืนยัน ค่าน้ำมัน หนี้ สลิปรอตรวจ ค่าใช้จ่าย"] --> E["buildFinancialStatements"] --> O["สรุปกำไรขาดทุน เงินสด ลูกหนี้ ช่องข้อมูลที่ไม่มีค่า (null)"]
+```
+
+```typescript
+  return {
+    profit_and_loss: {
+      revenue_documented: revenueDocumented,
+      expenses_recorded: money(expensesRecorded),
+      gross_cash_margin: money(paymentsReceivedVerified - expensesRecorded),
+      net_document_margin: money(revenueDocumented - expensesRecorded),
+    },
+    statement_of_financial_position: {
+      cash_verified: paymentsReceivedVerified,
+      receivables_known: money(receivablesKnown),
+      pending_verification_assets: unverifiedTransferSlips,
+      liabilities_known: null,
+      equity_known: null,
+      data_gap_note:
+        "งบฐานะการเงินนี้แสดงเฉพาะเงินสดที่ยืนยันแล้ว ลูกหนี้/ยอดค้างรับที่ระบบมี และสลิปที่รอตรวจสอบ ระบบยังไม่มีบัญชีทุน สินทรัพย์ถาวร และหนี้สินโครงสร้างจริง จึงไม่เติมตัวเลขฝั่ง liabilities/equity",
+    },
+    cash_basis: {
+      cash_in_verified: paymentsReceivedVerified,
+      cash_out_recorded: money(expensesRecorded),
+      net_cash_movement: money(paymentsReceivedVerified - expensesRecorded),
+    },
+```
+
+[เปิด Source Code ต้นฉบับ — engines/accounting/financial-statements.ts L49–69](engines/accounting/financial-statements.ts#L49-L69)
+
+<a id="engine-30"></a>
+##### หลักฐานสินเชื่อภายใน
+
+- **รับเข้า:** เลขข้อตกลง เลขเอกสาร ผู้ดำเนินการ เอกสารเดิมถ้ามี
+- **ประมวลผล:** จัดทำหลักฐานเอกสารข้อตกลง
+- **ส่งออก:** เลขเอกสาร รุ่นเอกสาร อ้างอิงต้นทาง และไฟล์หลักฐาน
+
+
+```mermaid
+flowchart LR
+    I["เลขข้อตกลง เลขเอกสาร ผู้ดำเนินการ เอกสารเดิมถ้ามี"] --> E["createInternalCreditEvidenceDocument"] --> O["เลขเอกสาร รุ่นเอกสาร อ้างอิงต้นทาง และไฟล์หลักฐาน"]
+```
+
+```typescript
+export async function createInternalCreditEvidenceDocument(input: { agreement_id: string; document_no: string; actor: string; existing_document_id?: string }, deps: Pick<InternalCreditEvidenceDeps, "getAgreement" | "getReceiptBindings" | "getAcceptance" | "getDebtSnapshot" | "createDocument" | "createVersion" | "linkInboundSource" | "storeDocumentArtifacts" | "insertBinding" | "getArtifactIds">): Promise<CreditEvidenceDocumentResult> {
+  const agreement = await deps.getAgreement(input.agreement_id); if (!agreement) throw new Error("CREDIT_AGREEMENT_NOT_FOUND: ไม่พบสัญญา");
+  const [receipts, acceptance] = await Promise.all([deps.getReceiptBindings(agreement.id), deps.getAcceptance(agreement.id)]);
+  const active = receipts.filter((r) => r.review_status === "accepted" && disbursement.has(r.classification));
+  if (agreement.status !== "accepted" || acceptance?.status !== "accepted" || !active.length || !equalMoney(active.reduce((sum, r) => sum + Number(r.credited_amount ?? 0), 0), agreement.principal_amount)) throw new Error("CREDIT_EVIDENCE_PENDING_REVIEW: สัญญา สลิป หรือ LINE acceptance ยังไม่ครบถ้วน");
+  const document = input.existing_document_id ? { document_id: input.existing_document_id, document_no: input.document_no, version: await deps.createVersion({ document_kind: "standalone_document", document_id: input.existing_document_id, actor: input.actor, status: "active", note: `credit agreement ${agreement.agreement_no} v${agreement.agreement_version}` }) } : await deps.createDocument({ kind: "standalone_document", document_no: text(input.document_no, "CREDIT_DOCUMENT_NO_REQUIRED"), document_type: "credit_agreement", customer_company_id: agreement.borrower_company_id, issue_date: agreement.agreed_at, reference_no: agreement.evidence_ref, notes: `Internal evidence only. Agreement ${agreement.agreement_no} v${agreement.agreement_version}; LINE acceptance ${acceptance.agreement_reference}.`, rows: [{ qty: 1, unitPrice: agreement.principal_amount }], vatEnabled: false, items: [{ description: `Principal evidence — ${agreement.agreement_no}`, qty: 1, unit: "agreement", unit_price: agreement.principal_amount }], actor: input.actor, status: "active" });
+  await Promise.all(active.map((r) => deps.linkInboundSource({ receipt_document_id: r.receipt_document_id, document_kind: "standalone_document", document_id: document.document_id, actor: input.actor, evidence_ref: agreement.evidence_ref })));
+  const preview = await deps.storeDocumentArtifacts(document.document_id, { type: "credit_agreement", docNumber: document.document_no, date: agreement.agreed_at, company: { name: agreement.lender_name }, customer: { name: agreement.borrower_name }, reference: agreement.evidence_ref, items: [{ description: `Principal evidence (${active.length} reviewed disbursement slip${active.length === 1 ? "" : "s"})`, qty: 1, unit: "agreement", unitPrice: agreement.principal_amount }], serviceFee: agreement.service_fee_amount, notes: `Agreement ${agreement.agreement_no} v${agreement.agreement_version}; LINE acceptance ${acceptance.agreement_reference}; immutable review evidence.`, status: "INTERNAL EVIDENCE" }, { document_version_id: document.version.id, actor: input.actor, produced_by: "canonical/internal-credit-evidence" });
+  const artifactIds = await deps.getArtifactIds(document.version.id); const snapshot = await deps.getDebtSnapshot(agreement.borrower_company_id);
+  await deps.insertBinding({ credit_agreement_id: agreement.id, credit_acceptance_id: acceptance.id, standalone_document_id: document.document_id, document_version_id: document.version.id, source_reference: agreement.evidence_ref, financial_snapshot: snapshot ?? {}, artifact_pdf_id: artifactIds.pdf, artifact_image_id: artifactIds.image, created_by: input.actor });
+  return { agreement_id: agreement.id, document_id: document.document_id, document_version_id: document.version.id, source_reference: agreement.evidence_ref, artifact_pdf_id: artifactIds.pdf, artifact_image_id: artifactIds.image, preview: { pdfUrl: preview.pdfUrl, imageUrl: preview.imageUrl } };
+}
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/internal-credit-evidence.ts L53–64](engines/canonical/internal-credit-evidence.ts#L53-L64)
+
+<a id="engine-31"></a>
+##### บันทึกรายจ่าย
+
+- **รับเข้า:** ประเภทเอกสาร ยอด ผู้ขาย วันจ่าย หลักฐาน ภาษี ผู้ดำเนินการ
+- **ประมวลผล:** ตรวจและบันทึกรายจ่าย
+- **ส่งออก:** เลขรายการค่าใช้จ่าย
+
+
+```mermaid
+flowchart LR
+    I["ประเภทเอกสาร ยอด ผู้ขาย วันจ่าย หลักฐาน ภาษี ผู้ดำเนินการ"] --> E["recordCompanyExpense"] --> O["เลขรายการค่าใช้จ่าย"]
+```
+
+```typescript
+export interface RecordCompanyExpenseInput {
+  /** evidence document kind — exactly what the source flow classified (no default) */
+  document_type: string;
+  amount: number;
+  vendor_name?: string | null;
+  /** YYYY-MM-DD as read from the evidence — null stays null, never invented */
+  expense_date?: string | null;
+  /** set only when the expense row is anchored to a real inbound receipt */
+  receipt_document_id?: string | null;
+  submitted_by_line_user_id?: string | null;
+  submitted_by_name?: string | null;
+  submitted_by_role?: string | null;
+  /** channel provenance — writer-owned allow-list (DB default 'line_chat' เมื่อไม่ส่ง):
+   * admin_manual = หน้าจอ Admin กรอกเอง · line_chat = ทีมส่งในแชต · subscription_email_sync = ระบบตรวจเมล */
+  source?: string | null;
+  /** evidence breakdown (มี column จริงตั้งแต่ 2026-07-31) — เก็บ as-is ไม่คำนวณเอง ไม่บวกเพิ่ม */
+  amount_pre_vat?: number | null;
+  vat_amount?: number | null;
+  tax_invoice_no?: string | null;
+  notes?: string | null;
+  actor: string;
+  provenance?: Record<string, unknown> | null;
+}
+
+export interface CompanyExpenseResult {
+  expense_id: string;
+}
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/expense-write.ts L47–73](engines/canonical/expense-write.ts#L47-L73)
+
+<a id="engine-32"></a>
+##### ภาระจ่ายคู่ค้า
+
+- **รับเข้า:** คู่ค้า ยอด รายละเอียด เหตุการณ์ ผู้ดำเนินการ
+- **ประมวลผล:** บันทึกคำขอจ่ายเป็นสถานะ pending
+- **ส่งออก:** เลขรายการภาระจ่าย
+
+
+```mermaid
+flowchart LR
+    I["คู่ค้า ยอด รายละเอียด เหตุการณ์ ผู้ดำเนินการ"] --> E["requestPartnerPayable"] --> O["เลขรายการภาระจ่าย"]
+```
+
+```typescript
+export interface RequestPartnerPayableInput {
+  partner_company_id?: string | null;
+  /** evidence: ชื่อพาร์ตเนอร์ตามที่ระบบมี — ห้ามว่าง */
+  partner_name: string;
+  partner_line_user_id?: string | null;
+  amount: number;
+  description?: string | null;
+  business_event_id?: string | null;
+  actor: string;
+  provenance?: Record<string, unknown> | null;
+}
+
+export interface PartnerPayableResult {
+  payable_id: string;
+}
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/expense-write.ts L126–140](engines/canonical/expense-write.ts#L126-L140)
+
+<a id="engine-33"></a>
+##### ยอดเอกสาร
+
+- **รับเข้า:** รายการสินค้า จำนวน ราคา ส่วนลด โหมด VAT WHT
+- **ประมวลผล:** คำนวณยอดเอกสารจากรายการรับเข้า
+- **ส่งออก:** ฐานภาษี ส่วนลด VAT WHT ยอดสุทธิ
+
+
+```mermaid
+flowchart LR
+    I["รายการสินค้า จำนวน ราคา ส่วนลด โหมด VAT WHT"] --> E["computeCanonicalTotals"] --> O["ฐานภาษี ส่วนลด VAT WHT ยอดสุทธิ"]
+```
+
+```typescript
+export function computeCanonicalTotals(input: Pick<WriteDocumentInput, "rows" | "discountAmount" | "vatEnabled" | "vatMode" | "withholdingTaxPercent">) {
+  const draft = {
+    rows: input.rows,
+    discountAmount: input.discountAmount ?? 0,
+    vatEnabled: input.vatEnabled,
+    vatMode: input.vatMode ?? "exclusive",
+    withholdingTaxPercent: input.withholdingTaxPercent ?? 0,
+  } as unknown as DocumentDraftInput;
+  const totals = calculateDocumentTotals(draft);
+  return {
+    subtotal: totals.subtotal,
+    discount_amount: totals.discountAmount,
+    taxable_base: totals.baseAmount,
+    vat_mode: input.vatMode ?? (input.vatEnabled ? "exclusive" : "exclusive"),
+    vat_rate: input.vatEnabled ? 7 : 0,
+    vat_amount: totals.vatAmount,
+    gross_amount: totals.grossAmount,
+    wht_rate: round2((input.withholdingTaxPercent ?? 0) / 100),
+    wht_amount: totals.withholdingAmount,
+    net_payable: totals.netAmount,
+  };
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/document-write.ts L78–98](engines/canonical/document-write.ts#L78-L98)
+
+<a id="engine-34"></a>
+##### สร้างเอกสาร
+
+- **รับเข้า:** ข้อมูลเอกสาร
+- **ประมวลผล:** จัดรูปแบบเอกสาร
+- **ส่งออก:** ประเภท ป้ายชื่อ เลขเอกสาร HTML สรุปยอด
+
+
+```mermaid
+flowchart LR
+    I["ข้อมูลเอกสาร"] --> E["generateDoc"] --> O["ประเภท ป้ายชื่อ เลขเอกสาร HTML สรุปยอด"]
+```
+
+```typescript
+export interface DocResult {
+  type: DocType;
+  label: { th: string; en: string };
+  docNumber: string;
+  html: string;
+  summary: { subtotal: number; shipping: number; serviceFee: number; discount: number; beforeVat: number; vat: number; total: number; paid: number; remaining: number };
+}
+
+export function generateDoc(data: DocData): DocResult {
+```
+
+[เปิด Source Code ต้นฉบับ — engines/documents/engine.ts L23–31](engines/documents/engine.ts#L23-L31)
+
+<a id="engine-35"></a>
+##### สร้างไฟล์เอกสาร
+
+- **รับเข้า:** ข้อมูลเอกสาร
+- **ประมวลผล:** สร้างภาพและ PDF
+- **ส่งออก:** ภาพ PDF ชื่อไฟล์
+
+
+```mermaid
+flowchart LR
+    I["ข้อมูลเอกสาร"] --> E["createDocumentArtifacts"] --> O["ภาพ PDF ชื่อไฟล์"]
+```
+
+```typescript
+export async function createDocumentArtifacts(data: DocData): Promise<DocumentArtifacts> {
+  ensureThaiFontForSvg()
+  const svg = documentSvg(data)
+  const [image, pdf] = await Promise.all([
+    sharp(Buffer.from(svg)).png().toBuffer(),
+    createPdf(data),
+  ])
+  const safeNumber = (data.docNumber ?? "document").replace(/[^a-zA-Z0-9_-]/g, "_")
+  return { image, pdf, fileName: `${safeNumber}.pdf` }
+}
+```
+
+[เปิด Source Code ต้นฉบับ — engines/documents/artifact.ts L241–250](engines/documents/artifact.ts#L241-L250)
+
 #### [8.5 ความฉลาดที่เกิดจากข้อจำกัด](registry/CONSTITUTION.json#L213-L230)
 
 **Intelligence Through Constraints**
@@ -1045,45 +2145,20 @@ flowchart TD
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Material Resolver](engines/material-resolver.ts#L31-L48) · [Quote handler](engines/validation/dispatcher.ts#L107-L181) · [Cost](engines/cost.ts#L30-L80) · [Fuel](engines/fuel.ts#L21-L75) · [Document totals](engines/documents/document-editor.ts#L128-L139) · [Business Impact](engines/impact/engine.ts#L21-L93)
 
 
-**Engines — คำนวณจากข้อมูล — เส้นทางปฏิบัติและหลักฐาน**
 
-calcCost ตรวจข้อมูลก่อนคำนวณและเรียก calcFuel; fuel engine ตรวจ freshness ก่อนใช้ราคา (ดู L21–34).
 
-```mermaid
-flowchart TD
-    A["material price / quantity"]
-    B["calcCost"]
-    C["calcFuel"]
-    D["total_cost / audit"]
-    E["reject stale price"]
-    A --> B --> C
-    C -->|fresh| D
-    C -->|stale| E
-```
 
-```typescript
-  assertAllKnown([materialVerified]);
+**ดัชนีเครื่องยนต์ตามหัวข้อเดิม (35 รายการ)**
 
-  const materialCost = input.quantity * materialPrice;
+รายละเอียดอยู่ในหัวข้อแนวคิดเดิมด้านบน ดัชนีนี้ไม่ใช่โมดูลหรือทะเบียนใหม่
 
-  const fuel = await calcFuel({
-    distance_km: input.distance_km,
-    trips: input.trips,
-    vehicle_type_id: input.vehicle_type_id,
-  });
-
-  const totalCost = materialCost + fuel.total_fuel_cost;
-```
-
-ที่มา: [engines/cost.ts L58–68](engines/cost.ts#L58-L68)
-
-```typescript
-  assertNotStale([fuelPriceVerified]);
-```
-
-ที่มา: [engines/fuel.ts L34–34](engines/fuel.ts#L34-L34)
-
-**ขอบเขตหลักฐาน:** SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่.
+- **1 ประสบการณ์และเหตุการณ์:** [จำแนกเหตุการณ์](#engine-01) · [บันทึกเหตุการณ์](#engine-02)
+- **2 ความต้องการและธุรกรรม:** [รับความต้องการจองสินค้า](#engine-03) · [ธุรกรรม](#engine-04)
+- **3 มวล พลังงาน และทรัพยากร:** [จำแนกวัสดุ](#engine-05) · [ค้นหาแหล่งวัสดุ](#engine-06) · [ระยะทาง](#engine-07) · [เลือกประเภทรถ](#engine-08) · [ความจุรถ](#engine-09) · [น้ำมัน](#engine-10) · [ต้นทุน](#engine-11) · [เสนอราคาวัสดุ](#engine-12) · [บันทึกราคาวัสดุ](#engine-13) · [ราคาขาย](#engine-14) · [บันทึกการใช้ทรัพยากร](#engine-15)
+- **4 เวลาและการไหล:** [เวลา](#engine-16) · [ชั่วโมงเครื่องจักร](#engine-17) · [รับการเคลื่อนไหวสต็อก](#engine-18) · [เปิดงานรถ](#engine-19) · [ติดตามรถ](#engine-20)
+- **5 การสังเกตและหลักฐาน:** [ยืนยันส่งมอบ](#engine-21)
+- **6 กฎและการเงิน:** [ภาษี](#engine-22) · [จัดสรรยอดชำระ](#engine-23) · [เปลี่ยนสถานะธุรกรรม](#engine-24)
+- **8.4 Business Logic:** [คำนวณใบเสนอราคาเต็มรูปแบบ](#engine-25) · [ดอกเบี้ยทบต้น](#engine-26) · [ตรวจค้างชำระ](#engine-27) · [คำนวณหนี้เต็มรูปแบบ](#engine-28) · [สรุปการเงิน](#engine-29) · [หลักฐานสินเชื่อภายใน](#engine-30) · [บันทึกรายจ่าย](#engine-31) · [ภาระจ่ายคู่ค้า](#engine-32) · [ยอดเอกสาร](#engine-33) · [สร้างเอกสาร](#engine-34) · [สร้างไฟล์เอกสาร](#engine-35)
 
 ### [5. Plugins](registry/architecture.json#L29)
 *   **หน้าที่**: พื้นที่ส่วนขยายและเครื่องมือเสริม (Developer Accessories) เช่น local App Drivers, Computer Use และ macOS Automation; ไม่ใช่แกนหลักของธุรกิจหรือเส้นทาง LINE OA. [2]
@@ -1393,1022 +2468,6 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 
 **เอกสารแกนกลาง:** [Owner Context](registry/owner-context.json) · [Constitution](registry/CONSTITUTION.json) · [Execution Contract](registry/EXECUTION_CONTRACT.json) · [Current State](registry/CURRENT_STATE.json) · [Architecture](registry/architecture.json) · [Dependency Graph](registry/dependency-graph.json) · [Existence / Knowledge](registry/existence.json)
 
-
-
-## ทะเบียนเครื่องยนต์สำหรับผู้ก่อตั้ง — Input / Processing / Output
-
-ส่วนเพิ่มเติมนี้จัดเครื่องยนต์ตามหน้าที่เพื่อให้ผู้ก่อตั้งอ่านข้อมูลรับเข้า วิธีประมวลผล และผลส่งออกได้จากจุดเดียว ลูกศรในแต่ละภาพแสดงการรับเข้าและส่งออกของเครื่องยนต์นั้นเท่านั้น ไม่ใช่ความสัมพันธ์ระหว่างเครื่องยนต์ ไม่กำหนด Parent–Child หรือเส้นทางเชื่อมข้ามกลุ่ม เครื่องประมวลผลและบริการภายนอกไม่ใช่ตัวกำหนดหน้าที่ในทะเบียนนี้
-
-### เครื่องยนต์คำนวณ
-
-| เครื่องยนต์ / คำสั่ง | รับเข้า | ประมวลผล | ส่งออก |
-|---|---|---|---|
-| [ระยะทาง — `haversine`](engines/distance.ts#L17-L25) | พิกัดต้นทางและปลายทาง | คำนวณระยะทางบนผิวโลก ไม่ใช่ระยะทางถนน | ระยะทางกิโลเมตร |
-| [ความจุรถ — `calcCapacity`](engines/capacity.ts#L48-L55) | ปริมาณวัสดุ ประเภทรถ (ถ้ามี) | หารปริมาณด้วยความจุแล้วปัดขึ้น | ความจุรถ จำนวนเที่ยว |
-| [น้ำมัน — `calcFuel`](engines/fuel.ts#L59-L75) | ระยะทางขาเดียว จำนวนเที่ยว ประเภทรถ (ถ้ามี) | ระยะทางไปกลับหารอัตราสิ้นเปลือง คูณราคาน้ำมันและจำนวนเที่ยว | ลิตรต่อเที่ยว ต้นทุนต่อเที่ยว ต้นทุนรวม |
-| [ต้นทุน — `calcCost`](engines/cost.ts#L58-L80) | ปริมาณ ระยะทาง จำนวนเที่ยว ประเภทวัสดุ แหล่งผลิต ประเภทรถ | ตรวจราคาวัสดุ คูณปริมาณ แล้วบวกต้นทุนน้ำมัน | ต้นทุนวัสดุ ราคาต่อหน่วย ค่าน้ำมัน ต้นทุนรวม |
-| [ราคาขาย — `calcPricing`](engines/pricing.ts#L38-L47) | ต้นทุนรวม ต้นทุนวัสดุ ค่าน้ำมัน จำนวนเที่ยว ความเร่งด่วน | คิดค่าสึกหรอ ส่วนเพิ่ม ค่าบริการ ค่าด่วน และ VAT ตามสูตรในไฟล์ | ราคาก่อน VAT ราคาขาย กำไร ค่าบริการ ราคาต่อเที่ยว |
-| [เวลา — `calcTime`](engines/time.ts#L20-L30) | ระยะทางขาเดียว จำนวนเที่ยว | หารระยะทางด้วยความเร็ว คูณสอง บวกเวลาขนถ่าย แล้วคูณจำนวนเที่ยว | ชั่วโมงต่อเที่ยว ชั่วโมงรวม |
-| [ภาษี — `calcTax`](engines/tax.ts#L31-L56) | จำนวนเงิน เปิดหรือปิด VAT แบบรวม/ไม่รวม VAT อัตราหัก ณ ที่จ่าย | แยกฐานและ VAT ตามโหมด หัก WHT จากยอดรวม | ฐานภาษี VAT ยอดรวม WHT ยอดสุทธิ |
-| [เลือกประเภทรถ — `selectVehicle`](engines/vehicle-selector.ts#L29-L51) | ระยะทางกิโลเมตร | เลือกประเภทรถตามเกณฑ์ระยะทาง | ประเภทรถ สเปก เหตุผล |
-| [คำนวณใบเสนอราคาเต็มรูปแบบ — `calcFullQuote`](engines/index.ts#L94-L112) | พิกัดหน้างาน วัสดุ ปริมาณ ประเภทรถ ความเร่งด่วน ตัวเลือกภาษี | คืนผลคำนวณรวมตามฟังก์ชันเดิม | แหล่งผลิต ระยะทาง เที่ยว เวลา ต้นทุน ราคาขาย กำไร ภาษี ยอดสุทธิ |
-
-#### ระยะทาง
-
-```mermaid
-flowchart LR
-    I["พิกัดต้นทางและปลายทาง"] --> E["haversine"] --> O["ระยะทางกิโลเมตร"]
-```
-
-```typescript
-export function haversine(lat1: number, lng1: number, lat2: number, lng2: number): number {
-  const R = 6371;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLng = (lng2 - lng1) * Math.PI / 180;
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-    Math.sin(dLng / 2) ** 2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-```
-
-[เปิด Source Code ต้นฉบับ — engines/distance.ts L17–25](engines/distance.ts#L17-L25)
-
-#### ความจุรถ
-
-```mermaid
-flowchart LR
-    I["ปริมาณวัสดุ ประเภทรถ (ถ้ามี)"] --> E["calcCapacity"] --> O["ความจุรถ จำนวนเที่ยว"]
-```
-
-```typescript
-  const trips = Math.ceil(input.quantity / capacity);
-
-  const rules = { vehicle_capacity_cubic: capacity, source, formula: "ceil(quantity / capacity)" };
-
-  return {
-    vehicle_capacity: capacity,
-    trips_required: trips,
-    audit: audit("capacity", input, rules, { trips_required: trips }),
-```
-
-[เปิด Source Code ต้นฉบับ — engines/capacity.ts L48–55](engines/capacity.ts#L48-L55)
-
-#### น้ำมัน
-
-```mermaid
-flowchart LR
-    I["ระยะทางขาเดียว จำนวนเที่ยว ประเภทรถ (ถ้ามี)"] --> E["calcFuel"] --> O["ลิตรต่อเที่ยว ต้นทุนต่อเที่ยว ต้นทุนรวม"]
-```
-
-```typescript
-  const roundTripKm = input.distance_km * 2;
-  const litersPerTrip = roundTripKm / consumptionRate;
-  const costPerTrip = litersPerTrip * fuelPrice;
-  const totalCost = costPerTrip * input.trips;
-
-  const rules = {
-    fuel_price_per_liter: fuelPrice,
-    fuel_price_refreshed_at: fuelPriceVerified.refreshed_at ?? "unknown",
-    consumption_rate_km_per_liter: consumptionRate,
-    formula: "(distance*2/rate)*price",
-  };
-
-  return {
-    fuel_liters_per_trip: parseFloat(litersPerTrip.toFixed(2)),
-    fuel_cost_per_trip: parseFloat(costPerTrip.toFixed(2)),
-    total_fuel_cost: parseFloat(totalCost.toFixed(2)),
-    audit: audit("fuel", input, rules, { fuel_liters_per_trip: litersPerTrip, fuel_cost_per_trip: costPerTrip, total_fuel_cost: totalCost }),
-```
-
-[เปิด Source Code ต้นฉบับ — engines/fuel.ts L59–75](engines/fuel.ts#L59-L75)
-
-#### ต้นทุน
-
-```mermaid
-flowchart LR
-    I["ปริมาณ ระยะทาง จำนวนเที่ยว ประเภทวัสดุ แหล่งผลิต ประเภทรถ"] --> E["calcCost"] --> O["ต้นทุนวัสดุ ราคาต่อหน่วย ค่าน้ำมัน ต้นทุนรวม"]
-```
-
-```typescript
-  assertAllKnown([materialVerified]);
-
-  const materialCost = input.quantity * materialPrice;
-
-  const fuel = await calcFuel({
-    distance_km: input.distance_km,
-    trips: input.trips,
-    vehicle_type_id: input.vehicle_type_id,
-  });
-
-  const totalCost = materialCost + fuel.total_fuel_cost;
-
-  const rules = {
-    material_price_per_unit: materialPrice,
-    formula: "(qty * material_price) + fuel_cost — real GPS distance x real pump fuel price, no fixed driver-wage constant (owner correction, 2026-07-25)",
-  };
-
-  return {
-    material_cost: parseFloat(materialCost.toFixed(2)),
-    material_unit_price: materialPrice,
-    fuel_cost: fuel.total_fuel_cost,
-    total_cost: parseFloat(totalCost.toFixed(2)),
-    audit: audit("cost", input, rules, { material_cost: materialCost, fuel_cost: fuel.total_fuel_cost, total_cost: totalCost }),
-```
-
-[เปิด Source Code ต้นฉบับ — engines/cost.ts L58–80](engines/cost.ts#L58-L80)
-
-#### ราคาขาย
-
-```mermaid
-flowchart LR
-    I["ต้นทุนรวม ต้นทุนวัสดุ ค่าน้ำมัน จำนวนเที่ยว ความเร่งด่วน"] --> E["calcPricing"] --> O["ราคาก่อน VAT ราคาขาย กำไร ค่าบริการ ราคาต่อเที่ยว"]
-```
-
-```typescript
-  const totalWithWear = input.total_cost + wearCost;
-  const markup = totalWithWear * (markupPercent / 100);
-  const systemFee = totalWithWear * (systemFeePercent / 100);
-  const urgentFee = input.is_urgent ? totalWithWear * (urgentFeePercent / 100) : 0;
-  const profit = markup - systemFee;
-
-  const sellingExVAT = totalWithWear + markup + urgentFee;
-  const vat = sellingExVAT * 0.07;
-  const sellingPrice = sellingExVAT + vat;
-  const pricePerTrip = input.trips > 0 ? sellingPrice / input.trips : sellingPrice;
-```
-
-[เปิด Source Code ต้นฉบับ — engines/pricing.ts L38–47](engines/pricing.ts#L38-L47)
-
-#### เวลา
-
-```mermaid
-flowchart LR
-    I["ระยะทางขาเดียว จำนวนเที่ยว"] --> E["calcTime"] --> O["ชั่วโมงต่อเที่ยว ชั่วโมงรวม"]
-```
-
-```typescript
-  const driveHours = input.distance_km / avgSpeed;
-  const loadHours = loadUnloadMin / 60;
-  const roundTrip = (driveHours * 2) + loadHours;
-  const total = roundTrip * input.trips;
-
-  const rules = { avg_speed_kmh: avgSpeed, load_unload_minutes: loadUnloadMin, formula: "(distance/speed)*2 + load_time" };
-
-  return {
-    hours_per_trip: parseFloat(roundTrip.toFixed(2)),
-    total_hours: parseFloat(total.toFixed(2)),
-    audit: audit("time", input, rules, { hours_per_trip: roundTrip, total_hours: total }),
-```
-
-[เปิด Source Code ต้นฉบับ — engines/time.ts L20–30](engines/time.ts#L20-L30)
-
-#### ภาษี
-
-```mermaid
-flowchart LR
-    I["จำนวนเงิน เปิดหรือปิด VAT แบบรวม/ไม่รวม VAT อัตราหัก ณ ที่จ่าย"] --> E["calcTax"] --> O["ฐานภาษี VAT ยอดรวม WHT ยอดสุทธิ"]
-```
-
-```typescript
-  if (!vatEnabled) {
-    baseAmount = input.amount;
-    vatAmount = 0;
-    grossAmount = input.amount;
-  } else if (vatMode === "inclusive") {
-    grossAmount = input.amount;
-    baseAmount = input.amount / (1 + vatRate / 100);
-    vatAmount = grossAmount - baseAmount;
-  } else {
-    baseAmount = input.amount;
-    vatAmount = baseAmount * (vatRate / 100);
-    grossAmount = baseAmount + vatAmount;
-  }
-
-  const withholdingAmount = baseAmount * (whtPercent / 100);
-  const netAmount = grossAmount - withholdingAmount;
-
-  const rules = { vat_rate: vatRate, vat_enabled: vatEnabled, vat_mode: vatMode, withholding_percent: whtPercent };
-
-  return {
-    base_amount: parseFloat(baseAmount.toFixed(2)),
-    vat_amount: parseFloat(vatAmount.toFixed(2)),
-    gross_amount: parseFloat(grossAmount.toFixed(2)),
-    withholding_amount: parseFloat(withholdingAmount.toFixed(2)),
-    net_amount: parseFloat(netAmount.toFixed(2)),
-    audit: audit("tax", input, rules, { base_amount: baseAmount, vat_amount: vatAmount, net_amount: netAmount }),
-```
-
-[เปิด Source Code ต้นฉบับ — engines/tax.ts L31–56](engines/tax.ts#L31-L56)
-
-#### เลือกประเภทรถ
-
-```mermaid
-flowchart LR
-    I["ระยะทางกิโลเมตร"] --> E["selectVehicle"] --> O["ประเภทรถ สเปก เหตุผล"]
-```
-
-```typescript
-export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResult {
-  let type: "รถหกล้อ" | "รถสิบล้อ" | "รถพ่วง";
-  let reason: string;
-
-  if (input.distance_km <= 30) {
-    type = "รถหกล้อ";
-    reason = `ระยะ ${input.distance_km} กม. (≤30) — รถเล็กคล่องตัวกว่า ได้ปริมาณต่อเวลามากกว่า`;
-  } else if (input.distance_km <= 100) {
-    type = "รถสิบล้อ";
-    reason = `ระยะ ${input.distance_km} กม. (31–100) — สมดุลระหว่างความจุและค่าน้ำมัน`;
-  } else {
-    type = "รถพ่วง";
-    reason = `ระยะ ${input.distance_km} กม. (>100) — รถใหญ่ลดต้นทุนต่อคิวในระยะไกล`;
-  }
-
-  const spec = SPECS[type];
-  const rules = { distance_km: input.distance_km, thresholds: "≤30: หกล้อ, 31-100: สิบล้อ, >100: พ่วง" };
-
-  return {
-    recommended_type: type,
-    spec,
-    reason,
-    audit: audit("vehicle-selector", input, rules, { recommended_type: type }),
-```
-
-[เปิด Source Code ต้นฉบับ — engines/vehicle-selector.ts L29–51](engines/vehicle-selector.ts#L29-L51)
-
-#### คำนวณใบเสนอราคาเต็มรูปแบบ
-
-```mermaid
-flowchart LR
-    I["พิกัดหน้างาน วัสดุ ปริมาณ ประเภทรถ ความเร่งด่วน ตัวเลือกภาษี"] --> E["calcFullQuote"] --> O["แหล่งผลิต ระยะทาง เที่ยว เวลา ต้นทุน ราคาขาย กำไร ภาษี ยอดสุทธิ"]
-```
-
-```typescript
-  return {
-    distance_km: dist.distance_km,
-    pit_name: dist.nearest_pit?.name ?? "-",
-    pit_id: dist.nearest_pit?.id ?? "-",
-    trips: cap.trips_required,
-    vehicle_capacity: cap.vehicle_capacity,
-    hours_total: time.total_hours,
-    material_cost: cost.material_cost,
-    fuel_cost: cost.fuel_cost,
-    wear_cost: pricing.wear_cost,
-    total_cost: cost.total_cost,
-    selling_price_ex_vat: pricing.selling_price_ex_vat,
-    selling_price: pricing.selling_price,
-    profit: pricing.profit,
-    vat_amount: tax.vat_amount,
-    net_amount: tax.net_amount,
-    audits,
-  };
-}
-```
-
-[เปิด Source Code ต้นฉบับ — engines/index.ts L94–112](engines/index.ts#L94-L112)
-
-### ทรัพยากรและเครื่องจักร
-
-| เครื่องยนต์ / คำสั่ง | รับเข้า | ประมวลผล | ส่งออก |
-|---|---|---|---|
-| [จำแนกวัสดุ — `resolveMaterial`](engines/material-resolver.ts#L31-L46) | ชื่อวัสดุ รายการชนิดวัสดุ | ค้นหาชื่อที่ตรงหรือใกล้เคียง ถ้ากำกวมคืนตัวเลือก | วัสดุที่ตรงกันหรือรายการตัวเลือก |
-| [ค้นหาแหล่งวัสดุ — `findNearestPit`](engines/distance.ts#L74-L77) | พิกัดและประเภทวัสดุ | ค้นหาแหล่งที่ใกล้ที่สุดด้วย Haversine | แหล่งวัสดุ ระยะทาง |
-| [เสนอราคาวัสดุ — `tryQuoteMaterialPrice`](engines/quote-price.ts#L89-L98) | ชื่อวัสดุ ปริมาณ พิกัด | ค้นหาวัสดุและราคาจากแหล่ง คูณปริมาณ ไม่รวมขนส่ง | ราคาต่อหน่วย หน่วย แหล่ง ระยะทาง ข้อความผล |
-| [บันทึกราคาวัสดุ — `ApplyPriceAtomicInput / ApplyPriceAtomicResult`](engines/canonical/material-price-write.ts#L99-L114) | แหล่งผลิต วัสดุ ราคา ผู้ดำเนินการ อำนาจ หลักฐาน | บันทึกการเปลี่ยนราคาโดยกลไก atomic ที่กำหนด | สถานะเปลี่ยนราคา เลขรายการ ราคาเดิม |
-| [บันทึกการใช้ทรัพยากร — `recordResourceTransaction`](engines/canonical/resource-transaction-write.ts#L49-L61) | แหล่งเหตุการณ์ ทรัพยากร งาน เวลาเริ่ม ชั่วโมง หลักฐาน ผู้ดำเนินการ | คำนวณราคาตามอัตราทรัพยากร ตรวจรายการซ้ำ | เลขธุรกรรม สถานะซ้ำ ต้นทุนและราคาต่อหน่วย ต้นทุนรวม |
-| [ชั่วโมงเครื่องจักร — `computeEngineHoursDelta`](engines/equipment/engine-hours.ts#L42-L59) | สัญญาณก่อนหน้าและปัจจุบัน พร้อมเวลาและสถานะเครื่องยนต์ | หาผลต่างเวลาเมื่อเข้าเงื่อนไขและจำกัดช่วงห่างสูงสุด | ชั่วโมงที่เพิ่มและค่าก่อนจำกัด |
-
-#### จำแนกวัสดุ
-
-```mermaid
-flowchart LR
-    I["ชื่อวัสดุ รายการชนิดวัสดุ"] --> E["resolveMaterial"] --> O["วัสดุที่ตรงกันหรือรายการตัวเลือก"]
-```
-
-```typescript
-export function resolveMaterial(input: string, materialTypes: MaterialTypeRow[]): MaterialMatch {
-  const normInput = normalize(input)
-
-  // Exact name match first.
-  const exact = materialTypes.find((m) => normalize(m.name) === normInput)
-  if (exact) return { input, matched: exact, candidates: [] }
-
-  // Substring match in either direction (handles "ดินลูกรัง" vs registered
-  // "ลูกรัง", or "หินคลุก" matching "หินคลุก" exactly, or partial names).
-  const candidates = materialTypes.filter(
-    (m) => normalize(m.name).includes(normInput) || normInput.includes(normalize(m.name))
-  )
-
-  if (candidates.length === 1) return { input, matched: candidates[0], candidates: [] }
-  if (candidates.length > 1) return { input, matched: null, candidates } // ambiguous — human picks
-  return { input, matched: null, candidates: [] } // no match at all — human enters manually
-```
-
-[เปิด Source Code ต้นฉบับ — engines/material-resolver.ts L31–46](engines/material-resolver.ts#L31-L46)
-
-#### ค้นหาแหล่งวัสดุ
-
-```mermaid
-flowchart LR
-    I["พิกัดและประเภทวัสดุ"] --> E["findNearestPit"] --> O["แหล่งวัสดุ ระยะทาง"]
-```
-
-```typescript
-  return {
-    distance_km: nearest?.distance_km ?? 0,
-    nearest_pit: nearest,
-    audit: audit("distance.nearest_pit", { lat, lng, materialTypeId }, { formula: "haversine, no minimum floor" }, { nearest, pits_checked: pits?.length ?? 0 }),
-```
-
-[เปิด Source Code ต้นฉบับ — engines/distance.ts L74–77](engines/distance.ts#L74-L77)
-
-#### เสนอราคาวัสดุ
-
-```mermaid
-flowchart LR
-    I["ชื่อวัสดุ ปริมาณ พิกัด"] --> E["tryQuoteMaterialPrice"] --> O["ราคาต่อหน่วย หน่วย แหล่ง ระยะทาง ข้อความผล"]
-```
-
-```typescript
-  const total = unitPrice * quantity;
-
-  return {
-    ok: true,
-    text: `${material.name} ที่บ่อ "${nearest_pit.name}" (ห่างประมาณ ${nearest_pit.distance_km.toFixed(1)} กม.) ราคา ${unitPrice.toLocaleString()} บาท/คิว รวม ${quantity} คิว = ${total.toLocaleString()} บาท (ยังไม่รวมค่าขนส่งครับ)`,
-    materialName: material.name,
-    unitPrice,
-    quantityUnit: "คิว",
-    pitProfileId: nearest_pit.id,
-    distanceKm: nearest_pit.distance_km,
-```
-
-[เปิด Source Code ต้นฉบับ — engines/quote-price.ts L89–98](engines/quote-price.ts#L89-L98)
-
-#### บันทึกราคาวัสดุ
-
-```mermaid
-flowchart LR
-    I["แหล่งผลิต วัสดุ ราคา ผู้ดำเนินการ อำนาจ หลักฐาน"] --> E["ApplyPriceAtomicInput / ApplyPriceAtomicResult"] --> O["สถานะเปลี่ยนราคา เลขรายการ ราคาเดิม"]
-```
-
-```typescript
-export interface ApplyPriceAtomicInput {
-  pit_profile_id: string;
-  material_type_id: string;
-  price: number;
-  actor: string;
-  actor_profile_id: string;
-  authority: Record<string, unknown>;
-  evidence: Record<string, unknown>;
-}
-
-export interface ApplyPriceAtomicResult {
-  changed: boolean;
-  price_id: string;
-  audit_id: string | null;
-  previous_price: number | null;
-}
-```
-
-[เปิด Source Code ต้นฉบับ — engines/canonical/material-price-write.ts L99–114](engines/canonical/material-price-write.ts#L99-L114)
-
-#### บันทึกการใช้ทรัพยากร
-
-```mermaid
-flowchart LR
-    I["แหล่งเหตุการณ์ ทรัพยากร งาน เวลาเริ่ม ชั่วโมง หลักฐาน ผู้ดำเนินการ"] --> E["recordResourceTransaction"] --> O["เลขธุรกรรม สถานะซ้ำ ต้นทุนและราคาต่อหน่วย ต้นทุนรวม"]
-```
-
-```typescript
-export interface ResourceTransactionResult {
-  resource_transaction_id: string;
-  duplicate: boolean;
-  unit_cost: number;
-  unit_price: number;
-  fuel_price_reference: number;
-  gross_cost: number;
-}
-
-export interface MachineryRatesConfig {
-  base_rate_per_hour: number;
-  fuel_consumption_lph: number;
-  markup_margin: number;
-```
-
-[เปิด Source Code ต้นฉบับ — engines/canonical/resource-transaction-write.ts L49–61](engines/canonical/resource-transaction-write.ts#L49-L61)
-
-#### ชั่วโมงเครื่องจักร
-
-```mermaid
-flowchart LR
-    I["สัญญาณก่อนหน้าและปัจจุบัน พร้อมเวลาและสถานะเครื่องยนต์"] --> E["computeEngineHoursDelta"] --> O["ชั่วโมงที่เพิ่มและค่าก่อนจำกัด"]
-```
-
-```typescript
-export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming: TelemetryPing): EngineHoursDelta {
-  if (!previous || !previous.engineRunning || !incoming.engineRunning) {
-    return { deltaHours: 0, cappedFromHours: null }
-  }
-
-  const prevMs = new Date(previous.recordedAt).getTime()
-  const curMs = new Date(incoming.recordedAt).getTime()
-  if (!Number.isFinite(prevMs) || !Number.isFinite(curMs) || curMs <= prevMs) {
-    // Out-of-order or malformed timestamp — never subtract hours or trust
-    // a negative/zero delta as real running time.
-    return { deltaHours: 0, cappedFromHours: null }
-  }
-
-  const rawHours = (curMs - prevMs) / (1000 * 60 * 60)
-  if (rawHours > MAX_GAP_HOURS) {
-    return { deltaHours: MAX_GAP_HOURS, cappedFromHours: rawHours }
-  }
-  return { deltaHours: rawHours, cappedFromHours: null }
-```
-
-[เปิด Source Code ต้นฉบับ — engines/equipment/engine-hours.ts L42–59](engines/equipment/engine-hours.ts#L42-L59)
-
-### หนี้และบัญชี
-
-| เครื่องยนต์ / คำสั่ง | รับเข้า | ประมวลผล | ส่งออก |
-|---|---|---|---|
-| [ดอกเบี้ยทบต้น — `calcCompoundInterest`](engines/debt/interest.ts#L17-L27) | เงินต้น ค่าธรรมเนียม อัตรารายวัน จำนวนวันเกินกำหนด | ฐานเงินคูณ (1 + อัตรารายวัน) ยกกำลังจำนวนวัน | ฐาน มูลค่าปัจจุบัน ดอกเบี้ย สูตร |
-| [ตรวจค้างชำระ — `checkOverdue`](engines/debt/overdue.ts#L15-L27) | วันครบกำหนด ชั่วโมงผ่อนผัน เวลาที่ตรวจ | เปรียบเทียบกับเวลาหมดผ่อนผัน | สถานะค้างชำระ เวลาเกินกำหนด |
-| [คำนวณหนี้เต็มรูปแบบ — `calcDebtFull`](engines/debt/engine.ts#L98-L119) | เงินต้น ค่าธรรมเนียม วันครบกำหนด ยอดจ่าย สถานะ วันที่ตรวจ | คำนวณดอกเบี้ย ค่าติดตาม ค่าธรรมเนียม และยอดเหลือ | เงินต้น ดอกเบี้ย ค่าธรรมเนียม ยอดหนี้ ยอดคงเหลือ |
-| [สรุปการเงิน — `buildFinancialStatements`](engines/accounting/financial-statements.ts#L49-L69) | รายได้ตามเอกสาร เงินรับยืนยัน ค่าน้ำมัน หนี้ สลิปรอตรวจ ค่าใช้จ่าย | คำนวณส่วนต่างรายได้และกระแสเงินสดจากตัวเลขรับเข้า | สรุปกำไรขาดทุน เงินสด ลูกหนี้ ช่องข้อมูลที่ไม่มีค่า (null) |
-| [หลักฐานสินเชื่อภายใน — `createInternalCreditEvidenceDocument`](engines/canonical/internal-credit-evidence.ts#L53-L64) | เลขข้อตกลง เลขเอกสาร ผู้ดำเนินการ เอกสารเดิมถ้ามี | จัดทำหลักฐานเอกสารข้อตกลง | เลขเอกสาร รุ่นเอกสาร อ้างอิงต้นทาง และไฟล์หลักฐาน |
-
-#### ดอกเบี้ยทบต้น
-
-```mermaid
-flowchart LR
-    I["เงินต้น ค่าธรรมเนียม อัตรารายวัน จำนวนวันเกินกำหนด"] --> E["calcCompoundInterest"] --> O["ฐาน มูลค่าปัจจุบัน ดอกเบี้ย สูตร"]
-```
-
-```typescript
-export function calcCompoundInterest(input: InterestInput): InterestResult {
-  const base = input.principal + input.fee;
-  const currentValue = base * Math.pow(1 + input.dailyRate, input.daysOverdue);
-  const interestAccrued = currentValue - base;
-
-  return {
-    base,
-    currentValue: round(currentValue),
-    interestAccrued: round(interestAccrued),
-    formula: `(${fmt(input.principal)}+${fmt(input.fee)}) × (1+${input.dailyRate.toFixed(6)})^${input.daysOverdue} = ${fmt(round(currentValue))}`,
-  };
-```
-
-[เปิด Source Code ต้นฉบับ — engines/debt/interest.ts L17–27](engines/debt/interest.ts#L17-L27)
-
-#### ตรวจค้างชำระ
-
-```mermaid
-flowchart LR
-    I["วันครบกำหนด ชั่วโมงผ่อนผัน เวลาที่ตรวจ"] --> E["checkOverdue"] --> O["สถานะค้างชำระ เวลาเกินกำหนด"]
-```
-
-```typescript
-export function checkOverdue(
-  dueDate: Date,
-  gracePeriodHours: number,
-  asOf: Date = new Date()
-): OverdueCheck {
-  const graceExpiry = new Date(dueDate.getTime() + gracePeriodHours * 3600_000);
-  const isOverdue = asOf.getTime() > graceExpiry.getTime();
-  const hoursOverdue = isOverdue
-    ? Math.floor((asOf.getTime() - graceExpiry.getTime()) / 3600_000)
-    : 0;
-
-  return { isOverdue, dueDate, graceExpiry, hoursOverdue };
-}
-```
-
-[เปิด Source Code ต้นฉบับ — engines/debt/overdue.ts L15–27](engines/debt/overdue.ts#L15-L27)
-
-#### คำนวณหนี้เต็มรูปแบบ
-
-```mermaid
-flowchart LR
-    I["เงินต้น ค่าธรรมเนียม วันครบกำหนด ยอดจ่าย สถานะ วันที่ตรวจ"] --> E["calcDebtFull"] --> O["เงินต้น ดอกเบี้ย ค่าธรรมเนียม ยอดหนี้ ยอดคงเหลือ"]
-```
-
-```typescript
-  const totalOutstanding = input.principal + input.feeAmount + interestAccrued + collectionFee + transactionFee;
-  const remaining = Math.max(0, totalOutstanding - paid);
-
-  const rules = {
-    interest_rate: interestRate,
-    grace_period_hours: gracePeriodHours,
-    collection_fee_rate: collectionFeeRate,
-    collection_fee_limit: collectionFeeLimit,
-    transaction_fee_rate: transactionFeeRate,
-  };
-
-  return {
-    principal: input.principal,
-    fee: input.feeAmount,
-    transactionFee: round(transactionFee),
-    status: input.status,
-    daysOverdue: days,
-    isOverdue: overdueCheck.isOverdue,
-    interestAccrued: round(interestAccrued),
-    collectionFee: round(collectionFee),
-    collectionCapped,
-    totalOutstanding: round(totalOutstanding),
-```
-
-[เปิด Source Code ต้นฉบับ — engines/debt/engine.ts L98–119](engines/debt/engine.ts#L98-L119)
-
-#### สรุปการเงิน
-
-```mermaid
-flowchart LR
-    I["รายได้ตามเอกสาร เงินรับยืนยัน ค่าน้ำมัน หนี้ สลิปรอตรวจ ค่าใช้จ่าย"] --> E["buildFinancialStatements"] --> O["สรุปกำไรขาดทุน เงินสด ลูกหนี้ ช่องข้อมูลที่ไม่มีค่า (null)"]
-```
-
-```typescript
-  return {
-    profit_and_loss: {
-      revenue_documented: revenueDocumented,
-      expenses_recorded: money(expensesRecorded),
-      gross_cash_margin: money(paymentsReceivedVerified - expensesRecorded),
-      net_document_margin: money(revenueDocumented - expensesRecorded),
-    },
-    statement_of_financial_position: {
-      cash_verified: paymentsReceivedVerified,
-      receivables_known: money(receivablesKnown),
-      pending_verification_assets: unverifiedTransferSlips,
-      liabilities_known: null,
-      equity_known: null,
-      data_gap_note:
-        "งบฐานะการเงินนี้แสดงเฉพาะเงินสดที่ยืนยันแล้ว ลูกหนี้/ยอดค้างรับที่ระบบมี และสลิปที่รอตรวจสอบ ระบบยังไม่มีบัญชีทุน สินทรัพย์ถาวร และหนี้สินโครงสร้างจริง จึงไม่เติมตัวเลขฝั่ง liabilities/equity",
-    },
-    cash_basis: {
-      cash_in_verified: paymentsReceivedVerified,
-      cash_out_recorded: money(expensesRecorded),
-      net_cash_movement: money(paymentsReceivedVerified - expensesRecorded),
-    },
-```
-
-[เปิด Source Code ต้นฉบับ — engines/accounting/financial-statements.ts L49–69](engines/accounting/financial-statements.ts#L49-L69)
-
-#### หลักฐานสินเชื่อภายใน
-
-```mermaid
-flowchart LR
-    I["เลขข้อตกลง เลขเอกสาร ผู้ดำเนินการ เอกสารเดิมถ้ามี"] --> E["createInternalCreditEvidenceDocument"] --> O["เลขเอกสาร รุ่นเอกสาร อ้างอิงต้นทาง และไฟล์หลักฐาน"]
-```
-
-```typescript
-export async function createInternalCreditEvidenceDocument(input: { agreement_id: string; document_no: string; actor: string; existing_document_id?: string }, deps: Pick<InternalCreditEvidenceDeps, "getAgreement" | "getReceiptBindings" | "getAcceptance" | "getDebtSnapshot" | "createDocument" | "createVersion" | "linkInboundSource" | "storeDocumentArtifacts" | "insertBinding" | "getArtifactIds">): Promise<CreditEvidenceDocumentResult> {
-  const agreement = await deps.getAgreement(input.agreement_id); if (!agreement) throw new Error("CREDIT_AGREEMENT_NOT_FOUND: ไม่พบสัญญา");
-  const [receipts, acceptance] = await Promise.all([deps.getReceiptBindings(agreement.id), deps.getAcceptance(agreement.id)]);
-  const active = receipts.filter((r) => r.review_status === "accepted" && disbursement.has(r.classification));
-  if (agreement.status !== "accepted" || acceptance?.status !== "accepted" || !active.length || !equalMoney(active.reduce((sum, r) => sum + Number(r.credited_amount ?? 0), 0), agreement.principal_amount)) throw new Error("CREDIT_EVIDENCE_PENDING_REVIEW: สัญญา สลิป หรือ LINE acceptance ยังไม่ครบถ้วน");
-  const document = input.existing_document_id ? { document_id: input.existing_document_id, document_no: input.document_no, version: await deps.createVersion({ document_kind: "standalone_document", document_id: input.existing_document_id, actor: input.actor, status: "active", note: `credit agreement ${agreement.agreement_no} v${agreement.agreement_version}` }) } : await deps.createDocument({ kind: "standalone_document", document_no: text(input.document_no, "CREDIT_DOCUMENT_NO_REQUIRED"), document_type: "credit_agreement", customer_company_id: agreement.borrower_company_id, issue_date: agreement.agreed_at, reference_no: agreement.evidence_ref, notes: `Internal evidence only. Agreement ${agreement.agreement_no} v${agreement.agreement_version}; LINE acceptance ${acceptance.agreement_reference}.`, rows: [{ qty: 1, unitPrice: agreement.principal_amount }], vatEnabled: false, items: [{ description: `Principal evidence — ${agreement.agreement_no}`, qty: 1, unit: "agreement", unit_price: agreement.principal_amount }], actor: input.actor, status: "active" });
-  await Promise.all(active.map((r) => deps.linkInboundSource({ receipt_document_id: r.receipt_document_id, document_kind: "standalone_document", document_id: document.document_id, actor: input.actor, evidence_ref: agreement.evidence_ref })));
-  const preview = await deps.storeDocumentArtifacts(document.document_id, { type: "credit_agreement", docNumber: document.document_no, date: agreement.agreed_at, company: { name: agreement.lender_name }, customer: { name: agreement.borrower_name }, reference: agreement.evidence_ref, items: [{ description: `Principal evidence (${active.length} reviewed disbursement slip${active.length === 1 ? "" : "s"})`, qty: 1, unit: "agreement", unitPrice: agreement.principal_amount }], serviceFee: agreement.service_fee_amount, notes: `Agreement ${agreement.agreement_no} v${agreement.agreement_version}; LINE acceptance ${acceptance.agreement_reference}; immutable review evidence.`, status: "INTERNAL EVIDENCE" }, { document_version_id: document.version.id, actor: input.actor, produced_by: "canonical/internal-credit-evidence" });
-  const artifactIds = await deps.getArtifactIds(document.version.id); const snapshot = await deps.getDebtSnapshot(agreement.borrower_company_id);
-  await deps.insertBinding({ credit_agreement_id: agreement.id, credit_acceptance_id: acceptance.id, standalone_document_id: document.document_id, document_version_id: document.version.id, source_reference: agreement.evidence_ref, financial_snapshot: snapshot ?? {}, artifact_pdf_id: artifactIds.pdf, artifact_image_id: artifactIds.image, created_by: input.actor });
-  return { agreement_id: agreement.id, document_id: document.document_id, document_version_id: document.version.id, source_reference: agreement.evidence_ref, artifact_pdf_id: artifactIds.pdf, artifact_image_id: artifactIds.image, preview: { pdfUrl: preview.pdfUrl, imageUrl: preview.imageUrl } };
-}
-```
-
-[เปิด Source Code ต้นฉบับ — engines/canonical/internal-credit-evidence.ts L53–64](engines/canonical/internal-credit-evidence.ts#L53-L64)
-
-### การเงินและธุรกรรม
-
-| เครื่องยนต์ / คำสั่ง | รับเข้า | ประมวลผล | ส่งออก |
-|---|---|---|---|
-| [จัดสรรยอดชำระ — `confirmPayment`](engines/canonical/payment-write.ts#L31-L48) | หลักฐานชำระ รายการจัดสรรยอด ผู้ดำเนินการ | ตรวจประเภทหลักฐาน ยอด และการจัดสรรซ้ำก่อนบันทึก | เลขการจัดสรร สถานะใบแจ้งหนี้ ยอดหนี้ |
-| [บันทึกรายจ่าย — `recordCompanyExpense`](engines/canonical/expense-write.ts#L47-L73) | ประเภทเอกสาร ยอด ผู้ขาย วันจ่าย หลักฐาน ภาษี ผู้ดำเนินการ | ตรวจและบันทึกรายจ่าย | เลขรายการค่าใช้จ่าย |
-| [ภาระจ่ายคู่ค้า — `requestPartnerPayable`](engines/canonical/expense-write.ts#L126-L140) | คู่ค้า ยอด รายละเอียด เหตุการณ์ ผู้ดำเนินการ | บันทึกคำขอจ่ายเป็นสถานะ pending | เลขรายการภาระจ่าย |
-| [ธุรกรรม — `createTransaction`](engines/canonical/transaction-write.ts#L237-L245) | บริษัทลูกค้า สถานที่ โครงการ ประเภทธุรกรรม ผู้ดำเนินการ คีย์กันซ้ำ | ตรวจบริบทและบันทึกคำสั่งซื้อ | คำสั่งซื้อ เลขโครงการ กลุ่มเอกสาร สถานะ replay |
-| [เปลี่ยนสถานะธุรกรรม — `resolveTransition`](engines/transactions/state-machine.ts#L13-L25) | ประเภทธุรกรรม สถานะเหตุการณ์ คำสั่ง | ค้นหาการเปลี่ยนสถานะที่อนุญาต | สถานะถัดไป เหตุการณ์ ป้ายชื่อ |
-
-#### จัดสรรยอดชำระ
-
-```mermaid
-flowchart LR
-    I["หลักฐานชำระ รายการจัดสรรยอด ผู้ดำเนินการ"] --> E["confirmPayment"] --> O["เลขการจัดสรร สถานะใบแจ้งหนี้ ยอดหนี้"]
-```
-
-```typescript
-export interface ConfirmPaymentInput {
-  receipt_document_id: string;
-  allocations: PaymentAllocationInput[];
-  actor: string;
-  /** when the evidence side has no debt_event yet, the caller can anchor it on a real ledger row */
-  debt_event_anchor?: { event_type: "receipt_received" | "interest_penalty_received"; amount: number; note?: string | null } | null;
-}
-
-export interface ConfirmPaymentResult {
-  receipt_document_id: string;
-  allocations_written: number;
-  allocation_ids: string[];
-  debt_event_id: string | null;
-  refreshed: {
-    receipt_allocation_state: "unallocated" | "partial" | "allocated";
-    invoices: { invoice_id: string; paid_amount: number; invoice_status: string }[];
-    debt_snapshot: Record<string, unknown> | null;
-  };
-```
-
-[เปิด Source Code ต้นฉบับ — engines/canonical/payment-write.ts L31–48](engines/canonical/payment-write.ts#L31-L48)
-
-#### บันทึกรายจ่าย
-
-```mermaid
-flowchart LR
-    I["ประเภทเอกสาร ยอด ผู้ขาย วันจ่าย หลักฐาน ภาษี ผู้ดำเนินการ"] --> E["recordCompanyExpense"] --> O["เลขรายการค่าใช้จ่าย"]
-```
-
-```typescript
-export interface RecordCompanyExpenseInput {
-  /** evidence document kind — exactly what the source flow classified (no default) */
-  document_type: string;
-  amount: number;
-  vendor_name?: string | null;
-  /** YYYY-MM-DD as read from the evidence — null stays null, never invented */
-  expense_date?: string | null;
-  /** set only when the expense row is anchored to a real inbound receipt */
-  receipt_document_id?: string | null;
-  submitted_by_line_user_id?: string | null;
-  submitted_by_name?: string | null;
-  submitted_by_role?: string | null;
-  /** channel provenance — writer-owned allow-list (DB default 'line_chat' เมื่อไม่ส่ง):
-   * admin_manual = หน้าจอ Admin กรอกเอง · line_chat = ทีมส่งในแชต · subscription_email_sync = ระบบตรวจเมล */
-  source?: string | null;
-  /** evidence breakdown (มี column จริงตั้งแต่ 2026-07-31) — เก็บ as-is ไม่คำนวณเอง ไม่บวกเพิ่ม */
-  amount_pre_vat?: number | null;
-  vat_amount?: number | null;
-  tax_invoice_no?: string | null;
-  notes?: string | null;
-  actor: string;
-  provenance?: Record<string, unknown> | null;
-}
-
-export interface CompanyExpenseResult {
-  expense_id: string;
-}
-```
-
-[เปิด Source Code ต้นฉบับ — engines/canonical/expense-write.ts L47–73](engines/canonical/expense-write.ts#L47-L73)
-
-#### ภาระจ่ายคู่ค้า
-
-```mermaid
-flowchart LR
-    I["คู่ค้า ยอด รายละเอียด เหตุการณ์ ผู้ดำเนินการ"] --> E["requestPartnerPayable"] --> O["เลขรายการภาระจ่าย"]
-```
-
-```typescript
-export interface RequestPartnerPayableInput {
-  partner_company_id?: string | null;
-  /** evidence: ชื่อพาร์ตเนอร์ตามที่ระบบมี — ห้ามว่าง */
-  partner_name: string;
-  partner_line_user_id?: string | null;
-  amount: number;
-  description?: string | null;
-  business_event_id?: string | null;
-  actor: string;
-  provenance?: Record<string, unknown> | null;
-}
-
-export interface PartnerPayableResult {
-  payable_id: string;
-}
-```
-
-[เปิด Source Code ต้นฉบับ — engines/canonical/expense-write.ts L126–140](engines/canonical/expense-write.ts#L126-L140)
-
-#### ธุรกรรม
-
-```mermaid
-flowchart LR
-    I["บริษัทลูกค้า สถานที่ โครงการ ประเภทธุรกรรม ผู้ดำเนินการ คีย์กันซ้ำ"] --> E["createTransaction"] --> O["คำสั่งซื้อ เลขโครงการ กลุ่มเอกสาร สถานะ replay"]
-```
-
-```typescript
-    action: "transaction.created",
-    entity_type: "customer_order",
-    entity_id: String(order.id),
-    actor,
-    company_id: ctx.customer_company_id,
-    new_value: { order_no: orderNo, project_id: projectId, document_group_id: groupId, customer_site_id: ctx.customer_site_id },
-  });
-
-  return { order: order as Record<string, unknown>, project_id: projectId, document_group_id: groupId, idempotent_replay: false };
-```
-
-[เปิด Source Code ต้นฉบับ — engines/canonical/transaction-write.ts L237–245](engines/canonical/transaction-write.ts#L237-L245)
-
-#### เปลี่ยนสถานะธุรกรรม
-
-```mermaid
-flowchart LR
-    I["ประเภทธุรกรรม สถานะเหตุการณ์ คำสั่ง"] --> E["resolveTransition"] --> O["สถานะถัดไป เหตุการณ์ ป้ายชื่อ"]
-```
-
-```typescript
-export function getAvailableActions(txType: string, currentEvent: string) {
-  const workflow = getWorkflow(txType);
-  const next = getNextStep(workflow, currentEvent);
-  return next ? [next] : [];
-}
-
-/** ยืนยันว่า action นี้ถูก state และ tx_type นั้น */
-export function resolveTransition(txType: string, currentEvent: string, action: string) {
-  const workflow = getWorkflow(txType);
-  const next = getNextStep(workflow, currentEvent);
-  if (!next || next.action !== action) return undefined;
-  return { to: next.event, biz_event: next.biz_event, label: next.action_label };
-}
-```
-
-[เปิด Source Code ต้นฉบับ — engines/transactions/state-machine.ts L13–25](engines/transactions/state-machine.ts#L13-L25)
-
-### สต็อกและการขนส่ง
-
-| เครื่องยนต์ / คำสั่ง | รับเข้า | ประมวลผล | ส่งออก |
-|---|---|---|---|
-| [รับการเคลื่อนไหวสต็อก — `stock.movement.recorded`](workers/stock-ingest/index.ts#L89-L101) | รหัสสินค้า คลัง ปริมาณเปลี่ยน หน่วย เวลา เอกสาร คีย์กันซ้ำ | ตรวจข้อมูลและส่งคำสั่งบันทึกการเคลื่อนไหว | ผลตอบกลับการบันทึก |
-| [รับความต้องการจองสินค้า — `demand.stock.requested`](workers/demand-ingest/index.ts#L84-L96) | เลขความต้องการ สินค้า คลัง ปริมาณ หน่วย เวลา คีย์กันซ้ำ | ส่งคำสั่งจับคู่และจอง | ผลตอบกลับการจอง |
-| [เปิดงานรถ — `dispatchOrder`](engines/integration-gateway/workers/order-dispatcher.ts#L98-L133) | เลขคำสั่งซื้อ | ตรวจ PAID และงานที่ยังเปิดอยู่ | ผลเปิดงาน เลขงาน หรือเหตุผล |
-| [ติดตามรถ — `updateJobStatus`](engines/integration-gateway/workers/truck-tracker.ts#L42-L50) | งาน สถานะใหม่ ผู้ดำเนินการ | ตรวจลำดับสถานะที่อนุญาต | สถานะงานที่ปรับและเหตุการณ์ |
-| [ยืนยันส่งมอบ — `fulfillment.delivery.confirmed`](workers/fulfillment-ingest/index.ts#L87-L98) | เลขจอง เอกสาร เวลาสร้างเอกสาร เวลาถึง เวลาเกิดเหตุ คีย์กันซ้ำ | ส่งคำสั่งยืนยันการส่งมอบ | ผลตอบกลับการยืนยัน |
-
-#### รับการเคลื่อนไหวสต็อก
-
-```mermaid
-flowchart LR
-    I["รหัสสินค้า คลัง ปริมาณเปลี่ยน หน่วย เวลา เอกสาร คีย์กันซ้ำ"] --> E["stock.movement.recorded"] --> O["ผลตอบกลับการบันทึก"]
-```
-
-```typescript
-    const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "ingest_stock_movement_for_adapter", {
-      p_request_id: principal.requestId,
-      p_adapter_id: principal.adapterId,
-      p_api_token: principal.apiToken,
-      p_idempotency_key: input.idempotency_key,
-      p_external_entry_key: input.external_entry_key,
-      p_external_item_code: input.item_code,
-      p_external_warehouse_key: input.warehouse_key,
-      p_quantity_delta: input.quantity_delta,
-      p_stock_uom: input.stock_uom,
-      p_occurred_at: input.occurred_at,
-      p_source_document_key: input.source_document_key,
-    });
-```
-
-[เปิด Source Code ต้นฉบับ — workers/stock-ingest/index.ts L89–101](workers/stock-ingest/index.ts#L89-L101)
-
-#### รับความต้องการจองสินค้า
-
-```mermaid
-flowchart LR
-    I["เลขความต้องการ สินค้า คลัง ปริมาณ หน่วย เวลา คีย์กันซ้ำ"] --> E["demand.stock.requested"] --> O["ผลตอบกลับการจอง"]
-```
-
-```typescript
-    const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "match_and_reserve_stock_demand_for_adapter", {
-      p_request_id: principal.requestId,
-      p_demand_adapter_id: principal.adapterId,
-      p_api_token: principal.apiToken,
-      p_stock_adapter_id: env.STOCK_ADAPTER_ID,
-      p_idempotency_key: input.idempotency_key,
-      p_demand_reference: input.demand_reference,
-      p_external_item_code: input.item_code,
-      p_external_warehouse_key: input.warehouse_key,
-      p_requested_qty: input.quantity,
-      p_stock_uom: input.stock_uom,
-      p_requested_at: input.requested_at,
-    });
-```
-
-[เปิด Source Code ต้นฉบับ — workers/demand-ingest/index.ts L84–96](workers/demand-ingest/index.ts#L84-L96)
-
-#### เปิดงานรถ
-
-```mermaid
-flowchart LR
-    I["เลขคำสั่งซื้อ"] --> E["dispatchOrder"] --> O["ผลเปิดงาน เลขงาน หรือเหตุผล"]
-```
-
-```typescript
-  // 2. Only a paid order has a truck. Not an error: an unpaid order is simply
-  //    not dispatchable yet.
-  const status = typeof order.status === "string" ? order.status : "";
-  if (status !== "PAID") {
-    return { dispatched: false, reason: `order status ${status} is not PAID` };
-  }
-
-  // 3. One dedicated truck per order. A job that has not reached DELIVERED is
-  //    still in flight, so there is nothing to dispatch.
-  const { data: activeJobs, error: jobsError } = await db
-    .from("truck_jobs")
-    .select("id")
-    .eq("order_id", orderId)
-    .neq("current_status", "DELIVERED")
-    .limit(1);
-
-  if (jobsError) {
-    throw new Error(
-      `order-dispatcher: failed to read truck_jobs for order ${orderId}: ${jobsError.message}`,
-    );
-  }
-
-  const existing = (activeJobs ?? [])[0];
-  if (existing) {
-    return {
-      dispatched: false,
-      jobId: String(existing.id),
-      reason: "already dispatched",
-    };
-  }
-
-  // 4. Open the stream. broadcastJob writes the job at BROADCASTED and logs
-  //    JOB_BROADCASTED as actor "system".
-  const job = await broadcastJob(orderId, { db });
-
-  return { dispatched: true, jobId: job.id };
-```
-
-[เปิด Source Code ต้นฉบับ — engines/integration-gateway/workers/order-dispatcher.ts L98–133](engines/integration-gateway/workers/order-dispatcher.ts#L98-L133)
-
-#### ติดตามรถ
-
-```mermaid
-flowchart LR
-    I["งาน สถานะใหม่ ผู้ดำเนินการ"] --> E["updateJobStatus"] --> O["สถานะงานที่ปรับและเหตุการณ์"]
-```
-
-```typescript
-const NEXT_STATUS: Record<TruckJobStatus, TruckJobStatus | null> = {
-  BROADCASTED: "ACCEPTED",
-  ACCEPTED: "EN_ROUTE_TO_PICKUP",
-  EN_ROUTE_TO_PICKUP: "PICKED_UP",
-  PICKED_UP: "EN_ROUTE_TO_CUSTOMER",
-  EN_ROUTE_TO_CUSTOMER: "AT_SITE",
-  AT_SITE: "DELIVERED",
-  DELIVERED: null,
-};
-```
-
-[เปิด Source Code ต้นฉบับ — engines/integration-gateway/workers/truck-tracker.ts L42–50](engines/integration-gateway/workers/truck-tracker.ts#L42-L50)
-
-#### ยืนยันส่งมอบ
-
-```mermaid
-flowchart LR
-    I["เลขจอง เอกสาร เวลาสร้างเอกสาร เวลาถึง เวลาเกิดเหตุ คีย์กันซ้ำ"] --> E["fulfillment.delivery.confirmed"] --> O["ผลตอบกลับการยืนยัน"]
-```
-
-```typescript
-    const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "confirm_stock_fulfillment_for_adapter", {
-      p_request_id: principal.requestId,
-      p_adapter_id: principal.adapterId,
-      p_api_token: principal.apiToken,
-      p_reservation_id: input.reservation_id,
-      p_idempotency_key: input.idempotency_key,
-      p_document_reference: input.document_reference,
-      p_document_created_at: input.document_created_at,
-      p_arrived_at: input.arrived_at,
-      p_occurred_at: input.occurred_at,
-      p_received_at: receivedAt,
-    });
-```
-
-[เปิด Source Code ต้นฉบับ — workers/fulfillment-ingest/index.ts L87–98](workers/fulfillment-ingest/index.ts#L87-L98)
-
-### เอกสารและเหตุการณ์
-
-| เครื่องยนต์ / คำสั่ง | รับเข้า | ประมวลผล | ส่งออก |
-|---|---|---|---|
-| [ยอดเอกสาร — `computeCanonicalTotals`](engines/canonical/document-write.ts#L78-L98) | รายการสินค้า จำนวน ราคา ส่วนลด โหมด VAT WHT | คำนวณยอดเอกสารจากรายการรับเข้า | ฐานภาษี ส่วนลด VAT WHT ยอดสุทธิ |
-| [สร้างเอกสาร — `generateDoc`](engines/documents/engine.ts#L23-L31) | ข้อมูลเอกสาร | จัดรูปแบบเอกสาร | ประเภท ป้ายชื่อ เลขเอกสาร HTML สรุปยอด |
-| [สร้างไฟล์เอกสาร — `createDocumentArtifacts`](engines/documents/artifact.ts#L241-L250) | ข้อมูลเอกสาร | สร้างภาพและ PDF | ภาพ PDF ชื่อไฟล์ |
-| [จำแนกเหตุการณ์ — `buildEventFromMessages`](engines/events/event-builder.ts#L44-L55) | ข้อความดิบและบริบท | สกัดข้อมูลเหตุการณ์จากข้อความโดยการจำแนก | ประเภท วัสดุ จำนวน หน่วย สถานที่ เวลา ความมั่นใจ |
-| [บันทึกเหตุการณ์ — `createBusinessEvent`](engines/canonical/event-write.ts#L134-L140) | รหัสเหตุการณ์ ประเภท เวลา ต้นทาง รายละเอียด ผู้ดำเนินการ | ตรวจสถานะและบันทึกข้อมูล | ผลสำเร็จหรือข้อผิดพลาด รหัสและสถานะเหตุการณ์ |
-
-#### ยอดเอกสาร
-
-```mermaid
-flowchart LR
-    I["รายการสินค้า จำนวน ราคา ส่วนลด โหมด VAT WHT"] --> E["computeCanonicalTotals"] --> O["ฐานภาษี ส่วนลด VAT WHT ยอดสุทธิ"]
-```
-
-```typescript
-export function computeCanonicalTotals(input: Pick<WriteDocumentInput, "rows" | "discountAmount" | "vatEnabled" | "vatMode" | "withholdingTaxPercent">) {
-  const draft = {
-    rows: input.rows,
-    discountAmount: input.discountAmount ?? 0,
-    vatEnabled: input.vatEnabled,
-    vatMode: input.vatMode ?? "exclusive",
-    withholdingTaxPercent: input.withholdingTaxPercent ?? 0,
-  } as unknown as DocumentDraftInput;
-  const totals = calculateDocumentTotals(draft);
-  return {
-    subtotal: totals.subtotal,
-    discount_amount: totals.discountAmount,
-    taxable_base: totals.baseAmount,
-    vat_mode: input.vatMode ?? (input.vatEnabled ? "exclusive" : "exclusive"),
-    vat_rate: input.vatEnabled ? 7 : 0,
-    vat_amount: totals.vatAmount,
-    gross_amount: totals.grossAmount,
-    wht_rate: round2((input.withholdingTaxPercent ?? 0) / 100),
-    wht_amount: totals.withholdingAmount,
-    net_payable: totals.netAmount,
-  };
-```
-
-[เปิด Source Code ต้นฉบับ — engines/canonical/document-write.ts L78–98](engines/canonical/document-write.ts#L78-L98)
-
-#### สร้างเอกสาร
-
-```mermaid
-flowchart LR
-    I["ข้อมูลเอกสาร"] --> E["generateDoc"] --> O["ประเภท ป้ายชื่อ เลขเอกสาร HTML สรุปยอด"]
-```
-
-```typescript
-export interface DocResult {
-  type: DocType;
-  label: { th: string; en: string };
-  docNumber: string;
-  html: string;
-  summary: { subtotal: number; shipping: number; serviceFee: number; discount: number; beforeVat: number; vat: number; total: number; paid: number; remaining: number };
-}
-
-export function generateDoc(data: DocData): DocResult {
-```
-
-[เปิด Source Code ต้นฉบับ — engines/documents/engine.ts L23–31](engines/documents/engine.ts#L23-L31)
-
-#### สร้างไฟล์เอกสาร
-
-```mermaid
-flowchart LR
-    I["ข้อมูลเอกสาร"] --> E["createDocumentArtifacts"] --> O["ภาพ PDF ชื่อไฟล์"]
-```
-
-```typescript
-export async function createDocumentArtifacts(data: DocData): Promise<DocumentArtifacts> {
-  ensureThaiFontForSvg()
-  const svg = documentSvg(data)
-  const [image, pdf] = await Promise.all([
-    sharp(Buffer.from(svg)).png().toBuffer(),
-    createPdf(data),
-  ])
-  const safeNumber = (data.docNumber ?? "document").replace(/[^a-zA-Z0-9_-]/g, "_")
-  return { image, pdf, fileName: `${safeNumber}.pdf` }
-}
-```
-
-[เปิด Source Code ต้นฉบับ — engines/documents/artifact.ts L241–250](engines/documents/artifact.ts#L241-L250)
-
-#### จำแนกเหตุการณ์
-
-```mermaid
-flowchart LR
-    I["ข้อความดิบและบริบท"] --> E["buildEventFromMessages"] --> O["ประเภท วัสดุ จำนวน หน่วย สถานที่ เวลา ความมั่นใจ"]
-```
-
-```typescript
-export interface ExtractedEvent {
-  event_type: string | null
-  material_text: string | null
-  quantity: number | null
-  quantity_unit: string | null
-  destination: string | null
-  schedule_text: string | null
-  contact_name: string | null
-  contact_phone: string | null
-  status: string
-  confidence: number
-  context: Record<string, unknown>
-```
-
-[เปิด Source Code ต้นฉบับ — engines/events/event-builder.ts L44–55](engines/events/event-builder.ts#L44-L55)
-
-#### บันทึกเหตุการณ์
-
-```mermaid
-flowchart LR
-    I["รหัสเหตุการณ์ ประเภท เวลา ต้นทาง รายละเอียด ผู้ดำเนินการ"] --> E["createBusinessEvent"] --> O["ผลสำเร็จหรือข้อผิดพลาด รหัสและสถานะเหตุการณ์"]
-```
-
-```typescript
-export async function createBusinessEvent(
-  db: SupabaseClient,
-  input: CreateBusinessEventInput,
-): Promise<WriteResult<{ id: string; event_code: string; status: string }>> {
-  if (!input.eventCode || !input.title) return { ok: false, error: "EVENT_REQUIRED_FIELDS" };
-  const status = input.status ?? "created";
-  if (!BUSINESS_EVENT_STATES.includes(status)) return { ok: false, error: `EVENT_UNKNOWN_STATE:${status}` };
-```
-
-[เปิด Source Code ต้นฉบับ — engines/canonical/event-write.ts L134–140](engines/canonical/event-write.ts#L134-L140)
 
 
 ## คู่มือและสารบัญระบบ
