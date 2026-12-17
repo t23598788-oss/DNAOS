@@ -1,4 +1,6 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4";
+import { sendLineReply, sendLinePush } from "../../_shared/line-send.ts";
+import { getLineSendPermission, resolveLineAccountForSend } from "../../_shared/contact-state.ts";
 import { getLineChannelAccessToken } from "../../_shared/line-client.ts";
 
 async function logErrorToDb(errorMsg: string) {
@@ -33,61 +35,38 @@ async function logErrorToDb(errorMsg: string) {
   }
 }
 
-// --- Low-level LINE API senders ---
+// --- ONE send path ---
+// Outbound evidence (source OA + API_ACCEPTED vs DELIVERED) is written by
+// _shared/line-send.ts at the same choke point as the actual API call, so no
+// handler below needs its own logging copy.
 
-// Every outbound send gets logged here, at the one choke point both
-// replyMessages() and pushMessages() go through — no call site elsewhere in
-// the codebase needs to change. Before this, line_events only ever held
-// INBOUND customer messages; nothing the bot said back was ever recorded, so
-// no screen could show a real two-sided conversation (owner request
-// 2026-07-11: make the admin chat view show both sides like the real LINE
-// app). reply_token is looked up against the inbound row that carried it to
-// find which contact this reply belongs to, since LINE's reply API itself
-// doesn't include a userId.
-function extractReadableText(messages: any[]): string {
-  const first = messages[0] as any
-  return first?.text ?? first?.altText ?? `(${first?.type ?? "message"})`
+function serviceClient(): any | null {
+  const supabaseUrl = Deno.env.get("SUPABASE_URL")
+  const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")
+  if (!supabaseUrl || !supabaseServiceKey) return null
+  return createClient(supabaseUrl, supabaseServiceKey)
 }
 
-async function logOutboundToDb(lineUserId: string | null, messages: object[], providerMessageId?: string | null) {
-  try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-    if (!supabaseUrl || !supabaseServiceKey || !lineUserId) return
-    const supabase = createClient(supabaseUrl, supabaseServiceKey)
-    await supabase.from('line_events').insert({
-      line_user_id: lineUserId,
-      raw_type: 'text',
-      raw_text: extractReadableText(messages),
-      status: 'processed',
-      direction: 'out',
-      // Delivery evidence (owner mission 2026-10-10, TEST E/delivery status):
-      // LINE's own message id for the accepted send + provider shape, same
-      // fields the send-debt / document paths already write (BATCH 38).
-      line_message_id: providerMessageId ?? null,
-      extracted: providerMessageId ? { provider: 'line', provider_message_id: providerMessageId } : null,
-    })
-  } catch (e) {
-    console.error('Failed to log outbound message to DB:', e)
-  }
-}
+async function resolveReplyContext(replyToken: string): Promise<{
+  userId: string | null
+  externalAccountId: string | null
+}> {
+  const supabase = serviceClient()
+  if (!supabase) return { userId: null, externalAccountId: null }
+  const { data } = await supabase
+    .from("line_events")
+    .select("line_user_id, channel_destination, extracted")
+    .eq("reply_token", replyToken)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle()
 
-async function resolveUserIdFromReplyToken(replyToken: string): Promise<string | null> {
-  try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL')
-    const supabaseServiceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-    if (!supabaseUrl || !supabaseServiceKey) return null
-    const supabase = createClient(supabaseUrl, supabaseServiceKey)
-    const { data } = await supabase
-      .from('line_events')
-      .select('line_user_id')
-      .eq('reply_token', replyToken)
-      .order('created_at', { ascending: false })
-      .limit(1)
-      .maybeSingle()
-    return data?.line_user_id ?? null
-  } catch {
-    return null
+  return {
+    userId: data?.line_user_id ?? null,
+    externalAccountId:
+      data?.channel_destination ??
+      (data?.extracted?.channel_destination as string | undefined) ??
+      null,
   }
 }
 
@@ -128,40 +107,70 @@ async function loadAutoReplyPolicy(): Promise<AutoReplyPolicy> {
   return value
 }
 
-/** The single recipient gate every reply/push/loading funnels through. */
-async function canSendTo(userId: string | null): Promise<boolean> {
-  const ownerId = Deno.env.get("OWNER_LINE_USER_ID")
-  if (ownerId && userId === ownerId) return true // owner always allowed
+/**
+ * The single recipient gate every reply/push/loading funnels through.
+ *
+ * It now checks THREE things before any provider call:
+ *   1. the existing auto-reply policy (owner_only / allow_all, fail-closed),
+ *   2. the contact lifecycle state for THIS OA (BLOCKED => suspended),
+ *   3. the OA itself (must exist in connect_external_accounts).
+ * The permission answer comes from public.channel_send_permission, the same
+ * authority the Node senders use — not a second rule implemented here.
+ */
+async function canSendTo(
+  userId: string | null,
+  externalAccountId?: string | null,
+): Promise<boolean> {
   if (!userId) return false // never send to an unknown recipient
-  return (await loadAutoReplyPolicy()) === "allow_all"
+
+  const ownerId = Deno.env.get("OWNER_LINE_USER_ID")
+  const policyAllowsOwner = Boolean(ownerId && userId === ownerId)
+  if (!policyAllowsOwner && (await loadAutoReplyPolicy()) !== "allow_all") {
+    return false
+  }
+
+  const supabase = serviceClient()
+  if (!supabase) return false
+
+  const { permission } = await getLineSendPermission(supabase, {
+    externalAccountId: externalAccountId ?? null,
+    contactUserId: userId,
+  })
+
+  if (!permission.allowed) {
+    console.log(
+      `[LINE send BLOCKED — ${permission.reason}] contact=${userId} oa=${externalAccountId ?? "unresolved"} status=${permission.contactStatus}`,
+    )
+    return false
+  }
+  return true
 }
 
 async function replyMessages(replyToken: string, messages: object[]) {
-  const targetUserId = await resolveUserIdFromReplyToken(replyToken)
-  if (!(await canSendTo(targetUserId))) {
-    console.log(`[LINE Reply BLOCKED — auto-reply policy denies recipient] would have sent to ${targetUserId}:`, JSON.stringify(messages))
+  const ctx = await resolveReplyContext(replyToken)
+  if (!(await canSendTo(ctx.userId, ctx.externalAccountId))) {
+    console.log(`[LINE Reply BLOCKED] would have sent to ${ctx.userId}:`, JSON.stringify(messages))
     return
   }
 
-  // Canonical credential path (LINE cutover): bridge → connector lifecycle
-  // Run gate — fail-closed, no env fallback (mock log = token unavailable).
-  const lineAccessToken = await getLineChannelAccessToken()
-  if (!lineAccessToken) {
+  const supabase = serviceClient()
+  if (!supabase) {
     console.log(`[LINE Reply Mock]`, JSON.stringify(messages))
     return
   }
-  const res = await fetch('https://api.line.me/v2/bot/message/reply', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${lineAccessToken}` },
-    body: JSON.stringify({ replyToken, messages }),
+
+  const result = await sendLineReply(supabase, {
+    replyToken,
+    messages,
+    contactUserId: ctx.userId,
+    externalAccountId: ctx.externalAccountId,
+    source: "line-webhook-v2",
   })
-  if (!res.ok) {
-    const err = await res.text()
-    console.error('LINE reply failed:', err)
-    await logErrorToDb(`LINE reply failed: ${err}`)
-    return
+
+  if (!result.ok) {
+    console.error("LINE reply failed:", result.error)
+    await logErrorToDb(`LINE reply failed: ${result.error}`)
   }
-  await logOutboundToDb(targetUserId, messages, await extractProviderMessageId(res))
 }
 
 // Owner-reported bug (2026-07-26): "ทำไมไม่มีเห็นแจ้งเตือนว่าอ่านแล้วหรือยัง
@@ -170,9 +179,33 @@ async function replyMessages(replyToken: string, messages: object[]) {
 // LINE's real "loading animation" API shows a genuine "..." typing-style
 // indicator in the chat for a bounded, real number of seconds — not a fake
 // promise, an actual visual cue the platform provides for exactly this.
-async function showLoadingAnimation(userId: string, seconds: number) {
-  if (!(await canSendTo(userId))) return // recipient denied by auto-reply policy — see replyMessages
-  const lineAccessToken = await getLineChannelAccessToken()
+async function showLoadingAnimation(userId: string, seconds: number, externalAccountId?: string | null) {
+  if (!(await canSendTo(userId, externalAccountId))) return // policy or lifecycle denies this OA
+  const supabase = serviceClient()
+  if (!supabase) return
+  const account = await resolveLineAccountForSend(supabase, {
+    externalAccountId: externalAccountId ?? null,
+    contactUserId: userId,
+  })
+  if (!account) return
+  const { data } = await supabase.rpc("connect_external_account_credentials", {
+    p_provider: "line",
+    p_external_account_id: account.externalAccountId,
+  })
+  const credential = data as {
+    credential_resolved?: boolean
+    credential?: { channel_access_token?: string }
+  } | null
+
+  let lineAccessToken: string | null = null
+
+  if (credential?.credential_resolved === true) {
+    lineAccessToken = credential.credential?.channel_access_token ?? null
+  }
+
+  if (!lineAccessToken) {
+    lineAccessToken = await getLineChannelAccessToken()
+  }
   if (!lineAccessToken) return
   // LINE requires a multiple of 5, clamped 5-60.
   const clamped = Math.min(60, Math.max(5, Math.round(seconds / 5) * 5))
@@ -186,41 +219,29 @@ async function showLoadingAnimation(userId: string, seconds: number) {
   }
 }
 
-async function pushMessages(to: string, messages: object[]) {
-  if (!(await canSendTo(to))) {
-    console.log(`[LINE Push BLOCKED — auto-reply policy denies recipient] would have sent to ${to}:`, JSON.stringify(messages))
+async function pushMessages(to: string, messages: object[], externalAccountId?: string | null) {
+  if (!(await canSendTo(to, externalAccountId))) {
+    console.log(`[LINE Push BLOCKED] would have sent to ${to}:`, JSON.stringify(messages))
     return
   }
 
-  const lineAccessToken = await getLineChannelAccessToken()
-  if (!lineAccessToken) {
+  const supabase = serviceClient()
+  if (!supabase) {
     console.log(`[LINE Push Mock]`, JSON.stringify(messages))
     return
   }
-  const res = await fetch('https://api.line.me/v2/bot/message/push', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${lineAccessToken}` },
-    body: JSON.stringify({ to, messages }),
-  })
-  if (!res.ok) {
-    const err = await res.text()
-    console.error('LINE push failed:', err)
-    await logErrorToDb(`LINE push failed: ${err}`)
-    return
-  }
-  await logOutboundToDb(to, messages, await extractProviderMessageId(res))
-}
 
-/** LINE reply/push both answer { sentMessages: [{ id, quoteToken }] } — the id
- * is the provider's delivery id (evidence for the conversation screen).
- * Null on any parse failure: never blocks the send path. */
-async function extractProviderMessageId(res: Response): Promise<string | null> {
-  try {
-    const body = await res.json()
-    const id = body?.sentMessages?.[0]?.id
-    return typeof id === 'string' && id ? id : null
-  } catch {
-    return null
+  const result = await sendLinePush(supabase, {
+    to,
+    messages,
+    externalAccountId: externalAccountId ?? null,
+    contactUserId: to,
+    source: "line-webhook-v2",
+  })
+
+  if (!result.ok) {
+    console.error("LINE push failed:", result.error)
+    await logErrorToDb(`LINE push failed: ${result.error}`)
   }
 }
 
@@ -236,8 +257,8 @@ async function replyToLine(replyToken: string, text: string) {
  * STRICTLY PRIVATE: pushToLine.
  * Dispatches raw messages directly to the LINE Messaging API via push endpoint.
  */
-async function pushToLine(to: string, text: string) {
-  await pushMessages(to, [{ type: 'text', text }])
+async function pushToLine(to: string, text: string, externalAccountId?: string | null) {
+  await pushMessages(to, [{ type: 'text', text }], externalAccountId)
 }
 
 // Removed 2026-07-26 (owner: "เก็บงานให้เรียบร้อยให้หมดก่อนซีซั่นนี้",
@@ -274,8 +295,8 @@ async function pushToLine(to: string, text: string) {
 //   docs/PRICING_DOMAIN.md §6 before adding any second pricing layer.
 
 export class ResponseGateway {
-  static async pushMessage(to: string, text: string) {
-    await pushToLine(to, text);
+  static async pushMessage(to: string, text: string, externalAccountId?: string | null) {
+    await pushToLine(to, text, externalAccountId);
   }
 
   // --- LINE Native Template methods ---
@@ -296,19 +317,19 @@ export class ResponseGateway {
     }])
   }
 
-  static async pushFlex(to: string, altText: string, contents: object) {
-    await pushMessages(to, [{ type: 'flex', altText, contents }])
+  static async pushFlex(to: string, altText: string, contents: object, externalAccountId?: string | null) {
+    await pushMessages(to, [{ type: 'flex', altText, contents }], externalAccountId)
   }
 
-  static async pushWithQuickReply(to: string, text: string, items: object[]) {
+  static async pushWithQuickReply(to: string, text: string, items: object[], externalAccountId?: string | null) {
     await pushMessages(to, [{
       type: 'text',
       text,
       quickReply: { items },
-    }])
+    }], externalAccountId)
   }
 
-  static async showLoading(userId: string, seconds: number) {
-    await showLoadingAnimation(userId, seconds)
+  static async showLoading(userId: string, seconds: number, externalAccountId?: string | null) {
+    await showLoadingAnimation(userId, seconds, externalAccountId)
   }
 }

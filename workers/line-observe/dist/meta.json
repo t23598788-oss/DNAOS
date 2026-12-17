@@ -1,0 +1,1434 @@
+{
+  "inputs": {
+    "workers/line-observe/next-server.ts": {
+      "bytes": 1038,
+      "imports": [],
+      "format": "esm"
+    },
+    "engines/integration-gateway/adapters/line.ts": {
+      "bytes": 6740,
+      "imports": [
+        {
+          "path": "crypto",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "registry/architecture.json": {
+      "bytes": 8483,
+      "imports": []
+    },
+    "registry/modules.json": {
+      "bytes": 3450,
+      "imports": []
+    },
+    "registry/interfaces.json": {
+      "bytes": 745,
+      "imports": []
+    },
+    "registry/events.json": {
+      "bytes": 15455,
+      "imports": []
+    },
+    "registry/drivers.json": {
+      "bytes": 2116,
+      "imports": []
+    },
+    "registry/services.json": {
+      "bytes": 2662,
+      "imports": []
+    },
+    "registry/schemas.json": {
+      "bytes": 1066,
+      "imports": []
+    },
+    "registry/communication/_validator.ts": {
+      "bytes": 5252,
+      "imports": [],
+      "format": "esm"
+    },
+    "registry/communication/_index.registry.json": {
+      "bytes": 1384,
+      "imports": []
+    },
+    "registry/communication/line.registry.json": {
+      "bytes": 17320,
+      "imports": []
+    },
+    "registry/communication/email.registry.json": {
+      "bytes": 3215,
+      "imports": []
+    },
+    "registry/communication/sms.registry.json": {
+      "bytes": 3098,
+      "imports": []
+    },
+    "registry/communication/telegram.registry.json": {
+      "bytes": 3165,
+      "imports": []
+    },
+    "registry/communication/whatsapp.registry.json": {
+      "bytes": 2976,
+      "imports": []
+    },
+    "registry/communication/voice.registry.json": {
+      "bytes": 3292,
+      "imports": []
+    },
+    "registry/communication/_loader.ts": {
+      "bytes": 2168,
+      "imports": [
+        {
+          "path": "registry/communication/_validator.ts",
+          "kind": "import-statement",
+          "original": "./_validator"
+        },
+        {
+          "path": "registry/communication/_index.registry.json",
+          "kind": "import-statement",
+          "original": "./_index.registry.json"
+        },
+        {
+          "path": "registry/communication/line.registry.json",
+          "kind": "import-statement",
+          "original": "./line.registry.json"
+        },
+        {
+          "path": "registry/communication/email.registry.json",
+          "kind": "import-statement",
+          "original": "./email.registry.json"
+        },
+        {
+          "path": "registry/communication/sms.registry.json",
+          "kind": "import-statement",
+          "original": "./sms.registry.json"
+        },
+        {
+          "path": "registry/communication/telegram.registry.json",
+          "kind": "import-statement",
+          "original": "./telegram.registry.json"
+        },
+        {
+          "path": "registry/communication/whatsapp.registry.json",
+          "kind": "import-statement",
+          "original": "./whatsapp.registry.json"
+        },
+        {
+          "path": "registry/communication/voice.registry.json",
+          "kind": "import-statement",
+          "original": "./voice.registry.json"
+        }
+      ],
+      "format": "esm"
+    },
+    "registry/communication/_resolver.ts": {
+      "bytes": 5940,
+      "imports": [
+        {
+          "path": "registry/communication/_loader.ts",
+          "kind": "import-statement",
+          "original": "./_loader"
+        }
+      ],
+      "format": "esm"
+    },
+    "registry/execution/_validator.ts": {
+      "bytes": 4555,
+      "imports": [],
+      "format": "esm"
+    },
+    "registry/execution/_index.registry.json": {
+      "bytes": 659,
+      "imports": []
+    },
+    "registry/execution/pipeline.registry.json": {
+      "bytes": 2166,
+      "imports": []
+    },
+    "registry/execution/engines.registry.json": {
+      "bytes": 3030,
+      "imports": []
+    },
+    "registry/execution/stages.registry.json": {
+      "bytes": 2673,
+      "imports": []
+    },
+    "registry/execution/trace.registry.json": {
+      "bytes": 353,
+      "imports": []
+    },
+    "registry/execution/_loader.ts": {
+      "bytes": 4007,
+      "imports": [
+        {
+          "path": "registry/execution/_validator.ts",
+          "kind": "import-statement",
+          "original": "./_validator"
+        },
+        {
+          "path": "registry/execution/_index.registry.json",
+          "kind": "import-statement",
+          "original": "./_index.registry.json"
+        },
+        {
+          "path": "registry/execution/pipeline.registry.json",
+          "kind": "import-statement",
+          "original": "./pipeline.registry.json"
+        },
+        {
+          "path": "registry/execution/engines.registry.json",
+          "kind": "import-statement",
+          "original": "./engines.registry.json"
+        },
+        {
+          "path": "registry/execution/stages.registry.json",
+          "kind": "import-statement",
+          "original": "./stages.registry.json"
+        },
+        {
+          "path": "registry/execution/trace.registry.json",
+          "kind": "import-statement",
+          "original": "./trace.registry.json"
+        }
+      ],
+      "format": "esm"
+    },
+    "registry/execution/_resolver.ts": {
+      "bytes": 3267,
+      "imports": [
+        {
+          "path": "registry/execution/_loader.ts",
+          "kind": "import-statement",
+          "original": "./_loader"
+        }
+      ],
+      "format": "esm"
+    },
+    "registry/conversation/_validator.ts": {
+      "bytes": 4852,
+      "imports": [],
+      "format": "esm"
+    },
+    "registry/conversation/_index.registry.json": {
+      "bytes": 744,
+      "imports": []
+    },
+    "registry/conversation/intent.registry.json": {
+      "bytes": 3459,
+      "imports": []
+    },
+    "registry/conversation/state.registry.json": {
+      "bytes": 3538,
+      "imports": []
+    },
+    "registry/conversation/entity.registry.json": {
+      "bytes": 2310,
+      "imports": []
+    },
+    "registry/conversation/memory.registry.json": {
+      "bytes": 865,
+      "imports": []
+    },
+    "registry/conversation/transition.registry.json": {
+      "bytes": 1822,
+      "imports": []
+    },
+    "registry/conversation/_loader.ts": {
+      "bytes": 4755,
+      "imports": [
+        {
+          "path": "registry/conversation/_validator.ts",
+          "kind": "import-statement",
+          "original": "./_validator"
+        },
+        {
+          "path": "registry/conversation/_index.registry.json",
+          "kind": "import-statement",
+          "original": "./_index.registry.json"
+        },
+        {
+          "path": "registry/conversation/intent.registry.json",
+          "kind": "import-statement",
+          "original": "./intent.registry.json"
+        },
+        {
+          "path": "registry/conversation/state.registry.json",
+          "kind": "import-statement",
+          "original": "./state.registry.json"
+        },
+        {
+          "path": "registry/conversation/entity.registry.json",
+          "kind": "import-statement",
+          "original": "./entity.registry.json"
+        },
+        {
+          "path": "registry/conversation/memory.registry.json",
+          "kind": "import-statement",
+          "original": "./memory.registry.json"
+        },
+        {
+          "path": "registry/conversation/transition.registry.json",
+          "kind": "import-statement",
+          "original": "./transition.registry.json"
+        }
+      ],
+      "format": "esm"
+    },
+    "registry/conversation/_resolver.ts": {
+      "bytes": 3549,
+      "imports": [
+        {
+          "path": "registry/conversation/_loader.ts",
+          "kind": "import-statement",
+          "original": "./_loader"
+        }
+      ],
+      "format": "esm"
+    },
+    "registry/trace/_validator.ts": {
+      "bytes": 3076,
+      "imports": [],
+      "format": "esm"
+    },
+    "registry/trace/_index.registry.json": {
+      "bytes": 376,
+      "imports": []
+    },
+    "registry/trace/trace.registry.json": {
+      "bytes": 1863,
+      "imports": []
+    },
+    "registry/trace/metrics.registry.json": {
+      "bytes": 2129,
+      "imports": []
+    },
+    "registry/trace/_loader.ts": {
+      "bytes": 3030,
+      "imports": [
+        {
+          "path": "registry/trace/_validator.ts",
+          "kind": "import-statement",
+          "original": "./_validator"
+        },
+        {
+          "path": "registry/trace/_index.registry.json",
+          "kind": "import-statement",
+          "original": "./_index.registry.json"
+        },
+        {
+          "path": "registry/trace/trace.registry.json",
+          "kind": "import-statement",
+          "original": "./trace.registry.json"
+        },
+        {
+          "path": "registry/trace/metrics.registry.json",
+          "kind": "import-statement",
+          "original": "./metrics.registry.json"
+        }
+      ],
+      "format": "esm"
+    },
+    "registry/trace/_resolver.ts": {
+      "bytes": 2347,
+      "imports": [
+        {
+          "path": "registry/trace/_loader.ts",
+          "kind": "import-statement",
+          "original": "./_loader"
+        }
+      ],
+      "format": "esm"
+    },
+    "registry/index.ts": {
+      "bytes": 5314,
+      "imports": [
+        {
+          "path": "registry/architecture.json",
+          "kind": "import-statement",
+          "original": "./architecture.json"
+        },
+        {
+          "path": "registry/modules.json",
+          "kind": "import-statement",
+          "original": "./modules.json"
+        },
+        {
+          "path": "registry/interfaces.json",
+          "kind": "import-statement",
+          "original": "./interfaces.json"
+        },
+        {
+          "path": "registry/events.json",
+          "kind": "import-statement",
+          "original": "./events.json"
+        },
+        {
+          "path": "registry/drivers.json",
+          "kind": "import-statement",
+          "original": "./drivers.json"
+        },
+        {
+          "path": "registry/services.json",
+          "kind": "import-statement",
+          "original": "./services.json"
+        },
+        {
+          "path": "registry/schemas.json",
+          "kind": "import-statement",
+          "original": "./schemas.json"
+        },
+        {
+          "path": "registry/communication/_resolver.ts",
+          "kind": "import-statement",
+          "original": "./communication/_resolver"
+        },
+        {
+          "path": "registry/communication/_loader.ts",
+          "kind": "import-statement",
+          "original": "./communication/_loader"
+        },
+        {
+          "path": "registry/communication/_validator.ts",
+          "kind": "import-statement",
+          "original": "./communication/_validator"
+        },
+        {
+          "path": "registry/communication/_resolver.ts",
+          "kind": "import-statement",
+          "original": "./communication/_resolver"
+        },
+        {
+          "path": "registry/communication/_loader.ts",
+          "kind": "import-statement",
+          "original": "./communication/_loader"
+        },
+        {
+          "path": "registry/execution/_loader.ts",
+          "kind": "import-statement",
+          "original": "./execution/_loader"
+        },
+        {
+          "path": "registry/execution/_resolver.ts",
+          "kind": "import-statement",
+          "original": "./execution/_resolver"
+        },
+        {
+          "path": "registry/execution/_validator.ts",
+          "kind": "import-statement",
+          "original": "./execution/_validator"
+        },
+        {
+          "path": "registry/conversation/_loader.ts",
+          "kind": "import-statement",
+          "original": "./conversation/_loader"
+        },
+        {
+          "path": "registry/conversation/_resolver.ts",
+          "kind": "import-statement",
+          "original": "./conversation/_resolver"
+        },
+        {
+          "path": "registry/conversation/_validator.ts",
+          "kind": "import-statement",
+          "original": "./conversation/_validator"
+        },
+        {
+          "path": "registry/trace/_loader.ts",
+          "kind": "import-statement",
+          "original": "./trace/_loader"
+        },
+        {
+          "path": "registry/trace/_resolver.ts",
+          "kind": "import-statement",
+          "original": "./trace/_resolver"
+        },
+        {
+          "path": "registry/trace/_validator.ts",
+          "kind": "import-statement",
+          "original": "./trace/_validator"
+        }
+      ],
+      "format": "esm"
+    },
+    "core/runtime/trace.ts": {
+      "bytes": 6222,
+      "imports": [
+        {
+          "path": "node:async_hooks",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "core/runtime/engine.ts": {
+      "bytes": 6944,
+      "imports": [
+        {
+          "path": "registry/index.ts",
+          "kind": "import-statement",
+          "original": "@/registry"
+        },
+        {
+          "path": "core/runtime/trace.ts",
+          "kind": "import-statement",
+          "original": "@/core/runtime/trace"
+        }
+      ],
+      "format": "esm"
+    },
+    "engines/integration-gateway/contracts/event.ts": {
+      "bytes": 4781,
+      "imports": [],
+      "format": "esm"
+    },
+    "engines/integration-gateway/evidence/store.ts": {
+      "bytes": 1617,
+      "imports": [],
+      "format": "esm"
+    },
+    "engines/integration-gateway/evidence/proposalStore.ts": {
+      "bytes": 4263,
+      "imports": [],
+      "format": "esm"
+    },
+    "engines/integration-gateway/policy/gate.ts": {
+      "bytes": 1871,
+      "imports": [],
+      "format": "esm"
+    },
+    "engines/integration-gateway/event-bus/bus.ts": {
+      "bytes": 2228,
+      "imports": [
+        {
+          "path": "core/runtime/engine.ts",
+          "kind": "import-statement",
+          "original": "@/core/runtime/engine"
+        },
+        {
+          "path": "engines/integration-gateway/contracts/event.ts",
+          "kind": "import-statement",
+          "original": "../contracts/event"
+        },
+        {
+          "path": "engines/integration-gateway/evidence/store.ts",
+          "kind": "import-statement",
+          "original": "../evidence/store"
+        },
+        {
+          "path": "engines/integration-gateway/evidence/proposalStore.ts",
+          "kind": "import-statement",
+          "original": "../evidence/proposalStore"
+        },
+        {
+          "path": "engines/integration-gateway/policy/gate.ts",
+          "kind": "import-statement",
+          "original": "../policy/gate"
+        }
+      ],
+      "format": "esm"
+    },
+    "engines/connect/accounts.ts": {
+      "bytes": 3490,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/tslib/tslib.es6.mjs": {
+      "bytes": 17648,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/functions-js/dist/module/helper.js": {
+      "bytes": 203,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/functions-js/dist/module/types.js": {
+      "bytes": 2763,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/functions-js/dist/module/FunctionsClient.js": {
+      "bytes": 12794,
+      "imports": [
+        {
+          "path": "node_modules/tslib/tslib.es6.mjs",
+          "kind": "import-statement",
+          "original": "tslib"
+        },
+        {
+          "path": "node_modules/@supabase/functions-js/dist/module/helper.js",
+          "kind": "import-statement",
+          "original": "./helper"
+        },
+        {
+          "path": "node_modules/@supabase/functions-js/dist/module/types.js",
+          "kind": "import-statement",
+          "original": "./types"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/functions-js/dist/module/index.js": {
+      "bytes": 207,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/functions-js/dist/module/FunctionsClient.js",
+          "kind": "import-statement",
+          "original": "./FunctionsClient"
+        },
+        {
+          "path": "node_modules/@supabase/functions-js/dist/module/types.js",
+          "kind": "import-statement",
+          "original": "./types"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/postgrest-js/dist/index.mjs": {
+      "bytes": 135369,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/realtime-js/dist/module/lib/websocket-factory.js": {
+      "bytes": 5407,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/realtime-js/dist/module/lib/version.js": {
+      "bytes": 483,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/realtime-js/dist/module/lib/constants.js": {
+      "bytes": 1010,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/lib/version.js",
+          "kind": "import-statement",
+          "original": "./version"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/realtime-js/dist/module/lib/serializer.js": {
+      "bytes": 7199,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/realtime-js/dist/module/lib/transformers.js": {
+      "bytes": 8282,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/phoenix/priv/static/phoenix.mjs": {
+      "bytes": 54326,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/realtime-js/dist/module/phoenix/presenceAdapter.js": {
+      "bytes": 3195,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/phoenix/priv/static/phoenix.mjs",
+          "kind": "import-statement",
+          "original": "@supabase/phoenix"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/realtime-js/dist/module/RealtimePresence.js": {
+      "bytes": 1533,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/phoenix/presenceAdapter.js",
+          "kind": "import-statement",
+          "original": "./phoenix/presenceAdapter"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/realtime-js/dist/module/lib/normalizeChannelError.js": {
+      "bytes": 1168,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/realtime-js/dist/module/phoenix/channelAdapter.js": {
+      "bytes": 3012,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/lib/constants.js",
+          "kind": "import-statement",
+          "original": "../lib/constants"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/realtime-js/dist/module/RealtimeChannel.js": {
+      "bytes": 30842,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/lib/constants.js",
+          "kind": "import-statement",
+          "original": "./lib/constants"
+        },
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/RealtimePresence.js",
+          "kind": "import-statement",
+          "original": "./RealtimePresence"
+        },
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/lib/transformers.js",
+          "kind": "import-statement",
+          "original": "./lib/transformers"
+        },
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/lib/transformers.js",
+          "kind": "import-statement",
+          "original": "./lib/transformers"
+        },
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/lib/normalizeChannelError.js",
+          "kind": "import-statement",
+          "original": "./lib/normalizeChannelError"
+        },
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/phoenix/channelAdapter.js",
+          "kind": "import-statement",
+          "original": "./phoenix/channelAdapter"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/realtime-js/dist/module/phoenix/socketAdapter.js": {
+      "bytes": 2851,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/phoenix/priv/static/phoenix.mjs",
+          "kind": "import-statement",
+          "original": "@supabase/phoenix"
+        },
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/lib/constants.js",
+          "kind": "import-statement",
+          "original": "../lib/constants"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/realtime-js/dist/module/RealtimeClient.js": {
+      "bytes": 26264,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/lib/websocket-factory.js",
+          "kind": "import-statement",
+          "original": "./lib/websocket-factory"
+        },
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/lib/constants.js",
+          "kind": "import-statement",
+          "original": "./lib/constants"
+        },
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/lib/serializer.js",
+          "kind": "import-statement",
+          "original": "./lib/serializer"
+        },
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/lib/transformers.js",
+          "kind": "import-statement",
+          "original": "./lib/transformers"
+        },
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/RealtimeChannel.js",
+          "kind": "import-statement",
+          "original": "./RealtimeChannel"
+        },
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/phoenix/socketAdapter.js",
+          "kind": "import-statement",
+          "original": "./phoenix/socketAdapter"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/realtime-js/dist/module/index.js": {
+      "bytes": 623,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/RealtimeClient.js",
+          "kind": "import-statement",
+          "original": "./RealtimeClient"
+        },
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/RealtimeChannel.js",
+          "kind": "import-statement",
+          "original": "./RealtimeChannel"
+        },
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/RealtimePresence.js",
+          "kind": "import-statement",
+          "original": "./RealtimePresence"
+        },
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/lib/websocket-factory.js",
+          "kind": "import-statement",
+          "original": "./lib/websocket-factory"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/iceberg-js/dist/index.mjs": {
+      "bytes": 17187,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/storage-js/dist/index.mjs": {
+      "bytes": 104079,
+      "imports": [
+        {
+          "path": "node_modules/iceberg-js/dist/index.mjs",
+          "kind": "import-statement",
+          "original": "iceberg-js"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/lib/version.js": {
+      "bytes": 483,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/lib/constants.js": {
+      "bytes": 1631,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/version.js",
+          "kind": "import-statement",
+          "original": "./version"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/lib/errors.js": {
+      "bytes": 9011,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/lib/base64url.js": {
+      "bytes": 8610,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/lib/helpers.js": {
+      "bytes": 14947,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/constants.js",
+          "kind": "import-statement",
+          "original": "./constants"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./errors"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/base64url.js",
+          "kind": "import-statement",
+          "original": "./base64url"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/lib/fetch.js": {
+      "bytes": 8187,
+      "imports": [
+        {
+          "path": "node_modules/tslib/tslib.es6.mjs",
+          "kind": "import-statement",
+          "original": "tslib"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/constants.js",
+          "kind": "import-statement",
+          "original": "./constants"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/helpers.js",
+          "kind": "import-statement",
+          "original": "./helpers"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./errors"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/lib/types.js": {
+      "bytes": 549,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/GoTrueAdminApi.js": {
+      "bytes": 40694,
+      "imports": [
+        {
+          "path": "node_modules/tslib/tslib.es6.mjs",
+          "kind": "import-statement",
+          "original": "tslib"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/fetch.js",
+          "kind": "import-statement",
+          "original": "./lib/fetch"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/helpers.js",
+          "kind": "import-statement",
+          "original": "./lib/helpers"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/types.js",
+          "kind": "import-statement",
+          "original": "./lib/types"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./lib/errors"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/lib/local-storage.js": {
+      "bytes": 440,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/lib/locks.js": {
+      "bytes": 15989,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/helpers.js",
+          "kind": "import-statement",
+          "original": "./helpers"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/lib/polyfills.js": {
+      "bytes": 743,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/lib/web3/ethereum.js": {
+      "bytes": 3108,
+      "imports": [],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/lib/webauthn.errors.js": {
+      "bytes": 11637,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/webauthn.js",
+          "kind": "import-statement",
+          "original": "./webauthn"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/lib/webauthn.js": {
+      "bytes": 33984,
+      "imports": [
+        {
+          "path": "node_modules/tslib/tslib.es6.mjs",
+          "kind": "import-statement",
+          "original": "tslib"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/base64url.js",
+          "kind": "import-statement",
+          "original": "./base64url"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./errors"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/helpers.js",
+          "kind": "import-statement",
+          "original": "./helpers"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/webauthn.errors.js",
+          "kind": "import-statement",
+          "original": "./webauthn.errors"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/GoTrueClient.js": {
+      "bytes": 255902,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/GoTrueAdminApi.js",
+          "kind": "import-statement",
+          "original": "./GoTrueAdminApi"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/constants.js",
+          "kind": "import-statement",
+          "original": "./lib/constants"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./lib/errors"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/fetch.js",
+          "kind": "import-statement",
+          "original": "./lib/fetch"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/helpers.js",
+          "kind": "import-statement",
+          "original": "./lib/helpers"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/local-storage.js",
+          "kind": "import-statement",
+          "original": "./lib/local-storage"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/locks.js",
+          "kind": "import-statement",
+          "original": "./lib/locks"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/polyfills.js",
+          "kind": "import-statement",
+          "original": "./lib/polyfills"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/version.js",
+          "kind": "import-statement",
+          "original": "./lib/version"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/base64url.js",
+          "kind": "import-statement",
+          "original": "./lib/base64url"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/web3/ethereum.js",
+          "kind": "import-statement",
+          "original": "./lib/web3/ethereum"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/webauthn.js",
+          "kind": "import-statement",
+          "original": "./lib/webauthn"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/AuthAdminApi.js": {
+      "bytes": 153,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/GoTrueAdminApi.js",
+          "kind": "import-statement",
+          "original": "./GoTrueAdminApi"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/AuthClient.js": {
+      "bytes": 141,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/GoTrueClient.js",
+          "kind": "import-statement",
+          "original": "./GoTrueClient"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/auth-js/dist/module/index.js": {
+      "bytes": 452,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/GoTrueAdminApi.js",
+          "kind": "import-statement",
+          "original": "./GoTrueAdminApi"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/GoTrueClient.js",
+          "kind": "import-statement",
+          "original": "./GoTrueClient"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/AuthAdminApi.js",
+          "kind": "import-statement",
+          "original": "./AuthAdminApi"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/AuthClient.js",
+          "kind": "import-statement",
+          "original": "./AuthClient"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/types.js",
+          "kind": "import-statement",
+          "original": "./lib/types"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/errors.js",
+          "kind": "import-statement",
+          "original": "./lib/errors"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/lib/locks.js",
+          "kind": "import-statement",
+          "original": "./lib/locks"
+        }
+      ],
+      "format": "esm"
+    },
+    "node_modules/@supabase/supabase-js/dist/index.mjs": {
+      "bytes": 35342,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/functions-js/dist/module/index.js",
+          "kind": "import-statement",
+          "original": "@supabase/functions-js"
+        },
+        {
+          "path": "node_modules/@supabase/postgrest-js/dist/index.mjs",
+          "kind": "import-statement",
+          "original": "@supabase/postgrest-js"
+        },
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/index.js",
+          "kind": "import-statement",
+          "original": "@supabase/realtime-js"
+        },
+        {
+          "path": "node_modules/@supabase/storage-js/dist/index.mjs",
+          "kind": "import-statement",
+          "original": "@supabase/storage-js"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/index.js",
+          "kind": "import-statement",
+          "original": "@supabase/auth-js"
+        },
+        {
+          "path": "node_modules/@supabase/realtime-js/dist/module/index.js",
+          "kind": "import-statement",
+          "original": "@supabase/realtime-js"
+        },
+        {
+          "path": "node_modules/@supabase/auth-js/dist/module/index.js",
+          "kind": "import-statement",
+          "original": "@supabase/auth-js"
+        }
+      ],
+      "format": "esm"
+    },
+    "services/supabase/queries.ts": {
+      "bytes": 37931,
+      "imports": [
+        {
+          "path": "node_modules/@supabase/supabase-js/dist/index.mjs",
+          "kind": "import-statement",
+          "original": "@supabase/supabase-js"
+        },
+        {
+          "path": "@/core/authority/data-scope",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "format": "esm"
+    },
+    "app/api/gateway/observe/line/route.ts": {
+      "bytes": 3094,
+      "imports": [
+        {
+          "path": "workers/line-observe/next-server.ts",
+          "kind": "import-statement",
+          "original": "next/server"
+        },
+        {
+          "path": "engines/integration-gateway/adapters/line.ts",
+          "kind": "import-statement",
+          "original": "@/engines/integration-gateway/adapters/line"
+        },
+        {
+          "path": "engines/integration-gateway/event-bus/bus.ts",
+          "kind": "import-statement",
+          "original": "@/engines/integration-gateway/event-bus/bus"
+        },
+        {
+          "path": "engines/connect/accounts.ts",
+          "kind": "import-statement",
+          "original": "@/engines/connect/accounts"
+        },
+        {
+          "path": "services/supabase/queries.ts",
+          "kind": "import-statement",
+          "original": "@/services/supabase/queries"
+        }
+      ],
+      "format": "esm"
+    },
+    "workers/line-observe/index.ts": {
+      "bytes": 1783,
+      "imports": [
+        {
+          "path": "app/api/gateway/observe/line/route.ts",
+          "kind": "import-statement",
+          "original": "../../app/api/gateway/observe/line/route"
+        },
+        {
+          "path": "workers/line-observe/next-server.ts",
+          "kind": "import-statement",
+          "original": "./next-server"
+        }
+      ],
+      "format": "esm"
+    }
+  },
+  "outputs": {
+    "workers/line-observe/dist/worker.js": {
+      "imports": [
+        {
+          "path": "crypto",
+          "kind": "import-statement",
+          "external": true
+        },
+        {
+          "path": "node:async_hooks",
+          "kind": "import-statement",
+          "external": true
+        }
+      ],
+      "exports": [
+        "default"
+      ],
+      "entryPoint": "workers/line-observe/index.ts",
+      "inputs": {
+        "workers/line-observe/next-server.ts": {
+          "bytesInOutput": 425
+        },
+        "engines/integration-gateway/adapters/line.ts": {
+          "bytesInOutput": 3008
+        },
+        "registry/events.json": {
+          "bytesInOutput": 15126
+        },
+        "registry/index.ts": {
+          "bytesInOutput": 74
+        },
+        "registry/execution/pipeline.registry.json": {
+          "bytesInOutput": 2088
+        },
+        "registry/execution/engines.registry.json": {
+          "bytesInOutput": 2942
+        },
+        "registry/execution/stages.registry.json": {
+          "bytesInOutput": 3276
+        },
+        "registry/execution/_loader.ts": {
+          "bytesInOutput": 155
+        },
+        "registry/conversation/intent.registry.json": {
+          "bytesInOutput": 4686
+        },
+        "registry/conversation/state.registry.json": {
+          "bytesInOutput": 4883
+        },
+        "registry/conversation/entity.registry.json": {
+          "bytesInOutput": 2846
+        },
+        "registry/conversation/memory.registry.json": {
+          "bytesInOutput": 1118
+        },
+        "registry/conversation/transition.registry.json": {
+          "bytesInOutput": 1707
+        },
+        "registry/conversation/_loader.ts": {
+          "bytesInOutput": 264
+        },
+        "registry/trace/trace.registry.json": {
+          "bytesInOutput": 1835
+        },
+        "registry/trace/metrics.registry.json": {
+          "bytesInOutput": 2524
+        },
+        "registry/trace/_loader.ts": {
+          "bytesInOutput": 107
+        },
+        "core/runtime/trace.ts": {
+          "bytesInOutput": 102
+        },
+        "core/runtime/engine.ts": {
+          "bytesInOutput": 723
+        },
+        "engines/integration-gateway/contracts/event.ts": {
+          "bytesInOutput": 450
+        },
+        "engines/integration-gateway/evidence/store.ts": {
+          "bytesInOutput": 657
+        },
+        "engines/integration-gateway/evidence/proposalStore.ts": {
+          "bytesInOutput": 428
+        },
+        "engines/integration-gateway/policy/gate.ts": {
+          "bytesInOutput": 131
+        },
+        "engines/integration-gateway/event-bus/bus.ts": {
+          "bytesInOutput": 773
+        },
+        "engines/connect/accounts.ts": {
+          "bytesInOutput": 553
+        },
+        "node_modules/tslib/tslib.es6.mjs": {
+          "bytesInOutput": 1147
+        },
+        "node_modules/@supabase/functions-js/dist/module/helper.js": {
+          "bytesInOutput": 150
+        },
+        "node_modules/@supabase/functions-js/dist/module/types.js": {
+          "bytesInOutput": 1627
+        },
+        "node_modules/@supabase/functions-js/dist/module/FunctionsClient.js": {
+          "bytesInOutput": 10099
+        },
+        "node_modules/@supabase/functions-js/dist/module/index.js": {
+          "bytesInOutput": 0
+        },
+        "node_modules/@supabase/postgrest-js/dist/index.mjs": {
+          "bytesInOutput": 137948
+        },
+        "node_modules/@supabase/realtime-js/dist/module/lib/websocket-factory.js": {
+          "bytesInOutput": 4237
+        },
+        "node_modules/@supabase/realtime-js/dist/module/lib/version.js": {
+          "bytesInOutput": 25
+        },
+        "node_modules/@supabase/realtime-js/dist/module/lib/constants.js": {
+          "bytesInOutput": 595
+        },
+        "node_modules/@supabase/realtime-js/dist/module/lib/serializer.js": {
+          "bytesInOutput": 6311
+        },
+        "node_modules/@supabase/realtime-js/dist/module/lib/transformers.js": {
+          "bytesInOutput": 4886
+        },
+        "node_modules/@supabase/phoenix/priv/static/phoenix.mjs": {
+          "bytesInOutput": 53965
+        },
+        "node_modules/@supabase/realtime-js/dist/module/phoenix/presenceAdapter.js": {
+          "bytesInOutput": 2848
+        },
+        "node_modules/@supabase/realtime-js/dist/module/RealtimePresence.js": {
+          "bytesInOutput": 1091
+        },
+        "node_modules/@supabase/realtime-js/dist/module/lib/normalizeChannelError.js": {
+          "bytesInOutput": 595
+        },
+        "node_modules/@supabase/realtime-js/dist/module/phoenix/channelAdapter.js": {
+          "bytesInOutput": 2591
+        },
+        "node_modules/@supabase/realtime-js/dist/module/RealtimeChannel.js": {
+          "bytesInOutput": 26974
+        },
+        "node_modules/@supabase/realtime-js/dist/module/phoenix/socketAdapter.js": {
+          "bytesInOutput": 2327
+        },
+        "node_modules/@supabase/realtime-js/dist/module/RealtimeClient.js": {
+          "bytesInOutput": 21927
+        },
+        "node_modules/iceberg-js/dist/index.mjs": {
+          "bytesInOutput": 15658
+        },
+        "node_modules/@supabase/storage-js/dist/index.mjs": {
+          "bytesInOutput": 97732
+        },
+        "node_modules/@supabase/auth-js/dist/module/lib/version.js": {
+          "bytesInOutput": 26
+        },
+        "node_modules/@supabase/auth-js/dist/module/lib/constants.js": {
+          "bytesInOutput": 674
+        },
+        "node_modules/@supabase/auth-js/dist/module/lib/errors.js": {
+          "bytesInOutput": 4173
+        },
+        "node_modules/@supabase/auth-js/dist/module/lib/base64url.js": {
+          "bytesInOutput": 4702
+        },
+        "node_modules/@supabase/auth-js/dist/module/lib/helpers.js": {
+          "bytesInOutput": 9768
+        },
+        "node_modules/@supabase/auth-js/dist/module/lib/fetch.js": {
+          "bytesInOutput": 6245
+        },
+        "node_modules/@supabase/auth-js/dist/module/lib/types.js": {
+          "bytesInOutput": 53
+        },
+        "node_modules/@supabase/auth-js/dist/module/GoTrueAdminApi.js": {
+          "bytesInOutput": 36233
+        },
+        "node_modules/@supabase/auth-js/dist/module/lib/local-storage.js": {
+          "bytesInOutput": 253
+        },
+        "node_modules/@supabase/auth-js/dist/module/lib/locks.js": {
+          "bytesInOutput": 347
+        },
+        "node_modules/@supabase/auth-js/dist/module/lib/polyfills.js": {
+          "bytesInOutput": 410
+        },
+        "node_modules/@supabase/auth-js/dist/module/lib/web3/ethereum.js": {
+          "bytesInOutput": 2724
+        },
+        "node_modules/@supabase/auth-js/dist/module/lib/webauthn.errors.js": {
+          "bytesInOutput": 6525
+        },
+        "node_modules/@supabase/auth-js/dist/module/lib/webauthn.js": {
+          "bytesInOutput": 21745
+        },
+        "node_modules/@supabase/auth-js/dist/module/GoTrueClient.js": {
+          "bytesInOutput": 208819
+        },
+        "node_modules/@supabase/auth-js/dist/module/AuthClient.js": {
+          "bytesInOutput": 76
+        },
+        "node_modules/@supabase/auth-js/dist/module/index.js": {
+          "bytesInOutput": 0
+        },
+        "node_modules/@supabase/supabase-js/dist/index.mjs": {
+          "bytesInOutput": 31169
+        },
+        "services/supabase/queries.ts": {
+          "bytesInOutput": 677
+        },
+        "app/api/gateway/observe/line/route.ts": {
+          "bytesInOutput": 1396
+        },
+        "workers/line-observe/index.ts": {
+          "bytesInOutput": 739
+        }
+      },
+      "bytes": 783926
+    }
+  }
+}

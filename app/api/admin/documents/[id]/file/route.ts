@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
-import { ADMIN_TIER } from "@/core/auth/session"
+import { resolveAdminReadScope, denyUnscoped, isOwnerVisible } from "@/app/api/admin/_lib/read-scope"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
 import { findDocumentTable, loadDocFromRecord, buildDocDataFromRecord } from "../../_lib/docDataFromRecord"
 import { createDocumentArtifacts } from "@/engines/documents/artifact"
@@ -14,8 +14,17 @@ import { findStoredFiles } from "../recover-helpers"
 type Params = { params: Promise<{ id: string }> }
 
 export async function GET(req: NextRequest, { params }: Params) {
-  const auth = await requireAuth(ADMIN_TIER)
+  const auth = await requireAuth()
   if (auth instanceof NextResponse) return auth
+
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
+
+  // Platform-safe: visible if companyIds is null (super_admin)
+  // org admins must have overlap with visible companies. For routes without a target company column, this passes.
+  if (!isOwnerVisible(ctx, null)) return NextResponse.json({ error: "ไม่มีสิทธิ์เห็นข้อมูลนี้" }, { status: 403 })
+
 
   const { id } = await params
   const { searchParams } = new URL(req.url)
@@ -28,7 +37,32 @@ export async function GET(req: NextRequest, { params }: Params) {
   const kind: "pdf" | "png" = kindRaw
 
   const table = await findDocumentTable(id)
-  if (!table) return NextResponse.json({ error: "ไม่พบเอกสาร" }, { status: 404 })
+
+  if (table !== "invoices" && table !== "standalone_documents") {
+    return NextResponse.json(
+      { error: "ไม่พบเอกสาร" }, { status: 404 }
+    )
+  }
+
+  const { data: ownedDocument, error: ownerError } = await supabase()
+    .from(table)
+    .select("id")
+    .eq("id", id)
+    .eq("owner_user_id", auth.id)
+    .maybeSingle()
+
+  if (ownerError) {
+    return NextResponse.json(
+      { error: "ตรวจสอบเจ้าของเอกสารไม่สำเร็จ" },
+      { status: 500 }
+    )
+  }
+
+  if (!ownedDocument) {
+    return NextResponse.json(
+      { error: "ไม่พบเอกสาร" }, { status: 404 }
+    )
+  }
   const doc = await loadDocFromRecord(table, id)
   if (!doc) return NextResponse.json({ error: "โหลดข้อมูลเอกสารไม่สำเร็จ" }, { status: 500 })
 
@@ -74,7 +108,7 @@ function respond(bytes: Uint8Array, kind: "pdf" | "png", download: boolean, orig
       "Content-Type": kind === "pdf" ? "application/pdf" : "image/png",
       "Content-Length": String(bytes.byteLength),
       "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${filename}"`,
-      "Cache-Control": "private, max-age=60",
+      "Cache-Control": "private, no-store",
       "x-document-file-origin": origin,
     },
   })

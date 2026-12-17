@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-09T03:23:48.365Z",
+  "generated_at": "2026-12-11T22:24:49.390Z",
   "policy": "Per-module Factory mapping only — no file was moved. See registry/factory-registry.json for the Factory contracts this maps into.",
   "modules": {
     "app/.well-known/oauth-authorization-server/route.ts": {
@@ -47,13 +47,103 @@
         "auth-adjacent page"
       ]
     },
-    "app/admin/api-explorer/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
+    "app/account/create-document/page.tsx": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
       "capability": "app",
-      "responsibility": "หน้ารายการ API route ทั้งหมดของระบบจริง สีตาม method — เครื่องมือนักพัฒนา",
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/account/create-document/page.tsx",
       "evidence": [
-        "admin UI page (remaining)"
+        "auth-adjacent page"
+      ]
+    },
+    "app/account/debt-tracking/page.tsx": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "app",
+      "responsibility": "/account/debt-tracking — เปิดหน้าจอติดตามหนี้เดิม (DebtTrackingManager) ผ่าน",
+      "evidence": [
+        "auth-adjacent page"
+      ]
+    },
+    "app/account/documents/page.tsx": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "app",
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/account/documents/page.tsx",
+      "evidence": [
+        "auth-adjacent page"
+      ]
+    },
+    "app/account/finance/page.tsx": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "app",
+      "responsibility": "/account/finance — เปิดหน้าจอการเงินเดิม (FinanceWorkspace) ผ่านบัญชีปัจจุบัน",
+      "evidence": [
+        "auth-adjacent page"
+      ]
+    },
+    "app/account/line-oa/page.tsx": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "app",
+      "responsibility": "/account/line-oa — LINE OA Settings ของบัญชีที่กำลังใช้งาน (read-only)",
+      "evidence": [
+        "auth-adjacent page"
+      ]
+    },
+    "app/account/notifications/page.tsx": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "app",
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/account/notifications/page.tsx",
+      "evidence": [
+        "auth-adjacent page"
+      ]
+    },
+    "app/account/partners/page.tsx": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "app",
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/account/partners/page.tsx",
+      "evidence": [
+        "auth-adjacent page"
+      ]
+    },
+    "app/account/roles/page.tsx": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "app",
+      "responsibility": "/account/roles — เปิดหน้าจอ Role Mapping เดิมผ่านบัญชีปัจจุบัน",
+      "evidence": [
+        "auth-adjacent page"
+      ]
+    },
+    "app/account/settings/AccountSettingsForm.tsx": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "app",
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/account/settings/AccountSettingsForm.tsx",
+      "evidence": [
+        "auth-adjacent page"
+      ]
+    },
+    "app/account/settings/BusinessSettingsForm.tsx": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "app",
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/account/settings/BusinessSettingsForm.tsx",
+      "evidence": [
+        "auth-adjacent page"
+      ]
+    },
+    "app/account/settings/page.tsx": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "app",
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/account/settings/page.tsx",
+      "evidence": [
+        "auth-adjacent page"
       ]
     },
     "app/admin/api-tokens/page.tsx": {
@@ -61,15 +151,6 @@
       "domain": "Developer Tooling",
       "capability": "ui",
       "responsibility": "หน้าจัดการ token สำหรับ AI ภายนอก: สร้าง token ใหม่ผูกกับอีเมล, ดูวันที่ใช้ล่าสุด, revoke",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/backup/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "หน้าแสดงสถิติการสำรองข้อมูลล่าสุด — เครื่องมือฝั่ง ops",
       "evidence": [
         "admin UI page (remaining)"
       ]
@@ -137,33 +218,6 @@
         "admin UI page (remaining)"
       ]
     },
-    "app/admin/deploy/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "หน้าแสดงข้อมูล deploy ปัจจุบัน (git commit, Vercel project) — เครื่องมือ ops",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/dev-loop/DevLoopDashboard.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "คอมโพเนนต์แดชบอร์ด Dev Loop — แสดงผล dev_loop_check_results / ข้อเสนอทะเบียนจริงเพื่อให้เจ้าของพิจารณา",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/dev-loop/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "หน้า dashboard ของ Dev Loop Pipeline (/admin/dev-loop) — ตรวจสิทธิ์ด้วย requireAuthPage(ADMIN_TIER) แล้ว render DevLoopDashboard",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
     "app/admin/devices/DevicesBoard.tsx": {
       "factoryOwner": "software-factory",
       "domain": "Developer Tooling",
@@ -191,20 +245,20 @@
         "admin UI page (remaining)"
       ]
     },
+    "app/admin/documents/layout.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "OWNER LOCK — VERIFIED UI",
+      "evidence": [
+        "admin UI page (remaining)"
+      ]
+    },
     "app/admin/documents/page.tsx": {
       "factoryOwner": "software-factory",
       "domain": "Developer Tooling",
       "capability": "app",
       "responsibility": "DOCUMENTS workspace (owner mission 2026-10-10, FINANCIAL DOCUMENT MANAGEMENT).",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/engine-explorer/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "หน้าสำรวจ engines ของผู้ดูแล — เรียกดู engines ที่ลงทะเบียนจริงพร้อมข้อมูล metadata",
       "evidence": [
         "admin UI page (remaining)"
       ]
@@ -227,29 +281,20 @@
         "admin UI page (remaining)"
       ]
     },
+    "app/admin/finance/layout.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/admin/finance/layout.tsx",
+      "evidence": [
+        "admin UI page (remaining)"
+      ]
+    },
     "app/admin/finance/page.tsx": {
       "factoryOwner": "software-factory",
       "domain": "Developer Tooling",
       "capability": "app",
       "responsibility": "หน้าสรุปการเงิน (owner ขอ 2026-07-25: \"ยังไม่เห็นกำไรและงบดุลบริษัทเลย\") กราฟแท่งจริงจากเอกสารจริงในระบบ — รายได้, เงินเข้าที่ยืนยันแล้ว, ค่าน้ำมัน, หนี้ค้าง...",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ide/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "route /admin/ide — จุดตรวจสิทธิ์ (requireAuthPage(ADMIN_TIER)) ให้ IDEWorkspace.tsx เป็นการเพิ่มเข้ามาเท่านั้น ไม่ได้แทนที่หรือลบหน้าเดิม",
-      "evidence": [
-        "IDE page"
-      ]
-    },
-    "app/admin/infrastructure/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "หน้าจอค่าใช้จ่าย/โครงสร้างพื้นฐาน — แสดง registry/infrastructure.json (cost/status/quota จริงต่อ service) และช่องงานวิจัยตัววัดค่า (การเงิน/ความฉลาด/ฮาร์ดแวร...",
       "evidence": [
         "admin UI page (remaining)"
       ]
@@ -389,11 +434,38 @@
         "admin UI page (remaining)"
       ]
     },
+    "app/admin/payouts/PayoutApprovalList.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "Client list for /admin/payouts: keeps the admin secret in memory only, POSTs /api/admin/payouts/[orderId]/approve with the X-Admin-Secret header, and shows t...",
+      "evidence": [
+        "admin UI page (remaining)"
+      ]
+    },
+    "app/admin/payouts/page.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "Admin payout approvals page: lists customer_orders stuck in PAYOUT_PENDING_APPROVAL so a human can approve the payout. Amount is not stored on the order (cus...",
+      "evidence": [
+        "admin UI page (remaining)"
+      ]
+    },
     "app/admin/pending/page.tsx": {
       "factoryOwner": "software-factory",
       "domain": "Developer Tooling",
       "capability": "app",
       "responsibility": "หน้าย่อย เรียก TransactionPanel กรองเฉพาะรายการค้าง",
+      "evidence": [
+        "admin UI page (remaining)"
+      ]
+    },
+    "app/admin/pits/layout.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "OWNER LOCK — VERIFIED UI",
       "evidence": [
         "admin UI page (remaining)"
       ]
@@ -497,47 +569,20 @@
         "admin UI page (remaining)"
       ]
     },
-    "app/admin/schema-audit/page.tsx": {
+    "app/admin/roles/page.tsx": {
       "factoryOwner": "software-factory",
       "domain": "Developer Tooling",
       "capability": "app",
-      "responsibility": "หน้าแอดมินแสดงประวัติการเปลี่ยนแปลงโครงสร้างฐานข้อมูล",
+      "responsibility": "/admin/roles — USER ROLE MAPPING (owner, 2026-11-10).",
       "evidence": [
         "admin UI page (remaining)"
       ]
     },
-    "app/admin/settings/page.tsx": {
+    "app/admin/rules/page.tsx": {
       "factoryOwner": "software-factory",
       "domain": "Developer Tooling",
       "capability": "app",
-      "responsibility": "Integrated Development Workspace shell — หน้า Settings จริง (เฮีย, 2026-08-05) อ่าน registry/permissions.json (roles), config/system-links.ts (SYSTEM_LINKS),...",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/storage/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "หน้า UI (client component) ของ Storage Intelligence — ปุ่มควบคุม scan → classify+verify → สร้างแผน reclaim (dry-run) → ย้ายไฟล์ SAFE ไป Trash → ตรวจสอบ Docke...",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/system-config/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "ศูนย์รวมการตั้งค่าของ DNA OS หน้าเดียว แบ่งตามหมวด ไม่ต้องแก้ .env",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/traces/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "หน้าแสดง trace การทำงานของ request แต่ละครั้ง แยกตาม layer — เครื่องมือนักพัฒนา",
+      "responsibility": "/admin/rules — EVENT-DRIVEN RULES ENGINE (owner, 2026-11-10).",
       "evidence": [
         "admin UI page (remaining)"
       ]
@@ -547,150 +592,6 @@
       "domain": "Developer Tooling",
       "capability": "app",
       "responsibility": "หน้าย่อย เรียก TransactionPanel โหมดสร้าง แสดงธุรกรรมทั้งหมด",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ui-gallery/_lib/BusinessDisplayRenderer.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "BUSINESS DISPLAY RENDERER — renderer ตัวเดียวสำหรับ display model ทุกชนิด",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ui-gallery/_lib/assemblies.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "UI Gallery — assemblies.ts",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ui-gallery/_lib/assemblyHost.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "UI Gallery — assemblyHost.tsx",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ui-gallery/_lib/businessDisplayModel.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "BUSINESS DISPLAY MODEL — DATA → DISPLAY MODEL → RENDER",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ui-gallery/_lib/componentHost.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "UI Gallery — componentHost.tsx",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ui-gallery/_lib/iconRegistry.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Icon Registry — รายชื่อ icon component ที่ระบบ *ใช้จริง* (สแกนจาก import ของ lucide-react",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ui-gallery/_lib/uiCatalog.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "UI Gallery — uiCatalog.ts",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ui-gallery/_lib/uiIndex.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "UI Gallery — uiIndex.ts",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ui-gallery/_lib/visualAssets.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Visual Asset Inventory — ข้อมูลสำหรับหน้าจอ Review เท่านั้น",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ui-gallery/assistants/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Saved character study; protected by the existing admin layout.",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ui-gallery/business-display/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "BUSINESS DISPLAY — REVIEW (/admin/ui-gallery/business-display)",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ui-gallery/compare/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "UI Gallery — COMPARE (/admin/ui-gallery/compare?ids=a,b,c  |  ?preset=<presetId>)",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ui-gallery/lab/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "UI Gallery — LAB (/admin/ui-gallery/lab)",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ui-gallery/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "UI Gallery — INDEX (/admin/ui-gallery)",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ui-gallery/preview/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "UI Gallery — PREVIEW (/admin/ui-gallery/preview?id=<itemId>)",
-      "evidence": [
-        "admin UI page (remaining)"
-      ]
-    },
-    "app/admin/ui-gallery/visual-review/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "VISUAL REVIEW — แสดง icon / logo / image asset ที่มีอยู่จริงทั้งหมดในระบบ",
       "evidence": [
         "admin UI page (remaining)"
       ]
@@ -731,6 +632,57 @@
         "AI services page"
       ]
     },
+    "app/ai-shop/AiShopConversation.tsx": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/ai-shop/AiShopConversation.tsx",
+      "evidence": []
+    },
+    "app/ai-shop/page.tsx": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/ai-shop/page.tsx",
+      "evidence": []
+    },
+    "app/api/account/avatar/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Owner-scoped avatar storage for /account/settings.",
+      "evidence": []
+    },
+    "app/api/account/identity/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/api/account/identity/route.ts",
+      "evidence": []
+    },
+    "app/api/account/line/route.ts": {
+      "factoryOwner": "communication-factory",
+      "domain": "Communication",
+      "capability": "app",
+      "responsibility": "GET /api/account/line — อ่านการตั้งค่า LINE OA ที่ผูกกับบัญชีปัจจุบัน",
+      "evidence": [
+        "under a line/ directory"
+      ]
+    },
+    "app/api/account/settings/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/api/account/settings/route.ts",
+      "evidence": []
+    },
+    "app/api/account/tool-selection/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "รายการเครื่องมือที่บัญชีนี้เลือกเปิดใช้ — เก็บใน app_configs",
+      "evidence": []
+    },
     "app/api/admin/_lib/read-scope.ts": {
       "factoryOwner": "business-factory",
       "domain": "Business",
@@ -765,16 +717,6 @@
       "responsibility": "endpoint อ่าน system-control-graph.json สดจากดิสก์ สำหรับปุ่ม Refresh ในหน้า /admin/architecture",
       "evidence": [
         "architecture control-graph admin API"
-      ]
-    },
-    "app/api/admin/backup/route.ts": {
-      "factoryOwner": "infrastructure-factory",
-      "domain": "Infrastructure",
-      "capability": "app",
-      "responsibility": "GET /api/admin/backup — เฉพาะ super admin ดึงข้อมูลทุกแถวของตารางธุรกิจหลัก (companies, invoices, orders, debts ฯลฯ) ออกมาเป็น JSON เพื่อสำรองข้อมูล",
-      "evidence": [
-        "connector/backup/domain/token/infrastructure admin API",
-        "backup API"
       ]
     },
     "app/api/admin/capability-boxes/_lib/boxCatalog.ts": {
@@ -818,6 +760,15 @@
       "domain": "Infrastructure",
       "capability": "app",
       "responsibility": "POST /api/admin/connectors/[id]/enable — ขั้นที่ 4 ของ lifecycle Connect→Register→Test→Enable ต้องกดเองเสมอ ไม่ auto-enable แม้ทดสอบผ่านแล้ว",
+      "evidence": [
+        "connector/backup/domain/token/infrastructure admin API"
+      ]
+    },
+    "app/api/admin/connectors/[id]/kodchat-webhook/route.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "app",
+      "responsibility": "Register DNA OS's Kod Chat callback URL on a connected/enabled bot.",
       "evidence": [
         "connector/backup/domain/token/infrastructure admin API"
       ]
@@ -955,24 +906,6 @@
       "responsibility": "API รายการ debt tracking ทั้งหมด",
       "evidence": [
         "business-domain admin API (debt/finance/equipment/events)"
-      ]
-    },
-    "app/api/admin/dev-loop/approve/route.ts": {
-      "factoryOwner": "architecture-office",
-      "domain": "Architecture",
-      "capability": "app",
-      "responsibility": "POST /api/admin/dev-loop/approve — จุดเดียวที่เขียน dev_loop_registry_proposals.status (approved/rejected) ตรวจสิทธิ์ด้วย requireAuth(ADMIN_TIER) ไม่เคยเขียน...",
-      "evidence": [
-        "dev-loop governance approval/problem-report API"
-      ]
-    },
-    "app/api/admin/dev-loop/problem-report/route.ts": {
-      "factoryOwner": "architecture-office",
-      "domain": "Architecture",
-      "capability": "app",
-      "responsibility": "Route GET แบบอ่านอย่างเดียวสำหรับ widget แจ้งเตือน owner ใน Dev Loop dashboard — ต้องมีสิทธิ์ ADMIN_TIER อ่านแถวเดียวใน system_health_status ที่ service_key ...",
-      "evidence": [
-        "dev-loop governance approval/problem-report API"
       ]
     },
     "app/api/admin/devices/[id]/probe/route.ts": {
@@ -2271,1509 +2204,6 @@
         "IDE backend (remaining, not execution/classification/decisions/problems)"
       ]
     },
-    "app/api/admin/ide/artifact/[artifactId]/children/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET .../children (Step 5) — child Artifact จริงโดยตรง",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/artifact/[artifactId]/evidence/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET .../evidence (Step 5) — Evidence จริงของ Artifact ตรวจสอบได้จริงทุกรายการ",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/artifact/[artifactId]/lineage/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET .../lineage (Step 5) — สายเชื้อสาย Artifact จริงทั้ง ancestor และ descendant",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/artifact/[artifactId]/parents/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET .../parents (Step 5) — parent Artifact จริงโดยตรง",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/artifact/[artifactId]/regenerate/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST .../regenerate (Step 5) — สร้าง Artifact เวอร์ชันใหม่จริง เฉพาะประเภทที่รองรับ ไม่เขียนทับของเดิม",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/artifact/[artifactId]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/artifact/[artifactId] (Step 5) — รายละเอียด Artifact จริงหนึ่งตัว",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/artifact/events/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/artifact/events (Step 5) — Event จริงของ Artifact Runtime",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/artifact/integrity/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/artifact/integrity (Step 5) — ตรวจ Integrity ของ Artifact จริง รายงานอย่างเดียว",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/artifact/list/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/artifact/list (Step 5) — รายการ Artifact จริงของ owner",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/build/environment-profiles/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืน Environment Profile Registry จริง (owner, 2026-08-06, Software Factory Step 9) ผ่าน auth ไม่คืนค่า secret จริง",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/build/registry/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืน Build Type Registry จริง (owner, 2026-08-06, Software Factory Step 9) ผ่าน auth",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/artifacts/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืน Artifact จริงที่ Build Run นี้ผลิตขึ้น ผ่าน Artifact Runtime lineage จริง (owner, 2026-08-06, Software Factory Step 9)",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/cancel/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST ยกเลิก process จริงของ Build Run ที่กำลังรันผ่าน Execution Runtime — รอ process จริงจบก่อน finalize เสมอ (owner, 2026-08-06, Software Factory Step 9)",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/compare/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST ตรวจ Reproducibility จริงโดยเทียบ Build Run จริงสองรอบ — ห้ามประกาศ VERIFIED จาก Build รอบเดียว (owner, 2026-08-06, Software Factory Step 9)",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/evidence/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืนรายการ Evidence จริงจาก Evidence Warehouse ที่รวมมาจากทุก Artifact จริงที่ Build Run นี้ผลิตขึ้น (owner, 2026-08-06, Software Factory Step 9)",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/findings/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืน Build Finding จริง (warnings + failures) ที่ parse จาก stdout/stderr จริงของ build process ของ Build Run (owner, 2026-08-06, Software Factory Step 9)",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/manifest/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืน Build Manifest จริง (จำนวน route, จำนวน/ขนาด output, checksum, สถานะ integrity/reproducibility) ของ Build Run (owner, 2026-08-06, Software Factory St...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/outputs/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืน Build Output Inventory จริง (metadata เท่านั้น — relativePath/type/size/checksum/mimeType/executable/status — ไม่ส่งเนื้อไฟล์จริง) ของ Build Run (own...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/rerun/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST รัน Build Run เดิมซ้ำจากการอ้างอิงจริงต่อ working tree ปัจจุบัน สร้าง Build Run ใหม่จริงเสมอ (owner, 2026-08-06, Software Factory Step 9) ไม่แก้ไข Build...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืนรายละเอียด Build Run จริงตาม id ขอบเขตตาม owner พร้อม refresh สถานะ STALE_FOR_RELEASE จริงจาก Change Set/Test Run ที่ผูกไว้ (owner, 2026-08-06, Softwa...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/build/runs/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST สร้าง Build Request และ Build Run จริง (Preconditions จริง, `next build` จริงผ่าน Execution Runtime) GET แสดงรายการ Build Run จริงของ owner ที่ authenti...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/classification/route.ts": {
-      "factoryOwner": "architecture-office",
-      "domain": "Architecture",
-      "capability": "app",
-      "responsibility": "GET จัดประเภทไฟล์จริง (category+risk) ของทุกไฟล์ในโฟลเดอร์เดียว ผ่าน classifyFile() รูปแบบเดียวกับ tree endpoint (โหลดทีละระดับ) ผ่าน auth gate เดียวกับ /adm...",
-      "evidence": [
-        "Classification/Standards API"
-      ]
-    },
-    "app/api/admin/ide/command/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST /api/admin/ide/command — จุดเข้าใช้งานพื้นที่คำสั่งเจ้าของ จัดเส้นทางเจตนาที่กำหนดแน่นอนตามจริงเท่านั้น เฉพาะผู้ดูแลระบบ",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/decisions/route.ts": {
-      "factoryOwner": "executive-office",
-      "domain": "Strategy",
-      "capability": "app",
-      "responsibility": "GET รายการ Decision Registry จริงผ่าน listDecisions() — เหตุผล หลักฐาน และทางเลือกที่ถูกปฏิเสธของแต่ละการตัดสินใจออกแบบจริง ผ่าน auth gate เดียวกับ /admin/id...",
-      "evidence": [
-        "Decision/Problem Registry API"
-      ]
-    },
-    "app/api/admin/ide/deployment/plans/[deploymentPlanId]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route serving a single real Deployment Plan's detail (Step 11).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/deployment/plans/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route for creating and listing real Deployment Plans (Step 11).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/execution-context/approve/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST /api/admin/ide/execution-context/approve — ช่องทางเดียวที่ตั้งค่าการอนุมัติ Step ของเจ้าของได้จริง เป็นการกระทำแยกต่างหากที่ชัดเจน เฉพาะผู้ดูแลระบบ",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/execution-context/gate/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/execution-context/gate?step= — ตรวจสอบประตูอนุมัติ Step ที่กำหนดแน่นอนตามจริง เฉพาะผู้ดูแลระบบ",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/execution-context/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET/POST /api/admin/ide/execution-context — บริบทการดำเนินการปัจจุบันที่บันทึกจริงและการเขียน checkpoint เฉพาะผู้ดูแลระบบ",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/execution/cancel/[id]/route.ts": {
-      "factoryOwner": "runtime-factory",
-      "domain": "Runtime",
-      "capability": "app",
-      "responsibility": "POST ยกเลิก run จริงผ่าน cancelRun() ส่ง SIGTERM ให้ child process ที่ runtime สร้างเองเท่านั้น รอ grace period แล้วค่อย SIGKILL ตรวจ ownership ฝั่ง server ผ...",
-      "evidence": [
-        "Execution Runtime API routes"
-      ]
-    },
-    "app/api/admin/ide/execution/commands/route.ts": {
-      "factoryOwner": "runtime-factory",
-      "domain": "Runtime",
-      "capability": "app",
-      "responsibility": "GET รายการคำสั่งที่ลงทะเบียนจริง (เฉพาะ id/label/description/category ไม่มี executable/argv) สำหรับ command selector จริงใน UI ผ่าน auth gate เดียวกับ /admin...",
-      "evidence": [
-        "Execution Runtime API routes"
-      ]
-    },
-    "app/api/admin/ide/execution/run/[id]/route.ts": {
-      "factoryOwner": "runtime-factory",
-      "domain": "Runtime",
-      "capability": "app",
-      "responsibility": "GET ข้อมูล run เดี่ยวปัจจุบันผ่าน getRun() ตรวจ ownership ฝั่ง server ผ่าน auth gate เดียวกับ /admin/ide route อื่น",
-      "evidence": [
-        "Execution Runtime API routes"
-      ]
-    },
-    "app/api/admin/ide/execution/run/route.ts": {
-      "factoryOwner": "runtime-factory",
-      "domain": "Runtime",
-      "capability": "app",
-      "responsibility": "POST เริ่ม execution run จริงผ่าน startRun() client ส่งได้แค่ commandId+args ที่ typed เท่านั้น executable/argv ตัดสินใจฝั่ง server ทั้งหมด ownership มาจาก a...",
-      "evidence": [
-        "Execution Runtime API routes"
-      ]
-    },
-    "app/api/admin/ide/execution/runs/route.ts": {
-      "factoryOwner": "runtime-factory",
-      "domain": "Runtime",
-      "capability": "app",
-      "responsibility": "GET รายการ execution run ของ session ปัจจุบันเท่านั้นผ่าน listRuns() ผ่าน auth gate เดียวกับ /admin/ide route อื่น",
-      "evidence": [
-        "Execution Runtime API routes"
-      ]
-    },
-    "app/api/admin/ide/execution/stream/[id]/route.ts": {
-      "factoryOwner": "runtime-factory",
-      "domain": "Runtime",
-      "capability": "app",
-      "responsibility": "GET สตรีม event จริงของ run ผ่าน Server-Sent Events (ReadableStream ธรรมดา ไม่มี WebSocket) replay ประวัติก่อนแล้วค่อยสตรีมสด ปิดสตรีมเองเมื่อ run จบ ตรวจ ow...",
-      "evidence": [
-        "Execution Runtime API routes"
-      ]
-    },
-    "app/api/admin/ide/factory-completion/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route serving the live Factory Completion Report.",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-readiness/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/factory-readiness — คำตัดสินความพร้อมของโรงงานแบบสดจริง ?record=1 บันทึกหลักฐานจริงและ checkpoint บริบทการดำเนินการ เฉพาะผู้ดูแลระบบ",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/capabilities/search/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "ค้นหาความสามารถจริงแบบเฉพาะกิจจากทะเบียน 202 รายการ โดยไม่ต้องผูกกับ Workspace Session",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/approve-context/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "อนุมัติแผนบริบทจริงโดยเจ้าของ (จุดอนุมัติ CONTEXT_SCOPE_APPROVED)",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/approve-plan/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "อนุมัติแผนดำเนินการจริงโดยเจ้าของ ปฏิเสธหากมี step ที่ขอการกลายพันธุ์ภายนอก",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/approve-proposal/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "จุดอนุมัติจริงของเจ้าของสำหรับผลลัพธ์ CODE_WORKER เป็นเส้นทางเดียวที่เขียนไฟล์จริงลงดิสก์ได้",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/approve-review/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "อนุมัติรีวิวจริงโดยเจ้าของ (จุดอนุมัติความเสี่ยงสูง) ครอบฟังก์ชันบันทึกการตัดสินใจจริงของ changeSetRuntime.ts",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/build/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "รันบิลด์จริงกับ Change Set ที่ใช้งานแล้วผ่านฟังก์ชันสร้างคำขอบิลด์จริง รายงานสถานะติดขัดตามจริงหากยังไม่ผ่านเงื่อนไข",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/create-plan/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "สร้างแผนดำเนินการจริงจากแผนบริบทที่อนุมัติแล้ว",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/decide/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "บันทึกการตัดสินใจของเจ้าของที่จุดอนุมัติจริง เรียกได้เฉพาะคำขอที่ยืนยันตัวตนของเจ้าของเท่านั้น ไม่ใช่ AI",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/execute/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "เริ่มสายงานเปลี่ยนไฟล์แบบเนทีฟจริง มอบหมาย Worker บันทึก diff จริงของ git เป็น Change Set แล้วรันรีวิวและทดสอบจริง",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/generate-proposal/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "เรียกใช้ CODE_WORKER แบบโปรแกรมจริง ผ่าน codeWorkerRuntime.ts ไม่มีการเขียนไฟล์จริง",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/intent/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "รับเจตนาจริงแบบมีโครงสร้างหรือข้อเสนอจาก AI แล้วผูกเข้ากับ Workspace Session",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/prepare-context/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "สร้างแผนบริบทจริงแบบขอบเขตน้อยที่สุดจากผลการค้นหาความสามารถของ session",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/release/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "ขอสร้าง Release Candidate จริงจากผลบิลด์ที่ผ่านแล้ว ต้องผ่านจุดอนุมัติของเจ้าของก่อนเสมอ ไม่มีการ deploy จริง",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/resolve-capabilities/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "ค้นหาความสามารถจริงแบบกำหนดผลได้จากทะเบียน 202 รายการ ตามเจตนาที่ยืนยันแล้วของ Workspace Session",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/result/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "ดึงรายงานผลลัพธ์จริงที่ตรงความจริงของ Workspace Session คำนวณสดใหม่ทุกครั้งจากสถานะจริง",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "ดึงรายละเอียด Workspace Session จริงที่ผูกกับเจ้าของ",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/vscode-dependency/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "ดึงผลการวัดการพึ่งพา VS Code จริงของ session นี้ — จัดประเภทแต่ละขั้นตอนจริง ไม่มีการรายงานว่าออกจาก VS Code ได้เต็มรูปแบบ",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/sessions/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "สร้าง Workspace Session จริงและแสดงรายการที่ผูกกับเจ้าของ",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/factory-workspace/workers/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "แสดงรายการผู้ปฏิบัติงานจริงจากทะเบียน",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/file/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET/PUT /api/admin/ide/file — อ่าน/เขียนไฟล์จริงแบบมี conflict check (hash+mtime), เขียนแบบ atomic, รักษา BOM/newline เดิม, ปฏิเสธ binary/mixed-newline/ไฟล์เ...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/fs/create/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST สร้างไฟล์ว่างหรือโฟลเดอร์เดี่ยวจริงผ่าน createFile()/createFolder() (parent ต้องมีอยู่จริง ไม่ recursive ไม่ overwrite) ผ่าน auth gate เดียวกับ /admin/i...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/fs/move/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST ย้ายไฟล์/โฟลเดอร์จริงไปยัง directory อื่นผ่าน moveEntryToDirectory() (fs.rename จริง คงชื่อเดิม เปลี่ยน parent ปฏิเสธการย้าย directory เข้าตัวเอง) ผ่าน ...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/fs/rename/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST เปลี่ยนชื่อไฟล์/โฟลเดอร์จริงผ่าน renameEntry() (fs.rename จริง เปลี่ยนเฉพาะชื่อภายใน parent เดิม) ผ่าน auth gate เดียวกับ /admin/ide route อื่น",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/fs/restore/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST คืนไฟล์/โฟลเดอร์จากถังขยะกลับ path เดิมผ่าน restoreEntry() ตรวจ path security ใหม่ทุกครั้ง ปฏิเสธถ้ามีของใหม่อยู่แล้ว (ไม่ overwrite) และรายงาน CORRUPT_...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/fs/trash/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST ย้ายไฟล์/โฟลเดอร์จริงเข้าถังขยะ workspace ผ่าน trashEntry() / GET แสดงรายการถังขยะปัจจุบันผ่าน listTrash() (เฉพาะข้อมูลที่ปลอดภัย ไม่มี absolute path) ผ...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/git/blame/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/git/blame (Step 6) — Blame จริงรายบรรทัด อ่านอย่างเดียว",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/git/branches/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/git/branches (Step 6) — ข้อมูล Branch จริง อ่านอย่างเดียว",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/git/conflicts/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/git/conflicts (Step 6) — ตรวจ Conflict จริง อ่านอย่างเดียว",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/git/diff/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/git/diff — diff จริงของไฟล์เดียวแบบ read-only ตรวจ path ก่อนส่งเข้า git ทุกครั้ง",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/git/history/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/git/history (Step 6) — ประวัติไฟล์จริง อ่านอย่างเดียว",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/git/merge-status/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/git/merge-status (Step 6) — สถานะ Merge จริง อ่านอย่างเดียว",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/git/status/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/git/status — สถานะ git จริงแบบ read-only ให้ Source Control panel",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/git/tags/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/git/tags (Step 6) — ข้อมูล Tag จริง อ่านอย่างเดียว",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/global-factory/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route serving the live Global Factory Report + Runtime Dependency Graph + Factory Runtime Report (Step 11).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/governance/events/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/governance/events (Step 4.5) — Event จริงของ Governance Runtime",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/governance/factories/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/governance/factories (Step 4.5) — Governance ต่อ Factory จริง (rules/coverage/missing/health/unknown)",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/governance/rules/[ruleId]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/governance/rules/[ruleId] (Step 4.5) — รายละเอียด Rule จริงหนึ่งตัว",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/governance/rules/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/governance/rules (Step 4.5) — รายการ Rule จริงทั้งหมดพร้อม filter สถานะ/แหล่งที่มา",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/governance/summary/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/governance/summary (Step 4.5) — สรุป Coverage จริงแบบ live พร้อม filter ตามสถานะและ ghost findings จริง",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/governance/verify/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST /api/admin/ide/governance/verify (Step 4.5) — ตรวจ Governance จริงทุก Rule แบบ live และสร้าง Event จริง ไม่แก้ไฟล์",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/inspection/[inspectionId]/cancel/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST /api/admin/ide/inspection/[inspectionId]/cancel (Step 4) — ยกเลิก Inspection จริง เฉพาะ owner มีผลจริงกับ TYPE_DIAGNOSTIC ที่มี process จริงอยู่เบื้องหล...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/inspection/[inspectionId]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/inspection/[inspectionId] (Step 4) — รายละเอียด Inspection Record จริงพร้อม event และ stale flag จริง เฉพาะ owner",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/inspection/job/[jobId]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/inspection/job/[jobId] (Step 4) — Inspection Record จริงที่ผูกกับ jobId ของ SAVE_FILE/RUN_COMMAND เฉพาะ owner",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/inspection/list/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/inspection/list (Step 4) — รายการ Inspection Record จริงของ owner พร้อม stale flag จริง ไม่มี mock data",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/inspection/run/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST /api/admin/ide/inspection/run (Step 4) — เริ่ม Inspection จริง รับเฉพาะ inspectionType + targetPath ห้ามรับ executable/คำสั่งดิบ/cwd/env จาก client ต้อง...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/alerts/[id]/acknowledge/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route for real, owner-driven Alert acknowledgement (Step 12.5).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/alerts/[id]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route serving a single real Alert Record's detail (Step 12.5).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/alerts/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route listing real Alert Records (Step 12.5).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/backups/[id]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route serving a single real backup's detail (Step 12.5).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/backups/[id]/verify/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route for real, deterministic Backup Integrity Verification (Step 12.5).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/backups/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route listing real, discovered backups (Step 12.5).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/events/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route serving the bounded Monitoring/Incident/Recovery event log (Step 12).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/incidents/[incidentId]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route serving a single real Incident's detail (Step 12).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/incidents/[incidentId]/status/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route for real, owner-driven Incident status transitions (Step 12) — never auto-closed.",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/incidents/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route for listing and opening real Incidents (Step 12).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/loop/run/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route for a real, manual-trigger Operations Loop run (Step 12.5).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/loop/runs/[id]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route serving a single real Operations Loop run's detail (Step 12.5).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/loop/runs/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route listing real Operations Loop runs (Step 12.5).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/monitoring/collect/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route triggering real Signal collection (Step 12) — observe-only.",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/monitoring/signals/[signalId]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route serving a single real Signal Record's detail (Step 12).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/monitoring/signals/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route listing real Signal Records (Step 12).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/monitoring/summary/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route serving the live Monitoring Summary (Step 12).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/readiness/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route serving the live Operations Readiness Report (Step 12.5).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/recovery/plans/[planId]/approve/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route for real Recovery approval decisions (Step 12) — approval alone never executes a mutation.",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/recovery/plans/[planId]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route serving a single real Recovery Plan's detail (Step 12).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/recovery/plans/[planId]/verify/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route for real Recovery Verification from imported evidence (Step 12).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/recovery/plans/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route for listing and creating real Recovery Plans (Step 12).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/restore-tests/[id]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route serving a single real Restore Test detail (Step 12.5).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/restore-tests/[id]/verify/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route re-running a real dry-run Restore Test (Step 12.5).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/restore-tests/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route for listing and running real dry-run Restore Tests (Step 12.5).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/operations/status/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "Real, ADMIN_TIER-gated API route serving the live Operations status aggregate (Step 12).",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/owner-command/approve/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST /api/admin/ide/owner-command/approve — เจ้าของอนุมัติข้อเสนอจริง แล้วต่อเนื่องเขียนไฟล์/อนุมัติการลบ/Execute-Review-Test อัตโนมัติในคำขอเดียว เฉพาะผู้ดู...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/owner-command/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST /api/admin/ide/owner-command — จุดเข้าคำสั่งเจ้าของแบบเต็มรูปแบบ ลองเส้นทางเดิมที่กำหนดแน่นอนก่อน ถ้าไม่ตรงจึงส่งต่อให้ระบบขับเคลื่อนอัตโนมัติจริง เฉพาะ...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/problems/route.ts": {
-      "factoryOwner": "executive-office",
-      "domain": "Strategy",
-      "capability": "app",
-      "responsibility": "GET รายการ Problem Registry จริงผ่าน listProblems() — ปัญหาจริงที่แต่ละ capability แก้ ไม่ใช่ feature list ผ่าน auth gate เดียวกับ /admin/ide route อื่น",
-      "evidence": [
-        "Decision/Problem Registry API"
-      ]
-    },
-    "app/api/admin/ide/queue/cancel/[id]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST ยกเลิก Job จริงผ่าน cancelJob() สำหรับ job ที่ผูกกับ command จะส่งสัญญาณยกเลิกจริงผ่าน cancelRun() เดียวกับปุ่ม Cancel ของ Terminal และ Job จะจบสถานะก็ต...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/queue/clear/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST ล้าง Job ที่จบแล้วของตัวเองออกจาก Queue ที่กำลังดูอยู่ผ่าน clearFinishedJobs() ไม่แตะไฟล์จริง ไม่กระทบ owner อื่น ผ่าน auth gate เดียวกับ /admin/ide rou...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/queue/job/[id]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET ข้อมูล Job เดี่ยวพร้อมประวัติ event จริงผ่าน getJob()/getJobEvents() ตรวจ ownership ฝั่ง server ผ่าน auth gate เดียวกับ /admin/ide route อื่น",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/queue/jobs/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET รายการ Job จริงของ session ปัจจุบันเท่านั้นผ่าน listJobs() ผ่าน auth gate เดียวกับ /admin/ide route อื่น",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/queue/retry/[id]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST สร้าง Job ใหม่จริงเพื่อรัน command เดิมของ job ที่ FAILED/CANCELLED/REJECTED ซ้ำผ่าน retryJob() ไม่แก้ job เดิม ตรวจ ownership ฝั่ง server ผ่าน auth gat...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/queue/types/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET รายการ Job Type Registry จริงผ่าน listJobTypes() รวมสถานะว่า implement แล้วหรือยัง ผ่าน auth gate เดียวกับ /admin/ide route อื่น",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/release/packages/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืนตัวอย่าง Capability Packaging จริงแบบ standalone จาก registry/capability-registry.json เท่านั้น (owner, 2026-08-07, Software Factory Step 10) ผ่าน auth",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/release/registry/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืน Release Stage Registry จริง (owner, 2026-08-07, Software Factory Step 10) ผ่าน auth",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/release/runs/[releaseRunId]/rerun/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST รัน Release Run เดิมซ้ำจากการอ้างอิง buildRunId จริง สร้าง Release Run ใหม่จริงเสมอ (owner, 2026-08-07, Software Factory Step 10) ไม่แก้ไข Release Run เดิม",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/release/runs/[releaseRunId]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืนรายละเอียด Release Run จริงตาม id ขอบเขตตาม owner (owner, 2026-08-07, Software Factory Step 10)",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/release/runs/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST สร้าง Release Request จริงจาก Build Run จริงที่สำเร็จ (ครบ pipeline: Candidate/Validation/Packaging/Approval/Operational Readiness) GET แสดงรายการ Relea...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/artifacts/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืน Artifact จริง (CHANGE_SET_MANIFEST, SOURCE_DIFF, CHANGE_IMPACT_REPORT, REVIEW_FINDINGS, REVIEW_SUMMARY, REVIEW_DECISION, GOVERNANCE_IMPACT, SECURITY_...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/decision/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST บันทึก Review Decision จริง (APPROVE/REQUEST_CHANGES/REJECT) ต้องมีเหตุผลจริงเสมอ ปฏิเสธ APPROVE เมื่อมี blocking finding หรือ fingerprint ไม่ตรง ไม่เปล...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/diff/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืนไฟล์ diff จริง (จาก git เท่านั้น) และไฟล์ UNSAVED_EDITOR_STATE จริงที่แยกรายงานต่างหากของ Change Set (owner, 2026-08-06, Software Factory Step 7)",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/evidence/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืนรายการ Evidence จริงจาก Evidence Warehouse ที่รวมมาจากทุก Artifact จริงที่ Review ของ Change Set นี้ผลิตขึ้น (owner, 2026-08-06, Software Factory Step 7)",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/findings/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืน Review Finding จริงและ Review Summary จริงของ Change Set (owner, 2026-08-06, Software Factory Step 7)",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/impact/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืน Change Impact จริงรายไฟล์ (module/factory/dependents/blast radius) และ Risk Summary จริงของ Change Set (owner, 2026-08-06, Software Factory Step 7)",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/refresh/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST คำนวณ fingerprint ของ working tree ใหม่จริง และเมื่อพบการเปลี่ยนแปลงจริง จะสร้าง Change Set ใหม่ทั้งหมดจาก git state ปัจจุบัน (owner, 2026-08-06, Softwa...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/review/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST รัน Review Check Registry จริงต่อ Change Set จริง ผลิต Review Finding จริงและ Risk Summary จริง (owner, 2026-08-06, Software Factory Step 7) ไม่ auto-fi...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืนรายละเอียด Change Set จริงตาม id ขอบเขตตาม owner (owner, 2026-08-06, Software Factory Step 7)",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/review/change-sets/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST สร้าง Change Set จริงจาก working tree ปัจจุบัน (git status/diff/impact จริง) GET แสดงรายการ Change Set จริงของ owner ที่ authenticated (owner, 2026-08-0...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/search/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/search — ค้นข้อความจริงในไฟล์ทั้ง workspace แบบ read-only ไม่ใช้ shell/exec จำกัดผลลัพธ์/จำนวนไฟล์/เวลา หยุดทันทีเมื่อถึง limit ไม่ log ตั...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/security/capabilities/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "แสดงรายการความสามารถที่จำกัดสิทธิ์จริง เฉพาะเจ้าของเท่านั้น",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/security/defense/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "แสดงสรุปการป้องกันจริงแบบอ่านอย่างเดียว เฉพาะเจ้าของเท่านั้น",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/security/execution-gate/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "ส่งคำขอและดูประวัติจุดอนุมัติการดำเนินการความปลอดภัยจริง เฉพาะเจ้าของเท่านั้น",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/security/external-surface/discover/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST /api/admin/ide/security/external-surface/discover — รันการค้นหาพื้นผิวโจมตีภายนอกจริงที่ผ่านประตูอนุมัติสำหรับโดเมนสินทรัพย์ที่ยืนยันแล้ว เฉพาะผู้ดูแลระ...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/security/external-surface/domains/[id]/verify/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST /api/admin/ide/security/external-surface/domains/[id]/verify — การยืนยันโดเมนสินทรัพย์อย่างชัดเจนแยกต่างหากโดยเจ้าของระบบ เฉพาะผู้ดูแลระบบสูงสุด",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/security/external-surface/domains/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET/POST /api/admin/ide/security/external-surface/domains — ลงทะเบียนและแสดงรายการโดเมนสินทรัพย์จริง เฉพาะผู้ดูแลระบบสูงสุด",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/security/forensics/[artifactId]/timeline/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "แสดงไทม์ไลน์นิติวิทยาศาสตร์ดิจิทัลจริงของอาร์ติแฟกต์หนึ่งรายการแบบอ่านอย่างเดียว เฉพาะเจ้าของเท่านั้น",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/security/knowledge/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "แสดงรายการหมวดองค์ความรู้ความปลอดภัยจริงแบบอ่านอย่างเดียว เฉพาะเจ้าของเท่านั้น",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/settings/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "API จริงสำหรับอ่าน/เขียนค่าตั้งค่า IDE (คนละเส้นทางกับการตั้งค่าบริษัท) ต้องยืนยันตัวตนระดับ Admin ก่อนใช้งานเสมอ ทุกการบันทึกค่าจะสร้างหลักฐานการเปลี่ยนแปลง...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/standards/route.ts": {
-      "factoryOwner": "architecture-office",
-      "domain": "Architecture",
-      "capability": "app",
-      "responsibility": "GET รายการ External Standards Registry จริงผ่าน listStandards() เพื่อให้ระบบอื่นตรวจสอบที่มาของ citation เช่น WCAG/DNA_Constitution ได้ ผ่าน auth gate เดียวก...",
-      "evidence": [
-        "Classification/Standards API"
-      ]
-    },
-    "app/api/admin/ide/test/runs/[testRunId]/rerun/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST รัน Test Run เดิมซ้ำจากการอ้างอิงจริงต่อ working tree ปัจจุบัน สร้าง Test Run ใหม่จริงเสมอ (owner, 2026-08-06, Software Factory Step 8) ไม่แก้ไข Test Ru...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/test/runs/[testRunId]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET คืนรายละเอียด Test Run จริงตาม id ขอบเขตตาม owner (owner, 2026-08-06, Software Factory Step 8)",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/test/runs/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST รัน Test Run จริง (Test Type จริงที่ IMPLEMENTED ทุกตัว) ต่อ working tree ปัจจุบัน GET แสดงรายการ Test Run จริงของ owner ที่ authenticated (owner, 2026-...",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/tree/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/tree — แสดงโครงไฟล์จริงทีละโฟลเดอร์ (lazy) ให้ Explorer ของ /admin/ide อ่านอย่างเดียว ไม่มีการเขียน/ลบ/สร้างไฟล์",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/ui-inspection/[inspectionId]/artifacts/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET .../artifacts (Step 6) — Artifact จริงของ scan ผ่าน lineage จริง",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/ui-inspection/[inspectionId]/cancel/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST .../cancel (Step 6) — ยกเลิก scan จริง ปิด browser session จริงก่อน finalize",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/ui-inspection/[inspectionId]/findings/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET .../findings (Step 6) — Finding จริงของ scan",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/ui-inspection/[inspectionId]/rerun/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST .../rerun (Step 6) — รัน scan ซ้ำด้วย parameter เดิมจริง",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/ui-inspection/[inspectionId]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET .../[inspectionId] (Step 6) — รายละเอียด scan จริง",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/ui-inspection/[inspectionId]/snapshot/[artifactId]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET .../snapshot/[artifactId] (Step 6) — เนื้อหา Artifact จริง (JSON/PNG)",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/ui-inspection/[inspectionId]/viewports/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET .../viewports (Step 6) — viewport จริงที่ scan รันจริง",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/ui-inspection/capability/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/ui-inspection/capability (Step 6) — ประกาศความสามารถจริงแบบคำนวณสด",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/ui-inspection/list/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "GET /api/admin/ide/ui-inspection/list (Step 6) — รายการ scan จริงของ owner",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/ui-inspection/run/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "POST /api/admin/ide/ui-inspection/run (Step 6) — เริ่ม UI Inspection scan จริง ตรวจสอบ target ก่อนเปิดหน้าเสมอ",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/workers/[id]/health/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "ตรวจสุขภาพ Adapter ผู้ปฏิบัติงานจริงแบบสด",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/workers/[id]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "แสดงรายละเอียด Adapter ผู้ปฏิบัติงานจริงหนึ่งรายการ",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/workers/budget/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "ดู/ตั้งค่างบประมาณการดำเนินการจริง",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/workers/execute/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "จุดเริ่มการทำงานผู้ปฏิบัติงานจริงแบบทั่วไป ส่งต่อไปยัง codeWorkerRuntime.ts",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/workers/executions/[id]/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "แสดงรายละเอียดการทำงานผู้ปฏิบัติงานจริงหนึ่งรายการ",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/workers/executions/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "แสดงประวัติการทำงานผู้ปฏิบัติงานจริงที่ผูกกับเจ้าของ",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/workers/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "แสดงรายการ Adapter ผู้ปฏิบัติงานจริงทั้งหมด",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/workers/select/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "เลือกผู้ปฏิบัติงานจริงแบบกำหนดผลได้ผ่านสะพานเชื่อม",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/ide/workers/settings/route.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "ดู/แก้ไขการตั้งค่าผู้ปฏิบัติงานจริงของเจ้าของ",
-      "evidence": [
-        "IDE backend (remaining, not execution/classification/decisions/problems)"
-      ]
-    },
-    "app/api/admin/infrastructure/route.ts": {
-      "factoryOwner": "infrastructure-factory",
-      "domain": "Infrastructure",
-      "capability": "app",
-      "responsibility": "GET route ส่งข้อมูล registry/infrastructure.json ให้หน้าแดชบอร์ดค่าใช้จ่าย ผ่าน requireAuth(ADMIN_TIER)",
-      "evidence": [
-        "connector/backup/domain/token/infrastructure admin API"
-      ]
-    },
     "app/api/admin/invoices/[invoiceId]/send/route.ts": {
       "factoryOwner": "document-factory",
       "domain": "Documents",
@@ -3882,6 +2312,15 @@
         "default: unmatched admin API surface on a business-operations platform"
       ]
     },
+    "app/api/admin/orders/[orderId]/dispatch/route.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "app",
+      "responsibility": "POST /api/admin/orders/[orderId]/dispatch — ให้แอดมินสั่งปล่อยรถสำหรับออเดอร์เดียวด้วยมือ ผ่านด่าน requireAuth(ADMIN_TIER) เดิม; dispatched:false (ยังไม่ PAI...",
+      "evidence": [
+        "default: unmatched admin API surface on a business-operations platform"
+      ]
+    },
     "app/api/admin/outbound-drafts/[id]/reject/route.ts": {
       "factoryOwner": "business-factory",
       "domain": "Business",
@@ -3963,6 +2402,24 @@
         "default: unmatched admin API surface on a business-operations platform"
       ]
     },
+    "app/api/admin/payouts/[orderId]/approve/route.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "app",
+      "responsibility": "Local/admin-only approval gate. Money moves only when this route is called",
+      "evidence": [
+        "default: unmatched admin API surface on a business-operations platform"
+      ]
+    },
+    "app/api/admin/payouts/[orderId]/reject/route.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "app",
+      "responsibility": "Admin-only reject gate: a human says \"no\" to a payout. Metadata only — no",
+      "evidence": [
+        "default: unmatched admin API surface on a business-operations platform"
+      ]
+    },
     "app/api/admin/pits/[pitId]/materials/route.ts": {
       "factoryOwner": "business-factory",
       "domain": "Business",
@@ -3995,6 +2452,15 @@
       "domain": "Business",
       "capability": "app",
       "responsibility": "ข้อมูลบ่อวัสดุจริงที่สูตรคำนวณราคาใช้จริง แสดงในห้องควบคุมหลัก",
+      "evidence": [
+        "default: unmatched admin API surface on a business-operations platform"
+      ]
+    },
+    "app/api/admin/plugins/permissions/route.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "app",
+      "responsibility": "GET/POST /api/admin/plugins/permissions — สิทธิ์ระดับเครื่องมือ (3 สถานะ)",
       "evidence": [
         "default: unmatched admin API surface on a business-operations platform"
       ]
@@ -4143,20 +2609,38 @@
         "default: unmatched admin API surface on a business-operations platform"
       ]
     },
+    "app/api/admin/roles/route.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "app",
+      "responsibility": "/api/admin/roles — USER ROLE MAPPING.",
+      "evidence": [
+        "default: unmatched admin API surface on a business-operations platform"
+      ]
+    },
+    "app/api/admin/rules/route.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "app",
+      "responsibility": "/api/admin/rules — EVENT-DRIVEN RULES.",
+      "evidence": [
+        "default: unmatched admin API surface on a business-operations platform"
+      ]
+    },
+    "app/api/admin/rules/run/route.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "app",
+      "responsibility": "/api/admin/rules/run — evaluate the rulebook for ONE event.",
+      "evidence": [
+        "default: unmatched admin API surface on a business-operations platform"
+      ]
+    },
     "app/api/admin/runtime/document-engine/route.ts": {
       "factoryOwner": "business-factory",
       "domain": "Business",
       "capability": "app",
       "responsibility": "GET /api/admin/runtime/document-engine — เป็นสะพานให้ Self Description ของ engines/documents/selfDescription.ts (ที่อ่านไฟล์ผ่าน Node fs อย่างเดียว) เข้าถึงไ...",
-      "evidence": [
-        "default: unmatched admin API surface on a business-operations platform"
-      ]
-    },
-    "app/api/admin/schema-audit/route.ts": {
-      "factoryOwner": "business-factory",
-      "domain": "Business",
-      "capability": "app",
-      "responsibility": "อ่านประวัติการเปลี่ยนแปลงโครงสร้างฐานข้อมูล บันทึกโดย Postgres event trigger จับได้แม้เชื่อมต่อฐานข้อมูลตรง",
       "evidence": [
         "default: unmatched admin API surface on a business-operations platform"
       ]
@@ -4202,15 +2686,6 @@
       "domain": "Business",
       "capability": "app",
       "responsibility": "GET route ส่งข้อมูล subscription_services (จาก subscription-email-sync) ให้หน้าแดชบอร์ดค่าใช้จ่าย ผ่าน requireAuth(ADMIN_TIER)",
-      "evidence": [
-        "default: unmatched admin API surface on a business-operations platform"
-      ]
-    },
-    "app/api/admin/system-config/route.ts": {
-      "factoryOwner": "business-factory",
-      "domain": "Business",
-      "capability": "app",
-      "responsibility": "GET /api/admin/system-config — รวมข้อมูลสถานะการตั้งค่าจริงของระบบเป็นก้อนเดียวสำหรับหน้า System Configuration Center",
       "evidence": [
         "default: unmatched admin API surface on a business-operations platform"
       ]
@@ -4359,6 +2834,13 @@
         "default: unmatched admin API surface on a business-operations platform"
       ]
     },
+    "app/api/ai-shop/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "The preview uses the isolated Supabase stack, including its buyer auth.",
+      "evidence": []
+    },
     "app/api/auth/auto-login/route.ts": {
       "factoryOwner": "infrastructure-factory",
       "domain": "Infrastructure",
@@ -4384,6 +2866,24 @@
       "responsibility": "API ตรวจสอบ Build status และ Architecture book",
       "evidence": [
         "build/deploy API"
+      ]
+    },
+    "app/api/chat/_lib/accountFinance.ts": {
+      "factoryOwner": "ai-factory",
+      "domain": "AI",
+      "capability": "app",
+      "responsibility": "ACCOUNT FINANCE READER (Workspace chat, owner 2026-12-09) — อ่านข้อมูลการเงิน",
+      "evidence": [
+        "AI-facing API"
+      ]
+    },
+    "app/api/chat/_lib/businessCommand.ts": {
+      "factoryOwner": "ai-factory",
+      "domain": "AI",
+      "capability": "app",
+      "responsibility": "BUSINESS COMMAND (non-AI) — คำสั่งธุรกิจที่เดิมพาผู้ใช้ ออกจาก Workspace ไปยัง",
+      "evidence": [
+        "AI-facing API"
       ]
     },
     "app/api/chat/_lib/chatResultTypes.ts": {
@@ -4413,6 +2913,24 @@
         "AI-facing API"
       ]
     },
+    "app/api/chat/_lib/connectionPanelResult.ts": {
+      "factoryOwner": "ai-factory",
+      "domain": "AI",
+      "capability": "app",
+      "responsibility": "connectionPanelResult — คำถามเรื่อง \"เชื่อมต่อ / ตั้งค่า / วิธีใช้บริการ\" ใน",
+      "evidence": [
+        "AI-facing API"
+      ]
+    },
+    "app/api/chat/_lib/entityLookup.ts": {
+      "factoryOwner": "ai-factory",
+      "domain": "AI",
+      "capability": "app",
+      "responsibility": "ENTITY LOOKUP (non-AI) — ตอบคำถามสั้น ๆ ที่เป็นชื่อบุคคล/นิติบุคคล/ชื่อ LINE/",
+      "evidence": [
+        "AI-facing API"
+      ]
+    },
     "app/api/chat/_lib/localAiBridge.ts": {
       "factoryOwner": "ai-factory",
       "domain": "AI",
@@ -4422,11 +2940,56 @@
         "AI-facing API"
       ]
     },
+    "app/api/chat/_lib/partnerDossierResult.ts": {
+      "factoryOwner": "ai-factory",
+      "domain": "AI",
+      "capability": "app",
+      "responsibility": "partnerDossierResult — ผู้เรียก/ตัวประกอบ (producer) เพียงตัวเดียวของ",
+      "evidence": [
+        "AI-facing API"
+      ]
+    },
+    "app/api/chat/_lib/questionFrame.ts": {
+      "factoryOwner": "ai-factory",
+      "domain": "AI",
+      "capability": "app",
+      "responsibility": "QUESTION FRAME — แกะความหมายทั้งประโยคก่อนเลือก capability (owner 2026-12-09):",
+      "evidence": [
+        "AI-facing API"
+      ]
+    },
+    "app/api/chat/_lib/questionPlan.ts": {
+      "factoryOwner": "ai-factory",
+      "domain": "AI",
+      "capability": "app",
+      "responsibility": "QUESTION PLAN — ประสานหลายเครื่องยนต์เดิมสำหรับคำถามที่มีหลายองค์ประกอบ",
+      "evidence": [
+        "AI-facing API"
+      ]
+    },
     "app/api/chat/_lib/resultContract.ts": {
       "factoryOwner": "ai-factory",
       "domain": "AI",
       "capability": "app",
       "responsibility": "buildChatResult — RESPONSE CONTRACT (owner spec 2026-09-25 BUSINESS RESULT",
+      "evidence": [
+        "AI-facing API"
+      ]
+    },
+    "app/api/chat/_lib/systemGuideResult.ts": {
+      "factoryOwner": "ai-factory",
+      "domain": "AI",
+      "capability": "app",
+      "responsibility": "SYSTEM GUIDE RESULT — คำถาม \"DNA OS คือระบบอะไร / ระบบทำอะไรได้บ้าง / ตั้งค่าที่ไหน\"",
+      "evidence": [
+        "AI-facing API"
+      ]
+    },
+    "app/api/chat/_lib/systemInfoResult.ts": {
+      "factoryOwner": "ai-factory",
+      "domain": "AI",
+      "capability": "app",
+      "responsibility": "SYSTEM INFO RESULT — คำถาม \"เกี่ยวกับ DNA OS เอง\" (questionFrame topic = \"system-info\")",
       "evidence": [
         "AI-facing API"
       ]
@@ -4503,6 +3066,15 @@
         "connector/OAuth/gateway API"
       ]
     },
+    "app/api/cron/gateway-workers/route.ts": {
+      "factoryOwner": "operations-center",
+      "domain": "Operations",
+      "capability": "app",
+      "responsibility": "ตัวตั้งเวลาของ Integration Gateway — GET /api/cron/gateway-workers คือ consumer ที่ Gateway ขาดไป: รัน translateLineMessageEvents, reconcileKBankPayments และ...",
+      "evidence": [
+        "scheduled monitoring trigger"
+      ]
+    },
     "app/api/cron/operations-loop/route.ts": {
       "factoryOwner": "operations-center",
       "domain": "Operations",
@@ -4548,6 +3120,27 @@
         "document-facing API"
       ]
     },
+    "app/api/driver/_lib/driver-auth.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "จุดเดียวที่ตรวจ driver token (x-driver-token เทียบ DRIVER_TRACKING_SECRET, sha256 + timingSafeEqual, 503 เมื่อยังไม่ตั้งค่า) ใช้ร่วมกันโดย POST /api/driver/t...",
+      "evidence": []
+    },
+    "app/api/driver/available-jobs/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "GET /api/driver/available-jobs — กระดานงานของคนขับ: งานรถที่ยัง BROADCASTED เรียงใหม่สุดก่อน จำกัด 50 รายการ ผ่านการตรวจ driver token ตัวเดียวกับ tracking; เ...",
+      "evidence": []
+    },
+    "app/api/driver/tracking/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Driver tracking API (2026-11-09).",
+      "evidence": []
+    },
     "app/api/explain/route.ts": {
       "factoryOwner": "ai-factory",
       "domain": "AI",
@@ -4562,6 +3155,15 @@
       "domain": "Infrastructure",
       "capability": "app",
       "responsibility": "POST /api/gateway/observe/github — ทางเข้า webhook ของ GitHub สำหรับ Integration Gateway Observe Channel ไม่ใช้ requireAuth (GitHub เป็นผู้เรียก) ตรวจสอบตัวต...",
+      "evidence": [
+        "connector/OAuth/gateway API"
+      ]
+    },
+    "app/api/gateway/observe/kodchat/route.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "app",
+      "responsibility": "POST /api/gateway/observe/kodchat?account=<external_account_id>",
       "evidence": [
         "connector/OAuth/gateway API"
       ]
@@ -4633,6 +3235,13 @@
       "evidence": [
         "self-description/routes/governance API"
       ]
+    },
+    "app/api/identity/link/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "PATCH /api/identity/link",
+      "evidence": []
     },
     "app/api/internal/ai/gateway/route.ts": {
       "factoryOwner": "runtime-factory",
@@ -4909,11 +3518,11 @@
         "self-description/manifest/constitution/capabilities API surface"
       ]
     },
-    "app/api/v1/drivers/route.ts": {
+    "app/api/v1/discovery/route.ts": {
       "factoryOwner": "architecture-office",
       "domain": "Architecture",
-      "capability": "api",
-      "responsibility": "ส่ง drivers registry รายการ hardware และ platform ที่ DNA OS ควบคุมได้",
+      "capability": "app",
+      "responsibility": "GET /api/v1/discovery",
       "evidence": [
         "self-description/manifest/constitution/capabilities API surface"
       ]
@@ -5071,6 +3680,15 @@
         "self-description/manifest/constitution/capabilities API surface"
       ]
     },
+    "app/api/v1/route-map/route.ts": {
+      "factoryOwner": "architecture-office",
+      "domain": "Architecture",
+      "capability": "app",
+      "responsibility": "GET /api/v1/route-map",
+      "evidence": [
+        "self-description/manifest/constitution/capabilities API surface"
+      ]
+    },
     "app/api/v1/spec/route.ts": {
       "factoryOwner": "architecture-office",
       "domain": "Architecture",
@@ -5088,6 +3706,118 @@
       "evidence": [
         "self-description/manifest/constitution/capabilities API surface"
       ]
+    },
+    "app/api/workspace/account-data/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "ACCOUNT-DATA-BINDING",
+      "evidence": []
+    },
+    "app/api/workspace/account-file/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Opens one stored object only if the authenticated session user provably owns",
+      "evidence": []
+    },
+    "app/api/workspace/connections/[provider]/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/api/workspace/connections/[provider]/route.ts",
+      "evidence": []
+    },
+    "app/api/workspace/connections/gmail/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Read or reuse the existing Gmail connector owned by the signed-in account.",
+      "evidence": []
+    },
+    "app/api/workspace/connectors/kodchat/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Per-account callback: one URL per connected bot, so the signature check and",
+      "evidence": []
+    },
+    "app/api/workspace/document-library/_lib/documentTypes.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "DOCUMENT LIBRARY — type-name resolution only.",
+      "evidence": []
+    },
+    "app/api/workspace/document-library/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "preview image and PDF resolve from the SAME document_version_id",
+      "evidence": []
+    },
+    "app/api/workspace/media/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/api/workspace/media/route.ts",
+      "evidence": []
+    },
+    "app/api/workspace/messages/legacyLineArchive.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "The owner confirmed DNAOS was the only LINE OA receiving this historical dataset.",
+      "evidence": []
+    },
+    "app/api/workspace/messages/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/api/workspace/messages/route.ts",
+      "evidence": []
+    },
+    "app/api/workspace/org-context/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "GET/POST /api/workspace/org-context — บริบทองค์กรของ workspace",
+      "evidence": []
+    },
+    "app/api/workspace/recent/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/api/workspace/recent/route.ts",
+      "evidence": []
+    },
+    "app/api/workspace/send/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/api/workspace/send/route.ts",
+      "evidence": []
+    },
+    "app/api/workspace/system-runs/_lib/runQuotationProcess.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "ONE real process: a received material request → resource match → price →",
+      "evidence": []
+    },
+    "app/api/workspace/system-runs/_lib/systemRunStore.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "DNA OS system-run log.",
+      "evidence": []
+    },
+    "app/api/workspace/system-runs/route.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/api/workspace/system-runs/route.ts",
+      "evidence": []
     },
     "app/app/page.tsx": {
       "factoryOwner": "UNKNOWN",
@@ -5113,55 +3843,6 @@
       "evidence": [
         "auth-adjacent page"
       ]
-    },
-    "app/business-workspace-template/documents/page.tsx": {
-      "factoryOwner": "UNKNOWN",
-      "domain": null,
-      "capability": null,
-      "responsibility": "Business Workspace Template — เอกสาร (Documents)",
-      "evidence": []
-    },
-    "app/business-workspace-template/layout.tsx": {
-      "factoryOwner": "UNKNOWN",
-      "domain": null,
-      "capability": null,
-      "responsibility": "Business Workspace Template — auth boundary ของพื้นที่ template/review (owner, 2026-09-23)",
-      "evidence": []
-    },
-    "app/business-workspace-template/login/page.tsx": {
-      "factoryOwner": "UNKNOWN",
-      "domain": null,
-      "capability": null,
-      "responsibility": "หน้าจอ template login (static prototype — ไม่ผูก Supabase Auth; พื้นที่นี้เป็น dev/review surface)",
-      "evidence": []
-    },
-    "app/business-workspace-template/overview/page.tsx": {
-      "factoryOwner": "UNKNOWN",
-      "domain": null,
-      "capability": null,
-      "responsibility": "Business Workspace Template — ภาพรวม (Overview)",
-      "evidence": []
-    },
-    "app/business-workspace-template/page.tsx": {
-      "factoryOwner": "UNKNOWN",
-      "domain": null,
-      "capability": null,
-      "responsibility": "entry ของ Business Workspace Template — redirect ไป /business-workspace-template/overview",
-      "evidence": []
-    },
-    "app/business-workspace-template/tasks/page.tsx": {
-      "factoryOwner": "UNKNOWN",
-      "domain": null,
-      "capability": null,
-      "responsibility": "Business Workspace Template — งาน (Tasks)",
-      "evidence": []
-    },
-    "app/business-workspace-template/workspace/page.tsx": {
-      "factoryOwner": "UNKNOWN",
-      "domain": null,
-      "capability": null,
-      "responsibility": "Business Workspace Template — พื้นที่ทำงาน (Workspace)",
-      "evidence": []
     },
     "app/business/layout.tsx": {
       "factoryOwner": "business-factory",
@@ -5208,14 +3889,12 @@
         "product demo/utility page"
       ]
     },
-    "app/examples/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "ui",
-      "responsibility": "แสดงว่าแต่ละหน้าจอต้องใช้ command อะไร — สำหรับ UI designer ที่เริ่มต้น",
-      "evidence": [
-        "product demo/utility page"
-      ]
+    "app/forbidden.tsx": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "403 — ผู้ใช้ล็อกอินอยู่แต่ไม่มีสิทธิ์ในหน้านี้",
+      "evidence": []
     },
     "app/install/page.tsx": {
       "factoryOwner": "UNKNOWN",
@@ -5249,6 +3928,15 @@
       "responsibility": "Layout เปล่าสำหรับหน้า /liff/*",
       "evidence": [
         "LINE Front-end Framework page"
+      ]
+    },
+    "app/login/layout.tsx": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "app",
+      "responsibility": "Server-only metadata for this segment: the page file is \"use client\" and",
+      "evidence": [
+        "auth-adjacent page"
       ]
     },
     "app/login/page.tsx": {
@@ -5305,32 +3993,12 @@
         "auth-adjacent page"
       ]
     },
-    "app/observer.json/route.ts": {
-      "factoryOwner": "operations-center",
-      "domain": "Operations",
-      "capability": "api",
-      "responsibility": "ท่อหลักสำหรับ AI: JSON ครบทั้งระบบ มี _links ไป spec/modules/workflows/constitution/capabilities/drivers",
-      "evidence": [
-        "observatory page"
-      ]
-    },
-    "app/observer/layout.tsx": {
-      "factoryOwner": "operations-center",
-      "domain": "Operations",
-      "capability": "app",
-      "responsibility": "Layout ของหน้า Observer (สำหรับ AI ภายนอกอ่านสถาปัตยกรรมแบบ read-only)",
-      "evidence": [
-        "observatory page"
-      ]
-    },
-    "app/observer/page.tsx": {
-      "factoryOwner": "operations-center",
-      "domain": "Operations",
-      "capability": "ui",
-      "responsibility": "ท่อเชื่อม AI ภายนอก: วาง URL /observer ใน Gemini/ChatGPT/Claude เพื่ออ่านโครงสร้างระบบ",
-      "evidence": [
-        "observatory page"
-      ]
+    "app/opengraph-image.tsx": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "/opengraph-image — default social preview for every route that does not",
+      "evidence": []
     },
     "app/page.tsx": {
       "factoryOwner": "software-factory",
@@ -5368,68 +4036,40 @@
         "business-domain preview/marketing page"
       ]
     },
-    "app/playground/_lib/apiClient.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "จุดเดียวที่ Playground เรียก /api/v1/query",
-      "evidence": [
-        "dev playground page"
-      ]
+    "app/plugins/BusinessDirectory.tsx": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "BusinessDirectory — UI ของ DNA OS Plugin Directory (สาธารณะ)",
+      "evidence": []
     },
-    "app/playground/_lib/commandCorpus.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "จัดกลุ่มคำสั่งสำหรับ Playground (read/write-intent) แบบ UI-only ไม่แตะ command-registry.json",
-      "evidence": [
-        "dev playground page"
-      ]
+    "app/plugins/catalog.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "BUSINESS & ECONOMIC PLUGIN DIRECTORY — ข้อมูลแค็ตตาล็อก (static, UI-only)",
+      "evidence": []
     },
-    "app/playground/_lib/conversationState.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "type และ helper สำหรับ state การสนทนาแบบ in-memory เท่านั้น",
-      "evidence": [
-        "dev playground page"
-      ]
+    "app/plugins/page.tsx": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "/plugins — DNA OS Business & Economic Plugin Directory (สาธารณะ)",
+      "evidence": []
     },
-    "app/playground/_lib/entityResolver.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "resolve ชื่อคนเป็น ID ผ่านคำสั่ง *.find เดิม ไม่แสดง UUID ให้ผู้ใช้เห็น",
-      "evidence": [
-        "dev playground page"
-      ]
+    "app/plugins/toolSelection.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Per-account Workspace tool selection.",
+      "evidence": []
     },
-    "app/playground/_lib/intentRouter.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "จับคู่ข้อความภาษาคนกับคำสั่งจริง — deterministic ก่อน แล้วค่อยใช้ ai.translate เมื่อความมั่นใจต่ำ",
-      "evidence": [
-        "dev playground page"
-      ]
-    },
-    "app/playground/_lib/resultFormatters.ts": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "app",
-      "responsibility": "จุดเดียวที่แปลผลลัพธ์ดิบเป็นข้อความอ่านง่าย",
-      "evidence": [
-        "dev playground page"
-      ]
-    },
-    "app/playground/page.tsx": {
-      "factoryOwner": "software-factory",
-      "domain": "Developer Tooling",
-      "capability": "ui",
-      "responsibility": "ทดลองเรียก command ผ่านเบราว์เซอร์ด้วย token — เห็นผลจริงทันที",
-      "evidence": [
-        "dev playground page"
-      ]
+    "app/plugins/workspaceTools.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "WORKSPACE TOOL REGISTRY — รายการเครื่องมือภายใน DNA OS (static, UI-only)",
+      "evidence": []
     },
     "app/products/[slug]/page.tsx": {
       "factoryOwner": "business-factory",
@@ -5466,6 +4106,13 @@
       "evidence": [
         "business-domain preview/marketing page"
       ]
+    },
+    "app/register/layout.tsx": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Server-only metadata for this segment: the page file is \"use client\" and",
+      "evidence": []
     },
     "app/register/page.tsx": {
       "factoryOwner": "UNKNOWN",
@@ -5560,130 +4207,76 @@
         "auth-adjacent page"
       ]
     },
-    "app/workspace-preview/WorkspacePreviewClient.tsx": {
-      "factoryOwner": "business-factory",
-      "domain": "Business",
+    "app/workspace/BusinessSidebar.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
       "capability": "app",
-      "responsibility": "โหลดหรือสร้าง Workspace layout ล่าสุดจาก localStorage แล้ว mount Canvas",
+      "responsibility": "BusinessSidebar — ฝั่งขวาของ Workspace เดียว",
       "evidence": [
-        "business-domain preview/marketing page"
+        "operational workspace page"
       ]
     },
-    "app/workspace-preview/apps/[appId]/OpenInCanvasButton.tsx": {
-      "factoryOwner": "business-factory",
-      "domain": "Business",
+    "app/workspace/DesktopWorkspaceShell.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
       "capability": "app",
-      "responsibility": "สร้าง Workspace Template ของ Application แล้วส่งต่อไปยัง Canvas editor",
+      "responsibility": "Presentation-only macOS desktop workspace. Business pages continue to run",
       "evidence": [
-        "business-domain preview/marketing page"
+        "operational workspace page"
       ]
     },
-    "app/workspace-preview/apps/[appId]/page.tsx": {
-      "factoryOwner": "business-factory",
-      "domain": "Business",
+    "app/workspace/InboxSidebar.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
       "capability": "app",
-      "responsibility": "สาธิต Application Composition (Phase 5) — Application Registry → Application Router ที่เช็คสิทธิ์แล้ว → Presentation Gateway/Presenter pipeline เดิม → Dashbo...",
+      "responsibility": "InboxSidebar — Sidebar ด้านซ้ายของ Workspace (UI-only)",
       "evidence": [
-        "business-domain preview/marketing page"
+        "operational workspace page"
       ]
     },
-    "app/workspace-preview/debt-widget/page.tsx": {
-      "factoryOwner": "business-factory",
-      "domain": "Business",
+    "app/workspace/OrgContextControl.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
       "capability": "app",
-      "responsibility": "vertical slice จริงตัวแรกของ Visual Workspace (Phase 4B): Business Engine (getOpenDebts) → Presentation Gateway (ตรวจสิทธิ์ + เรียก Supabase จุดเดียว) → Debt...",
+      "responsibility": "OrgContextControl — ปลายทางหน้าจอของท่อ tenant (socket S3)",
       "evidence": [
-        "business-domain preview/marketing page"
+        "operational workspace page"
       ]
     },
-    "app/workspace-preview/document/DocumentEngineRuntimeRegistration.tsx": {
-      "factoryOwner": "business-factory",
-      "domain": "Business",
+    "app/workspace/OrgContextProvider.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
       "capability": "app",
-      "responsibility": "component ฝั่ง client (SDRN-P3) — จุดแรกในแอปที่เรียก register() ของ core/workspace/runtimeRegistry.ts จริง พิสูจน์ว่า registry ที่ไม่เคยถูกใช้มาก่อนทำงานได้...",
+      "responsibility": "WORKSPACE ORG CONTEXT PROVIDER (STEP 3)",
       "evidence": [
-        "business-domain preview/marketing page"
+        "operational workspace page"
       ]
     },
-    "app/workspace-preview/document/page.tsx": {
-      "factoryOwner": "business-factory",
-      "domain": "Business",
+    "app/workspace/SettingsSidebar.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
       "capability": "app",
-      "responsibility": "หน้า server แสดง widget document (getDocumentSummary → documentPresenter → DashboardBoard) พร้อม mount DocumentEngineRuntimeRegistration เพื่อลงทะเบียน Docum...",
+      "responsibility": "SettingsSidebar — หน้าตั้งค่าของ Workspace เดียว",
       "evidence": [
-        "business-domain preview/marketing page"
+        "operational workspace page"
       ]
     },
-    "app/workspace-preview/invoice/page.tsx": {
-      "factoryOwner": "business-factory",
-      "domain": "Business",
+    "app/workspace/ToolPanel.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
       "capability": "app",
-      "responsibility": "หน้า server แสดง widget invoice: presentationGateway.getInvoiceSummary() → invoicePresenter.toRenderModel() → DashboardBoard",
+      "responsibility": "ToolPanel — กรอบมาตรฐานของ \"พื้นที่แสดงผลเครื่องมือ\" (Plugin) ที่เปิดภายใน Workspace",
       "evidence": [
-        "business-domain preview/marketing page"
+        "operational workspace page"
       ]
     },
-    "app/workspace-preview/material/page.tsx": {
-      "factoryOwner": "business-factory",
-      "domain": "Business",
+    "app/workspace/Tooltip.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
       "capability": "app",
-      "responsibility": "หน้า server แสดง widget material: presentationGateway.getMaterialSummary() → materialPresenter.toRenderModel() → DashboardBoard",
+      "responsibility": "Tooltip มาตรฐานกลางของ Workspace (owner 2026-12-02)",
       "evidence": [
-        "business-domain preview/marketing page"
-      ]
-    },
-    "app/workspace-preview/order/page.tsx": {
-      "factoryOwner": "business-factory",
-      "domain": "Business",
-      "capability": "app",
-      "responsibility": "หน้า order ของ workspace preview — พื้นที่พรีวิว flow คำสั่งซื้อภายในส่วน workspace preview",
-      "evidence": [
-        "business-domain preview/marketing page"
-      ]
-    },
-    "app/workspace-preview/page.tsx": {
-      "factoryOwner": "business-factory",
-      "domain": "Business",
-      "capability": "app",
-      "responsibility": "หน้าเข้าของ Visual Workspace Preview Environment (Phase 2) จำกัดสิทธิ์เฉพาะ ADMIN_TIER เพราะเปิดเผยข้อมูล module ภายใน แสดง WorkspacePreviewClient",
-      "evidence": [
-        "business-domain preview/marketing page"
-      ]
-    },
-    "app/workspace-preview/partner/page.tsx": {
-      "factoryOwner": "business-factory",
-      "domain": "Business",
-      "capability": "app",
-      "responsibility": "หน้า server แสดง widget partner: presentationGateway.getPartnerSummary() → partnerPresenter.toRenderModel() → DashboardBoard",
-      "evidence": [
-        "business-domain preview/marketing page"
-      ]
-    },
-    "app/workspace-preview/presentationGatewayDeps.ts": {
-      "factoryOwner": "business-factory",
-      "domain": "Business",
-      "capability": "app",
-      "responsibility": "Phase 2.3A: จ่าย implementation จริงของ service/engine (getOpenDebts, getPartners, getWorkflow ฯลฯ) แบบ inject ให้ core/workspace/gateway/presentationGateway...",
-      "evidence": [
-        "business-domain preview/marketing page"
-      ]
-    },
-    "app/workspace-preview/transport/page.tsx": {
-      "factoryOwner": "business-factory",
-      "domain": "Business",
-      "capability": "app",
-      "responsibility": "หน้า server แสดง widget transport: presentationGateway.getTransportSummary() → transportPresenter.toRenderModel() → DashboardBoard",
-      "evidence": [
-        "business-domain preview/marketing page"
-      ]
-    },
-    "app/workspace-preview/workflow/page.tsx": {
-      "factoryOwner": "business-factory",
-      "domain": "Business",
-      "capability": "app",
-      "responsibility": "หน้า server แสดง widget workflow: presentationGateway.getWorkflowSummary() → workflowPresenter.toRenderModel() → DashboardBoard",
-      "evidence": [
-        "business-domain preview/marketing page"
+        "operational workspace page"
       ]
     },
     "app/workspace/WorkspaceFrame.tsx": {
@@ -5722,6 +4315,60 @@
         "operational workspace page"
       ]
     },
+    "app/workspace/account/DocumentLibrary.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/workspace/account/DocumentLibrary.tsx",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/account/page.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/workspace/account/page.tsx",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/capability/MaterialsHost.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "MaterialsCapabilityHost — STEP 1 ของ Unified Workspace Runtime (owner directive 2026-10-15)",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/capability/_lib/contract.ts": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "CAPABILITY MATCH — ค่าคงที่ของ contract (ไม่มี \"use client\" โดยเจตนา)",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/capability/page.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "/workspace/capability — Unified Workspace Runtime STEP 1 (owner directive 2026-10-15)",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/inbox.ts": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "UNIFIED INBOX — INTERFACE CONTRACT (UI-only)",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
     "app/workspace/page.tsx": {
       "factoryOwner": "software-factory",
       "domain": "Developer Tooling",
@@ -5730,6 +4377,148 @@
       "evidence": [
         "operational workspace page"
       ]
+    },
+    "app/workspace/plugins/ConnectionActions.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/workspace/plugins/ConnectionActions.tsx",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/plugins/GmailConnectionForm.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "Gmail plugin settings (Workspace) — ใช้ OAuth/Connector lifecycle เดิมทั้งหมด",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/plugins/KodchatForm.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/workspace/plugins/KodchatForm.tsx",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/plugins/LineOAForm.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/workspace/plugins/LineOAForm.tsx",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/plugins/PlatformConnectionForm.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "Owner-scoped settings form for Facebook Page / TikTok.",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/plugins/PluginsScreen.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "PluginsScreen — หน้าจอ \"ปลั๊กอิน\" ของ workspace (ไดเรกทอรี + สิทธิ์เครื่องมือ)",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/plugins/connectionGuides.ts": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/workspace/plugins/connectionGuides.ts",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/plugins/gmailSpecs.ts": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "Gmail plugin — คำอธิบายการเชื่อมต่อ/ขอบเขตข้อมูล/เส้นทางประมวลผล (UI + route ใช้ร่วมกัน)",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/plugins/page.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "/workspace/plugins — หน้า \"ปลั๊กอิน\" (2026-11-29)",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/plugins/platformSpecs.ts": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "Connection settings — field requirements per messaging platform.",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/systemRuns.ts": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "One stored pipeline event, read back from the existing business_events log.",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/usage/UsageScreen.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "UsageScreen — ประวัติการใช้งานและปริมาณทรัพยากรของแต่ละบัญชี (UI-only)",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/usage/accountUsage.ts": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "[ตรวจพบอัตโนมัติ] app/workspace/usage/accountUsage.ts",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/usage/page.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "/workspace/usage — ประวัติการใช้งานและปริมาณทรัพยากรของแต่ละบัญชี",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "app/workspace/usage/usageContract.ts": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "app",
+      "responsibility": "USAGE REGISTRY — INTERFACE CONTRACT (UI-only, 2026-12-02)",
+      "evidence": [
+        "operational workspace page"
+      ]
+    },
+    "cloudflare.config.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Cloudflare cf config for dnaos-core-runtime (vinext entrypoint, Assets + KV bindings).",
+      "evidence": []
     },
     "cognitive/board/index.ts": {
       "factoryOwner": "ai-factory",
@@ -6073,6 +4862,15 @@
         "cognitive architecture"
       ]
     },
+    "components/HostCanonicalizer.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "components",
+      "responsibility": "SINGLE SESSION: 127.0.0.1 และ localhost เป็นคนละ host → cookie/session ไม่ใช่ตัวเดียวกัน",
+      "evidence": [
+        "UI component (remaining)"
+      ]
+    },
     "components/admin/AdminSidebarNav.tsx": {
       "factoryOwner": "business-factory",
       "domain": "Business",
@@ -6208,6 +5006,15 @@
         "UI component (remaining)"
       ]
     },
+    "components/finance/BankStatementTab.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "components",
+      "responsibility": "BankStatementTab (DNAOS-FINANCE-001 — bank_statement_only)",
+      "evidence": [
+        "UI component (remaining)"
+      ]
+    },
     "components/finance/DocumentsTab.tsx": {
       "factoryOwner": "software-factory",
       "domain": "Developer Tooling",
@@ -6294,6 +5101,15 @@
       "domain": "Developer Tooling",
       "capability": "components",
       "responsibility": "LINE OA contact button (2026-10-24 public entry pass).",
+      "evidence": [
+        "UI component (remaining)"
+      ]
+    },
+    "components/public/LineContactButtonClient.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "components",
+      "responsibility": "Thin click-tracking wrapper for the SERVER-rendered LINE CTA.",
       "evidence": [
         "UI component (remaining)"
       ]
@@ -6469,6 +5285,13 @@
         "app-level config"
       ]
     },
+    "core/analytics.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Client-side analytics helper.",
+      "evidence": []
+    },
     "core/auth/devReviewAccess.ts": {
       "factoryOwner": "infrastructure-factory",
       "domain": "Infrastructure",
@@ -6483,6 +5306,33 @@
       "domain": "Infrastructure",
       "capability": "core",
       "responsibility": "รวม export ของ core/auth",
+      "evidence": [
+        "auth foundation"
+      ]
+    },
+    "core/auth/oauthState.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "core",
+      "responsibility": "oauthState — ผูก OAuth `state` กับผู้เริ่มรายการ (auth user) + connector",
+      "evidence": [
+        "auth foundation"
+      ]
+    },
+    "core/auth/orgContext.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "core",
+      "responsibility": "WORKSPACE ORG CONTEXT — pure layer (Layer 2 · MULTITENANT phase)",
+      "evidence": [
+        "auth foundation"
+      ]
+    },
+    "core/auth/orgScope.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "core",
+      "responsibility": "TENANT CORE V1 — org-scope authority (Layer 2 core · owner mission 2026-10-18).",
       "evidence": [
         "auth foundation"
       ]
@@ -6519,6 +5369,33 @@
       "domain": "Infrastructure",
       "capability": "core",
       "responsibility": "จุดเดียวที่ resolve user + role จริงจาก session — นิยาม AppRole และ role tier จาก registry/permissions.json",
+      "evidence": [
+        "auth foundation"
+      ]
+    },
+    "core/auth/surfacePolicy.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "core",
+      "responsibility": "SURFACE / CAPABILITY-ACTION POLICY — the API + runtime half of the",
+      "evidence": [
+        "auth foundation"
+      ]
+    },
+    "core/auth/tenantApiPolicy.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "core",
+      "responsibility": "TENANT API POLICY — pure gate สำหรับ Admin API ที่อ่าน/เขียนข้อมูลธุรกิจ",
+      "evidence": [
+        "auth foundation"
+      ]
+    },
+    "core/auth/workspaceOwner.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "core",
+      "responsibility": "[ตรวจพบอัตโนมัติ] core/auth/workspaceOwner.ts",
       "evidence": [
         "auth foundation"
       ]
@@ -6574,6 +5451,15 @@
       "domain": "Infrastructure",
       "capability": "core",
       "responsibility": "ที่เก็บค่าตั้งค่าจริงของหน้าต่างแก้ไขโค้ดใน IDE ใช้กลไกเดิมที่มีอยู่แล้วร่วมกับข้อมูลบริษัท (ไม่สร้างระบบเก็บค่าใหม่) มี 3 ค่าจริง (บันทึกอัตโนมัติ/จัดรูปแบบ...",
+      "evidence": [
+        "core config"
+      ]
+    },
+    "core/config/workspace-tool-settings.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "core",
+      "responsibility": "อ่านรายการเครื่องมือของบัญชีนี้ (คืน [] เมื่อยังไม่เคยบันทึก/อ่านไม่ได้)",
       "evidence": [
         "core config"
       ]
@@ -6662,6 +5548,20 @@
       "responsibility": "Owner-verification bridge client — business repo side.",
       "evidence": []
     },
+    "core/party/platform-company.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Party identity — the ONE place that knows which `companies` row is DNA OS.",
+      "evidence": []
+    },
+    "core/plugins/toolPermissionPolicy.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Tool permission policy — the ONE 3-state gate between a capability action and",
+      "evidence": []
+    },
     "core/policy/scope.ts": {
       "factoryOwner": "UNKNOWN",
       "domain": null,
@@ -6695,6 +5595,13 @@
       "domain": null,
       "capability": null,
       "responsibility": "JSON-LD builder for public catalog items — PURE, no I/O.",
+      "evidence": []
+    },
+    "core/public-surface/catalog.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "PUBLIC SURFACE CATALOG — ตัว projector เดียวที่แปลงทะเบียนจริงของระบบ",
       "evidence": []
     },
     "core/runtime/cockpit.ts": {
@@ -7312,6 +6219,15 @@
         "MCP server exposing governance/registry data (governanceHttp.ts, governanceServer.ts)"
       ]
     },
+    "dna-os-mcp-server/src/index-https.ts": {
+      "factoryOwner": "architecture-office",
+      "domain": "Architecture",
+      "capability": "dna-os-mcp-server",
+      "responsibility": "HTTPS version of the Streamable HTTP transport entrypoint.",
+      "evidence": [
+        "MCP server exposing governance/registry data (governanceHttp.ts, governanceServer.ts)"
+      ]
+    },
     "dna-os-mcp-server/src/index.ts": {
       "factoryOwner": "architecture-office",
       "domain": "Architecture",
@@ -7339,6 +6255,15 @@
         "MCP server exposing governance/registry data (governanceHttp.ts, governanceServer.ts)"
       ]
     },
+    "dna-os-mcp-server/src/oauth.ts": {
+      "factoryOwner": "architecture-office",
+      "domain": "Architecture",
+      "capability": "dna-os-mcp-server",
+      "responsibility": "OAuth 2.0 authentication middleware for Remote MCP server.",
+      "evidence": [
+        "MCP server exposing governance/registry data (governanceHttp.ts, governanceServer.ts)"
+      ]
+    },
     "dna-os-mcp-server/src/resources/constitutionGetRules.ts": {
       "factoryOwner": "architecture-office",
       "domain": "Architecture",
@@ -7362,6 +6287,15 @@
       "domain": "Architecture",
       "capability": "mcp",
       "responsibility": "จุดเริ่มต้น transport แบบ stdio เท่านั้น",
+      "evidence": [
+        "MCP server exposing governance/registry data (governanceHttp.ts, governanceServer.ts)"
+      ]
+    },
+    "dna-os-mcp-server/src/test-browser-login.ts": {
+      "factoryOwner": "architecture-office",
+      "domain": "Architecture",
+      "capability": "dna-os-mcp-server",
+      "responsibility": "This executable is for the local acceptance run only.",
       "evidence": [
         "MCP server exposing governance/registry data (governanceHttp.ts, governanceServer.ts)"
       ]
@@ -7587,6 +6521,15 @@
         "business-domain engine (remaining)"
       ]
     },
+    "engines/canonical/partner-binding-write.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "engines",
+      "responsibility": "Canonical partner binding write model (Layer 3 identity overlay).",
+      "evidence": [
+        "business-domain engine (remaining)"
+      ]
+    },
     "engines/canonical/payment-write.ts": {
       "factoryOwner": "business-factory",
       "domain": "Business",
@@ -7632,6 +6575,15 @@
         "business-domain engine (remaining)"
       ]
     },
+    "engines/commission.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "engines",
+      "responsibility": "อ่านอัตรา Platform Commission เดียวของระบบจาก app_configs.pricing-markup-percent (คืนเป็นเศษส่วน 0.25) — อ่านไม่ได้/ค่าไม่ถูกต้อง = ปฏิเสธการคิดราคา (fail cl...",
+      "evidence": [
+        "business-domain engine (remaining)"
+      ]
+    },
     "engines/connect/accounts.ts": {
       "factoryOwner": "business-factory",
       "domain": "Business",
@@ -7641,11 +6593,38 @@
         "business-domain engine (remaining)"
       ]
     },
+    "engines/connect/contactState.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "engines",
+      "responsibility": "Channel contact lifecycle + the ONE send permission check (Node side).",
+      "evidence": [
+        "business-domain engine (remaining)"
+      ]
+    },
     "engines/connect/identity.ts": {
       "factoryOwner": "business-factory",
       "domain": "Business",
       "capability": "engines",
       "responsibility": "Connect — canonical external identity (capability C, owner decision D4, 2026-09-23).",
+      "evidence": [
+        "business-domain engine (remaining)"
+      ]
+    },
+    "engines/connect/kodchatAccounts.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "engines",
+      "responsibility": "Kob Chat — account-scoped connections.",
+      "evidence": [
+        "business-domain engine (remaining)"
+      ]
+    },
+    "engines/connect/platformAccounts.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "engines",
+      "responsibility": "Account-scoped platform connections (Connect).",
       "evidence": [
         "business-domain engine (remaining)"
       ]
@@ -7664,6 +6643,15 @@
       "domain": "Business",
       "capability": "engines",
       "responsibility": "contract ของ provider GitHub (provider ตัวที่สอง — หลักฐาน provider-neutrality ของ STEP 8) ทุกเมธอด delegate ไปของเดิม: detect() อ่านไฟล์จริงในโปรเจกต์ (สคริ...",
+      "evidence": [
+        "business-domain engine (remaining)"
+      ]
+    },
+    "engines/connectors/providers/kodchat.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "engines",
+      "responsibility": "Connect Core contract for Kod Chat.",
       "evidence": [
         "business-domain engine (remaining)"
       ]
@@ -7819,6 +6807,15 @@
       "responsibility": "engine คำนวณระยะทาง — คำนวณระยะทาง/ภูมิศาสตร์จริงที่ workflow ธุรกิจนำไปใช้",
       "evidence": [
         "business-domain engine (remaining)"
+      ]
+    },
+    "engines/documents/a4-master.ts": {
+      "factoryOwner": "document-factory",
+      "domain": "Documents",
+      "capability": "engines",
+      "responsibility": "DNA OS — A4 master renderer",
+      "evidence": [
+        "document generation engine"
       ]
     },
     "engines/documents/artifact.ts": {
@@ -8073,6 +7070,15 @@
         "integration gateway adapter"
       ]
     },
+    "engines/integration-gateway/adapters/kodchat.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "engines",
+      "responsibility": "Kod Chat Bot API v1 adapter. Provider contract verified against",
+      "evidence": [
+        "integration gateway adapter"
+      ]
+    },
     "engines/integration-gateway/adapters/line.ts": {
       "factoryOwner": "CONFLICT",
       "domain": null,
@@ -8168,6 +7174,15 @@
         "integration gateway adapter"
       ]
     },
+    "engines/integration-gateway/coreQueue.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "engines",
+      "responsibility": "Enqueue normalized inbound events through the Cloudflare thin-edge ingress.",
+      "evidence": [
+        "integration gateway adapter"
+      ]
+    },
     "engines/integration-gateway/event-bus/bus.ts": {
       "factoryOwner": "infrastructure-factory",
       "domain": "Infrastructure",
@@ -8218,6 +7233,60 @@
       "domain": "Infrastructure",
       "capability": "engines",
       "responsibility": "Integration Gateway: ข้อมูลจริงที่เขียนด้วยมือว่ามี adapter/channel อะไรและเปิดใช้อยู่ตอนนี้ — หน้า Control Environment เรียกอันนี้แทนที่จะ hardcode logic ไว...",
+      "evidence": [
+        "integration gateway adapter"
+      ]
+    },
+    "engines/integration-gateway/workers/cancellation-worker.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "engines",
+      "responsibility": "Integration Gateway — Fault-based Cancellation Worker (2026-11-09).",
+      "evidence": [
+        "integration gateway adapter"
+      ]
+    },
+    "engines/integration-gateway/workers/order-dispatcher.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "engines",
+      "responsibility": "Integration Gateway — Order Dispatcher (2026-11-09): เปลี่ยนออเดอร์ที่ชำระเงินแล้ว (PAID) ให้เป็นงานรถหนึ่งงานที่สถานะ BROADCASTED (หนึ่งออเดอร์ = หนึ่งคัน) ...",
+      "evidence": [
+        "integration gateway adapter"
+      ]
+    },
+    "engines/integration-gateway/workers/order-translator.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "engines",
+      "responsibility": "Integration Gateway — Inbound Translator (Phase 1, worker).",
+      "evidence": [
+        "integration gateway adapter"
+      ]
+    },
+    "engines/integration-gateway/workers/payout-worker.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "engines",
+      "responsibility": "Integration Gateway — KBank Payout Worker (Phase 3, worker).",
+      "evidence": [
+        "integration gateway adapter"
+      ]
+    },
+    "engines/integration-gateway/workers/reconciler.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "engines",
+      "responsibility": "Integration Gateway — Reconciliation Worker (Phase 2, worker).",
+      "evidence": [
+        "integration gateway adapter"
+      ]
+    },
+    "engines/integration-gateway/workers/truck-tracker.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "engines",
+      "responsibility": "Integration Gateway — Real-time Truck Tracking Worker (2026-11-09).",
       "evidence": [
         "integration gateway adapter"
       ]
@@ -8326,6 +7395,51 @@
       "domain": "Business",
       "capability": "engines",
       "responsibility": "คำนวณราคาวัสดุจริงฝั่ง Next.js (บ่อใกล้สุด+ราคาจริง) สำหรับกล่องถาม AI ในหน้าแอดมิน คู่กับตัว Deno ที่บอทใช้",
+      "evidence": [
+        "business-domain engine (remaining)"
+      ]
+    },
+    "engines/rules/dispatch.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "engines",
+      "responsibility": "Rules engine — dispatch.",
+      "evidence": [
+        "business-domain engine (remaining)"
+      ]
+    },
+    "engines/rules/index.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "engines",
+      "responsibility": "Rules engine — public surface.",
+      "evidence": [
+        "business-domain engine (remaining)"
+      ]
+    },
+    "engines/rules/matching.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "engines",
+      "responsibility": "Rules engine — condition matching.",
+      "evidence": [
+        "business-domain engine (remaining)"
+      ]
+    },
+    "engines/rules/recipients.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "engines",
+      "responsibility": "Rules engine — recipient resolution.",
+      "evidence": [
+        "business-domain engine (remaining)"
+      ]
+    },
+    "engines/rules/types.ts": {
+      "factoryOwner": "business-factory",
+      "domain": "Business",
+      "capability": "engines",
+      "responsibility": "Rules engine — shared types.",
       "evidence": [
         "business-domain engine (remaining)"
       ]
@@ -9205,7 +8319,7 @@
       "factoryOwner": "infrastructure-factory",
       "domain": "Infrastructure",
       "capability": "plugins",
-      "responsibility": "ไดรเวอร์ Google Earth — ควบคุมโปรแกรม Google Earth Pro ผ่าน AppleScript",
+      "responsibility": "ไดรเวอร์ Google Earth — ตัวขับภายในระบบ (runtime driver)",
       "evidence": [
         "driver/platform plugin"
       ]
@@ -9232,7 +8346,7 @@
       "factoryOwner": "infrastructure-factory",
       "domain": "Infrastructure",
       "capability": "plugins",
-      "responsibility": "descriptor อธิบายตัวเองของ GitHub Desktop driver — ระบุ search จริง, click สำหรับ commit/push/pull, ส่งคีย์, อ่านชื่อหน้าต่าง ผ่าน selfDescriptionFactory",
+      "responsibility": "descriptor อธิบายตัวเองของ GitHub runtime driver ภายในระบบ",
       "evidence": [
         "driver/platform plugin"
       ]
@@ -9241,7 +8355,7 @@
       "factoryOwner": "infrastructure-factory",
       "domain": "Infrastructure",
       "capability": "plugins",
-      "responsibility": "ไดรเวอร์ GitHub Desktop — ควบคุมโปรแกรม GitHub Desktop ผ่าน AppleScript",
+      "responsibility": "ไดรเวอร์ GitHub Desktop — ตัวขับภายในระบบ (runtime driver)",
       "evidence": [
         "driver/platform plugin"
       ]
@@ -9544,11 +8658,47 @@
         "canonical presentation implementation"
       ]
     },
+    "presentation/ai/conversationState.ts": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "presentation",
+      "responsibility": "Types + pure helpers for the console's per-session state. The actual",
+      "evidence": [
+        "canonical presentation implementation"
+      ]
+    },
     "presentation/assets/manifest.ts": {
       "factoryOwner": "software-factory",
       "domain": "Developer Tooling",
       "capability": "presentation",
       "responsibility": "DNA OS — presentation/assets",
+      "evidence": [
+        "canonical presentation implementation"
+      ]
+    },
+    "presentation/business-display/BusinessDisplayRenderer.tsx": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "presentation",
+      "responsibility": "BusinessDisplayRenderer — ตัวแสดงผลเดียวของ BusinessDisplayModel",
+      "evidence": [
+        "canonical presentation implementation"
+      ]
+    },
+    "presentation/business-display/businessDisplayModel.ts": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "presentation",
+      "responsibility": "ค่าเดิม → ค่าใหม่ (ใช้กับ diff ได้)",
+      "evidence": [
+        "canonical presentation implementation"
+      ]
+    },
+    "presentation/business-display/partnerDossier.ts": {
+      "factoryOwner": "software-factory",
+      "domain": "Developer Tooling",
+      "capability": "presentation",
+      "responsibility": "partnerDossier — ประกอบ BusinessDisplayModel ของ \"บุคคล/คู่ค้ารายเดียวกัน\"",
       "evidence": [
         "canonical presentation implementation"
       ]
@@ -10021,11 +9171,116 @@
         "trace/metrics registry"
       ]
     },
+    "scripts/_check-line-data.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] scripts/_check-line-data.ts",
+      "evidence": []
+    },
+    "scripts/_check-profile-source.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] scripts/_check-profile-source.ts",
+      "evidence": []
+    },
+    "scripts/_close-case.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] scripts/_close-case.ts",
+      "evidence": []
+    },
+    "scripts/_confirm-date-filter.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] scripts/_confirm-date-filter.ts",
+      "evidence": []
+    },
+    "scripts/_debug-33-rows.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "unique line_user_id ใน 33 rows",
+      "evidence": []
+    },
+    "scripts/_dump-rpc.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "ใช้ service role query pg_proc",
+      "evidence": []
+    },
+    "scripts/_final-verify.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "ลอง select owner_user_id ตรงๆ",
+      "evidence": []
+    },
     "scripts/_hcg_unknown_analysis.ts": {
       "factoryOwner": "UNKNOWN",
       "domain": null,
       "capability": null,
       "responsibility": "Real standalone script scanning the real Hardcode Governance decision engine output for UNKNOWN-category findings (masking secret-shaped values) — a diagnost...",
+      "evidence": []
+    },
+    "scripts/_inspect-line-gap.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] scripts/_inspect-line-gap.ts",
+      "evidence": []
+    },
+    "scripts/_inspect-partner-resolution.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "group by line_user_id → partner_id",
+      "evidence": []
+    },
+    "scripts/_probe-question-plan.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "TEMPORARY LOCAL PROBE (read-only, deleted after inspection).",
+      "evidence": []
+    },
+    "scripts/_reverse-rpc.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] scripts/_reverse-rpc.ts",
+      "evidence": []
+    },
+    "scripts/_test-connect-crash.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Test scenario — ไม่แก้อะไร แค่ทดสอบว่า runtime crash จริงไหม",
+      "evidence": []
+    },
+    "scripts/_test-conversation-gap.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "เทียบกับ conversations ที่มี",
+      "evidence": []
+    },
+    "scripts/_test-messages-gap.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] scripts/_test-messages-gap.ts",
+      "evidence": []
+    },
+    "scripts/_test-rpc-join-gap.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] scripts/_test-rpc-join-gap.ts",
       "evidence": []
     },
     "scripts/access-path-survey-test.ts": {
@@ -10341,6 +9596,15 @@
       "domain": "Quality",
       "capability": "scripts",
       "responsibility": "CORE.COMMAND_ROUTER -> CORE.CAPABILITY_ROUTER — wiring test (owner directive",
+      "evidence": [
+        "real test file — QA Factory owns all test code regardless of domain"
+      ]
+    },
+    "scripts/channel-identity-lifecycle-test.ts": {
+      "factoryOwner": "qa-factory",
+      "domain": "Quality",
+      "capability": "scripts",
+      "responsibility": "CHANNEL IDENTITY & LIFECYCLE — local runtime acceptance (2026-12-07)",
       "evidence": [
         "real test file — QA Factory owns all test code regardless of domain"
       ]
@@ -10890,6 +10154,15 @@
         "real test file — QA Factory owns all test code regardless of domain"
       ]
     },
+    "scripts/identity-session-ownership-test.ts": {
+      "factoryOwner": "qa-factory",
+      "domain": "Quality",
+      "capability": "scripts",
+      "responsibility": "identity-session-ownership-test.ts — P0 identity/session/ownership invariants",
+      "evidence": [
+        "real test file — QA Factory owns all test code regardless of domain"
+      ]
+    },
     "scripts/impact-analyzer.ts": {
       "factoryOwner": "UNKNOWN",
       "domain": null,
@@ -10981,6 +10254,24 @@
       "domain": "Quality",
       "capability": "scripts",
       "responsibility": "Regression test for the JOB LIVE PATH reconciliation (2026-09-23).",
+      "evidence": [
+        "real test file — QA Factory owns all test code regardless of domain"
+      ]
+    },
+    "scripts/kodchat-account-scope-test.ts": {
+      "factoryOwner": "qa-factory",
+      "domain": "Quality",
+      "capability": "scripts",
+      "responsibility": "Kob Chat account-scope checks (no network, no database writes).",
+      "evidence": [
+        "real test file — QA Factory owns all test code regardless of domain"
+      ]
+    },
+    "scripts/kodchat-adapter-test.ts": {
+      "factoryOwner": "qa-factory",
+      "domain": "Quality",
+      "capability": "scripts",
+      "responsibility": "[ตรวจพบอัตโนมัติ] scripts/kodchat-adapter-test.ts",
       "evidence": [
         "real test file — QA Factory owns all test code regardless of domain"
       ]
@@ -11652,6 +10943,15 @@
         "real test file — QA Factory owns all test code regardless of domain"
       ]
     },
+    "scripts/workspace-recovery-test.ts": {
+      "factoryOwner": "qa-factory",
+      "domain": "Quality",
+      "capability": "scripts",
+      "responsibility": "WORKSPACE RECOVERY-01/02/03 — local runtime acceptance (2026-12-07)",
+      "evidence": [
+        "real test file — QA Factory owns all test code regardless of domain"
+      ]
+    },
     "scripts/workspace-tool-bindings-test.tsx": {
       "factoryOwner": "UNKNOWN",
       "domain": null,
@@ -11843,6 +11143,13 @@
       "responsibility": "ประตูตรวจสอบความถูกต้องของข้อมูลที่ข้ามขอบเขต JSON/API/Queue/Worker/Storage แบบรวมศูนย์ — ตรวจจับ ID จำนวนเต็มไม่ปลอดภัย, ความคลาดเคลื่อนของทศนิยมเงิน, Date/...",
       "evidence": []
     },
+    "services/finance/cancellation-policy.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Cancellation policy — fault-based refund routing.",
+      "evidence": []
+    },
     "services/finance/unified-list.ts": {
       "factoryOwner": "UNKNOWN",
       "domain": null,
@@ -11850,11 +11157,34 @@
       "responsibility": "Unified financial list model (UNIFIED FINANCE ADMIN mission, 2026-10-11).",
       "evidence": []
     },
+    "services/kbank/__tests__/kapi-oauth.test.ts": {
+      "factoryOwner": "qa-factory",
+      "domain": "Quality",
+      "capability": "services",
+      "responsibility": "ชุดทดสอบของ KBank K API OAuth2 client (token cache และ signature header)",
+      "evidence": [
+        "real test file — QA Factory owns all test code regardless of domain"
+      ]
+    },
     "services/kbank/kapi-oauth.ts": {
       "factoryOwner": "UNKNOWN",
       "domain": null,
       "capability": null,
       "responsibility": "KBank K API OAuth2 client (sandbox).",
+      "evidence": []
+    },
+    "services/kbank/kapi-payout.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "KBank Payout API Client.",
+      "evidence": []
+    },
+    "services/kbank/kapi-refund.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "KBank Refund API Client.",
       "evidence": []
     },
     "services/knowledge/client.ts": {
@@ -11874,6 +11204,13 @@
       "evidence": [
         "cross-cutting middleware utility"
       ]
+    },
+    "services/plugins/toolPermissions.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Tool permission policies — I/O boundary (services) สำหรับตาราง",
+      "evidence": []
     },
     "services/public-catalog/reader.ts": {
       "factoryOwner": "UNKNOWN",
@@ -11935,6 +11272,134 @@
       "evidence": [
         "Supabase client/service layer"
       ]
+    },
+    "services/supabase/tenantAuthority.ts": {
+      "factoryOwner": "infrastructure-factory",
+      "domain": "Infrastructure",
+      "capability": "services",
+      "responsibility": "TENANT AUTHORITY — DB-backed adapter (Phase · SOFTWARE PLATFORM — MULTI-TENANT COMPLETION)",
+      "evidence": [
+        "Supabase client/service layer"
+      ]
+    },
+    "services/usage/accountMeter.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "An account id is supplied only after the calling route resolves ownership.",
+      "evidence": []
+    },
+    "sim/_browser_identity_test.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] sim/_browser_identity_test.ts",
+      "evidence": []
+    },
+    "sim/_inventory.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "sim/_inventory.ts — READ-ONLY schema/data inventory for scenario design.",
+      "evidence": []
+    },
+    "sim/_owner-session.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "sim/_owner-session.ts — obtain a REAL Supabase session for the owner's own",
+      "evidence": []
+    },
+    "sim/actors/_shared.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Shared actor plumbing: every actor observes the DB before and after its own",
+      "evidence": []
+    },
+    "sim/actors/admin.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Admin actor — the human who approves a payout.",
+      "evidence": []
+    },
+    "sim/actors/bank.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Bank actor — KBank sending a payment webhook.",
+      "evidence": []
+    },
+    "sim/actors/customer.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Customer actor — a real LINE user sending a real webhook to the real ingress.",
+      "evidence": []
+    },
+    "sim/actors/driver.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Driver actor — the truck driver's phone.",
+      "evidence": []
+    },
+    "sim/actors/partner.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Partner actor — the supplier who must answer with a price / accept the order.",
+      "evidence": []
+    },
+    "sim/clock.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Clock actor — the scheduler firing the gateway worker pipeline.",
+      "evidence": []
+    },
+    "sim/db.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Read-mostly view of the database THE APP ACTUALLY USES.",
+      "evidence": []
+    },
+    "sim/env.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Simulator environment loader.",
+      "evidence": []
+    },
+    "sim/http.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Raw HTTP transport for the players. One place, no retries, no interpretation:",
+      "evidence": []
+    },
+    "sim/reset.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "sim/reset.ts — remove anything a run created.",
+      "evidence": []
+    },
+    "sim/run.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "sim/run.ts — play one scenario against the REAL running system and print a",
+      "evidence": []
+    },
+    "sim/scenarios/01-happy-path.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Scenario 01 — one order, end to end, fake money.",
+      "evidence": []
     },
     "supabase/functions/_shared/ai/contract.ts": {
       "factoryOwner": "deployment-factory",
@@ -12035,6 +11500,24 @@
         "Supabase Edge Function (remaining, not architecture-drift-alert)"
       ]
     },
+    "supabase/functions/_shared/contact-state.ts": {
+      "factoryOwner": "deployment-factory",
+      "domain": "Deployment",
+      "capability": "supabase",
+      "responsibility": "Deno half of the channel contact lifecycle / send gate.",
+      "evidence": [
+        "Supabase Edge Function (remaining, not architecture-drift-alert)"
+      ]
+    },
+    "supabase/functions/_shared/core-event.ts": {
+      "factoryOwner": "deployment-factory",
+      "domain": "Deployment",
+      "capability": "supabase",
+      "responsibility": "Provider-neutral event envelope for the DNA OS core queue (schema 1.0.0).",
+      "evidence": [
+        "Supabase Edge Function (remaining, not architecture-drift-alert)"
+      ]
+    },
     "supabase/functions/_shared/gmail-client.ts": {
       "factoryOwner": "deployment-factory",
       "domain": "Deployment",
@@ -12058,6 +11541,15 @@
       "domain": "Deployment",
       "capability": "supabase",
       "responsibility": "การเข้าถึง credential ฝั่ง Edge ของ LINE — แทนที่การอ่าน Deno.env LINE_CHANNEL_ACCESS_TOKEN ตรง ๆ ด้วยการเรียก internal bridge กลาง (secret-gated) ซึ่ง resol...",
+      "evidence": [
+        "Supabase Edge Function (remaining, not architecture-drift-alert)"
+      ]
+    },
+    "supabase/functions/_shared/line-send.ts": {
+      "factoryOwner": "deployment-factory",
+      "domain": "Deployment",
+      "capability": "supabase",
+      "responsibility": "The ONE LINE Messaging API send path for every Edge engine.",
       "evidence": [
         "Supabase Edge Function (remaining, not architecture-drift-alert)"
       ]
@@ -12673,6 +12165,167 @@
       "evidence": [
         "Supabase Edge Function (remaining, not architecture-drift-alert)"
       ]
+    },
+    "vite.config.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] vite.config.ts",
+      "evidence": []
+    },
+    "workers/api-gateway/index.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "DNA OS — edge route map for the existing runtime.",
+      "evidence": []
+    },
+    "workers/business-onboarding/cloudflare.config.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Cloudflare bindings and service configuration for the DNA OS authentication and command Gateway.",
+      "evidence": []
+    },
+    "workers/business-onboarding/connections-page.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Integration workbench: documented data pipes, not provider connection telemetry.",
+      "evidence": []
+    },
+    "workers/business-onboarding/entry-page.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Same-origin entry surface. No database client, access token or third-party script.",
+      "evidence": []
+    },
+    "workers/business-onboarding/index.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "DNA OS authentication and command Gateway: verifies Supabase OTP sessions, checks authorized scope, traces requests, and routes approved capabilities.",
+      "evidence": []
+    },
+    "workers/business-onboarding/landing-page.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Public explanation surface. Diagrams are illustrative, never live telemetry.",
+      "evidence": []
+    },
+    "workers/business-onboarding/vite.config.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Vite and Cloudflare plugin configuration for building the DNA OS Gateway Worker.",
+      "evidence": []
+    },
+    "workers/demand-ingest/cloudflare.config.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Cloudflare service configuration for the demand-ingest Worker.",
+      "evidence": []
+    },
+    "workers/demand-ingest/index.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Gateway-only demand ingestion Worker; validates adapter identity and delegates tenant authorization to the existing database RPC.",
+      "evidence": []
+    },
+    "workers/demand-ingest/vite.config.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Vite and Cloudflare plugin configuration for building the demand-ingest Worker.",
+      "evidence": []
+    },
+    "workers/dnaos-auth-entry/index.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Public auth-only surface. The business Gateway is never exposed by this Worker.",
+      "evidence": []
+    },
+    "workers/dnaos-auth-entry/workspace-session.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "[ตรวจพบอัตโนมัติ] workers/dnaos-auth-entry/workspace-session.ts",
+      "evidence": []
+    },
+    "workers/fulfillment-ingest/cloudflare.config.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Cloudflare service configuration for the fulfillment-ingest Worker.",
+      "evidence": []
+    },
+    "workers/fulfillment-ingest/index.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Gateway-only fulfillment ingestion Worker; validates adapter identity and delegates reservation and tenant authorization to the existing database RPC.",
+      "evidence": []
+    },
+    "workers/fulfillment-ingest/vite.config.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Vite and Cloudflare plugin configuration for building the fulfillment-ingest Worker.",
+      "evidence": []
+    },
+    "workers/line-observe/index.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Cloudflare artifact for ONE capability: POST /api/gateway/observe/line.",
+      "evidence": []
+    },
+    "workers/line-observe/next-server.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Minimal `next/server` surface for the standalone Cloudflare artifact.",
+      "evidence": []
+    },
+    "workers/shared/gatewayTrace.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Request-scoped audit trace fields and safe structured event logging for the DNA OS Gateway.",
+      "evidence": []
+    },
+    "workers/shared/workerIdentity.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Shared adapter and service-principal validation helpers for Gateway-only ingestion Workers.",
+      "evidence": []
+    },
+    "workers/stock-ingest/cloudflare.config.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Cloudflare service configuration for the stock-ingest Worker.",
+      "evidence": []
+    },
+    "workers/stock-ingest/index.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Gateway-only stock ingestion Worker; validates adapter identity and delegates tenant authorization to the existing database RPC.",
+      "evidence": []
+    },
+    "workers/stock-ingest/vite.config.ts": {
+      "factoryOwner": "UNKNOWN",
+      "domain": null,
+      "capability": null,
+      "responsibility": "Vite and Cloudflare plugin configuration for building the stock-ingest Worker.",
+      "evidence": []
     }
   }
 }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
 import { ADMIN_TIER } from "@/core/auth/session"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
+import { denyUnscoped, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 
 // Real notification-count source for the finance icon's badge (owner,
 // 2026-07-31): "มีรายการที่ต้องจัดการ...ให้เห็นว่ามีกี่รายการที่ต้อง
@@ -15,12 +16,17 @@ import { supabaseAdmin as supabase } from "@/services/supabase/queries"
 export async function GET() {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
 
   const db = supabase()
-  const { count, error } = await db
+  let countQuery = db
     .from("partner_payable_requests")
     .select("id", { count: "exact", head: true })
     .in("status", ["pending", "owner_acknowledged"])
+  if (ctx.companyIds !== null) countQuery = countQuery.in("partner_company_id", [...ctx.companyIds])
+  const { count, error } = await countQuery
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   return NextResponse.json({ pendingCount: count ?? 0 })

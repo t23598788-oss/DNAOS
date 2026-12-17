@@ -68,7 +68,13 @@ Deno.serve(async (req: Request) => {
         "Content-Type": "application/json",
         "x-openclaw-internal-secret": internalSecret,
       },
-      body: JSON.stringify({ userCommand: text, contactContext: payload.userId ?? payload.chatId ?? null }),
+      body: JSON.stringify({
+        userCommand: text,
+        // sender identity for DataScope resolution (bridge fail-closed
+        // without it — contactContext alone is NOT identity evidence)
+        userId: payload.userId ?? null,
+        contactContext: payload.userId ?? payload.chatId ?? null,
+      }),
     })
     const data = await res.json()
     if (typeof data.reply === "string") reply = data.reply

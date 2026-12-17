@@ -1,3 +1,8 @@
+// SYSTEM_ADMIN_SCOPE (2026-12 scope hardening): central/system data under
+// registry ADMIN_TIER only. No tenant business rows are read here, so no
+// tenant company filter applies; super_admin system tier must never be
+// used as a business-data scope on other routes. Writes carry canonical
+// actor via resolveActorProfileId where audit_logs.actor_user_id is written.
 /**
  * GET  /api/admin/devices/commands — latest command rows (owner view: งานใดกำลังทำ).
  * POST /api/admin/devices/commands {device_id, command_kind, payload?, idempotency_key?, ttl_seconds?}
@@ -6,7 +11,7 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/core/auth/requireAuth";
-import { ADMIN_TIER } from "@/core/auth/session";
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session";
 import { supabaseAdmin } from "@/services/supabase/queries";
 import { createDeviceCommand } from "../_lib/deviceCommands";
 
@@ -62,7 +67,7 @@ export async function POST(req: NextRequest) {
       kind,
       payload: body.payload ?? {},
       idempotencyKey: key,
-      createdBy: auth.id,
+      createdBy: resolveActorProfileId(auth),
       ttlSeconds: typeof body.ttl_seconds === "number" ? body.ttl_seconds : undefined,
     });
     if (!result.ok) {
@@ -73,7 +78,7 @@ export async function POST(req: NextRequest) {
       entity_id: deviceId,
       action: "command_dispatched",
       field: `${kind}${result.created ? "" : " (idempotent-duplicate)"}`,
-      actor_user_id: auth.id,
+      actor_user_id: resolveActorProfileId(auth),
     });
     return NextResponse.json({ ok: true, command: result.command, created: result.created });
   } catch (err) {

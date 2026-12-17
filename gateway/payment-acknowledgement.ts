@@ -113,6 +113,7 @@ async function resolveRecipient(db: ReturnType<typeof supabaseAdmin>, companyId:
 export async function acknowledgePayment(input: {
   receipt_document_id: string;
   actor: string;
+  actor_user_id?: string | null;
 }): Promise<AcknowledgeResult> {
   const db = supabaseAdmin();
 
@@ -254,6 +255,7 @@ export async function acknowledgePayment(input: {
         entity_type: "receipt_document",
         entity_id: input.receipt_document_id,
         actor: input.actor,
+        actor_user_id: input.actor_user_id ?? null,
         new_value: { stage: "render_or_store", ack_document_id: ackId, error: artifactError },
       });
     } catch {
@@ -275,6 +277,8 @@ export async function acknowledgePayment(input: {
     status: "processed",
     direction: "out",
     line_message_id: lineRes.messageId ?? null,
+    channel_destination: lineRes.externalAccountId ?? null,
+    delivery_status: lineRes.deliveryStatus ?? "API_ACCEPTED",
     extracted: {
       document_kind: "receipt",
       document_id: ackId,
@@ -291,6 +295,7 @@ export async function acknowledgePayment(input: {
     entity_type: "receipt_document",
     entity_id: input.receipt_document_id,
     actor: input.actor,
+    actor_user_id: input.actor_user_id ?? null,
     company_id: companyId,
     new_value: { ack_document_id: ackId, ack_document_no: ackNo, recipient, outstanding: summary.outstanding },
     evidence: { provider: "line", provider_message_id: lineRes.messageId ?? null, amount, reference: ref || null },

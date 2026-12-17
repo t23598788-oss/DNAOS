@@ -50,7 +50,7 @@ export interface ExecutionEvent {
   sequence: number;
   event: ExecutionEventName;
   actorId: string;
-  scopeMode: "platform" | "organization" | "none";
+  scopeMode: "account" | "platform" | "organization" | "none";
   organizationIds: string[];
   toolId: string;
   timestamp: string;
@@ -80,7 +80,7 @@ export interface RequestTrace {
 interface ExecutionContext {
   traceId: string;
   actorId: string;
-  scopeMode: "platform" | "organization" | "none";
+  scopeMode: "account" | "platform" | "organization" | "none";
   organizationIds: string[];
   sequence: number;
   onEvent?: (event: ExecutionEvent) => void;

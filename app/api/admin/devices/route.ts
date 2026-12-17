@@ -1,3 +1,8 @@
+// SYSTEM_ADMIN_SCOPE (2026-12 scope hardening): central/system data under
+// registry ADMIN_TIER only. No tenant business rows are read here, so no
+// tenant company filter applies; super_admin system tier must never be
+// used as a business-data scope on other routes. Writes carry canonical
+// actor via resolveActorProfileId where audit_logs.actor_user_id is written.
 /**
  * GET  /api/admin/devices — list paired devices (metadata only; token hash
  *      never leaves the server — only a has_token boolean).
@@ -9,7 +14,7 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/core/auth/requireAuth";
-import { ADMIN_TIER } from "@/core/auth/session";
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session";
 import { supabaseAdmin } from "@/services/supabase/queries";
 import { createPairingCode, loadDevices } from "./_lib/deviceRegistry";
 
@@ -43,7 +48,7 @@ export async function POST(req: NextRequest) {
     const deviceName = typeof body.device_name === "string" ? body.device_name : "";
     const result = await createPairingCode(supabaseAdmin(), {
       deviceName,
-      requestedBy: { id: auth.id, email: auth.email, role: auth.role },
+      requestedBy: { id: resolveActorProfileId(auth), email: auth.email, role: auth.role },
     });
     // audit_logs — pairing request by this admin (no secret material logged)
     await supabaseAdmin().from("audit_logs").insert({
@@ -51,7 +56,7 @@ export async function POST(req: NextRequest) {
       entity_id: result.device.id,
       action: "pairing_requested",
       field: result.device.device_name,
-      actor_user_id: auth.id,
+      actor_user_id: resolveActorProfileId(auth),
     });
     return NextResponse.json({
       ok: true,

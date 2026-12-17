@@ -1,3 +1,4 @@
+import { requireAuthPage } from "@/core/auth/requireAuthPage"
 import Link from "next/link"
 import { getPartnersWithDocumentSummary } from "@/services/supabase/queries"
 
@@ -13,7 +14,9 @@ function fmtDate(d: string | null) {
 }
 
 export default async function PartnersPage() {
-  const partners = await getPartnersWithDocumentSummary()
+  const auth = await requireAuthPage("/account/partners")
+  if (!auth.id) throw new Error("ACCOUNT_REQUIRED")
+  const partners = await getPartnersWithDocumentSummary(undefined, auth.id)
 
   const sorted = [...partners].sort((a, b) => {
     if (!a.last_activity && !b.last_activity) return a.name.localeCompare(b.name, "th")

@@ -1,0 +1,12 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "line-observe-preview",
+  "main": "dist/worker.js",
+  "compatibility_date": "2026-11-30",
+  "compatibility_flags": ["nodejs_compat"],
+  // No `routes`: this Worker must never own dnaos.dev/api/*.
+  "workers_dev": true,
+  "preview_urls": true,
+  "upload_source_maps": false,
+  "observability": { "enabled": true }
+}

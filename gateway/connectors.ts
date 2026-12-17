@@ -142,10 +142,13 @@ export async function createConnector(input: CreateConnectorInput): Promise<Conn
   return created;
 }
 
+type ConnectorPatch = { name?: string; config?: Record<string, unknown>; secret?: Record<string, unknown> };
+
+export function updateConnector(id: string, patch: ConnectorPatch): Promise<ConnectorRecord>;
+export function updateConnector(id: string, patch: ConnectorPatch, expectedUpdatedAt: string): Promise<ConnectorRecord | null>;
 export async function updateConnector(
-  id: string,
-  patch: { name?: string; config?: Record<string, unknown>; secret?: Record<string, unknown> }
-): Promise<ConnectorRecord> {
+  id: string, patch: ConnectorPatch, expectedUpdatedAt?: string,
+): Promise<ConnectorRecord | null> {
   const existing = await getConnectorById(id);
   if (!existing) throw new Error("ไม่พบ Connector นี้");
 
@@ -154,16 +157,14 @@ export async function updateConnector(
   if (patch.config) updates.config = { ...existing.config, ...patch.config };
   if (patch.secret) updates.secret = { ...existing.secret, ...patch.secret };
 
-  const { data, error } = await supabaseAdmin()
-    .from("connectors")
-    .update(updates)
-    .eq("id", id)
-    .select("*")
-    .single();
+  const query = supabaseAdmin().from("connectors").update(updates).eq("id", id);
+  const { data, error } = expectedUpdatedAt === undefined
+    ? await query.select("*").single()
+    : await query.eq("updated_at", expectedUpdatedAt).select("*").maybeSingle();
 
   if (error) throw new Error(error.message);
   clearConnectorCache();
-  return data as ConnectorRecord;
+  return data as ConnectorRecord | null;
 }
 
 export async function deleteConnector(id: string): Promise<void> {

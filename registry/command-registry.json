@@ -560,8 +560,8 @@
         "app": "string"
       },
       "output": "WorkflowResult",
-      "description": "เปิดแอป macOS (LINE, Chrome, VS Code, Terminal, Finder, Mail, Calendar, GitHub Desktop, Google Maps, Google Earth, PDF Viewer)",
-      "description_th": "สั่งเปิดโปรแกรมบน macOS (เช่น LINE, Chrome, VS Code)",
+      "description": "เปิดโปรแกรมผ่านตัวจัดการคำสั่งของระบบ",
+      "description_th": "สั่งเปิดโปรแกรมผ่านตัวจัดการคำสั่งของระบบ",
       "requires_confirmation": false
     },
     "computer.chat.read": {
@@ -693,8 +693,8 @@
       "layer": "core",
       "input": {},
       "output": "WorkflowResult",
-      "description": "Push code ผ่าน GitHub Desktop",
-      "description_th": "สั่ง Push โค้ดล่าสุดผ่านโปรแกรม GitHub Desktop",
+      "description": "Push code via development workflow",
+      "description_th": "สั่ง Push โค้ดล่าสุดผ่านขั้นตอนการพัฒนา",
       "requires_confirmation": true
     },
     "computer.system.status": {
@@ -750,7 +750,7 @@
       },
       "output": "{ plan, moved, events }",
       "description": "Moves only resources already in state SAFE to ~/.Trash via adapters/trashAdapter.ts (rename, never rm). Defaults to dry-run; requires explicit dryRun:false. super_admin only.",
-      "description_th": "ย้ายเฉพาะทรัพยากรสถานะ SAFE ไปยัง macOS Trash เท่านั้น (ไม่ใช่การลบถาวร) ค่าเริ่มต้นคือ dry-run",
+      "description_th": "ย้ายเฉพาะทรัพยากรสถานะ SAFE ไปยังถังขยะของระบบปฏิบัติการเท่านั้น (ไม่ใช่การลบถาวร) ค่าเริ่มต้นคือ dry-run",
       "requires_confirmation": true
     },
     "storage.inspect_docker": {
@@ -758,7 +758,7 @@
       "layer": "engines",
       "input": {},
       "output": "DockerResourceReport",
-      "description": "Read-only Docker inspection (docker system df/images/volumes). Reclaim plan only, never prunes — Docker storage lives in the Desktop VM disk, not Trash-movable.",
+      "description": "Read-only Docker inspection (docker system df/images/volumes). Reclaim plan only, never prunes — Docker storage is not Trash-movable.",
       "description_th": "ตรวจสอบ Docker แบบอ่านอย่างเดียว สร้างแผนคืนพื้นที่เท่านั้น ไม่ prune อัตโนมัติ",
       "requires_confirmation": false
     },

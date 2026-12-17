@@ -7,11 +7,13 @@
  */
 
 import { readFileSync, writeFileSync, existsSync } from "fs";
-import { join } from "path";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
 import { glob } from "glob";
 import * as ts from "typescript";
 import { stableGeneratedAt } from "./lib/deterministicOutput";
 
+const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 const REGISTRY = join(ROOT, "registry");
 

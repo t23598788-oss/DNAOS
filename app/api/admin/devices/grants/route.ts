@@ -1,3 +1,8 @@
+// SYSTEM_ADMIN_SCOPE (2026-12 scope hardening): central/system data under
+// registry ADMIN_TIER only. No tenant business rows are read here, so no
+// tenant company filter applies; super_admin system tier must never be
+// used as a business-data scope on other routes. Writes carry canonical
+// actor via resolveActorProfileId where audit_logs.actor_user_id is written.
 /**
  * Scoped Grants — the owner-controlled permission rows (deny-by-default data
  * for core/policy/scope). Step2/6:
@@ -11,7 +16,7 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/core/auth/requireAuth";
-import { ADMIN_TIER } from "@/core/auth/session";
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session";
 import { supabaseAdmin } from "@/services/supabase/queries";
 import { SCOPE_ACTIONS, isGrantorRole, type ScopeAction } from "@/core/policy/scope";
 
@@ -60,7 +65,7 @@ export async function POST(req: NextRequest) {
       if (error) throw new Error(error.message);
       if (!data) return NextResponse.json({ ok: false, code: "CONFLICT", error: "ไม่พบ grant ที่ยังไม่ถูกเพิกถอน" }, { status: 409 });
       await supabaseAdmin().from("audit_logs").insert({
-        entity_type: "scoped_grant", entity_id: id, action: "revoked", actor_user_id: auth.id,
+        entity_type: "scoped_grant", entity_id: id, action: "revoked", actor_user_id: resolveActorProfileId(auth),
       });
       return NextResponse.json({ ok: true, grant: data });
     }
@@ -90,7 +95,7 @@ export async function POST(req: NextRequest) {
         action: action as ScopeAction,
         resource,
         job_id: typeof body.job_id === "string" && body.job_id ? body.job_id : null,
-        granted_by: auth.id,
+        granted_by: resolveActorProfileId(auth),
         expires_at: expiresAt,
       })
       .select("*")
@@ -103,7 +108,7 @@ export async function POST(req: NextRequest) {
     }
     await supabaseAdmin().from("audit_logs").insert({
       entity_type: "scoped_grant", entity_id: (data as { id: string }).id,
-      action: "granted", field: `${subjectType}:${subjectId} ${String(action)} ${resource}`, actor_user_id: auth.id,
+      action: "granted", field: `${subjectType}:${subjectId} ${String(action)} ${resource}`, actor_user_id: resolveActorProfileId(auth),
     });
     return NextResponse.json({ ok: true, grant: data });
   } catch (err) {

@@ -19,7 +19,7 @@
 // than silently dropped or guessed at — a human (or a future AI pass) can
 // review the low-confidence rows from the raw_subject alone.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4"
-import { getGmailAccessToken, extractBodyText, searchGmailMessageIds, fetchGmailMessage, getSubjectHeader } from "../_shared/gmail-client.ts"
+import { getGmailAccessToken, extractBodyText, searchGmailMessageIds, fetchGmailMessage, getSubjectHeader, getGmailConnectorProvenance } from "../_shared/gmail-client.ts"
 
 type ProviderRule = {
   provider: string
@@ -155,6 +155,7 @@ Deno.serve(async (req) => {
       // subscription_services alone until a human or AI pass fills it in,
       // rather than polluting the real ledger with an unknown number.
       if (amount !== null) {
+        const gmailSrc = getGmailConnectorProvenance()
         const { error: expenseErr } = await supabase.from("company_expenses").insert({
           document_type: "subscription",
           amount,
@@ -162,6 +163,17 @@ Deno.serve(async (req) => {
           expense_date: new Date().toISOString().slice(0, 10),
           source: "subscription_email_sync",
           subscription_service_id: subRow?.id ?? null,
+          notes: `gmail:${id} connector:${gmailSrc.connectorId ?? "unproven"} subscription_service:${subRow?.id ?? "unproven"}`,
+        })
+        // audit เดิม: รหัสบัญชีต้นทาง + รหัสอีเมลต้นทาง (ไม่แตะ raw_subject/email_source ซึ่งเป็นหลักฐานต้นฉบับ)
+        await supabase.from("audit_logs").insert({
+          entity_type: "subscription_service",
+          entity_id: String(subRow?.id ?? id),
+          action: "document.created",
+          field: "email_source",
+          actor_user_id: gmailSrc.createdByAdminId ?? null,
+          new_value: JSON.stringify({ value: { gmail_message_id: id, subscription_service_id: subRow?.id ?? null }, evidence: { actor: "system:subscription-email-sync", connector_id: gmailSrc.connectorId, connector_slug: gmailSrc.connectorSlug, created_by_admin_id: gmailSrc.createdByAdminId, gmail_message_id: id } }),
+          created_at: new Date().toISOString(),
         })
         if (expenseErr) errors.push(`${rule.provider} message ${id} (company_expenses): ${expenseErr.message}`)
       }

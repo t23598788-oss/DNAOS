@@ -11,20 +11,30 @@
 // the customer-incoming-payment cascade).
 import { ResponseGateway } from "./response.ts"
 import { sendConnectExpenseCommand } from "../../_shared/connect-expense.ts"
+import { resolveExternalIdentity, resolveSubjectsByRole } from "../../_shared/connect-identity.ts"
 
+// Identity authority = canonical Connect model (connectIdentityCurrent via
+// _shared/connect-identity). The legacy line_profiles table is a read-only
+// projection — never the authority for "who is the owner?". Fail-closed:
+// unknown provider subject -> not owner surface -> no owner privileges.
 let _ownerLineUserIdCache: string | null | undefined
 
 export async function getOwnerLineUserId(supabase: any): Promise<string | null> {
   if (_ownerLineUserIdCache !== undefined) return _ownerLineUserIdCache
-  const { data } = await supabase
-    .from("line_profiles").select("line_user_id").eq("role", "owner").limit(1).maybeSingle()
-  const resolved: string | null = data?.line_user_id ?? null
+  // Canonical Connect model only: provider subjects whose role is 'owner'.
+  // resolvedSubjectsByRole reads connect_identity_current (one definition).
+  const subjects = await resolveSubjectsByRole(supabase, "line", "owner")
+  const resolved: string | null = subjects[0] ?? null
   _ownerLineUserIdCache = resolved
   return resolved
 }
 
 export async function isOwnerSurface(supabase: any, lineUserId: string | null): Promise<boolean> {
   if (!lineUserId) return false
+  // Sender proof first: the subject itself must resolve in the canonical
+  // model with role 'owner' (not merely equal to a cached id from elsewhere).
+  const identity = await resolveExternalIdentity(supabase, "line", lineUserId)
+  if (identity?.role !== "owner") return false
   const ownerId = await getOwnerLineUserId(supabase)
   return ownerId !== null && ownerId === lineUserId
 }
@@ -71,6 +81,7 @@ export async function requestPartnerPayableApproval(
     amount: params.amount,
     description: params.description,
     business_event_id: params.businessEventId,
+    provenance: { provider: "line", received_via: "edge:line-webhook-v2", partner_line_user_id: params.partnerLineUserId, business_event_id: params.businessEventId },
   }, "system:line-owner-dispatcher")
   if (!created.ok || !created.data?.payable_id) {
     console.error(`[owner-dispatcher] PAYABLE_REQUEST_FAILED: ${created.error}`)
@@ -108,10 +119,12 @@ export async function matchOwnerSlipToPartnerPayable(
   if (!match) return null
 
   let bankEmailVerified = false
+  let bankMatch: any = null
   if (params.referenceNumber) {
-    const { data: bankMatch } = await supabase
-      .from("bank_notifications").select("id, amount")
+    const { data } = await supabase
+      .from("bank_notifications").select("id, amount, gmail_message_id")
       .eq("reference_number", params.referenceNumber).limit(1).maybeSingle()
+    bankMatch = data
     if (bankMatch && Math.abs(Number(bankMatch.amount) - params.amount) <= 5) bankEmailVerified = true
   }
 
@@ -123,6 +136,7 @@ export async function matchOwnerSlipToPartnerPayable(
     to: bankEmailVerified ? "completed" : "paid_confirmed",
     paid_line_event_id: params.lineEventId,
     bank_email_verified: bankEmailVerified,
+    provenance: { provider: "line", received_via: "edge:line-webhook-v2", bank_notification_id: (bankMatch as any)?.id ?? null, bank_gmail_message_id: (bankMatch as any)?.gmail_message_id ?? null },
   }, "system:line-owner-dispatcher")
   if (!settled.ok) console.error(`[owner-dispatcher] PAYABLE_TRANSITION_FAILED(${match.id}): ${settled.error}`)
 
@@ -143,6 +157,7 @@ export async function matchOwnerSlipToPartnerPayable(
     submitted_by_line_user_id: ownerLineUserId ?? "unknown",
     submitted_by_name: "เฮีย (owner)",
     submitted_by_role: "owner",
+    provenance: { provider: "line", received_via: "edge:line-webhook-v2", partner_payable_request_id: match.id, paid_line_event_id: params.lineEventId, bank_notification_id: (bankMatch as any)?.id ?? null, bank_gmail_message_id: (bankMatch as any)?.gmail_message_id ?? null },
   }, "system:line-owner-dispatcher")
   if (!expense.ok) console.error(`[owner-dispatcher] EXPENSE_RECORD_FAILED(${match.id}): ${expense.error}`)
 

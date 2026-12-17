@@ -4,7 +4,7 @@ const DESCRIPTOR: DriverDescriptor = {
   driverKey: "github",
   targetFile: "plugins/drivers/github.ts",
   selfDescriptionFile: "plugins/drivers/github.selfDescription.ts",
-  appLabel: "GitHub Desktop",
+  appLabel: "GitHub Driver",
   responsibilities: [
     "search(query) — sends Cmd+F then types the query",
     "click(target) — 'commit'/'submit' sends Cmd+Return; 'push'/'shortcut:p' sends Cmd+P; 'pull' sends Cmd+Shift+P",

@@ -10,6 +10,6 @@ import { ADMIN_TIER } from "@/core/auth/session"
 // (registry/permissions.json route_access /admin = super_admin/admin/employee;
 // Middleware ตรวจแค่ "login แล้ว" — ไม่มี gate นี้ partner/customer จะจม 403)
 export default async function RelationshipsPage() {
-  await requireAuthPage("/admin/relationships", ADMIN_TIER)
+  await requireAuthPage("/admin/relationships")
   return <RelationshipWorkspacePage initialRelationshipId={null} />
 }

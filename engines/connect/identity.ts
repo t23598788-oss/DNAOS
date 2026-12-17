@@ -133,6 +133,31 @@ export async function resolveProviderSubjectsForCompany(
   return (data as { external_subject_id: string }[]).map((r) => r.external_subject_id);
 }
 
+
+/**
+ * Resolve or create a core identity for a given provider + provider_user_id.
+ * Wraps the canonical RPC resolve_or_create_core_identity to return the
+ * canonical core_identity_id. When a new identity is created, the master profile
+ * (display_name/avatar_url) is set from the provided values and is never
+ * overwritten by subsequent resolution calls (user-owned).
+ *
+ * @returns The core_identity_id that can be stored in messages/standalone_documents/jobs.
+ */
+export async function resolveIdentity(
+  db: SupabaseClient,
+  input: { provider: string; providerUserId: string; displayName?: string; avatarUrl?: string },
+): Promise<{ ok: boolean; coreIdentityId: string | null; error?: string }> {
+  const { data, error } = await db.rpc("resolve_or_create_core_identity", {
+    p_provider: input.provider,
+    p_provider_user_id: input.providerUserId,
+    p_display_name: input.displayName,
+    p_avatar_url: input.avatarUrl,
+  });
+  if (error) return { ok: false, coreIdentityId: null, error: error.message };
+  const id = typeof data === "string" ? data : null;
+  if (!id) return { ok: false, coreIdentityId: null, error: "RPC returned no identity" };
+  return { ok: true, coreIdentityId: id };
+}
 /** Every identity of one provider (relationship/contact listing screens). */
 export async function listProviderIdentities(
   db: SupabaseClient,

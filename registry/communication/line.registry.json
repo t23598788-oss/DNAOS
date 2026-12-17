@@ -2,7 +2,7 @@
   "version": 2,
   "schema_version": "1.0.0",
   "channel_type": "line_messaging",
-  "last_updated": "2026-07-06",
+  "last_updated": "2026-12-07",
   "compatibility": ["1.0.0"],
   "deprecated_since": null,
   "migration_required": false,
@@ -29,7 +29,10 @@
     "required_modules": [
       "supabase/functions/line-webhook-v2/index.ts",
       "supabase/functions/line-webhook-v2/helpers.ts",
-      "supabase/functions/line-webhook-v2/engines/response.ts"
+      "supabase/functions/line-webhook-v2/engines/response.ts",
+      "supabase/functions/_shared/contact-state.ts",
+      "supabase/functions/_shared/line-send.ts",
+      "engines/connect/contactState.ts"
     ]
   },
 
@@ -131,7 +134,10 @@
     "location":        { "enabled": true,  "status": "ACTIVE",   "note": "รับ message.location และ resolveAddressToCoordinates" },
     "rich_menu":       { "enabled": false, "status": "DISABLED", "note": "lifecycle.rich_menu = DISABLED" },
     "liff_add_friend": { "enabled": true,  "status": "ACTIVE",   "note": "LIFF app เพิ่มเพื่อน — /liff/add-friend, liff_id: 2010611298-12xcj3n8, liff_url: https://liff.line.me/2010611298-12xcj3n8, bot_prompt: aggressive" },
-    "follow_event":    { "enabled": true,  "status": "ACTIVE",   "note": "follow/unfollow events → line_events table + welcome push message" },
+    "follow_event":    { "enabled": true,  "status": "ACTIVE",   "note": "follow/unfollow events → line_events raw history + channel_contact_states projection + welcome push only when the central gate allows" },
+    "contact_lifecycle": { "enabled": true, "status": "ACTIVE", "note": "public.channel_contact_states + channel_contact_state_apply — evidence-only, keyed by provider + OA + external user. LINE unfollow = BLOCKED, follow.isUnblocked=true = UNBLOCKED, follow otherwise = ADDED, no lifecycle event = UNKNOWN. Owner/OA resolved only from connect_external_accounts; historical rows without channel_destination are never assigned an OA retroactively." },
+    "central_send_gate": { "enabled": true, "status": "ACTIVE", "note": "public.channel_send_permission is the ONE allow/deny rule used by ResponseGateway (Deno), registry/communication.sendLineMessage (Node) and every migrated Edge sender including debt-reminder-cron. BLOCKED contact or missing OA refuses before credential/network. Reply, push, loading, cron and admin paths all pass through it." },
+    "outbound_evidence": { "enabled": true, "status": "ACTIVE", "note": "line_events out rows carry channel_destination (source OA) and delivery_status. A successful Messaging API call records API_ACCEPTED; DELIVERED is never inferred from a 200 (no provider delivery receipt exists in this path)." },
     "webhook":         { "enabled": true,  "status": "ACTIVE",   "note": "line-webhook-v2 endpoint" },
     "voice_call":      { "enabled": false, "status": "DISABLED", "note": "LINE ไม่รองรับ voice call via API" },
     "video_call":      { "enabled": false, "status": "DISABLED", "note": "LINE ไม่รองรับ video call via API" },
@@ -363,6 +369,11 @@
       "ออก BOQ Draft",
       "แจ้งเจ้าของบ่อเมื่อมี match"
     ],
-    "note": "LINE Messaging API channel หลักของ DNA OS"
+    "note": "LINE Messaging API channel หลักของ DNA OS",
+    "contact_lifecycle_verified": {
+      "date": "2026-12-07",
+      "environment": "local dnaos-clean-v2",
+      "evidence": "scripts/channel-identity-lifecycle-test.ts 15/15: follow→ADDED, unfollow→BLOCKED + send suspended before LINE call, follow.isUnblocked→UNBLOCKED + send permitted, stale replay cannot rewind, unevidenced OA rejected, rebuild from line_events preserves all transitions and leaves no-OA rows unattributed, workspace read returns status + source OA."
+    }
   }
 }

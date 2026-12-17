@@ -36,7 +36,8 @@ import {
   listConnectorsByAuthType,
 } from "@/core/connector-loader";
 import { updateConnector } from "@/gateway/connectors";
-import { supabaseAdmin } from "@/services/supabase/queries";
+import { supabaseServiceRole } from "@/services/supabase/queries";
+import { platformCredentialRef } from "@/engines/connect/platformAccounts";
 
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
 // Treat tokens expiring within the next minute as expired — the caller still has
@@ -47,6 +48,8 @@ interface TokenSuccess {
   ok: true;
   access_token: string;
   expires_at: string;
+  /** provenance ของบัญชีต้นทาง (connector) — ไม่ใช่ secret · ใช้ส่งต่อรหัสบัญชีต้นทางเข้า silo ปลายทางเท่านั้น */
+  connector: { id: string; slug: string; created_by_admin_id: string | null };
 }
 interface TokenError {
   ok: false;
@@ -68,7 +71,8 @@ export async function POST(req: Request) {
     return errorResponse("UNAUTHORIZED", "ไม่ได้รับอนุญาต", 401);
   }
 
-  const db = supabaseAdmin();
+  const db = supabaseServiceRole();
+  if (!db) return errorResponse("BACKEND_NOT_CONFIGURED", "Gmail server configuration unavailable", 503);
 
   // 2. Resolve the Gmail OAuth connector through the canonical loader — never the
   //    table directly, never a full hardcoded generated slug. A record is a Gmail
@@ -81,6 +85,7 @@ export async function POST(req: Request) {
   try {
     const oauthConnectors = await listConnectorsByAuthType(db, "oauth");
     candidates = (oauthConnectors ?? []).filter((c) => {
+      if (c.config?.app_connector_id || c.config?.owner_user_id) return false;
       if (c.slug.startsWith("gmail")) return true;
       const normalizedName = (c.name ?? "").trim().toLowerCase();
       if (normalizedName === "gmail") return true;
@@ -91,6 +96,16 @@ export async function POST(req: Request) {
         scope.includes("https://www.googleapis.com/auth/gmail.readonly")
       );
     });
+    // These existing SILO jobs use only the platform mailbox.
+    if (candidates.length) {
+      const { data, error } = await db.from("connect_external_accounts")
+        .select("credential_ref")
+        .in("credential_ref", candidates.map(c => platformCredentialRef(c.slug)))
+        .not("owner_user_id", "is", null);
+      if (error) return errorResponse("ACCOUNT_SCOPE_UNAVAILABLE", "Gmail ownership unavailable", 503);
+      const owned = new Set((data ?? []).map(row => row.credential_ref));
+      candidates = candidates.filter(c => !owned.has(platformCredentialRef(c.slug)));
+    }
   } catch (e) {
     return errorResponse("RESOLVE_FAILED", e instanceof Error ? e.message : String(e), 500);
   }
@@ -139,9 +154,14 @@ export async function POST(req: Request) {
   const expiresAtRaw = typeof secret.expires_at === "string" ? secret.expires_at : null;
   const expiresAtMs = expiresAtRaw ? Date.parse(expiresAtRaw) : NaN;
   const accessToken = typeof secret.access_token === "string" ? secret.access_token : "";
+  const connectorProvenance = {
+    id: record.id,
+    slug: record.slug,
+    created_by_admin_id: ((record as unknown as { created_by_admin_id?: string | null }).created_by_admin_id ?? null),
+  };
   if (accessToken && expiresAtRaw && Number.isFinite(expiresAtMs) && expiresAtMs - EXPIRY_MARGIN_MS > Date.now()) {
     return NextResponse.json(
-      { ok: true, access_token: accessToken, expires_at: expiresAtRaw } satisfies TokenSuccess,
+      { ok: true, access_token: accessToken, expires_at: expiresAtRaw, connector: connectorProvenance } satisfies TokenSuccess,
     );
   }
 
@@ -192,5 +212,5 @@ export async function POST(req: Request) {
   }
 
   // client_secret / refresh_token never leave this route — only the short-lived access token
-  return NextResponse.json({ ok: true, access_token: newAccessToken, expires_at: newExpiresAt } satisfies TokenSuccess);
+  return NextResponse.json({ ok: true, access_token: newAccessToken, expires_at: newExpiresAt, connector: connectorProvenance } satisfies TokenSuccess);
 }

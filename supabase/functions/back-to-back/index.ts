@@ -1,36 +1,17 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4"
-import { getLineChannelAccessToken } from "../_shared/line-client.ts"
+import { sendLineNotify, sendLinePush } from "../_shared/line-send.ts"
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 }
 
-// Function to send LINE Notify to CEO
-async function sendLineNotify(message: string) {
-  const lineNotifyToken = Deno.env.get('LINE_NOTIFY_TOKEN')
-  if (!lineNotifyToken) {
-    console.log(`[LINE Notify Mock] Token not configured. Message: ${message}`)
-    return
-  }
-
-  try {
-    const res = await fetch('https://notify-api.line.me/api/notify', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'Authorization': `Bearer ${lineNotifyToken}`
-      },
-      body: new URLSearchParams({ message }).toString()
-    })
-
-    if (!res.ok) {
-      console.error('Failed to send LINE Notify:', await res.text())
-    } else {
-      console.log('Successfully sent LINE Notify')
-    }
-  } catch (err) {
-    console.error('Error sending LINE Notify:', err)
+// Function to send LINE Notify to CEO — centralised in _shared/line-send.ts
+// so this engine no longer owns a direct LINE endpoint call.
+async function notifyCeo(message: string) {
+  const result = await sendLineNotify(message)
+  if (!result.ok && result.error !== 'LINE_NOTIFY_TOKEN_NOT_CONFIGURED') {
+    console.error('Failed to send LINE Notify:', result.error)
   }
 }
 
@@ -133,51 +114,39 @@ Deno.serve(async (req) => {
         }
 
         if (lineUserId) {
-          // Canonical credential path (LINE cutover): fail-closed via bridge →
-          // connector lifecycle Run gate — no env fallback.
-          const lineAccessToken = await getLineChannelAccessToken()
-          if (!lineAccessToken) {
-            console.error('LINE connector ยังไม่พร้อม — bridge คืน token ไม่ได้ (เช็ค lifecycle ที่ /admin/connectors)')
+          let docDetailsText = ''
+          if (doc.data && Array.isArray(doc.data.items)) {
+            docDetailsText = doc.data.items.map((item: any) =>
+              `- ${item.description}: ${item.qty} ${item.unit_label || 'หน่วย'} x ${item.unit_price} = ${item.line_total} บาท`
+            ).join('\n')
+          }
+
+          const messageText = `📄 เอกสารของท่านได้รับการอนุมัติแล้วครับ\n` +
+            `เลขที่: ${doc.document_number}\n` +
+            `วันที่ออก: ${doc.issue_date}\n` +
+            `ผู้ซื้อ: ${doc.party_name}\n\n` +
+            `รายการ:\n${docDetailsText}\n\n` +
+            `ยอดรวมสุทธิ: ${parseFloat(doc.net_amount || 0).toLocaleString()} บาท\n\n` +
+            `ขอบคุณที่ใช้บริการครับ`
+
+          console.log(`Pushing message to LINE user: ${lineUserId}`)
+          const sent = await sendLinePush(supabase, {
+            to: lineUserId,
+            messages: [{ type: 'text', text: messageText }],
+            contactUserId: lineUserId,
+            rawText: messageText,
+            source: 'back-to-back',
+          })
+
+          if (!sent.ok) {
+            console.error(`Failed to send LINE push: ${sent.error}`)
           } else {
-            let docDetailsText = ''
-            if (doc.data && Array.isArray(doc.data.items)) {
-              docDetailsText = doc.data.items.map((item: any) => 
-                `- ${item.description}: ${item.qty} ${item.unit_label || 'หน่วย'} x ${item.unit_price} = ${item.line_total} บาท`
-              ).join('\n')
-            }
-
-            const messageText = `📄 เอกสารของท่านได้รับการอนุมัติแล้วครับ\n` +
-              `เลขที่: ${doc.document_number}\n` +
-              `วันที่ออก: ${doc.issue_date}\n` +
-              `ผู้ซื้อ: ${doc.party_name}\n\n` +
-              `รายการ:\n${docDetailsText}\n\n` +
-              `ยอดรวมสุทธิ: ${parseFloat(doc.net_amount || 0).toLocaleString()} บาท\n\n` +
-              `ขอบคุณที่ใช้บริการครับ`
-
-            console.log(`Pushing message to LINE user: ${lineUserId}`)
-            const lineRes = await fetch('https://api.line.me/v2/bot/message/push', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${lineAccessToken}`
-              },
-              body: JSON.stringify({
-                to: lineUserId,
-                messages: [{ type: 'text', text: messageText }]
-              })
-            })
-
-            if (!lineRes.ok) {
-              const errTxt = await lineRes.text()
-              console.error(`Failed to send LINE push: ${lineRes.status} - ${errTxt}`)
-            } else {
-              console.log(`LINE push sent successfully to ${lineUserId}`)
-              const updatedData = { ...(doc.data || {}), sent_to_line: true }
-              await supabase
-                .from('documents')
-                .update({ data: updatedData })
-                .eq('id', doc.id)
-            }
+            console.log(`LINE push accepted for ${lineUserId} (${sent.deliveryStatus})`)
+            const updatedData = { ...(doc.data || {}), sent_to_line: true }
+            await supabase
+              .from('documents')
+              .update({ data: updatedData })
+              .eq('id', doc.id)
           }
         } else {
           console.warn(`Could not resolve LINE user ID for document: ${doc.document_number}`)
@@ -381,7 +350,7 @@ Deno.serve(async (req) => {
       `🏢 ซัพพลายเออร์: ${supplierPartner.name}\n` +
       `💰 ยอดจัดซื้อ (ต้นทุน): ${netAmount.toLocaleString()} บาท (ลดภาระภาษีบริษัท)`
 
-    await sendLineNotify(notifyMsg)
+    await notifyCeo(notifyMsg)
 
     return new Response(JSON.stringify({ status: 'success', po_number: poNumber, supplier: supplierPartner.name }), {
       status: 200,

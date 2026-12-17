@@ -41,6 +41,39 @@ function map(row: any): ExternalIdentity {
 }
 
 /** Resolve one provider subject — null when the canonical model has no row. */
+export interface LineEventProvenance {
+  lineEventId: string
+  lineUserId: string | null
+  /** บัญชี LINE ปลายทางที่รับเหตุการณ์ (channel_destination จาก webhook payload ผ่าน store.ts) */
+  channelDestination: string | null
+  /** เจ้าของบัญชีจาก connect_external_accounts.owner_user_id / config.connection_owner_user_id
+   * ที่ store.ts บันทึกลง extracted.owner_user_id แล้ว — อ่านซ้ำ ไม่เดา ไม่กำหนดใหม่ */
+  ownerUserId: string | null
+}
+
+/** อ่าน provenance ของเหตุการณ์ LINE ที่บันทึกแล้ว — คืน null ทุกฟิลด์เมื่อไม่มีแถว/พิสูจน์ไม่ได้ */
+export async function resolveLineEventProvenance(
+  supabase: SupabaseLike,
+  lineEventId: string | null | undefined,
+): Promise<LineEventProvenance> {
+  const empty: LineEventProvenance = { lineEventId: lineEventId ?? "", lineUserId: null, channelDestination: null, ownerUserId: null }
+  if (!lineEventId) return empty
+  const { data } = await supabase
+    .from("line_events")
+    .select("line_user_id, channel_destination, extracted")
+    .eq("id", lineEventId)
+    .maybeSingle()
+  if (!data) return empty
+  const extracted = (data.extracted ?? {}) as Record<string, unknown>
+  const owner = extracted.owner_user_id
+  return {
+    lineEventId,
+    lineUserId: (data.line_user_id as string | null) ?? null,
+    channelDestination: (data.channel_destination as string | null) ?? (typeof extracted.channel_destination === "string" ? extracted.channel_destination : null),
+    ownerUserId: typeof owner === "string" && owner ? owner : null,
+  }
+}
+
 export async function resolveExternalIdentity(
   supabase: SupabaseLike,
   provider: string,

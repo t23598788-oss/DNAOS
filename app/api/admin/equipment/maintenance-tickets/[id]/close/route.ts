@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
 import { ADMIN_TIER } from "@/core/auth/session"
+import { resolveAdminReadScope, denyUnscoped, isOwnerVisible } from "@/app/api/admin/_lib/read-scope"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
 import { buildRelayCommandText, sendRelayCommand } from "@/engines/equipment/relay-command"
 
@@ -19,6 +20,11 @@ import { buildRelayCommandText, sendRelayCommand } from "@/engines/equipment/rel
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
+
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
+  if (!isOwnerVisible(ctx, null)) return NextResponse.json({ error: "ไม่มีสิทธิ์ดำเนินการนี้" }, { status: 403 })
 
   const { id } = await params
   const body = await req.json().catch(() => ({})) as { closedBy?: string }

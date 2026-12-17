@@ -1,5 +1,5 @@
 // เรนเดอร์รายการข้อความบทสนทนาของ playground จาก ChatMessage (presentation เท่านั้น)
-import type { ChatMessage } from "@/app/playground/_lib/conversationState"
+import type { ChatMessage } from "@/presentation/ai/conversationState"
 import { ResultCard } from "./ResultCard"
 import { ClarifyingChoice } from "./ClarifyingChoice"
 import { ConfirmationPreview } from "./ConfirmationPreview"

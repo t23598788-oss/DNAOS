@@ -1,0 +1,55 @@
+-- Add RLS policies for partner_business_profiles and partner_collaborations.
+-- RLS is already enabled on both tables but no policy existed (no client access).
+-- Pattern follows 20261110190000_unified_identity_layer1_layer2.sql.
+-- Applied later via `supabase db push`; not applied to Production now.
+
+DO $$
+BEGIN
+    -- partner_business_profiles: service_role full access
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname='public' AND tablename='partner_business_profiles'
+          AND policyname='service_role full access to partner_business_profiles'
+    ) THEN
+        CREATE POLICY "service_role full access to partner_business_profiles"
+            ON public.partner_business_profiles
+            FOR ALL TO service_role
+            USING (true) WITH CHECK (true);
+    END IF;
+
+    -- partner_business_profiles: admin workspace read
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname='public' AND tablename='partner_business_profiles'
+          AND policyname='admin_workspace_read_partner_business_profiles'
+    ) THEN
+        CREATE POLICY "admin_workspace_read_partner_business_profiles"
+            ON public.partner_business_profiles
+            FOR SELECT TO authenticated
+            USING (is_admin_workspace_user());
+    END IF;
+
+    -- partner_collaborations: service_role full access
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname='public' AND tablename='partner_collaborations'
+          AND policyname='service_role full access to partner_collaborations'
+    ) THEN
+        CREATE POLICY "service_role full access to partner_collaborations"
+            ON public.partner_collaborations
+            FOR ALL TO service_role
+            USING (true) WITH CHECK (true);
+    END IF;
+
+    -- partner_collaborations: admin workspace read
+    IF NOT EXISTS (
+        SELECT 1 FROM pg_policies
+        WHERE schemaname='public' AND tablename='partner_collaborations'
+          AND policyname='admin_workspace_read_partner_collaborations'
+    ) THEN
+        CREATE POLICY "admin_workspace_read_partner_collaborations"
+            ON public.partner_collaborations
+            FOR SELECT TO authenticated
+            USING (is_admin_workspace_user());
+    END IF;
+END $$;

@@ -48,27 +48,41 @@ export async function findNearestPit(lat: number, lng: number, materialTypeId?: 
     .not("longitude", "is", null);
 
   if (materialTypeId) {
-    const { data: mats } = await supabase()
+    const { data: mats, error } = await supabase()
       .from("pit_materials")
       .select("pit_profile_id")
-      .eq("material_type_id", materialTypeId);
-    if (mats && mats.length > 0) {
-      query = query.in("id", mats.map((m) => m.pit_profile_id));
+      .eq("material_type_id", materialTypeId)
+      .is("deleted_at", null);
+    if (error) throw new Error("distance.findNearestPit: " + error.message);
+    const pitIds = (mats ?? []).map(m => m.pit_profile_id);
+    if (!pitIds.length) {
+      return {
+        distance_km: 0,
+        audit: audit("distance.nearest_pit", { lat, lng, materialTypeId }, { formula: "haversine, no minimum floor" }, { pits_checked: 0 }),
+      };
     }
+    query = query.in("id", pitIds);
   }
 
   const { data: pits, error } = await query;
   if (error) throw new Error(`distance.findNearestPit: ${error.message}`);
 
-  let nearest: { id: string; name: string; distance_km: number } | undefined;
+  let closest: { id: string; name: string; input: DistanceInput } | undefined;
   let minDist = Infinity;
 
   for (const pit of pits ?? []) {
-    const d = haversine(lat, lng, parseFloat(pit.latitude), parseFloat(pit.longitude));
+    const input = { from_lat: lat, from_lng: lng, to_lat: parseFloat(pit.latitude), to_lng: parseFloat(pit.longitude) };
+    const d = haversine(input.from_lat, input.from_lng, input.to_lat, input.to_lng);
     if (d < minDist) {
       minDist = d;
-      nearest = { id: pit.id, name: pit.pit_name, distance_km: parseFloat(d.toFixed(2)) };
+      closest = { id: pit.id, name: pit.pit_name, input };
     }
+  }
+
+  let nearest: DistanceResult["nearest_pit"];
+  if (closest) {
+    const { distance_km } = await calcDistance(closest.input);
+    nearest = { id: closest.id, name: closest.name, distance_km };
   }
 
   return {

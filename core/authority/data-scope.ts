@@ -9,7 +9,7 @@
  * caller's entitlement, while legitimate business commands must keep working.
  *
  * Rules (fail-closed):
- *   S1  `super_admin` is a PLATFORM operator scope (all records), because the
+ *   S1  `super_admin` is a SYSTEM role only. It never becomes a business data scope by itself (organization/account only; platform is explicit bridge-only).
  *       platform must be able to operate unattributed data (86 companies have
  *       organization_id = NULL today). It is evidence, not ownership.
  *   S2  Every other role gets ORGANIZATION scope from `org_members` only. No
@@ -24,7 +24,7 @@
  */
 import type { AppRole } from "@/core/auth/session";
 
-export type DataScopeMode = "platform" | "organization" | "none";
+export type DataScopeMode = "platform" | "organization" | "account" | "none";
 
 export interface DataScope {
   mode: DataScopeMode;
@@ -47,6 +47,11 @@ export const NO_DATA_SCOPE: DataScope = Object.freeze({
 
 export const PLATFORM_ROLES: readonly string[] = ["super_admin"];
 
+/**
+ * Explicit platform scope — ONLY for the secret-gated owner bridges
+ * (ownerBridgeDataScope). Session/token resolution must never call this:
+ * a super_admin session gets organization/account scope like everyone else.
+ */
 export function platformDataScope(input: {
   profileId?: string | null;
   role?: string | null;
@@ -82,6 +87,20 @@ export function organizationDataScope(input: {
  * Build the scope from evidence already resolved by the authority layer.
  * Missing/unknown role or membership ⇒ "none" (DENY), never a default allow.
  */
+export function accountDataScope(input: {
+  profileId: string;
+  role?: string | null;
+  reason?: string;
+}): DataScope {
+  if (!input.profileId) return NO_DATA_SCOPE;
+  return { mode: "account", profileId: input.profileId, role: input.role ?? null, organizationIds: [], reason: input.reason ?? "ACCOUNT_OWNER" };
+}
+
+/**
+ * Build scope from verified evidence. Role alone NEVER grants platform
+ * (super_admin included): org membership -> organization, verified profile
+ * with no memberships -> account (own companies only), no profile -> none.
+ */
 export function resolveDataScope(input: {
   profileId?: string | null;
   role?: string | null;
@@ -89,15 +108,16 @@ export function resolveDataScope(input: {
   reason?: string;
 }): DataScope {
   const role = typeof input.role === "string" && input.role.trim() ? input.role.trim() : null;
-  if (role && PLATFORM_ROLES.includes(role)) {
-    return platformDataScope({ profileId: input.profileId ?? null, role, reason: input.reason });
-  }
+  const profileId = typeof input.profileId === "string" && input.profileId.trim() ? input.profileId.trim() : null;
+  if (!profileId) return NO_DATA_SCOPE;
   const organizationIds = (input.organizationIds ?? []).filter(
     (id): id is string => typeof id === "string" && id.trim().length > 0,
   );
-  if (!input.profileId || organizationIds.length === 0) return NO_DATA_SCOPE;
+  if (organizationIds.length === 0) {
+    return accountDataScope({ profileId, role, reason: input.reason ?? "ACCOUNT_OWNER" });
+  }
   return organizationDataScope({
-    profileId: input.profileId,
+    profileId,
     role,
     organizationIds,
     reason: input.reason ?? "ORGANIZATION_MEMBERSHIP",
@@ -107,7 +127,8 @@ export function resolveDataScope(input: {
 /** True only when this scope may read tenant-scoped business records. */
 export function scopeCanReadTenantData(scope: DataScope | null | undefined): boolean {
   if (!scope) return false;
-  if (scope.mode === "platform") return true;
+  if (scope.mode === "platform") return true; // explicit bridge object only
+  if (scope.mode === "account") return Boolean(scope.profileId);
   return scope.mode === "organization" && scope.organizationIds.length > 0;
 }
 
@@ -147,6 +168,12 @@ export const TENANT_SCOPED_READ_COMMANDS: ReadonlySet<string> = new Set([
   "document.receipt",
   "job.list",
   "job.active",
+  "invoice.payments",
+  "expense.list",
+  "receipt.list",
+  "receipt.latest",
+  "receipt.get",
+  "bank.statement",
 ]);
 
 export function isTenantScopedRead(command: string): boolean {

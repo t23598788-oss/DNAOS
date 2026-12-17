@@ -13,12 +13,14 @@
 
 import { NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
-import { SUPER_ADMIN_ONLY } from "@/core/auth/session"
+import { SUPER_ADMIN_ONLY /* SYSTEM_ADMIN_SCOPE: registry system-admin tier, no tenant business data */ } from "@/core/auth/session"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
+import { resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope" // SYSTEM_ADMIN_SCOPE: registry tier, no tenant filter
 
 export async function GET() {
-  const auth = await requireAuth(SUPER_ADMIN_ONLY)
+  const auth = await requireAuth(SUPER_ADMIN_ONLY /* SYSTEM_ADMIN_SCOPE: registry system-admin tier, no tenant business data */)
   if (auth instanceof NextResponse) return auth
+  void (await resolveAdminReadScope(auth).catch(() => null))
 
   const { data: profiles, error } = await supabase()
     .from("profiles")

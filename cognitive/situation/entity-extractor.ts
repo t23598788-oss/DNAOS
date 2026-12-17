@@ -48,21 +48,24 @@ function mapRowToEntity(table: string, row: any): Entity | null {
     case "debt_trackings":
       return {
         id: row.id, type: "debt", name: row.customer_name ?? "unknown",
-        attributes: { principal: row.principal_amount, fee_rate: row.fee_rate, interest_start: row.interest_start_at },
+        attributes: { partner_id: row.partner_id, principal: row.principal_amount, fee_rate: row.fee_rate, interest_start: row.interest_start_at },
         source: "database", confidence: 1.0,
       };
 
     case "invoice_debts":
       return {
-        id: row.id, type: "debt", name: row.document_id,
-        attributes: { principal: row.principal_amount, outstanding: row.outstanding_amount, status: row.invoice_status, paid: row.paid_amount },
+        id: "invoice-debt:" + row.id, type: "debt", name: row.customer_name ?? row.document_number ?? row.document_id,
+        attributes: {
+          partner_id: row.partner_id, document_id: row.document_id,
+          principal: row.principal_amount, outstanding: row.outstanding_amount, status: row.invoice_status, paid: row.paid_amount,
+        },
         source: "database", confidence: 1.0,
       };
 
     case "documents":
       return {
         id: row.id, type: "document", name: row.document_number ?? row.id,
-        attributes: { doc_type: row.document_type, party_name: row.party_name, amount: row.net_amount, status: row.status, issue_date: row.issue_date },
+        attributes: { doc_type: row.document_type, partner_id: row.partner_id, party_name: row.party_name, amount: row.net_amount, status: row.status, issue_date: row.issue_date },
         source: "database", confidence: 1.0,
       };
 

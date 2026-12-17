@@ -8,7 +8,7 @@ import {
   Wallet, Briefcase, Users, Truck, Mountain, Download, Terminal, Bug, Hammer, FlaskConical,
   Settings, Database, Server, BrainCircuit,
 } from "lucide-react";
-import type { BusinessDisplayModel, DisplayBlock } from "@/app/admin/ui-gallery/_lib/businessDisplayModel";
+import type { BusinessDisplayModel, DisplayBlock } from "@/presentation/business-display/businessDisplayModel";
 
 export interface BusinessTool { key: string; label: string; icon: typeof FileText; leftModel: BusinessDisplayModel }
 export interface OpenTarget { id: string; title: string; model: BusinessDisplayModel }

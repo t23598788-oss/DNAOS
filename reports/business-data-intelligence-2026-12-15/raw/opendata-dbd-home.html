@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<!--[if IE 9]> <html lang="th" class="ie9"> <![endif]-->
+<!--[if gt IE 8]><!--> <html lang="th"  > <!--<![endif]-->
+  <head>
+    <meta charset="utf-8" />
+      <meta name="csrf_field_name" content="_csrf_token" />
+      <meta name="_csrf_token" content="Ijg4OTg1ZGI2N2E4NDI3ZDNhYzQ4MGQwMTE0NjFjZTQzNjU2NTFlZTYi.ayD7ag.Hacu47GbK7QiP7fw16raptKsjE4" />
+
+      <meta name="generator" content="ckan 2.10.7" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ยินดีต้อนรับ - Open-DBD</title>
+
+    
+    
+    <link rel="shortcut icon" href="/uploads/admin/2023-02-15-020152.615282Faviteicon.png" />
+    
+    
+        <link rel="alternate" type="text/n3" href="https://opendata.dbd.go.th/catalog.n3"/>
+        <link rel="alternate" type="text/turtle" href="https://opendata.dbd.go.th/catalog.ttl"/>
+        <link rel="alternate" type="application/rdf+xml" href="https://opendata.dbd.go.th/catalog.xml"/>
+        <link rel="alternate" type="application/ld+json" href="https://opendata.dbd.go.th/catalog.jsonld"/>
+    
+
+  
+  
+    
+  
+      
+      
+      
+    
+  
+
+    
+    
+
+  
+
+  
+
+
+    
+
+
+
+    
+  
+      
+      
+    
+  <script
+  src="https://code.jquery.com/jquery-3.7.1.js"
+  integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4="
+  crossorigin="anonymous"></script>
+  <script
+  src="https://code.jquery.com/ui/1.14.1/jquery-ui.js"
+  integrity="sha256-9zljDKpE/mQxmaR4V2cGVaQ7arF3CcXxarvgr7Sj8Uc="
+  crossorigin="anonymous"></script>
+  <!--<script
+  src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"
+  integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy"
+  crossorigin="anonymous"></script>-->
+
+
+    
+    <link href="/webassets/base/1c87a999_main.css" rel="stylesheet"/>
+<link href="/webassets/ckanext-scheming/728ec589_scheming_css.css" rel="stylesheet"/>
+<link href="/webassets/ckanext-geoview/f197a782_geo-resource-styles.css" rel="stylesheet"/>
+<link href="/webassets/ckanext-activity/6ac15be0_activity.css" rel="stylesheet"/>
+<link href="/webassets/ckanext-thai-gdc/bc075137_thai_gdc.css" rel="stylesheet"/>
+<link href="/webassets/ckanext-thai-gdc/3c316e2d_thai_gdc_main.css" rel="stylesheet"/><style>
+        .masthead {
+    background-color: rgba(137, 209, 217, 0.1);
+} /*ช่องด้านบน*/
+
+.homepage {
+    background-color: rgba(137, 209, 217, 0.1);
+} /*พื้นหลังบริเวณของกลุ่ม*/
+
+.site-footer  {
+    background-color:#072956;
+} /*footer*/
+
+/*ส่วนค้นหา*/
+.homepage .module-search .module-content {
+  color: white;
+  /*background-color: #662d91;*/
+  background-color: #191c3f;
+}
+
+/*ส่วนโปรโมต*/
+.homepage .module-promotion {
+    /* background: #fff; */
+    background-color: rgba(0, 0, 0, 0.5);
+    padding: 30px;
+}
+
+.module-content {
+    padding: 14px;
+}
+
+.homepage .module-search {
+  padding: 1px;
+}
+/*พื้นหลัง tag */
+.homepage .module-search .tags {
+    padding: 5px 10px 10px 10px;
+    background-color: #662d91;
+    border-radius: 0 0 3px 3px;
+}
+/*header color*/
+.account-masthead {
+    background-color: #662d91;
+}
+
+/*dataset*/
+a {
+    color: #7fc6ff; 
+    text-decoration: none;
+}
+
+/*สีฟอนต์/พื้นหลัง
+body {
+    color: #000;
+    background-color: #fff;
+}
+*/
+div.module-content.box {
+    color: #000000;
+}
+
+/*ส่วนค้นหา*/
+.homepage .module-search .module-content {
+  color: white;
+  /*background-color: #662d91;*/
+  background-color: rgba(0, 0, 0, 0.0);
+   border: 0px;
+}
+
+.homepage .module-search {
+  padding: 0px;
+}
+
+/* mouse over link */
+a:hover {
+  color: hotpink;
+}
+
+/*พื้นหลังค้นหา*/
+.box {
+    color: #f3efef;
+    background-color: rgba(0, 0, 0, 0.5);
+    border-radius: 1px;
+    border: 0px;
+}
+
+.box.stats {
+    color: #fff;
+    background-color:  rgba(0, 0, 0, 0.5);
+    border: 0px;
+}
+
+.package_count {
+    color: #330033;
+}
+
+.nav-pills > li.active > a, .nav-pills > li.active > a:hover, .nav-pills > li.active > a:focus {
+    color: #fff;
+    background-color: #662d91;
+}
+
+/*ปุ่ม*/
+.nav-pills > li > a {
+    background: #662d91; 
+}
+pills li.active a {
+    background-color: #midnightblue;
+}
+
+/*botton*/
+.btn-primary {
+    color: #fff;
+    background-color:#662d91;
+}
+
+/*blockfooter*/
+.site-footer {
+    background: #662d91;
+}
+      </style>
+    
+  </head>
+
+  
+  <body data-site-root="https://opendata.dbd.go.th/" data-locale-root="https://opendata.dbd.go.th/" >
+
+    
+    <div class="visually-hidden-focusable"><a href="#content">Skip to main content</a></div>
+  
+
+  
+    
+
+ 
+<div class="account-masthead">
+  <div class="container">
+     
+    <nav class="account not-authed" aria-label="Account">
+      <ul class="list-unstyled">
+        
+        <li><a href="/user/login">เข้าสู่ระบบ</a></li>
+         
+      </ul>
+    </nav>
+     
+  </div>
+</div>
+
+<header class="masthead">
+  <div class="container">
+      
+    <nav class="navbar navbar-expand-lg navbar-light">
+      <hgroup class="header-image navbar-left">
+
+      
+      
+      <a class="logo" href="/">
+        <img src="/uploads/admin/2026-07-03-114045.042678DBD-.png" alt="Open-DBD"
+          title="Open-DBD" />
+      </a>
+      
+      
+
+       </hgroup>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#main-navigation-toggle"
+        aria-controls="main-navigation-toggle" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="fa fa-bars text-white"></span>
+      </button>
+
+      <div class="main-navbar collapse navbar-collapse" id="main-navigation-toggle">
+        <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+          
+            
+  
+              
+              
+
+		          <li><a href="/dataset/">ชุดข้อมูล</a></li><li><a href="/organization/">องค์กร</a></li><li><a href="/group/">กลุ่ม</a></li><li><a href="/about">เกี่ยวกับ</a></li>
+	          
+  <li><a href="/showcase">ตัวอย่างการใช้ข้อมูล</a></li>
+
+          </ul>
+
+      
+      
+          <form class="d-flex site-search" action="/dataset/" method="get">
+              <label class="d-none" for="field-sitewide-search">Search Datasets...</label>
+              <input id="field-sitewide-search" class="form-control me-2"  type="text" name="q" placeholder="ค้นหา" aria-label="ค้นหาชุดข้อมูล..."/>
+              <button class="btn" type="submit" aria-label="Submit"><i class="fa fa-search"></i></button>
+          </form>
+      
+      </div>
+    </nav>
+  </div>
+</header>
+
+  
+
+  <div class="homepage layout-1">
+    <div id="content" class="container">
+      
+            <div class="flash-messages">
+              
+  
+
+            </div>
+          
+    </div>
+    
+      
+  
+
+
+<div role="main">
+  <div class="main hero" style="background-image: url('/base/images/bg-banner.jpg');">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-6">
+          
+            
+
+<div class="module-promotion card box">
+  <div>
+    
+      <p>.</p>
+    
+  </div>
+
+  
+    <section class="featured media-overlay hidden-xs">
+      
+        
+          <img class="img-responsive" style="width: 100%;height: auto;" src="/uploads/admin/2026-07-03-113759.752191Opendata.png" alt="Agency Catalog promote banner" width="420" height="220" />
+        
+      
+    </section>
+  
+</div>
+          
+        </div>
+        <div class="col-md-6">
+          
+            
+
+
+
+<div class="module-search card box">
+  <form class="module-content search-form" method="get" action="/dataset/">
+    <h3 class="heading">ค้นหาชุดข้อมูล</h3>
+    <div class="search-input form-group search-giant">
+      <input aria-label="Search datasets" id="field-main-search" type="text" class="form-control" name="q" value="" autocomplete="off" placeholder="E.g. environment" />
+      <button class="btn" type="submit" aria-labelledby="search-label">
+        <i class="fa fa-search"></i>
+        <span class="sr-only" id="search-label">ค้นหา</span>
+      </button>
+    </div>
+  </form>
+  <div class="tags">
+    <h3>Popular tags</h3>
+    
+      <a class="tag" href="/dataset/?tags=ITA" title="ITA">ITA</a>
+    
+      <a class="tag" href="/dataset/?tags=OIT" title="OIT">OIT</a>
+    
+      <a class="tag" href="/dataset/?tags=%E0%B8%81%E0%B8%B2%E0%B8%A3%E0%B9%80%E0%B8%9B%E0%B8%B4%E0%B8%94%E0%B9%80%E0%B8%9C%E0%B8%A2%E0%B8%82%E0%B9%89%E0%B8%AD%E0%B8%A1%E0%B8%B9%E0%B8%A5%E0%B8%AA%E0%B8%B2%E0%B8%98%E0%B8%B2%E0%B8%A3%E0%B8%93%E0%B8%B0" title="การเปิดเผยข้อมูลสาธารณะ">การเปิดเผยข้อมูลสาธารณะ</a>
+    
+  </div>
+</div>
+          
+          
+            
+
+<div class="module-stats">
+  <div class="card box">
+    <h3>สถิติ</h3>
+    <ul>
+      
+      <li>
+        <a href="/dataset/">
+          <strong><span>23</span></strong>
+          ชุดข้อมูล
+        </a>
+      </li>
+      <li>
+        <a href="/organization/">
+          <strong><span>1</span></strong>
+          องค์กร
+        </a>
+      </li>
+      <li>
+        <a href="/group/">
+          <strong><span>9</span></strong>
+          กลุ่ม
+        </a>
+      </li>
+      
+    </ul>
+  </div>
+</div>
+          
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="main module-feeds">
+    <div class="container">
+      
+        
+        
+          
+          <div class="row">
+          
+
+
+<div class="col-md-6" style="padding: 15px;">
+  <div class="box">
+    
+  <section class="group-list module module-narrow module-shallow">
+    
+      <header class="module-heading">
+        
+        
+          <a class="module-image" href="/group/juristic-dbd">
+            <img src="https://opendata.dbd.go.th/uploads/group/2023-02-23-041155.599087download-1.png" alt="juristic-dbd" />
+          </a>
+        
+        
+          <h3 class="media-heading"><a href="/group/juristic-dbd">01 ข้อมูลนิติบุคคล (ยังดำเนินกิจการ) </a></h3>
+        
+        
+  
+    
+      
+    
+    <strong class="package_count">2 ชุดข้อมูล</strong>
+  
+
+      </header>
+    
+    
+
+  </section>
+
+  </div>
+</div>
+
+<div class="col-md-6" style="padding: 15px;">
+  <div class="box">
+    
+  <section class="group-list module module-narrow module-shallow">
+    
+      <header class="module-heading">
+        
+        
+          <a class="module-image" href="/group/new-juristic-person">
+            <img src="https://opendata.dbd.go.th/uploads/group/2023-03-09-070249.774811icon12.png" alt="new-juristic-person" />
+          </a>
+        
+        
+          <h3 class="media-heading"><a href="/group/new-juristic-person">02 นิติบุคคลจดทะเบียนตั้งใหม่</a></h3>
+        
+        
+  
+    
+      
+    
+    <strong class="package_count">3 ชุดข้อมูล</strong>
+  
+
+      </header>
+    
+    
+
+  </section>
+
+  </div>
+</div>
+
+<div class="col-md-6" style="padding: 15px;">
+  <div class="box">
+    
+  <section class="group-list module module-narrow module-shallow">
+    
+      <header class="module-heading">
+        
+        
+          <a class="module-image" href="/group/cancel-juristic-person">
+            <img src="https://opendata.dbd.go.th/uploads/group/2023-02-24-024433.893680online-shop.png" alt="cancel-juristic-person" />
+          </a>
+        
+        
+          <h3 class="media-heading"><a href="/group/cancel-juristic-person">03 นิติบุคคลจดทะเบียนเลิกกิจการ</a></h3>
+        
+        
+  
+    
+      
+    
+    <strong class="package_count">3 ชุดข้อมูล</strong>
+  
+
+      </header>
+    
+    
+
+  </section>
+
+  </div>
+</div>
+
+<div class="col-md-6" style="padding: 15px;">
+  <div class="box">
+    
+  <section class="group-list module module-narrow module-shallow">
+    
+      <header class="module-heading">
+        
+        
+          <a class="module-image" href="/group/e-foreign">
+            <img src="https://opendata.dbd.go.th/uploads/group/2023-02-23-044334.8575983901547.png" alt="e-foreign" />
+          </a>
+        
+        
+          <h3 class="media-heading"><a href="/group/e-foreign">04 ข้อมูลการอนุญาตการประกอบธุรกิจของคนต่างด้าว</a></h3>
+        
+        
+  
+    
+      
+    
+    <strong class="package_count">2 ชุดข้อมูล</strong>
+  
+
+      </header>
+    
+    
+
+  </section>
+
+  </div>
+</div>
+
+<div class="col-md-6" style="padding: 15px;">
+  <div class="box">
+    
+  <section class="group-list module module-narrow module-shallow">
+    
+      <header class="module-heading">
+        
+        
+          <a class="module-image" href="/group/foreign-in-thai">
+            <img src="https://opendata.dbd.go.th/uploads/group/2023-06-16-043727.2691472023-03-03-092027.3220102.png" alt="foreign-in-thai" />
+          </a>
+        
+        
+          <h3 class="media-heading"><a href="/group/foreign-in-thai">05 ข้อมูลการลงทุนจากต่างชาติในนิติบุคคลไทย</a></h3>
+        
+        
+  
+    
+      
+    
+    <strong class="package_count">1 ชุดข้อมูล</strong>
+  
+
+      </header>
+    
+    
+
+  </section>
+
+  </div>
+</div>
+
+<div class="col-md-6" style="padding: 15px;">
+  <div class="box">
+    
+  <section class="group-list module module-narrow module-shallow">
+    
+      <header class="module-heading">
+        
+        
+          <a class="module-image" href="/group/06">
+            <img src="https://opendata.dbd.go.th/uploads/group/2024-05-19-071207.277992accountant1552545.png" alt="06" />
+          </a>
+        
+        
+          <h3 class="media-heading"><a href="/group/06">06 ข้อมูลผู้สอบบัญชีและผู้ทำบัญชี</a></h3>
+        
+        
+  
+    
+      
+    
+    <strong class="package_count">2 ชุดข้อมูล</strong>
+  
+
+      </header>
+    
+    
+
+  </section>
+
+  </div>
+</div>
+
+<div class="col-md-6" style="padding: 15px;">
+  <div class="box">
+    
+  <section class="group-list module module-narrow module-shallow">
+    
+      <header class="module-heading">
+        
+        
+          <a class="module-image" href="/group/bugget">
+            <img src="https://opendata.dbd.go.th/uploads/group/2026-02-23-072004.404715budget.png" alt="bugget" />
+          </a>
+        
+        
+          <h3 class="media-heading"><a href="/group/bugget">07 การใช้งบประมาณของหน่วยงาน </a></h3>
+        
+        
+  
+    
+      
+    
+    <strong class="package_count">2 ชุดข้อมูล</strong>
+  
+
+      </header>
+    
+    
+
+  </section>
+
+  </div>
+</div>
+
+<div class="col-md-6" style="padding: 15px;">
+  <div class="box">
+    
+  <section class="group-list module module-narrow module-shallow">
+    
+      <header class="module-heading">
+        
+        
+          <a class="module-image" href="/group/ita">
+            <img src="https://opendata.dbd.go.th/uploads/group/2026-04-27-040249.9894562026-04-24-034417.9913902.png" alt="ita" />
+          </a>
+        
+        
+          <h3 class="media-heading"><a href="/group/ita">08 การเปิดเผยข้อมูลสาธารณะ (ITA)</a></h3>
+        
+        
+  
+    
+      
+    
+    <strong class="package_count">7 ชุดข้อมูล</strong>
+  
+
+      </header>
+    
+    
+
+  </section>
+
+  </div>
+</div>
+
+<div class="col-md-6" style="padding: 15px;">
+  <div class="box">
+    
+  <section class="group-list module module-narrow module-shallow">
+    
+      <header class="module-heading">
+        
+        
+          <a class="module-image" href="/group/ai">
+            <img src="https://opendata.dbd.go.th/uploads/group/2026-05-14-092238.6463971778750105455.jpg" alt="ai" />
+          </a>
+        
+        
+          <h3 class="media-heading"><a href="/group/ai">09 การประยุกต์ใช้ปัญญาประดิษฐ์ (AI)</a></h3>
+        
+        
+  
+    
+      
+    
+    <strong class="package_count">1 ชุดข้อมูล</strong>
+  
+
+      </header>
+    
+    
+
+  </section>
+
+  </div>
+</div>
+
+          </div>
+        
+      
+    </div>
+  </div>
+</div>
+    
+  </div>
+
+
+
+
+
+
+
+    <footer class="site-footer">
+  <div class="container">
+    
+      <div class="blockFooter">
+          
+           <div class="bgFooterTop">
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-7 col-sm-7 col-xs-12">
+                            <div class="row">
+                                <div class="col-md-12 col-sm-12 col-xs-12">
+                                    <div class="d-flex flex-row">
+                                        <div><i class="fa fa-map-marker iconFooter"></i></div>
+                                        <div><p>กรมพัฒนาธุรกิจการค้า                                                   <br>
+563 ถนน นนทบุรี ตำบลบางกระสอ อำเภอเมือง จังหวัดนนทบุรี 11000</p></div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-12 col-sm-12 col-xs-12 mt-1">
+                                    <div class="d-flex flex-row">
+                                            <div><i class="fa fa-phone iconFooter"></i></div>
+                                            <div><p>โทรศัพท์ (Tel.) :1570</p></div>
+                                    </div>
+                                </div>
+                                <div class="col-md-12 col-sm-12 col-xs-12 mt-1">
+                                    <div class="d-flex flex-row">
+                                            <div><i class="fa fa-envelope iconFooter"></i></div>
+                                            <div><p>อีเมล (e-Mail) : document@dbd.go.th</p></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-5 col-sm-5 col-xs-12">
+                            <div class="row">
+                                
+                                <div class="d-flex flex-row-reverse">
+                                    <span>
+                                        จำนวนผู้เข้าชม <span class="totalVisitor">1472124<!-- at 2026-12-15 --></span>
+                                    </span>
+                                </div>
+                                <div style="display: flex; justify-content: flex-end">
+                                    <p>เว็บไซต์ <a href="https://opendata.dbd.go.th" target="_blank" rel="nofollow">https://opendata.dbd.go.th</a> | 
+<a href="https://www.dbd.go.th/news/1675157531122">ธรรมาภิบาลข้อมูลภาครัฐ</a> | 
+<a href="https://www.dbd.go.th/storage/manual/29b57fa9-465f-49fc-bbc1-b195fdb84da2.pdf">แนวนโยบายและแนวปฏิบัติในการเปิดเผยและนำข้อมูลไปใช้</a> | 
+<a href="https://www.dbd.go.th/storage/manual/c25bb346-6f99-4677-b11a-82bf6f071915.pdf">แนวนโยบายและแนวปฏิบัติในการคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2564</a></p>
+                                </div>
+                                
+                                    
+<form class="lang-select" action="/util/redirect" data-module="select-switch" method="POST" style="padding-left: 0px;">
+  
+<input type="hidden" name="_csrf_token" value="Ijg4OTg1ZGI2N2E4NDI3ZDNhYzQ4MGQwMTE0NjFjZTQzNjU2NTFlZTYi.ayD7ag.Hacu47GbK7QiP7fw16raptKsjE4"/> 
+  <div class="form-group" style="margin: 0px;">
+    <label for="field-lang-select">ภาษา</label>
+    <select id="field-lang-select" name="url" data-module="autocomplete" data-module-dropdown-class="lang-dropdown" data-module-container-class="lang-container">
+      
+        <option value="/th/" selected="selected">
+          ไทย
+        </option>
+      
+        <option value="/en/" >
+          English
+        </option>
+      
+    </select>
+  </div>
+  <button class="btn btn-default d-none " type="submit">ไป</button>
+</form>
+
+
+                                
+                                <div class="col-md-12 col-sm-12 col-xs-12" style="display: flex;justify-content: space-between;padding-left: 0px;margin-top: 10px;">
+                                    <span><span style="font-weight: bold;vertical-align: bottom;margin-right: 5px;">Powered by:</span><a class="hide-text ckan-footer-logo" href="http://ckan.org" target="_blank" style="padding-right: 5px;"><img alt="CKAN logo" src="/base/images/ckan-logo-footer.png"></a>
+                                        <a href="https://gitlab.nectec.or.th/opend/installing-ckan/-/blob/master/README.md" target="_blank"><img alt="OpenD logo" src="/base/images/logo-opend.png" style="width: 50px;opacity: 0.8;"></a>
+                                        <br/>
+                                        <span style="font-weight: bold;vertical-align: bottom;margin-right: 5px;line-height: 2;">สนับสนุนระบบ Thai-GDC โดย สำนักงานสถิติแห่งชาติ</span>
+                                        <br/>
+                                        <table style="font-weight: bold;"><tr><td style="padding-right: 5px;">เว็บไซต์ที่เกี่ยวข้อง:</td><td><a href="https://gdcatalog.go.th"><img alt="GDCatalog logo" src="https://gdcatalog.go.th/assets/images/popup/icon/external-link_white.png" style="height: 16px;vertical-align: text-top;"> ระบบบัญชีข้อมูลภาครัฐ</a></td></tr>
+                                                                                                                                            <tr><td></td><td><a href="https://directory.gdcatalog.go.th"><img alt="GDCatalog logo" src="https://gdcatalog.go.th/assets/images/popup/icon/external-link_white.png" style="height: 16px;vertical-align: text-top;"> บริการนามานุกรมบัญชีข้อมูลภาครัฐ</a></td></tr></table>
+                                    </span>
+                                <span>
+                                    <small style="vertical-align: sub;color: #ffffff;">รุ่นโปรแกรม: 3.0.0</small><br/>
+                                    <small style="vertical-align: sub;line-height: 2.6;color: #ffffff;">วันที่: 2025-06-26</small>
+                                </span>
+                                </div>
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+          
+      </div>
+      <div id="cookieNotice" class="myDiv" style="z-index: 99 !important;display: none;">
+        <div id="closeIcon" style="display: none;">
+        </div>
+        <div class="content-wrap">
+            <div class="msg-wrap">
+                <p class="txt-cookie">เว็บไซต์นี้ใช้ "คุกกี้" เพื่อวัตถุประสงค์ในการพัฒนาการเข้าถึงบริการของผู้ใช้ให้ดียิ่งขึ้น หากต้องการเปิดใช้งานคุกกี้ โปรดคลิก "ยอมรับคุกกี้"</p>
+                <p class="txt-cookie">คุณสามารถถอนการยินยอมของคุณได้ตลอดเวลา โดยไปที่ "การตั้งค่าคุกกี้"</p>
+                <div class="btn-wrap">
+                    <button class="btn-primary" onclick="acceptCookieConsent();">ยอมรับคุกกี้</button>
+                </div>
+                <div class="close-cookies" onclick="closeCookieConsent();">x</div>
+            </div>
+        </div>
+      </div>
+      
+  </div>
+</footer>
+  
+  
+  
+  
+  
+    
+  
+  
+  
+    
+  
+  <script>
+  $('.search-form input, .site-search input, .search').autocomplete({
+    delay: 500,
+    html: true,
+    minLength: 2,
+    source: function (request, response) {
+      var url = ckan.SITE_ROOT + '/api/3/action/discovery_search_suggest';
+      $.getJSON(url, {q: request.term})
+        .done(function (data) {
+          response(data['result']);
+        });
+      }
+  });
+  </script>
+
+
+  
+
+      
+
+    
+    
+    <link href="/webassets/vendor/f3b8236b_select2.css" rel="stylesheet"/>
+<link href="/webassets/vendor/d05bf0e7_fontawesome.css" rel="stylesheet"/>
+    <script src="/webassets/vendor/8c3c143a_jquery.js" type="text/javascript"></script>
+<script src="/webassets/vendor/9cf42cfd_vendor.js" type="text/javascript"></script>
+<script src="/webassets/vendor/6d1ad7e6_bootstrap.js" type="text/javascript"></script>
+<script src="/webassets/base/6fddaa3f_main.js" type="text/javascript"></script>
+<script src="/webassets/base/0d750fad_ckan.js" type="text/javascript"></script>
+<script src="/webassets/base/cd2c0272_tracking.js" type="text/javascript"></script>
+<script src="/webassets/ckanext-thai-gdc/3bfc73d1_thai-gdc.js" type="text/javascript"></script>
+<script src="/webassets/activity/0fdb5ee0_activity.js" type="text/javascript"></script>
+  </body>
+</html>

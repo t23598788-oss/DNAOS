@@ -4,6 +4,7 @@ import { createServer } from "node:http"
 import { Client } from "@modelcontextprotocol/sdk/client/index.js"
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js"
 import { createDnaOsMcpServer } from "./server.js"
+import { createDnaOsConfigFromBrowserAuth } from "./config.js"
 
 async function main() {
   const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3000").origin
@@ -99,7 +100,7 @@ async function main() {
       throw new Error("INVALID_TOKEN_RESPONSE")
     }
 
-    const server = createDnaOsMcpServer({ baseUrl: origin, apiToken: undefined, oauthAccessToken: tokens.access_token })
+    const server = createDnaOsMcpServer(createDnaOsConfigFromBrowserAuth(origin, tokens.access_token))
     const client = new Client({ name: "dna-os-terminal-acceptance", version: "0.1.0" })
     const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
     try {

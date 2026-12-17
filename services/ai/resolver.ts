@@ -22,6 +22,7 @@ import { join } from "path";
 import type {
   AiAdapter, AiAdapterDeclaration, AiAdapterId, AiAdapterInvokeContext, AiAdapterInvokeRequest,
   AiAdapterRegistryFile, AiCapability, AiRuntimeKind, AiSelectionFailureCode,
+  AiAdapterInvokeResult,
 } from "./adapterContract";
 import { AI_ADAPTER_IMPLEMENTATIONS } from "./adapters";
 
@@ -176,12 +177,23 @@ export function describeAiAdapterFor(capability: AiCapability, options: AiResolv
   return { available: status.configured, reason: status.reason, adapterId: selection.id, model: selection.model ?? status.model, endpoint: status.endpoint };
 }
 
-/** Thin invoke helper so every runtime executes a selection the same way. */
+/** Thin invoke helper so every runtime executes a selection the same way.
+ *  Returns the full adapter result (string | {output, usage}) so runtimes that
+ *  meter usage can read it; legacy callers keep using `.output`/string. */
+export async function invokeSelectedAdapterDetailed(
+  selection: AiSelection,
+  request: AiAdapterInvokeRequest,
+  context: AiAdapterInvokeContext = { runtime: "next" },
+): Promise<string | AiAdapterInvokeResult> {
+  if (!selection.ok) throw new Error(selection.error);
+  return selection.adapter.invoke(request, { ...context, runtime: selection.runtime, model: selection.model });
+}
+
 export async function invokeSelectedAdapter(
   selection: AiSelection,
   request: AiAdapterInvokeRequest,
   context: AiAdapterInvokeContext = { runtime: "next" },
 ): Promise<string> {
-  if (!selection.ok) throw new Error(selection.error);
-  return selection.adapter.invoke(request, { ...context, runtime: selection.runtime, model: selection.model });
+  const result = await invokeSelectedAdapterDetailed(selection, request, context);
+  return typeof result === "string" ? result : result.output;
 }

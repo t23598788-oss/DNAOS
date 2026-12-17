@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
-import { ADMIN_TIER } from "@/core/auth/session"
+import { ADMIN_TIER, ANY_AUTHENTICATED } from "@/core/auth/session"
 import { getDebtTrackings, createDebtTracking } from "@/services/supabase/queries"
 import { supabaseAdmin } from "@/services/supabase/queries"
 import { calcDebtTrackingSummary, deriveCollectionStatus, deriveFreezeWindows, sumManualAdjustments, sumManualInterestAdjustments } from "@/engines/debt/tracking"
-import { denyUnscoped, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
+import { denyUnscoped, isOwnerVisible, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 
 export async function GET() {
-  const auth = await requireAuth(ADMIN_TIER)
+  const auth = await requireAuth(ANY_AUTHENTICATED)
   if (auth instanceof NextResponse) return auth
 
   const ctx = await resolveAdminReadScope(auth)
@@ -58,12 +58,23 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const auth = await requireAuth(ADMIN_TIER)
+  const auth = await requireAuth(ANY_AUTHENTICATED)
   if (auth instanceof NextResponse) return auth
+
+  // Organization scope (WAVE 2): a write must target a company the caller can
+  // see — otherwise an account owner could create debt against another
+  // tenant's company. Out-of-scope target reads as "not found" (no existence
+  // leak), mirroring the detail route.
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
 
   const body = await req.json()
   if (!body.partnerId || !body.principalAmount) {
     return NextResponse.json({ error: "ต้องระบุพาร์ทเนอร์และเงินต้น" }, { status: 400 })
+  }
+  if (!isOwnerVisible(ctx, String(body.partnerId))) {
+    return NextResponse.json({ error: "ไม่พบข้อมูล" }, { status: 404 })
   }
   try {
     const tracking = await createDebtTracking({

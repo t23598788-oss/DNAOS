@@ -3,7 +3,7 @@ import { requireAuth } from "@/core/auth/requireAuth"
 import { ADMIN_TIER } from "@/core/auth/session"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
 import { resolvePresentationTemplate } from "@/engines/presentation/template-resolver"
-import { denyUnscoped, isCompanyVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
+import { denyUnscoped, isOwnerVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 
 type Params = { params: Promise<{ relationshipId: string }> }
 
@@ -27,7 +27,7 @@ export async function GET(_req: Request, { params }: Params) {
   if (denied) return denied
   // An unmatched LINE contact (platform-only) has a non-company relationship id;
   // an organization scope must not reach it.
-  if (!isCompanyVisible(ctx, relationshipId)) return notFound()
+  if (!isOwnerVisible(ctx, relationshipId)) return notFound()
 
   const db = supabase()
 
@@ -233,18 +233,54 @@ export async function GET(_req: Request, { params }: Params) {
   // could have events from before a LINE link existed at all.
   const { data: eventsByPartner } = await db
     .from("business_events")
-    .select("id, event_code, event_type, material_text, quantity, quantity_unit, destination, schedule_text, contact_name, contact_phone, status, confidence, created_at, source_message_ids")
+    .select("id, event_code, event_type, material_text, quantity, quantity_unit, destination, schedule_text, contact_name, contact_phone, status, confidence, created_at, source_message_ids, source_line_user_id")
     .eq("partner_id", relationshipId)
   const { data: eventsByLine } = lineUserIds.length
     ? await db
         .from("business_events")
-        .select("id, event_code, event_type, material_text, quantity, quantity_unit, destination, schedule_text, contact_name, contact_phone, status, confidence, created_at, source_message_ids")
+        .select("id, event_code, event_type, material_text, quantity, quantity_unit, destination, schedule_text, contact_name, contact_phone, status, confidence, created_at, source_message_ids, source_line_user_id")
         .in("source_line_user_id", lineUserIds)
     : { data: [] }
 
   const eventsById = new Map<string, any>()
   for (const e of [...(eventsByPartner ?? []), ...(eventsByLine ?? [])]) eventsById.set(e.id, e)
   const events = Array.from(eventsById.values()).sort((a, b) => (a.created_at < b.created_at ? 1 : -1))
+
+  // BUSINESS DISPLAY (2026-12-09, read-only) — company_line_links ไม่มีแถวใน
+  // ฐานข้อมูลจริง (ตรวจแล้ว 0 แถว) ทั้งที่ข้อความของคู่ค้าถูกบันทึกไว้จริง: ความ
+  // สัมพันธ์ข้อความ ↔ คู่ค้าเก็บอยู่ใน business_events.source_line_user_id /
+  // source_message_ids (คู่ค้า → เหตุการณ์ → เธรด LINE). เธรดที่เหตุการณ์ของ
+  // คู่ค้ารายนี้อ้างถึงจึงต้องถูกอ่านด้วย select ชุดเดิม — ไม่มี reader ใหม่ ไม่มี
+  // การเดาว่าใครเป็นเจ้าของข้อความ และไม่เขียนข้อมูลใด ๆ
+  const eventSourceLineUserIds = Array.from(
+    new Set(
+      [...(eventsByPartner ?? []), ...(eventsByLine ?? [])]
+        .map((e) => (e as { source_line_user_id?: string | null }).source_line_user_id)
+        .filter((v): v is string => !!v && !lineUserIds.includes(v)),
+    ),
+  )
+  if (eventSourceLineUserIds.length) {
+    const { data: threadMessages } = await db
+      .from("line_events")
+      .select("id, line_user_id, raw_type, raw_text, line_name, direction, extracted, media_path, created_at")
+      .in("line_user_id", eventSourceLineUserIds)
+      .order("created_at", { ascending: true })
+    const appended = await Promise.all((threadMessages ?? []).map(async (m) => {
+      let mediaUrl: string | null = null
+      if (m.media_path) {
+        const { data: signed } = await db.storage.from("attachments").createSignedUrl(m.media_path, 60 * 5)
+        mediaUrl = signed?.signedUrl ?? null
+      }
+      return {
+        ...m,
+        raw_text: m.raw_text || (m.raw_type === "sticker" ? "(ส่งสติกเกอร์)" : m.raw_type === "image" ? "(ส่งรูปภาพ)" : m.raw_type === "follow" ? "(กดเพิ่มเพื่อน)" : m.raw_text),
+        media_url: mediaUrl,
+      }
+    }))
+    const seen = new Set(messages.map((m) => m.id))
+    messages.push(...appended.filter((m) => !seen.has(m.id)))
+    messages.sort((a, b) => String(a.created_at).localeCompare(String(b.created_at)))
+  }
 
   const linkedMessageIds = new Set(events.flatMap((e) => e.source_message_ids ?? []))
   const unlinkedCount = messages.filter((m) => !linkedMessageIds.has(m.id)).length

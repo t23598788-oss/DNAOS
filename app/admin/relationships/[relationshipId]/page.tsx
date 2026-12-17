@@ -13,6 +13,6 @@ type Params = { params: Promise<{ relationshipId: string }> }
 // gate as page.tsx (registry route_access /admin).
 export default async function RelationshipWorkspaceRoute({ params }: Params) {
   const { relationshipId } = await params
-  await requireAuthPage(`/admin/relationships/${relationshipId}`, ADMIN_TIER)
+  await requireAuthPage(`/admin/relationships/${relationshipId}`)
   return <RelationshipWorkspacePage initialRelationshipId={relationshipId} />
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
 import { ADMIN_TIER } from "@/core/auth/session"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
+import { denyUnscoped, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 
 // Financial audit trail (UNIFIED FINANCE ADMIN mission, 2026-10-11) — อ่าน
 // audit_logs (canonical audit owner เดิม engines/canonical/audit.ts) สำหรับ
@@ -25,6 +26,9 @@ const FINANCIAL_ACTIONS = [
 export async function GET(req: NextRequest) {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
 
   const params = req.nextUrl.searchParams
   const limit = Math.min(Number(params.get("limit") ?? 100), 300)
@@ -39,6 +43,7 @@ export async function GET(req: NextRequest) {
   if (action) query = query.eq("action", action)
   else query = query.in("action", FINANCIAL_ACTIONS)
   if (entityType) query = query.eq("entity_type", entityType)
+  if (ctx.companyIds !== null) query = query.in("company_id", [...ctx.companyIds])
 
   const { data, error } = await query
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })

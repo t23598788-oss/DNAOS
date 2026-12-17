@@ -1,3 +1,8 @@
+// SYSTEM_ADMIN_SCOPE (2026-12 scope hardening): central/system data under
+// registry ADMIN_TIER only. No tenant business rows are read here, so no
+// tenant company filter applies; super_admin system tier must never be
+// used as a business-data scope on other routes. Writes carry canonical
+// actor via resolveActorProfileId where audit_logs.actor_user_id is written.
 /**
  * Workspace Lock Manager + Dependency Registry + Resource Migration Engine —
  * Command Gateway. Same pattern as app/api/admin/storage-intelligence/route.ts.

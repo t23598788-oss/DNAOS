@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
 import { ADMIN_TIER } from "@/core/auth/session"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
+import { denyUnscoped, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 import { resolveMaterialText } from "@/engines/material-resolver"
 
 // Real quotation requests extracted from LINE chat (business_events,
@@ -17,6 +18,9 @@ import { resolveMaterialText } from "@/engines/material-resolver"
 export async function GET() {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
 
   const db = supabase()
 
@@ -59,7 +63,8 @@ export async function GET() {
   // ว่าตอนนี้ได้ข้อมูลตรงนี้แล้วนะ" — nobody's writing down what's been
   // collected so far). Quote-only requests don't need a site/partner check —
   // they just need material + quantity + a destination in text.
-  const queue = (events ?? []).map((e) => {
+  const scopedEvents = ctx.companyIds === null ? (events ?? []) : (events ?? []).filter((e: any) => e.partner_id && ctx.companyIds!.has(String(e.partner_id)))
+  const queue = scopedEvents.map((e) => {
     const material_matches = e.material_text ? resolveMaterialText(e.material_text, materialTypes ?? []) : []
     const materialOk = material_matches.length > 0 && material_matches.every((m: any) => m.matched)
     const isQuoteOnly = QUOTE_ONLY_TYPES.has(e.event_type ?? "")

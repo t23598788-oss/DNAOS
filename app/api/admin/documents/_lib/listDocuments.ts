@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { supabaseAdmin, canonicalDocumentType } from "@/services/supabase/queries"
 import { getCanonicalDocumentRows } from "@/services/canonical/document-list"
-import type { AdminReadScope } from "@/app/api/admin/_lib/read-scope"
+
 
 // Explicit row annotations — Supabase select returns untyped rows and every
 // mapping below must stay type-checked instead of `any`.
@@ -62,13 +62,14 @@ async function companyIdsByName(term: string, allowed: Set<string> | null): Prom
   return (data ?? []).map((c: { id: string }) => c.id)
 }
 
-async function loadInvoices(params: URLSearchParams, term: string, coIds: string[], perPage: number, rows: DocumentRow[], allowed: Set<string> | null) {
+async function loadInvoices(params: URLSearchParams, term: string, coIds: string[], perPage: number, rows: DocumentRow[], allowed: Set<string> | null, accountId: string) {
   const canonical = params.get("type") && params.get("type") !== "all" ? canonicalDocumentType(params.get("type")!) : null
   if (canonical && canonical !== "invoice") return
   if (allowed && allowed.size === 0) return
   let q = supabaseAdmin()
     .from("invoices")
     .select("id, invoice_no, invoice_status, customer_company_id, customer_order_id, total_amount, reference_no, invoice_date, created_at, companies!invoices_customer_company_id_fkey(id, name, phone)")
+    .eq("owner_user_id", accountId)
     .order("created_at", { ascending: false })
     .range(0, perPage * 2 - 1)
   if (allowed) q = q.in("customer_company_id", [...allowed])
@@ -106,7 +107,7 @@ async function loadInvoices(params: URLSearchParams, term: string, coIds: string
 }
 
 
-async function loadStandalone(params: URLSearchParams, term: string, coIds: string[], perPage: number, rows: DocumentRow[], allowed: Set<string> | null) {
+async function loadStandalone(params: URLSearchParams, term: string, coIds: string[], perPage: number, rows: DocumentRow[], allowed: Set<string> | null, accountId: string) {
   const typeParam = params.get("type") ?? ""
   const canonical = typeParam && typeParam !== "all" ? canonicalDocumentType(typeParam) : null
   if (canonical && canonical === "invoice") return
@@ -114,6 +115,7 @@ async function loadStandalone(params: URLSearchParams, term: string, coIds: stri
   let q = supabaseAdmin()
     .from("standalone_documents")
     .select("id, document_no, document_type, customer_company_id, customer_order_id, total_amount, reference_no, document_date, created_at, companies!standalone_documents_customer_company_id_fkey(id, name, phone)")
+    .eq("owner_user_id", accountId)
     .order("created_at", { ascending: false })
     .range(0, perPage * 2 - 1)
   if (canonical) q = q.eq("document_type", canonical)
@@ -183,7 +185,7 @@ async function attachArtifacts(pageRows: DocumentRow[]) {
   return artifactMap
 }
 
-export async function handleDocumentList(req: NextRequest, scope: AdminReadScope): Promise<NextResponse> {
+export async function handleDocumentList(req: NextRequest, accountId: string): Promise<NextResponse> {
   const { searchParams } = new URL(req.url)
   const search = (searchParams.get("search") ?? "").trim()
   // PostgREST or() ต้องปราศจาก , % ( ) — ใช้เป็น term กลางทั้งสองตาราง
@@ -196,11 +198,25 @@ export async function handleDocumentList(req: NextRequest, scope: AdminReadScope
   // reads could interleave each other's rows, which under organization scope
   // would leak one tenant's documents into another's response).
   const rows: DocumentRow[] = []
-  const allowed = scope.companyIds
+  const { data: companies, error } = await supabaseAdmin()
+    .from("companies")
+    .select("id")
+    .eq("owner_user_id", accountId)
+
+  if (error) {
+    return NextResponse.json(
+      { error: "ตรวจสอบเจ้าของข้อมูลไม่สำเร็จ" },
+      { status: 500 }
+    )
+  }
+
+  const allowed = new Set<string>(
+    (companies ?? []).map(c => String(c.id))
+  )
   const coIds = await companyIdsByName(term, allowed)
   await Promise.all([
-    loadInvoices(searchParams, term, coIds, perPage, rows, allowed),
-    loadStandalone(searchParams, term, coIds, perPage, rows, allowed),
+    loadInvoices(searchParams, term, coIds, perPage, rows, allowed, accountId),
+    loadStandalone(searchParams, term, coIds, perPage, rows, allowed, accountId),
   ])
   rows.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
   const pageRows = rows.slice(from, from + perPage)

@@ -2,7 +2,7 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #1c1d1f;
 }
 
 @theme inline {
@@ -11,12 +11,35 @@
   --font-sans: var(--font-ui);
   --font-mono: var(--font-ui);
   --font-serif: var(--font-ui);
+
+  /* Light-minimal UI tokens — replaces ad-hoc stone scale on account settings page.
+     Accent (primary action) kept deliberately minimal; UI borders/labels stay near-neutral. */
+  --color-ui-ink: #1c1d1f;
+  --color-ui-ink-secondary: #4a4d52;
+  --color-ui-ink-muted: #6e737b;
+  --color-ui-border: #e4e2dc;
+  --color-ui-border-strong: #d3d1c9;
+  --color-ui-surface: #ffffff;
+  --color-ui-surface-subtle: #f7f6f2;
+  --color-ui-surface-tip: #f3f2ee;
+  --color-ui-accent: #0b4f6c;
+  --color-ui-accent-ink: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     --background: #0a0a0a;
     --foreground: #ededed;
+    --color-ui-ink: #ededed;
+    --color-ui-ink-secondary: #b9bcc1;
+    --color-ui-ink-muted: #90959c;
+    --color-ui-border: #2f3136;
+    --color-ui-border-strong: #3f4147;
+    --color-ui-surface: #0a0a0a;
+    --color-ui-surface-subtle: #141517;
+    --color-ui-surface-tip: #18191c;
+    --color-ui-accent: #5fb6d6;
+    --color-ui-accent-ink: #02242c;
   }
 }
 
@@ -26,19 +49,7 @@ body {
   font-family: var(--font-ui);
 }
 
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* Thin scrollbar (owner, 2026-07-30): "แถบสัญลักษณ์เป็นการเลื่อนขึ้นเลื่อนลง
-   ไม่ต้องทำแท่งใหญ่ขนาดนั้น ทำแท่งเล็กๆ" — now that the app is a locked-
-   viewport native desktop wrap (Tauri) instead of a normal scrolling
-   webpage, the default fat OS scrollbar reads as out of place next to a
-   chat-app-style UI (e.g. Gemini's own thin scroll thumb). Applied only
-   where explicitly opted in via .thin-scrollbar, not globally — most other
-   admin pages still rely on normal page scrolling and were never asked to
-   change. */
+/* Thin scrollbar (owner, 2026-07-30): minimal flat UI reads better with a thin thumb. */
 .thin-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: rgba(120, 113, 108, 0.35) transparent;
@@ -57,13 +68,7 @@ body {
   background-color: rgba(120, 113, 108, 0.55);
 }
 
-/* Voice Standby Widget ambient waveform (owner, 2026-07-30) — see
-   components/admin/VoiceStandbyWidget.tsx. A stylized "listening" loop, not
-   literally reactive to live voice amplitude (that would need the daemon to
-   stream real audio levels over a WebSocket — a separate, bigger feature not
-   built this round). Global CSS keyframe (not styled-jsx, to stay consistent
-   with the rest of this codebase, which uses plain Tailwind + globals.css
-   everywhere else). */
+/* Voice Standby Widget ambient waveform (owner, 2026-07-30). */
 .voice-wave-bar {
   height: 6px;
   animation: voice-wave 1.1s ease-in-out infinite;
@@ -81,31 +86,17 @@ html:has(#dna-frame), body:has(#dna-frame) {
   overflow: hidden;
   overscroll-behavior: none;
 }
-/*
- * FULL-HEIGHT SCREENS (owner, 2026-11-10): "ไอคอนกล่องสี่เหลี่ยมมุมซ้าย ... ฝังอยู่ทุกหน้าจอ
- * มันเลยทำให้หน้าจอต่างๆ ถูกคอลัมน์ต่ำลงมา ... ล็อกไทบาร์ด้านข้างไว้ยาวเลย"
- *
- * เดิมส่วนนี้เป็น grid 2 แถว (76px + เนื้อหา) เพื่อจองแถบเครื่องมือเต็มความกว้างด้านบน
- * ผลคือทุกหน้าจอเริ่มที่ y=76 และรางด้านข้าง (IconRail ของแต่ละหน้า) ไม่ได้ยาวเต็มจอ
- * ตอนนี้กล่องเครื่องมือถูกย้ายไปอยู่ใน "รางเครื่องมือ" แนวตั้งกว้าง 64px ที่เต็มความสูง
- * (กรอบของมันเอง) และเนื้อหาหน้าอยู่คอลัมน์ที่สอง เริ่มที่ y=0 เต็มความสูง
- */
+
+/* Full-height admin shell (owner, 2026-11-10). */
 .dna-admin-shell {
   height: 100dvh;
   min-height: 0;
   min-width: 0;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--color-ui-surface);
 }
-/*
- * ONE LEFT RAIL (owner, 2026-11-10): "ไม่ควรมีสองแถวคู่กัน ... ไอคอนโฟลเดอร์
- * ไอคอนงาน ไอคอนต่างๆ ควรเอาไปรวมอยู่ในไอคอนหลักตัวเดียว ... เหลือแค่แถบเดียว
- * ซ้ายมือ" — รางธุรกิจของแต่ละหน้า (IconRail) ถูกซ่อน ไม่ใช่ถูกลบ: รายการเดิม
- * ทั้งหมดยังเข้าถึงได้จากเมนูของปุ่มเครื่องมือ (APPS ใน WorkspaceToolNavigation)
- * จึงเหลือรางซ้ายรางเดียว (.dna-tool-access) ตลอดทั้งโซน admin
- */
 .dna-admin-shell:not(:has([data-dna-gallery])) [data-dna-rail] { display: none; }
 .dna-admin-content {
   flex: 1 1 auto;
@@ -116,14 +107,213 @@ html:has(#dna-frame), body:has(#dna-frame) {
 }
 .dna-admin-content:has(#dna-frame) { overflow: hidden; }
 .dna-admin-shell:has(#dna-frame) [data-dna-rail] { display: flex; }
-/* Full-screen tools fill their assigned region, not a second viewport. */
 .dna-admin-content > .h-screen { height: 100%; min-height: 0; }
 .dna-admin-content > .min-h-screen { min-height: 100%; }
 .dna-admin-content .overflow-y-auto,
 .dna-admin-content .overflow-x-auto { overscroll-behavior: contain; }
+
 @media print {
   html:has(.dna-admin-shell), body:has(.dna-admin-shell) { height: auto; overflow: visible; }
   .dna-admin-shell { height: auto; display: block; overflow: visible; }
   .dna-admin-content { overflow: visible; }
   .dna-tool-access { display: none; }
 }
+
+/* Light-minimal typography niceties (modern-web-guidance: text-wrap balance/pretty). */
+h1, h2, h3, h4, h5, h6 {
+  text-wrap: balance;
+}
+p, li {
+  text-wrap: pretty;
+}
+
+
+/* Equipment settings: standalone screen */
+.dna-admin-shell:has([data-equipment-settings]) > .dna-tool-access {
+  display: none !important;
+}
+
+
+/* EQUIPMENT_VIEWPORT_LOCK */
+
+html:has([data-equipment-settings]),
+body:has([data-equipment-settings]) {
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+.dna-admin-shell:has([data-equipment-settings]) {
+  width: 100%;
+  height: 100dvh !important;
+  display: flex !important;
+  overflow: hidden !important;
+}
+
+.dna-admin-shell:has([data-equipment-settings]) > .dna-tool-access {
+  display: none !important;
+}
+
+.dna-admin-shell:has([data-equipment-settings]) > .dna-admin-content {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden !important;
+  container-type: size;
+}
+
+[data-equipment-settings] {
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  padding: 12px !important;
+  margin: 0 !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 10px !important;
+  font-size: 12px;
+  box-sizing: border-box;
+}
+
+[data-equipment-settings] > * {
+  min-width: 0;
+  margin: 0 !important;
+}
+
+[data-equipment-settings] > :first-child,
+[data-equipment-settings] > section:first-of-type {
+  grid-column: 1 / -1;
+}
+
+[data-equipment-settings] .p-5,
+[data-equipment-settings] .p-4 {
+  padding: 10px !important;
+}
+
+[data-equipment-settings] .text-3xl {
+  font-size: 22px !important;
+}
+
+[data-equipment-settings] input,
+[data-equipment-settings] select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@container (max-height: 800px) {
+  [data-equipment-settings] {
+    gap: 6px !important;
+    padding: 8px !important;
+  }
+}
+
+
+/* EQUIPMENT_HARDWARE_FIRST */
+
+[data-equipment-settings] {
+  font-family: system-ui, -apple-system, sans-serif !important;
+  color: #242424 !important;
+  background: var(--color-ui-surface);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px !important;
+  padding: 10px !important;
+  overflow: hidden !important;
+}
+
+[data-equipment-settings] > :first-child {
+  order: 0;
+}
+
+[data-equipment-settings] > section:first-of-type {
+  order: 1;
+}
+
+[data-equipment-settings] > section:nth-of-type(2) {
+  order: 3;
+}
+
+[data-equipment-settings] > section:nth-of-type(3) {
+  order: 4;
+}
+
+[data-equipment-settings] > div:has(input) {
+  order: 2;
+  grid-column: 1 / -1;
+}
+
+[data-equipment-settings] > div:not(:first-child):not(:has(input)) {
+  order: 5;
+}
+
+[data-equipment-settings] > div:has(input) > div:has(input) {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px !important;
+}
+
+[data-equipment-settings] h1 {
+  font-size: 20px !important;
+  line-height: 1.2;
+}
+
+[data-equipment-settings] h2 {
+  font-size: 15px !important;
+}
+
+[data-equipment-settings] .space-y-4 > * + * {
+  margin-top: 6px !important;
+}
+
+[data-equipment-settings] .space-y-2 > * + * {
+  margin-top: 3px !important;
+}
+
+[data-equipment-settings] .py-8 {
+  padding-block: 8px !important;
+}
+
+[data-equipment-settings] input,
+[data-equipment-settings] button {
+  font-family: inherit;
+}
+
+[data-equipment-settings] .text-lg {
+  font-size: 14px !important;
+}
+
+[data-equipment-settings] .text-sm {
+  font-size: 12px !important;
+}
+
+@container (max-width: 800px) {
+  [data-equipment-settings] > div:has(input) > div:has(input) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+
+
+/* Account settings: back button interaction */
+[data-dna-account-back="true"] {
+  cursor: pointer !important;
+  border-radius: 8px;
+  outline: 1px solid transparent;
+  outline-offset: 6px;
+  transition: background-color 150ms, outline-color 150ms;
+}
+
+[data-dna-account-back="true"]:hover,
+[data-dna-account-back="true"]:focus-visible {
+  cursor: pointer !important;
+  background-color: rgba(128, 128, 128, 0.06);
+  outline-color: #b8b8b8;
+}
+
+
+
+
+

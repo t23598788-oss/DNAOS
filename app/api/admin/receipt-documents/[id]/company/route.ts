@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
-import { ADMIN_TIER } from "@/core/auth/session"
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session"
+import { resolveAdminReadScope, denyUnscoped, isOwnerVisible } from "@/app/api/admin/_lib/read-scope"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
 import { recordCanonicalAudit } from "@/engines/canonical/audit"
 
@@ -24,6 +25,10 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
 
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
+
   const { id } = await params
   const body = await req.json().catch(() => ({}))
   const companyId = typeof body?.customer_company_id === "string" ? body.customer_company_id.trim() : ""
@@ -46,6 +51,13 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
       code: "RECEIPT_NOT_ASSIGNABLE",
     }, { status: 409 })
   }
+  // Tenant isolation: existing owner (if any) and target company must be visible.
+  if (receipt.customer_company_id && !isOwnerVisible(ctx, receipt.customer_company_id)) {
+    return NextResponse.json({ error: "ไม่มีสิทธิ์จัดสรรคู่ค้าบริษัทนี้" }, { status: 403 })
+  }
+  if (!isOwnerVisible(ctx, companyId)) {
+    return NextResponse.json({ error: "ไม่มีสิทธิ์จัดสรรคู่ค้าบริษัทนี้" }, { status: 403 })
+  }
   const { data: company } = await db.from("companies").select("id, name").eq("id", companyId).maybeSingle()
   if (!company) {
     return NextResponse.json({ error: "ไม่พบบริษัท/บุคคลนี้ในทะเบียน — เลือกจากรายการที่มีอยู่เท่านั้น", code: "COMPANY_NOT_FOUND" }, { status: 400 })
@@ -62,6 +74,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     entity_type: "receipt_document",
     entity_id: id,
     actor: auth.email ?? auth.id,
+    actor_user_id: resolveActorProfileId(auth),
     field: "customer_company_id",
     old_value: receipt.customer_company_id ?? null,
     new_value: companyId,

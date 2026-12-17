@@ -9,7 +9,7 @@ import type { Entity, ResourceEdge, ResourceGraph, RelationType } from "./types"
 export function buildResourceGraph(entities: Entity[]): ResourceGraph {
   const edges: ResourceEdge[] = [];
 
-  const customers = entities.filter(e => e.type === "customer");
+  const customers = entities.filter(e => e.type === "customer" || e.type === "partner");
   const debts = entities.filter(e => e.type === "debt");
   const documents = entities.filter(e => e.type === "document");
   const jobs = entities.filter(e => e.type === "job");
@@ -19,8 +19,7 @@ export function buildResourceGraph(entities: Entity[]): ResourceGraph {
   // customer → debt (owes)
   for (const customer of customers) {
     for (const debt of debts) {
-      const debtCustomer = debt.attributes.customer_name ?? debt.name;
-      if (typeof debtCustomer === "string" && customer.name.includes(debtCustomer)) {
+      if (debt.attributes.partner_id === customer.id) {
         edges.push({ from: customer.id, to: debt.id, relation: "owes" });
       }
     }
@@ -29,14 +28,23 @@ export function buildResourceGraph(entities: Entity[]): ResourceGraph {
   // customer → document (refers_to)
   for (const customer of customers) {
     for (const doc of documents) {
-      if (doc.attributes.party_name === customer.name) {
+      if (doc.attributes.partner_id === customer.id) {
         edges.push({ from: customer.id, to: doc.id, relation: "refers_to" });
       }
     }
   }
 
+  // debt → invoice (refers_to)
+  const invoiceIds = new Set(documents.filter(doc => doc.attributes.doc_type === "invoice").map(doc => doc.id));
+  for (const debt of debts) {
+    const documentId = debt.attributes.document_id;
+    if (typeof documentId === "string" && invoiceIds.has(documentId)) {
+      edges.push({ from: debt.id, to: documentId, relation: "refers_to" });
+    }
+  }
+
   // customer → job (owns)
-  for (const customer of customers) {
+  for (const customer of customers.filter(entity => entity.type === "customer")) {
     for (const job of jobs) {
       if (job.attributes.contact === customer.name) {
         edges.push({ from: customer.id, to: job.id, relation: "owns" });

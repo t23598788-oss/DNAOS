@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
-import { ADMIN_TIER } from "@/core/auth/session"
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session"
+import { denyUnscoped, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
 import { recordCompanyExpense } from "@/engines/canonical/expense-write"
 
@@ -32,6 +33,19 @@ export async function GET(req: NextRequest) {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
 
+  // Authorization (existing STEP 1b helper): platform = verified super_admin
+  // session only; organization actors see only expenses proven to belong to
+  // their companies via receipt_document_id -> receipt_documents
+  // .customer_company_id (company_expenses has no company column); mode none
+  // = denied. Rows without provable ownership are excluded (non-platform).
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
+  const companyIds = ctx.companyIds // null = platform (explicit super_admin session)
+  if (companyIds && companyIds.size === 0) {
+    return NextResponse.json({ items: [] })
+  }
+
   const params = req.nextUrl.searchParams
   const limit = Math.min(Number(params.get("limit") ?? 100), 300)
   const documentType = params.get("document_type")
@@ -55,7 +69,23 @@ export async function GET(req: NextRequest) {
 
   const { data, error } = await query
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
-  return NextResponse.json({ items: data ?? [] })
+  if (!companyIds) return NextResponse.json({ items: data ?? [] })
+  const rows = data ?? []
+  const receiptIds = [...new Set(rows.map((r) => r.receipt_document_id).filter(Boolean).map(String))]
+  if (receiptIds.length === 0) return NextResponse.json({ items: [] })
+  const { data: receipts, error: receiptErr } = await supabase()
+    .from("receipt_documents")
+    .select("id, customer_company_id")
+    .in("id", receiptIds)
+  if (receiptErr) return NextResponse.json({ error: receiptErr.message }, { status: 500 })
+  const ownReceiptIds = new Set(
+    (receipts ?? [])
+      .filter((r) => Boolean(r.customer_company_id) && companyIds.has(String(r.customer_company_id)))
+      .map((r) => String(r.id)),
+  )
+  return NextResponse.json({
+    items: rows.filter((r) => r.receipt_document_id && ownReceiptIds.has(String(r.receipt_document_id))),
+  })
 }
 
 export async function POST(req: Request) {
@@ -92,6 +122,7 @@ export async function POST(req: Request) {
       tax_invoice_no: strOrNull(body?.tax_invoice_no),
       notes: strOrNull(body?.notes),
       actor: auth.email,
+      actor_user_id: resolveActorProfileId(auth),
       provenance: {
         channel: "admin_manual",
         received_via: "app:admin-finance",

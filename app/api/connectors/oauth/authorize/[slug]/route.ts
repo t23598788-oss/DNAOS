@@ -15,28 +15,42 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getAuthedUser, ADMIN_TIER } from "@/core/auth/session"
 import {
+  OAUTH_RETURN_COOKIE,
   OAUTH_STATE_COOKIE,
   OAUTH_STATE_TTL_SECONDS,
   createOAuthState,
+  isAllowedOAuthReturnPath,
 } from "@/core/auth/oauthState"
 import { getConnector } from "@/core/connector-loader"
-import { supabaseAdmin } from "@/services/supabase/queries"
+import { gmailMailboxOwner, hasOnlyGmailReadScope, resolveGmailOAuthApp } from "@/engines/connect/gmailAccountOAuth"
+import { canManageOAuthConnector } from "@/engines/connect/platformAccounts"
+import { supabaseServiceRole } from "@/services/supabase/queries"
 
 type Params = { params: Promise<{ slug: string }> }
 
 export async function GET(req: NextRequest, { params }: Params) {
   const user = await getAuthedUser()
-  if (!user || !ADMIN_TIER.includes(user.role)) {
+  if (!user) {
     const loginUrl = new URL("/login", req.url)
     loginUrl.searchParams.set("next", req.nextUrl.pathname)
     return NextResponse.redirect(loginUrl)
   }
 
   const { slug } = await params
-  const connector = await getConnector(supabaseAdmin(), slug)
+  const db = supabaseServiceRole()
+  if (!db) {
+    return NextResponse.json({ error: "BACKEND_NOT_CONFIGURED" }, { status: 503 })
+  }
+  const connector = await getConnector(db, slug)
 
   if (!connector || connector.auth_type !== "oauth") {
     return NextResponse.json({ error: "ไม่พบ OAuth Connector นี้" }, { status: 404 })
+  }
+
+  // Account connectors require the registry owner; platform connectors retain the admin rule.
+  if (!(await canManageOAuthConnector(db, connector, user.id, ADMIN_TIER.includes(user.role)))) {
+    console.log("[TRACE-OAUTH-AUTHORIZE-DENY]", { connector: connector.slug, userId: user.id })
+    return NextResponse.json({ error: "ไม่ได้รับอนุญาตให้เชื่อมต่อ Connector นี้" }, { status: 403 })
   }
 
   const config = connector.config as Record<string, unknown>
@@ -50,6 +64,16 @@ export async function GET(req: NextRequest, { params }: Params) {
       { error: "Connector นี้ยังไม่ครบ config: ต้องมี authorize_url, client_id, redirect_uri" },
       { status: 400 }
     )
+  }
+
+  if (config.provider === "gmail" && typeof config.app_connector_id === "string") {
+    const app = await resolveGmailOAuthApp(db).catch(() => null)
+    const account = await gmailMailboxOwner(db, connector.slug, user.id)
+    if (!app || app.id !== config.app_connector_id || !account || config.owner_user_id !== user.id ||
+        app.config.client_id !== clientId || app.config.authorize_url !== authorizeUrl ||
+        app.config.redirect_uri !== redirectUri || !hasOnlyGmailReadScope(scope)) {
+      return NextResponse.json({ error: "GMAIL_ACCOUNT_NOT_AUTHORIZED" }, { status: 403 })
+    }
   }
 
   const url = new URL(authorizeUrl)
@@ -84,6 +108,18 @@ export async function GET(req: NextRequest, { params }: Params) {
       maxAge: OAUTH_STATE_TTL_SECONDS,
     }
   )
-  console.log("[TRACE-OAUTH-STATE-ISSUED]", { connector: connector.slug, initiator: user.id })
+
+  // ปลายทางกลับหลัง consent — รับเฉพาะพาธภายในที่อนุญาต (allowlist) และเก็บใน
+  // คุกกี้ httpOnly ของ "ผู้ใช้คนนี้" เท่านั้น; ไม่ส่งผลต่อการตรวจ state
+  const requestedReturn = req.nextUrl.searchParams.get("return")
+  const returnTo = isAllowedOAuthReturnPath(requestedReturn) ? requestedReturn : null
+  response.cookies.set(OAUTH_RETURN_COOKIE, returnTo ?? "", {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: OAUTH_STATE_TTL_SECONDS,
+  })
+  console.log("[TRACE-OAUTH-STATE-ISSUED]", { connector: connector.slug, initiator: user.id, hasReturn: Boolean(returnTo) })
   return response
 }

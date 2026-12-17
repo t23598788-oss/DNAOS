@@ -14,7 +14,7 @@ import { getCanonicalDocumentRows } from "@/services/canonical/document-list"
 import { resolveOrderForDocument } from "@/engines/canonical/transaction-write"
 import { createDocument } from "@/engines/canonical/document-write"
 import { buildBusinessJob, executeBusinessJob } from "@/engines/jobs/business-job-adapter"
-import { denyUnscoped, isCompanyVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
+import { denyUnscoped, isOwnerVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 import { runBusinessAcceptance } from "@/app/api/admin/ide/_lib/businessAcceptanceRuntime"
 import { recordBusinessJobProgress } from "@/app/api/admin/ide/_lib/businessJobProgressRuntime"
 import { handleDocumentList } from "./_lib/listDocuments"
@@ -30,18 +30,16 @@ async function resolveOrder(opts: { partnerId: string; transactionId: string | n
 }
 
 export async function GET(req: NextRequest) {
-  // FINANCIAL DOCUMENT MANAGEMENT (owner mission 2026-10-10) — ตัวค้นหา/กรอง/ artifact
-  // presence ทั้งหมดอยู่ที่ ./_lib/listDocuments (เส้นทาง canonical เดิม invoices /
-  // standalone_documents + document_versions → document_artifacts) ห้ามมีที่อื่น
-  const auth = await requireAuth(ADMIN_TIER)
+  const auth = await requireAuth()
   if (auth instanceof NextResponse) return auth
-  const ctx = await resolveAdminReadScope(auth)
-  const denied = denyUnscoped(ctx)
-  if (denied) return denied
-  if (ctx.companyIds && ctx.companyIds.size === 0) {
-    return NextResponse.json({ documents: [], page: 1, per_page: 0, total: 0 })
+  if (!auth.id) {
+    return NextResponse.json(
+      { error: "ไม่พบตัวตนผู้ใช้งาน" },
+      { status: 401 }
+    )
   }
-  return handleDocumentList(req, ctx)
+
+  return handleDocumentList(req, auth.id)
 }
 
 export async function POST(req: NextRequest) {
@@ -53,7 +51,7 @@ export async function POST(req: NextRequest) {
   const ctx = await resolveAdminReadScope(auth)
   const denied = denyUnscoped(ctx)
   if (denied) return denied
-  if (draft.partnerId && !isCompanyVisible(ctx, draft.partnerId)) return notFound()
+  if (draft.partnerId && !isOwnerVisible(ctx, draft.partnerId)) return notFound()
   if (!draft.partnerId && ctx.scope.mode === "organization") {
     return NextResponse.json({ error: "ต้องเลือกคู่ค้าในองค์กรก่อนออกเอกสาร" }, { status: 400 })
   }
@@ -139,7 +137,7 @@ export async function POST(req: NextRequest) {
       builtJob.envelope!,
       async (envelope) => ({
         // The canonical writer remains the executor — unchanged.
-        result: await createDocument(envelope.exec_args as Parameters<typeof createDocument>[0]),
+        result: await createDocument(envelope.exec_args as Parameters<typeof createDocument>[0], auth.id),
         observed_writes: writeInput.kind === "invoice"
           ? ["invoices", "invoice_items", "document_versions", "audit_logs"]
           : ["standalone_documents", "standalone_document_items", "document_versions", "audit_logs"],

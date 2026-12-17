@@ -9,7 +9,7 @@ const PARTNER_ROLES = permissions.route_access.find((r) => r.prefix === "/partne
 
 // Enterprise Workspace Architecture, Phase 2 — same pattern as app/user/layout.tsx.
 export default async function PartnerLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireAuthPage("/partner", PARTNER_ROLES);
+  const user = await requireAuthPage("/partner");
   const navItems = resolveNavItems(user.role);
 
   return (

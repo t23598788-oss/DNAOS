@@ -17,7 +17,7 @@ export default async function BusinessLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = await requireAuthPage("/business", BUSINESS_ROLES);
+  const user = await requireAuthPage("/business");
   const navItems = resolveNavItems(user.role);
 
   return (

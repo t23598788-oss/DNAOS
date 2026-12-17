@@ -4,7 +4,7 @@ const DESCRIPTOR: DriverDescriptor = {
   driverKey: "calendar",
   targetFile: "plugins/drivers/calendar.ts",
   selfDescriptionFile: "plugins/drivers/calendar.selfDescription.ts",
-  appLabel: "Calendar",
+  appLabel: "Calendar Driver",
   responsibilities: [
     "search(query) — sends Cmd+F then types the query",
     "click(target) — 'new_event' sends Cmd+N; 'submit' sends the Return key",

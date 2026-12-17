@@ -63,6 +63,9 @@ export interface InboundSourceInput {
   /** closed vocabulary: claim = waiting_bank_confirmation · ที่เหลือ = ai_read */
   status?: InboundReceiptStatus;
   actor: string;
+  /** รหัสผู้ใช้ที่ยืนยันตัวตนแล้ว (profiles.id) — ส่งต่อเข้า audit_logs.actor_user_id เท่านั้น
+   * ห้ามเติมจากอีเมล/ข้อความ · ไม่ส่ง = null (พิสูจน์ไม่ได้ ไม่ใช่ศูนย์/เจ้าของ) */
+  actor_user_id?: string | null;
   provenance?: Record<string, unknown> | null;
 }
 
@@ -88,6 +91,21 @@ export async function recordInboundSource(input: InboundSourceInput): Promise<In
     (!Number.isInteger(input.verification_level) || input.verification_level < 1 || input.verification_level > 4)
   ) {
     throw new Error(`INBOUND_VERIFICATION_LEVEL_INVALID: ต้องเป็นระดับ Rule 115 ตัวเลข 1-4 (ได้ ${input.verification_level})`);
+  }
+  // Event-axis permanent linkage (fail-closed): a caller-supplied company must
+  // be a REAL companies row. A non-existent id would otherwise be stored as
+  // phantom evidence that reads back as "linked" yet joins to nothing — the
+  // exact ghost-row class this writer exists to prevent. No company / unknown
+  // identity stays NULL/unlinked by design; we never guess from names.
+  if (input.customer_company_id) {
+    const { data: companyRow, error: companyErr } = await db
+      .from("companies")
+      .select("id")
+      .eq("id", input.customer_company_id)
+      .maybeSingle();
+    if (companyErr || !companyRow) {
+      throw new Error(`INBOUND_COMPANY_NOT_FOUND: ไม่พบบริษัท/บุคคลนี้ในทะเบียน (id: ${input.customer_company_id})`);
+    }
   }
 
   const mediaVerified = Boolean(input.media_sha256 || input.media_size_bytes || input.media_mime_type);
@@ -129,9 +147,10 @@ export async function recordInboundSource(input: InboundSourceInput): Promise<In
     entity_type: "receipt_document",
     entity_id: String(data.id),
     actor: input.actor,
+    actor_user_id: input.actor_user_id ?? null,
     company_id: input.customer_company_id ?? null,
     new_value: { channel: input.channel, document_type: input.document_type, media_path: input.media_path, media_verified: mediaVerified },
-    evidence: { provenance: input.provenance ?? null, confidence: input.confidence ?? null, unlinked: !input.customer_company_id },
+    evidence: { provenance: input.provenance ?? null, confidence: input.confidence ?? null, unlinked: !input.customer_company_id, line_event_id: input.line_event_id ?? null, provider_message_id: input.provider_message_id ?? null, reference_number: input.reference_number ?? null },
   });
 
   return {
@@ -148,6 +167,7 @@ export async function linkInboundSource(input: {
   document_kind: "invoice" | "standalone_document";
   document_id: string;
   actor: string;
+  actor_user_id?: string | null;
   evidence_ref?: string | null;
 }) {
   const db = supabaseAdmin();
@@ -165,6 +185,7 @@ export async function linkInboundSource(input: {
     entity_type: "receipt_document",
     entity_id: input.receipt_document_id,
     actor: input.actor,
+    actor_user_id: input.actor_user_id ?? null,
     field: "inbound_source_link",
     new_value: { document_kind: input.document_kind, document_id: input.document_id },
     evidence: { evidence_ref: input.evidence_ref ?? null },

@@ -1,8 +1,8 @@
 {
   "version": "1.0.0",
   "frozen": true,
-  "generatedAt": "2026-07-14T03:45:32.673Z",
-  "checksum": "54e2c90f6e8f1eb96e9c11cdc904bed229ec97c7b49eb1390418f72f979081d2",
+  "generatedAt": "2026-12-14T14:23:25.334Z",
+  "checksum": "b0e952f8fc17b4a3ce9cab0b8faa9590243960dc534c684bdbf15b6761246803",
   "capabilityCount": 202,
   "dependencyCount": 54,
   "categoryCounts": {
@@ -40,7 +40,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "job",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "composemissinginfomessage",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.auto-create.tryAutoCreateJob",
@@ -69,7 +75,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "job",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "tryautocreatejob",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.builder.buildSituation",
@@ -96,7 +108,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "buildsituation",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.business.calculateDebt",
@@ -122,7 +140,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "debt",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "calculatedebt",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.business.calculatePrice",
@@ -148,7 +172,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "debt",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "calculateprice",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.business.calculateTax",
@@ -174,7 +204,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "debt",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "calculatetax",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.business.loadBusinessRules",
@@ -200,7 +236,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "setup",
+      "axis": "debt",
+      "trigger": "boot",
+      "cost_bearing": false,
+      "ui_group": "loadbusinessrules",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.business.registerBusinessCommands",
@@ -226,7 +268,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "setup",
+      "axis": "debt",
+      "trigger": "boot",
+      "cost_bearing": false,
+      "ui_group": "registerbusinesscommands",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.calculator.calcDebtSummary",
@@ -253,7 +301,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "debt",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "calcdebtsummary",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.capacity.calcCapacity",
@@ -279,7 +333,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "other",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "calccapacity",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.collection.calcCollectionFee",
@@ -306,7 +366,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "debt",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "calccollectionfee",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.constraint-engine.checkConstraints",
@@ -333,7 +399,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "checkconstraints",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.context.clear",
@@ -576,7 +648,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "createobjective",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.cost.calcCost",
@@ -602,7 +680,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "pricing",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "calccost",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.debt-notice-draft.buildDebtNoticeDraft",
@@ -634,7 +718,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "documents",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "builddebtnoticedraft",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.dispatcher.dispatch",
@@ -664,7 +754,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "other",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "dispatch",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.dispatcher.getCommandDef",
@@ -694,7 +790,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "other",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "getcommanddef",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.dispatcher.isRegistered",
@@ -724,7 +826,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "other",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "isregistered",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.dispatcher.listCommands",
@@ -754,7 +862,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "other",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "listcommands",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.dispatcher.validateInput",
@@ -784,7 +898,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "other",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "validateinput",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.distance.calcDistance",
@@ -810,7 +930,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "logistics",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "calcdistance",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.distance.findNearestPit",
@@ -836,7 +962,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "logistics",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "findnearestpit",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.distance.haversine",
@@ -862,7 +994,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "logistics",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "haversine",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.document-editor.calculateDocumentTotals",
@@ -889,7 +1027,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "documents",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "calculatedocumenttotals",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.document-editor.createEmptyDocumentDraft",
@@ -916,7 +1060,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "documents",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "createemptydocumentdraft",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.document-editor.DOCUMENT_UNIT_OPTIONS",
@@ -943,7 +1093,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "config",
+      "axis": "documents",
+      "trigger": "boot",
+      "cost_bearing": false,
+      "ui_group": "document_unit_options",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.document-editor.draftToDocData",
@@ -970,7 +1126,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "documents",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "drafttodocdata",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.document-editor.formatMoney",
@@ -997,7 +1159,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "documents",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "formatmoney",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.document-editor.mapPartnerToCustomer",
@@ -1024,7 +1192,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "documents",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "mappartnertocustomer",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.document-editor.roundMoney",
@@ -1051,7 +1225,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "documents",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "roundmoney",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.document-editor.toThaiDate",
@@ -1078,7 +1258,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "documents",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "tothaidate",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.document-editor.VAT_RATE",
@@ -1105,7 +1291,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "config",
+      "axis": "documents",
+      "trigger": "boot",
+      "cost_bearing": false,
+      "ui_group": "vat_rate",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.document-link.buildAutoTitle",
@@ -1132,7 +1324,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "transactions",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "buildautotitle",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.document-link.getLinkRule",
@@ -1159,7 +1357,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "transactions",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "getlinkrule",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.document-link.shouldAdvance",
@@ -1186,7 +1390,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "transactions",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "shouldadvance",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.draft-builders.buildDraftFromDocument",
@@ -1216,7 +1426,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "documents",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "builddraftfromdocument",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.draft-builders.buildDraftFromPartner",
@@ -1246,7 +1462,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "documents",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "builddraftfrompartner",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.engine.calcDebtFull",
@@ -1273,7 +1495,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "debt",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "calcdebtfull",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.engine.evaluate",
@@ -1300,7 +1528,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "evaluate",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.engine.generateDoc",
@@ -1327,7 +1561,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "documents",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "generatedoc",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.engine.generateHypotheses",
@@ -1354,7 +1594,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "generatehypotheses",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.engine.getBusinessImpact",
@@ -1383,7 +1629,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "impact",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "getbusinessimpact",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.engine.getFinancialImpact",
@@ -1412,7 +1664,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "impact",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "getfinancialimpact",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.engine.getOperationalImpact",
@@ -1441,7 +1699,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "impact",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "getoperationalimpact",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.engine.plan",
@@ -1468,7 +1732,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "plan",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.engine.reason",
@@ -1495,7 +1765,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "reason",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.engine.reflect",
@@ -1522,7 +1798,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "reflect",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.entity-extractor.extractEntities",
@@ -1549,7 +1831,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "extractentities",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.event-builder.buildEventFromMessages",
@@ -1576,7 +1864,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "event",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "buildeventfrommessages",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.event-builder.generateEventCode",
@@ -1603,7 +1897,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "event",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "generateeventcode",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.event-extractor.extractEvents",
@@ -1630,7 +1930,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "extractevents",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.flex-template.debtReminderFlex",
@@ -1657,7 +1963,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "documents",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "debtreminderflex",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.flex-template.documentFlex",
@@ -1684,7 +1996,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "documents",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "documentflex",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.fuel.calcFuel",
@@ -1710,7 +2028,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "other",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "calcfuel",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.index.calcFullQuote",
@@ -1736,7 +2060,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "other",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "calcfullquote",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.index.composeBoard",
@@ -1763,7 +2093,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "composeboard",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.index.executePlan",
@@ -1800,7 +2136,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "plan",
+      "ui_mode": "execute"
     },
     {
       "CapabilityId": "business.index.learn",
@@ -1827,7 +2169,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "learn",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.interest.calcCompoundInterest",
@@ -1854,7 +2202,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "debt",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "calccompoundinterest",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.interest.calcDaysOverdue",
@@ -1881,7 +2235,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "debt",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "calcdaysoverdue",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.manager.resolveObjective",
@@ -1908,7 +2268,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "resolveobjective",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.material-resolver.resolveMaterial",
@@ -1934,7 +2300,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "material",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "resolvematerial",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.material-resolver.resolveMaterialText",
@@ -1960,7 +2332,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "material",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "resolvematerialtext",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.material-resolver.splitMaterialText",
@@ -1986,7 +2364,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "material",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "splitmaterialtext",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.overdue.checkOverdue",
@@ -2013,7 +2397,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "debt",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "checkoverdue",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.pipeline.runCognitivePipeline",
@@ -2049,7 +2439,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "runcognitivepipeline",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.pricing.calcPricing",
@@ -2075,7 +2471,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "pricing",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "calcpricing",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.quote-price.tryQuoteMaterialPrice",
@@ -2101,7 +2503,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "impact",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "tryquotematerialprice",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.resource-graph.buildResourceGraph",
@@ -2128,7 +2536,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "buildresourcegraph",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.scheduler.checkBatch",
@@ -2155,7 +2569,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "debt",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "checkbatch",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.scheduler.checkDebtSchedule",
@@ -2182,7 +2602,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "debt",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "checkdebtschedule",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.session.applyReflection",
@@ -2533,7 +2959,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "transactions",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "getavailableactions",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.state-machine.resolveTransition",
@@ -2560,7 +2992,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "transactions",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "resolvetransition",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.status.canAccrueInterest",
@@ -2587,7 +3025,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "debt",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "canaccrueinterest",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.status.canChargeCollectionFee",
@@ -2614,7 +3058,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "debt",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "canchargecollectionfee",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.status.isTerminal",
@@ -2641,7 +3091,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "debt",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "isterminal",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.status.nextStatus",
@@ -2668,7 +3124,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "debt",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "nextstatus",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.tax.calcTax",
@@ -2694,7 +3156,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "pricing",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "calctax",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.template.renderDocument",
@@ -2721,7 +3189,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "documents",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "renderdocument",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.time.calcTime",
@@ -2747,7 +3221,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "other",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "calctime",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.timeline.buildPartnerSummary",
@@ -2776,7 +3256,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "partner",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "buildpartnersummary",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.timeline.buildPartnerTimeline",
@@ -2805,7 +3291,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "partner",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "buildpartnertimeline",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.timeline.buildTimeline",
@@ -2832,7 +3324,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "buildtimeline",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.tracking.calcDebtTrackingSummary",
@@ -2859,7 +3357,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "debt",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "calcdebttrackingsummary",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.tracking.DEBT_TRACKING_GRACE_DAYS",
@@ -2886,7 +3390,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "config",
+      "axis": "debt",
+      "trigger": "boot",
+      "cost_bearing": false,
+      "ui_group": "debt_tracking_grace_days",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.tracking.DEBT_TRACKING_INTEREST_RATE",
@@ -2913,7 +3423,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "config",
+      "axis": "debt",
+      "trigger": "boot",
+      "cost_bearing": false,
+      "ui_group": "debt_tracking_interest_rate",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.tracking.DEBT_TRACKING_PENALTY_PER_DAY",
@@ -2940,7 +3456,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "config",
+      "axis": "debt",
+      "trigger": "boot",
+      "cost_bearing": false,
+      "ui_group": "debt_tracking_penalty_per_day",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.transition.applyTransition",
@@ -2967,7 +3489,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "debt",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "applytransition",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.transition.buildTransitionChain",
@@ -2994,7 +3522,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "debt",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "buildtransitionchain",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.vehicle-selector.effectiveCapacity",
@@ -3020,7 +3554,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "logistics",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "effectivecapacity",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.vehicle-selector.selectVehicle",
@@ -3046,7 +3586,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "logistics",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "selectvehicle",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.workflows.getNextStep",
@@ -3073,7 +3619,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "transactions",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "getnextstep",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.workflows.getStepIndex",
@@ -3100,7 +3652,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "transactions",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "getstepindex",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.workflows.getWorkflow",
@@ -3127,7 +3685,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "transactions",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "getworkflow",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.workflows.isFinalEvent",
@@ -3154,7 +3718,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "transactions",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "isfinalevent",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.workflows.isPendingEvent",
@@ -3181,7 +3751,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "transactions",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "ispendingevent",
+      "ui_mode": null
     },
     {
       "CapabilityId": "business.world-state.buildWorldState",
@@ -3208,7 +3784,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "pipeline",
+      "axis": "cognitive",
+      "trigger": "auto",
+      "cost_bearing": false,
+      "ui_group": "buildworldstate",
+      "ui_mode": null
     },
     {
       "CapabilityId": "gateway.actions.dispatchAction",
@@ -3235,7 +3817,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "action",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "dispatchaction",
+      "ui_mode": null
     },
     {
       "CapabilityId": "gateway.actions.executeDebtCreate",
@@ -3262,7 +3850,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "action",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "debtcreate",
+      "ui_mode": "execute"
     },
     {
       "CapabilityId": "gateway.actions.executeDocumentCreate",
@@ -3289,7 +3883,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "action",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "documentcreate",
+      "ui_mode": "execute"
     },
     {
       "CapabilityId": "gateway.actions.executePayment",
@@ -3316,7 +3916,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "action",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "payment",
+      "ui_mode": "execute"
     },
     {
       "CapabilityId": "gateway.actions.previewDebtCreate",
@@ -3343,7 +3949,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "action",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "debtcreate",
+      "ui_mode": "preview"
     },
     {
       "CapabilityId": "gateway.actions.previewDocumentCreate",
@@ -3370,7 +3982,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "action",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "documentcreate",
+      "ui_mode": "preview"
     },
     {
       "CapabilityId": "gateway.actions.previewPayment",
@@ -3397,7 +4015,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "action",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "payment",
+      "ui_mode": "preview"
     },
     {
       "CapabilityId": "gateway.connectors.createConnector",
@@ -3422,7 +4046,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "connector",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "createconnector",
+      "ui_mode": null
     },
     {
       "CapabilityId": "gateway.connectors.deleteConnector",
@@ -3447,7 +4077,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "connector",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "deleteconnector",
+      "ui_mode": null
     },
     {
       "CapabilityId": "gateway.connectors.getConnectorById",
@@ -3472,7 +4108,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "connector",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "getconnectorbyid",
+      "ui_mode": null
     },
     {
       "CapabilityId": "gateway.connectors.listConnectors",
@@ -3497,7 +4139,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "helper",
+      "axis": "connector",
+      "trigger": "internal",
+      "cost_bearing": false,
+      "ui_group": "listconnectors",
+      "ui_mode": null
     },
     {
       "CapabilityId": "gateway.connectors.recordConnectorTest",
@@ -3522,7 +4170,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "connector",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "recordconnectortest",
+      "ui_mode": null
     },
     {
       "CapabilityId": "gateway.connectors.recordWebhookEvent",
@@ -3547,7 +4201,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "connector",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "recordwebhookevent",
+      "ui_mode": null
     },
     {
       "CapabilityId": "gateway.connectors.runConnectorTest",
@@ -3572,7 +4232,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "connector",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "runconnectortest",
+      "ui_mode": null
     },
     {
       "CapabilityId": "gateway.connectors.setConnectorEnabled",
@@ -3597,7 +4263,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "connector",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "setconnectorenabled",
+      "ui_mode": null
     },
     {
       "CapabilityId": "gateway.connectors.updateConnector",
@@ -3622,7 +4294,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "connector",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "updateconnector",
+      "ui_mode": null
     },
     {
       "CapabilityId": "gateway.domains.executeDnsRecordCreate",
@@ -3647,7 +4325,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "domain",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "dnsrecordcreate",
+      "ui_mode": "execute"
     },
     {
       "CapabilityId": "gateway.domains.executeDnsRecordDelete",
@@ -3672,7 +4356,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "domain",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "dnsrecorddelete",
+      "ui_mode": "execute"
     },
     {
       "CapabilityId": "gateway.domains.executeDnsRecordUpdate",
@@ -3697,7 +4387,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "domain",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "dnsrecordupdate",
+      "ui_mode": "execute"
     },
     {
       "CapabilityId": "gateway.domains.executeDomainRegister",
@@ -3722,7 +4418,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "domain",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "domainregister",
+      "ui_mode": "execute"
     },
     {
       "CapabilityId": "gateway.domains.executeNameserverSet",
@@ -3747,7 +4449,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "domain",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "nameserverset",
+      "ui_mode": "execute"
     },
     {
       "CapabilityId": "gateway.domains.executeVercelDomainAdd",
@@ -3772,7 +4480,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "domain",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "verceldomainadd",
+      "ui_mode": "execute"
     },
     {
       "CapabilityId": "gateway.domains.executeVercelDomainRemove",
@@ -3797,7 +4511,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "domain",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "verceldomainremove",
+      "ui_mode": "execute"
     },
     {
       "CapabilityId": "gateway.domains.executeZoneCreate",
@@ -3822,7 +4542,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "domain",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "zonecreate",
+      "ui_mode": "execute"
     },
     {
       "CapabilityId": "gateway.domains.previewDnsRecordCreate",
@@ -3847,7 +4573,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "domain",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "dnsrecordcreate",
+      "ui_mode": "preview"
     },
     {
       "CapabilityId": "gateway.domains.previewDnsRecordDelete",
@@ -3872,7 +4604,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "domain",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "dnsrecorddelete",
+      "ui_mode": "preview"
     },
     {
       "CapabilityId": "gateway.domains.previewDnsRecordUpdate",
@@ -3897,7 +4635,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "domain",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "dnsrecordupdate",
+      "ui_mode": "preview"
     },
     {
       "CapabilityId": "gateway.domains.previewDomainRegister",
@@ -3922,7 +4666,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "domain",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "domainregister",
+      "ui_mode": "preview"
     },
     {
       "CapabilityId": "gateway.domains.previewNameserverSet",
@@ -3947,7 +4697,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "domain",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "nameserverset",
+      "ui_mode": "preview"
     },
     {
       "CapabilityId": "gateway.domains.previewVercelDomainAdd",
@@ -3972,7 +4728,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "domain",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "verceldomainadd",
+      "ui_mode": "preview"
     },
     {
       "CapabilityId": "gateway.domains.previewVercelDomainRemove",
@@ -3997,7 +4759,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "domain",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "verceldomainremove",
+      "ui_mode": "preview"
     },
     {
       "CapabilityId": "gateway.domains.previewZoneCreate",
@@ -4022,7 +4790,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "domain",
+      "trigger": "user",
+      "cost_bearing": true,
+      "ui_group": "zonecreate",
+      "ui_mode": "preview"
     },
     {
       "CapabilityId": "gateway.presentation.getDebtSummary",
@@ -4671,7 +5445,13 @@
         "discoveredAt": "2026-07-14T03:41:56.284Z",
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
-      }
+      },
+      "layer": "tool",
+      "axis": "other",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "resolvepresentationtemplate",
+      "ui_mode": null
     },
     {
       "CapabilityId": "presentation.transport.toRenderModel",
@@ -5445,5 +6225,147 @@
         "granularity": "per-export"
       }
     }
-  ]
+  ],
+  "componentIdentityAudit": {
+    "auditId": "COMPONENT_IDENTITY_RELATIONSHIP_MAPPING_20261216",
+    "auditDate": "2026-12-16",
+    "status": "VERIFIED_WITH_UNVERIFIED_RELATIONSHIPS",
+    "scope": "Component Identity & Relationship Mapping on existing DBD Control Center (/api/dbd + /admin/dbd). No new registry, UI system, or Commit Gateway created.",
+    "changedFiles": [
+      "app/api/dbd/route.ts",
+      "app/admin/dbd/page.tsx",
+      "registry/capability-registry.json"
+    ],
+    "evidence": {
+      "registriesRead": [
+        "registry/module-registry.json",
+        "registry/architecture-book.json",
+        "registry/system-control-graph.json",
+        "registry/command-registry.json",
+        "registry/database/database.registry.json",
+        "registry/database/*.json",
+        "registry/capability-registry.json"
+      ],
+      "sourceChecks": [
+        "app/workspace/WorkspaceFrame.tsx fetch('/api/chat/confirm')",
+        "app/api/chat/confirm/route.ts imports gateway/actions.ts + requireAuth(ADMIN_TIER)",
+        "gateway/actions.ts dispatchAction imports engines/canonical/document-write.ts",
+        "app/account/settings/BusinessSettingsForm.tsx fetch('/api/account/company-registry/connect')",
+        "app/api/account/company-registry/connect/route.ts imports companyLegalIdentity.ts + owner_user_id scope",
+        "app/api/connectors/webhook/[slug]/route.ts imports gateway/connectors.ts recordWebhookEvent"
+      ],
+      "localBrowserTest": {
+        "command": "node .dnaos-backup/component-identity-20261216/e2e-dbd.mjs",
+        "environment": "local Next dev --webpack http://127.0.0.1:38123 + local Supabase http://127.0.0.1:55421",
+        "result": "43/43 PASS",
+        "resultFile": ".dnaos-backup/component-identity-20261216/e2e-dbd-results.json",
+        "screenshots": [
+          ".dnaos-backup/component-identity-20261216/dbd-modules.png",
+          ".dnaos-backup/component-identity-20261216/dbd-api.png",
+          ".dnaos-backup/component-identity-20261216/dbd-database.png",
+          ".dnaos-backup/component-identity-20261216/dbd-workflow.png",
+          ".dnaos-backup/component-identity-20261216/dbd-graph.png",
+          ".dnaos-backup/component-identity-20261216/dbd-relationship-detail.png"
+        ]
+      },
+      "typecheck": "PASS: npx tsc --noEmit (exit 0)"
+    },
+    "identitySummary": {
+      "modules": {
+        "total": 1414,
+        "verified": 1409,
+        "unverified": 5,
+        "blocked": 0
+      },
+      "moduleTypes": {
+        "cloudflare": 25,
+        "supabase": 92,
+        "api": 428,
+        "engine": 618,
+        "ui": 209,
+        "gateway": 19,
+        "registry": 23,
+        "workflow": 0
+      },
+      "byType": {
+        "cloudflare": 25,
+        "supabase": 99,
+        "api": 428,
+        "engine": 618,
+        "ui": 209,
+        "gateway": 19,
+        "registry": 23,
+        "workflow": 106
+      },
+      "apis": {
+        "total": 279,
+        "verified": 258,
+        "unverified": 21,
+        "blocked": 0,
+        "entries": 279,
+        "uniqueSources": 221,
+        "unregisteredSources": 13
+      },
+      "database": {
+        "total": 7,
+        "verified": 7,
+        "unverified": 0,
+        "blocked": 0,
+        "domains": 10,
+        "totalTables": 7,
+        "provider": "supabase"
+      },
+      "commands": {
+        "total": 106,
+        "verified": 41,
+        "unverified": 65,
+        "blocked": 0
+      },
+      "labeledTotal": 1540,
+      "note": "API route entries are a view over route methods; route source files registered in module-registry are not double-counted in labeledTotal. Unregistered API sources are counted separately."
+    },
+    "relationships": [
+      {
+        "id": "chat-confirm-document-write",
+        "status": "VERIFIED",
+        "description": "UI/Form -> API/Connector -> Gateway -> Processing Engine -> Supabase (document/payment write with admin-tier owner scope)"
+      },
+      {
+        "id": "company-registry-connect",
+        "status": "UNVERIFIED",
+        "missingStages": [
+          "◇ Gateway"
+        ],
+        "blockers": [
+          "DBD_BDEX external registry provider not configured/approved"
+        ],
+        "reason": "route and companyLegalIdentity.ts exist in source but are not yet in module-registry/architecture-book"
+      },
+      {
+        "id": "external-webhook-ingress",
+        "status": "UNVERIFIED",
+        "missingStages": [
+          "⚙️ Processing Engine",
+          "เจ้าของข้อมูลที่มีสิทธิ์ (owner-scoped dispatch)"
+        ],
+        "reason": "webhook route persists verified events through gateway/connectors.ts; no verified processing/owner dispatch tail exists in evidence"
+      }
+    ],
+    "commitGatewayAudit": {
+      "status": "UNVERIFIED",
+      "finding": "No Commit Gateway exists under that name or capability. Closest existing runtime is app/api/admin/ide/_lib/changeSetRuntime.ts (Change Set / Review Pipeline), explicitly read-only against Git: never stages/commits/pushes/branches/merges/checks-out/resets.",
+      "groupingSupported": "NO — impacts are per-file (module/factory/capability/blast radius) and modulesAffected is listed; CHANGE_SCOPE_CHECK only warns to consider splitting. No module/service/destination commit grouping or mixed-module auto-splitting exists.",
+      "dryRun": "NOT_RUN — no commit/grouping capability to exercise; no commit, push, or deploy performed.",
+      "recommendedStatus": "BLOCKED for automated split-commit until a real reviewed Gateway capability exists"
+    },
+    "stopCondition": {
+      "state": "ACTIVE",
+      "reason": "Stopped before Commit/Push/Deploy. Production was not modified. Only local Supabase/local dev browser test fixture was used.",
+      "existingUnresolvedItemsNotTouched": [
+        "Production schema drift and migration/rollback approvals from prior work",
+        "DBD_BDEX CONTRACT_REQUIRED/BLOCKED (no approved credentials/adapter)",
+        "Pre-existing dirty worktree and deleted files remain as-is (not restored, not part of this task)"
+      ]
+    }
+  }
 }

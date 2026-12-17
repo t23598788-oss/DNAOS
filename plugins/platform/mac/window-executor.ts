@@ -13,22 +13,13 @@ export async function focus(appName: string): Promise<void> {
 }
 
 export async function list(): Promise<string[]> {
-  const { ok, output, error } = await runScript(`
-    tell application "System Events"
-      set result to {}
-      repeat with p in (every process whose visible is true)
-        repeat with w in (every window of p)
-          set end of result to (name of p) & ": " & (name of w)
-        end repeat
-      end repeat
-      return result
-    end tell
-  `);
-  if (!ok) throw new Error(`window.list failed: ${error}`);
-  return output
-    .split(",")
-    .map((l) => l.trim())
-    .filter(Boolean);
+  // Single implementation lives in core (plugins may import core, not vice versa).
+  const { listMacWindows } = await import("@/core/executor/engine");
+  try {
+    return await listMacWindows();
+  } catch (e) {
+    throw new Error(`window.list failed: ${(e as Error).message}`);
+  }
 }
 
 export async function capture(outputPath?: string): Promise<string> {

@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
+import { requireAuth } from "@/core/auth/requireAuth";
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session";
+import { denyUnscoped, isOwnerVisible, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope";
 import { supabaseAdmin } from "@/services/supabase/queries";
 
-// Admin-only reject gate: a human says "no" to a payout. Metadata only — no
-// KBank call, no refund, no truck_job deletion. Same fail-closed secret gate as
-// the approve route (constant-time compare against PAYOUT_APPROVAL_SECRET).
+// Payout reject gate (Identity → Authorization → Routing, fail-closed):
+// verified ADMIN_TIER session + shared secret + actor from session only +
+// order's customer_company_id inside the actor's read scope. Body actorId
+// is ignored (caller-forgeable). Metadata only — no KBank call, no refund,
+// no truck_job deletion. Same gates as the approve route.
 
 function secretMatches(provided: string, expected: string): boolean {
   const a = Buffer.from(provided);
@@ -17,6 +22,9 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ orderId: string }> },
 ) {
+  const auth = await requireAuth(ADMIN_TIER);
+  if (auth instanceof NextResponse) return auth;
+
   const expectedSecret = process.env.PAYOUT_APPROVAL_SECRET;
   if (!expectedSecret) {
     return NextResponse.json(
@@ -37,14 +45,9 @@ export async function POST(
     body = null;
   }
 
-  const rawActorId =
-    body && typeof body === "object"
-      ? (body as { actorId?: unknown }).actorId
-      : undefined;
-  const actorId = typeof rawActorId === "string" ? rawActorId.trim() : "";
-
+  const actorId = resolveActorProfileId(auth);
   if (!actorId) {
-    return NextResponse.json({ error: "actorId is required" }, { status: 400 });
+    return NextResponse.json({ error: "actor identity could not be verified" }, { status: 401 });
   }
 
   const rawReason =
@@ -63,11 +66,21 @@ export async function POST(
   try {
     const { data: order, error: fetchError } = await db
       .from("customer_orders")
-      .select("id, order_no, status")
+      .select("id, order_no, status, customer_company_id")
       .eq("id", orderId)
       .single();
 
     if (fetchError || !order) {
+      return NextResponse.json(
+        { ok: false, orderId, reason: "order not found" },
+        { status: 404 },
+      );
+    }
+
+    const ctx = await resolveAdminReadScope(auth);
+    const denied = denyUnscoped(ctx);
+    if (denied) return denied;
+    if (!isOwnerVisible(ctx, (order as { customer_company_id?: string | null }).customer_company_id)) {
       return NextResponse.json(
         { ok: false, orderId, reason: "order not found" },
         { status: 404 },

@@ -4,6 +4,8 @@ import { calcFuel } from "./fuel";
 
 export interface CostInput {
   distance_km: number;
+  // quantity ในหน่ว่น ตัน (tons) — ตาม docs/PRICING_DOMAIN.md §7
+  // (material price เป็นบาท/ตัน; material_cost = qty_ton x price)
   quantity: number;
   trips: number;
   material_type_id?: string;

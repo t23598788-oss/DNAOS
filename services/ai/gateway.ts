@@ -20,6 +20,7 @@
  */
 import { supabaseAdmin } from "@/services/supabase/queries";
 import { resolveGeminiConnectorKey } from "./geminiCredential";
+import { recordAiGatewayUsageEvent, type AiGatewayUsageEventInput } from "./gatewayUsageMeter";
 import {
   getPrimaryAiAdapterDeclaration,
   loadAiAdapterRegistry,
@@ -39,6 +40,11 @@ export type {
 
 export interface AiGatewayDependencies {
   emitEvidence?: (event: AiEvidenceEvent) => Promise<void>;
+  /** Usage Meter seam (test/diagnostics): records the ONE append-only
+   *  worker_usage_events row per real adapter invocation. Default writes via
+   *  services/ai/gatewayUsageMeter.ts (best-effort, never throws into the
+   *  provider result). Offline tests inject a fake so no DB is touched. */
+  recordUsage?: (event: AiGatewayUsageEventInput) => Promise<void>;
   reportFailure?: (input: { request: AiGatewayRequest; error: string; evidenceId: string }) => Promise<void>;
   now?: () => string;
   requestId?: () => string;
@@ -176,8 +182,11 @@ export async function invokeAiGateway(request: AiGatewayRequest, deps: AiGateway
   }
 
   await emit({ ...provenance, status: "requested" });
+  const recordUsage = deps.recordUsage ?? (async (event: AiGatewayUsageEventInput) => { await recordAiGatewayUsageEvent(event); });
+  const startedAt = now();
+  const startedMs = Date.now();
   try {
-    const output = await selection.adapter.invoke(
+    const raw = await selection.adapter.invoke(
       {
         capability: request.capability,
         systemPrompt: request.systemPrompt,
@@ -187,13 +196,52 @@ export async function invokeAiGateway(request: AiGatewayRequest, deps: AiGateway
       },
       { ...context, runtime: selection.runtime, model: selection.model },
     );
+    const completedAt = now();
+    const output = typeof raw === "string" ? raw : raw.output;
+    const usage = typeof raw === "string" ? null : raw.usage ?? null;
+    try {
+      await recordUsage({
+        requestId,
+        provider: selection.id,
+        adapterId: selection.id,
+        service: request.capability,
+        model: selection.model ?? null,
+        ownerId: request.ownerId,
+        usage,
+        ok: true,
+        startedAt,
+        completedAt,
+        latencyMs: Math.max(0, Date.now() - startedMs),
+      });
+    } catch (usageError) {
+      console.error(`[gatewayUsageMeter] recordUsage threw (swallowed, provider result preserved): ${usageError instanceof Error ? usageError.message : String(usageError)}`);
+    }
     await emit({ ...provenance, status: "completed" });
-    return { ok: true, output, provenance };
+    return { ok: true, output, provenance, usage };
   } catch (error) {
+    const completedAt = now();
     const message = error instanceof Error ? error.message : "AI_GATEWAY_PROVIDER_FAILED";
+    try {
+      await recordUsage({
+        requestId,
+        provider: selection.id,
+        adapterId: selection.id,
+        service: request.capability,
+        model: selection.model ?? null,
+        ownerId: request.ownerId,
+        usage: null,
+        ok: false,
+        error: message,
+        startedAt,
+        completedAt,
+        latencyMs: Math.max(0, Date.now() - startedMs),
+      });
+    } catch (usageError) {
+      console.error(`[gatewayUsageMeter] recordUsage threw (swallowed, provider result preserved): ${usageError instanceof Error ? usageError.message : String(usageError)}`);
+    }
     await emit({ ...provenance, status: "failed", error: message });
     await deps.reportFailure?.({ request, error: message, evidenceId });
-    return { ok: false, output: null, error: message, provenance };
+    return { ok: false, output: null, error: message, provenance, usage: null };
   }
 }
 

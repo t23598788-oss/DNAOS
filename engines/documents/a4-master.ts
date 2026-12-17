@@ -13,7 +13,7 @@
  *     preview stays readable instead of showing empty boxes
  */
 
-import type { DocData } from "./types";
+import { DOC_LABELS, type DocData } from "./types";
 import type { DocResult } from "./engine";
 
 /** ไฟล์เดียว ทั้ง preview และพิมพ์ ใช้ URL นี้ — ห้าม hardcode path อื่น */
@@ -178,6 +178,34 @@ export function renderA4Document(masterHtml: string, data: DocData, doc: DocResu
     .join("\n");
 }
 
+/**
+ * แสดง “สำเนาเอกสารที่ออกแล้ว” จากค่าที่บันทึกไว้กับ version เท่านั้น
+ * ไม่เรียก engine จึงไม่คำนวณ VAT/ยอดรวมใหม่ — ถ้าไม่มี precomputedSummary
+ * ให้ถือว่าแสดงไม่ได้ (STORED_TOTALS_MISSING) ดีกว่าเดายอดขึ้นจอ
+ */
+export function renderA4FromStored(masterHtml: string, data: DocData): string {
+  const stored = data.precomputedSummary;
+  if (!stored) throw new Error("STORED_TOTALS_MISSING");
+  const doc: DocResult = {
+    type: data.type,
+    label: DOC_LABELS[data.type],
+    docNumber: data.docNumber ?? "",
+    html: "",
+    summary: {
+      subtotal: stored.subtotal,
+      shipping: 0,
+      serviceFee: 0,
+      discount: 0,
+      beforeVat: stored.subtotal,
+      vat: stored.vat,
+      total: stored.total,
+      paid: data.paidAmount ?? 0,
+      remaining: 0,
+    },
+  };
+  return renderA4Document(masterHtml, data, doc);
+}
+
 /** จำนวนแผ่น A4 ในผลลัพธ์ — ใช้คำนวณความสูงของ preview */
 export function countA4Sheets(html: string): number {
   return (html.match(/<main class="sheet">/g) ?? []).length || 1;
@@ -186,7 +214,8 @@ export function countA4Sheets(html: string): number {
 /** หนึ่งแถวรายการ = คำอธิบาย + จำนวน/ราคาต่อหน่วย + ยอดของแถวนั้น (ตารางเดียวกัน) */
 export function a4ItemRowHtml(items: DocData["items"]): string[] {
   return items.map((item) => {
-    const amount = baht(item.qty * item.unitPrice - (item.discount ?? 0));
+    // ยอดที่บันทึกไว้ชนะเสมอ — เอกสารที่ออกแล้วต้องแสดงยอดเดิม ไม่ใช่ยอดที่คำนวณใหม่
+    const amount = baht(item.lineTotal ?? item.qty * item.unitPrice - (item.discount ?? 0));
     const meta = `${baht(item.qty)} ${item.unit || "หน่วย"} × ${baht(item.unitPrice)}`;
     const detail = item.detail ? `<small>${escapeHtml(item.detail)}</small>` : "";
     return `<tr><td class="desc">${escapeHtml(item.description)}<small>${meta}</small>${detail}</td>`
@@ -231,7 +260,8 @@ export function a4ValuesFromDoc(data: DocData, doc: DocResult): A4Values {
     ITEM_ROWS: { html: itemsTable(a4ItemRowHtml(items), densityFor(items.length)) },
     SUBTOTAL: baht(summary.subtotal),
     // engine รับ vatRate เป็นเศษส่วน (0.07) แต่เอกสารแสดงเป็นเปอร์เซ็นต์
-    VAT_RATE: vatRate > 0 ? String(Number((vatRate <= 1 ? vatRate * 100 : vatRate).toFixed(2))) : "",
+    // 0 คืออัตรา 0% ที่บันทึกไว้จริง ไม่ใช่ "ไม่ทราบ" จึงต้องพิมพ์ 0
+    VAT_RATE: String(Number((vatRate <= 1 ? vatRate * 100 : vatRate).toFixed(2))),
     VAT_AMOUNT: baht(summary.vat),
     TOTAL_AMOUNT: baht(summary.total),
     PAYMENT_TERMS: paymentTerms,

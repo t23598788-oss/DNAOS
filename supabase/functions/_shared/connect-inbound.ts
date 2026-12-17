@@ -49,6 +49,7 @@ export interface ConnectInboundResult {
 export async function sendConnectInboundSource(
   payload: ConnectInboundPayload,
   actor: string,
+  actorUserId?: string | null,
 ): Promise<ConnectInboundResult> {
   const appUrl = Deno.env.get("DNA_OS_APP_URL")
   const secret = Deno.env.get("INBOUND_SOURCE_INTERNAL_SECRET")
@@ -60,7 +61,7 @@ export async function sendConnectInboundSource(
     const res = await fetch(`${appUrl.replace(/\/+$/, "")}/api/internal/connect/inbound-source`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-inbound-source-internal-secret": secret },
-      body: JSON.stringify({ ...payload, actor }),
+      body: JSON.stringify({ ...payload, actor, ...(actorUserId ? { actor_user_id: actorUserId } : {}) }),
       signal: AbortSignal.timeout(8000),
     })
     const body = (await res.json().catch(() => ({}))) as ConnectInboundResult

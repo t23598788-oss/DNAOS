@@ -13,6 +13,7 @@ import { createClient } from "@supabase/supabase-js";
 import { runDeviceAiCapability } from "./ai/device-ai-runtime.mjs";
 import { createDeviceEvidence } from "./ai/device-ai-evidence.mjs";
 import { readFileSync, readdirSync, statSync, existsSync, appendFileSync, writeFileSync } from "fs";
+import { createHash } from "crypto";
 import { join } from "path";
 import { getReadyOllamaUrl } from "./ollama-cloud-gateway.mjs";
 import { sendConnectInboundSource } from "./connect-inbound.mjs";
@@ -94,9 +95,15 @@ async function main() {
         // Connect inbound bridge (channel "drive") — canonical writer + audit.
         // Failure throws → caught below → file stays unprocessed → retried
         // next round. NO direct insert fallback (fail-closed by contract).
+        const fileStat = statSync(f);
+        const mediaSha256 = createHash("sha256").update(readFileSync(f)).digest("hex");
+        const mediaMimeType = /\.png$/i.test(f) ? "image/png" : "image/jpeg";
         const created = await sendConnectInboundSource(env, {
           channel: "drive",
           media_path: `local_drive:${f}`,
+          media_size_bytes: fileStat.size,
+          media_mime_type: mediaMimeType,
+          media_sha256: mediaSha256,
           document_type: "transfer_slip",
           vendor_name: parsed.receiver ?? null,
           sender_name: parsed.sender ?? null,
@@ -105,8 +112,8 @@ async function main() {
           confidence: 0.7,
           status: "ai_read",
           raw_ocr_text: JSON.stringify(parsed),
-          provenance: { origin: "local-runtime/watch-drive.mjs", file: f },
-        }, "local-runtime:watch-drive");
+          provenance: { origin: "local-runtime/watch-drive.mjs", file: f, drive_root: DRIVE_ROOT, media_sha256: mediaSha256 },
+        }, "local-runtime:watch-drive", env.DNA_OS_LOCAL_ACTOR_USER_ID ?? null);
         if (!created.ok) throw new Error(created.error ?? "INBOUND_BRIDGE_FAILED");
         console.log(`[drive-watcher]   ✓ บันทึกแล้ว: ${parsed.sender ?? "?"} -> ${parsed.receiver ?? "?"} : ${parsed.amount} บาท`);
       } else {

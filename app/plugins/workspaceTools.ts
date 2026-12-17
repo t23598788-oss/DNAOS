@@ -85,6 +85,7 @@ export const WORKSPACE_TOOLS: WorkspaceTool[] = [
   { id: "line", label: "LINE", purpose: "ติดตามบทสนทนาลูกค้าบน LINE", icon: "line", group: "contacts", surface: "apps", route: "/admin/line-customers" },
   { id: "jobs", label: "งาน", purpose: "งานที่เปิดอยู่และกำหนดการ", icon: "jobs", group: "contacts", surface: "apps", route: "/admin/jobs" },
   { id: "partners", label: "รายชื่อ", purpose: "ข้อมูลลูกค้าและคู่ค้า", icon: "partners", group: "contacts", surface: "apps", route: "/admin/partners" },
+  { id: "business-intelligence", label: "ข้อมูลนิติบุคคล", purpose: "ค้นหา ตรวจสอบ และติดตามข้อมูลบริษัทจากทะเบียนสาธารณะ", icon: "partners", group: "contacts", surface: "apps", route: "/workspace/business-intelligence" },
   { id: "relationships", label: "ความสัมพันธ์", purpose: "ไทม์ไลน์การติดต่อกับลูกค้า", icon: "relationships", group: "contacts", surface: "apps", route: "/admin/relationships" },
 
   // ── เอกสารและหลักฐาน ────────────────────────────────────────────────────
@@ -96,7 +97,7 @@ export const WORKSPACE_TOOLS: WorkspaceTool[] = [
 
   // ── การเงิน ──────────────────────────────────────────────────────────────
   { id: "finance", label: "การเงิน", purpose: "ภาพรวมรายรับรายจ่าย", icon: "finance", group: "finance", surface: "apps", route: "/admin/finance" },
-  { id: "debt-tracking", label: "ลูกหนี้", purpose: "ติดตามยอดค้างชำระ", icon: "debts", group: "finance", surface: "apps", route: "/admin/debt-tracking" },
+  { id: "debt-tracking", label: "ลูกหนี้", purpose: "ติดตามยอดค้างชำระ", icon: "debts", group: "finance", surface: "apps", route: "/account/debt-tracking" },
   { id: "infrastructure", label: "ค่าใช้จ่าย", purpose: "ต้นทุนโครงสร้างพื้นฐานและค่าดำเนินงาน", icon: "infrastructure", group: "finance", surface: "apps", route: "/admin/infrastructure" },
 
   // ── ปฏิบัติการ ───────────────────────────────────────────────────────────

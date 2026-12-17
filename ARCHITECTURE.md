@@ -13,7 +13,6 @@
 | V5 - Presenter | `lib/v5-presenter/` | จัด format ข้อมูลสำหรับแสดงผล (document, UI) |
 | V6 - Executor | `lib/v6-executor/` | เขียน DB, เรียก external service, ส่ง LINE |
 | Middleware | `lib/middleware/` | Auth + Sanitize |
-| macOS | `lib/macos/` | Native macOS Drivers (Swift — AX, Keyboard, Mouse) |
 
 ## Command Dispatcher — ผู้บังคับใช้กฎ
 

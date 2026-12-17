@@ -1,10 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
+import { requireAuth } from "@/core/auth/requireAuth";
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session";
+import { denyUnscoped, isOwnerVisible, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope";
 import { executeApprovedPayout } from "@/engines/integration-gateway/workers/payout-worker";
 import { supabaseAdmin } from "@/services/supabase/queries";
 
-// Local/admin-only approval gate. Money moves only when this route is called
-// with the internal secret, and only for an order already in
+// Payout approval gate (Identity → Authorization → Routing, fail-closed):
+//   1. verified session in ADMIN_TIER (requireAuth เดิมthr — ใครก็ปลอม actorId ใน body ไม่ได้อีก)
+//   2. shared secret PAYOUT_APPROVAL_SECRET (ด่านเสริมเดิม, timingSafeEqual)
+//   3. actor taken ONLY from the verified session (resolveActorProfileId)
+//   4. the order's customer_company_id must be inside the actor's read scope
+//      (platform = only a verified super_admin session; organization/other
+//      actors see only companies they own/are members of via getVisibleCompanyIds).
+// Money moves only when all four pass, and only for an order already in
 // PAYOUT_PENDING_APPROVAL (the worker itself enforces PAYOUT_APPROVED).
 
 function secretMatches(provided: string, expected: string): boolean {
@@ -18,6 +27,11 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ orderId: string }> },
 ) {
+  // 1) Verified session — without it the payout decision does not exist,
+  //    even if the caller knows the shared secret.
+  const auth = await requireAuth(ADMIN_TIER);
+  if (auth instanceof NextResponse) return auth;
+
   const expectedSecret = process.env.PAYOUT_APPROVAL_SECRET;
   if (!expectedSecret) {
     return NextResponse.json(
@@ -26,26 +40,17 @@ export async function POST(
     );
   }
 
+  // 2) Shared secret (supplementary gate, kept from the original route).
   const providedSecret = req.headers.get("x-admin-secret");
   if (!providedSecret || !secretMatches(providedSecret, expectedSecret)) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
-  let body: unknown = null;
-  try {
-    body = await req.json();
-  } catch {
-    body = null;
-  }
-
-  const rawActorId =
-    body && typeof body === "object"
-      ? (body as { actorId?: unknown }).actorId
-      : undefined;
-  const actorId = typeof rawActorId === "string" ? rawActorId.trim() : "";
-
+  // 3) Actor comes ONLY from the verified session — body actorId is ignored
+  //    (it was caller-forgeable). The audit trail records the real approver.
+  const actorId = resolveActorProfileId(auth);
   if (!actorId) {
-    return NextResponse.json({ error: "actorId is required" }, { status: 400 });
+    return NextResponse.json({ error: "actor identity could not be verified" }, { status: 401 });
   }
 
   const { orderId } = await params;
@@ -63,11 +68,24 @@ export async function POST(
   try {
     const { data: order, error: fetchError } = await db
       .from("customer_orders")
-      .select("id, order_no, status")
+      .select("id, order_no, status, customer_company_id")
       .eq("id", orderId)
       .single();
 
     if (fetchError || !order) {
+      return NextResponse.json(
+        { ok: false, orderId, reason: "order not found" },
+        { status: 404 },
+      );
+    }
+
+    // 4) Ownership/scope: the order must belong to a company this verified
+    //    actor may see. Out-of-scope orders behave as not found (no existence
+    //    leak) and never reach the status transition or the payout worker.
+    const ctx = await resolveAdminReadScope(auth);
+    const denied = denyUnscoped(ctx);
+    if (denied) return denied;
+    if (!isOwnerVisible(ctx, (order as { customer_company_id?: string | null }).customer_company_id)) {
       return NextResponse.json(
         { ok: false, orderId, reason: "order not found" },
         { status: 404 },

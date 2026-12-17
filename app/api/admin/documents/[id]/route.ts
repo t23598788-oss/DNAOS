@@ -10,7 +10,7 @@ import { DOC_LABELS, generateDoc } from "@/engines/documents/engine"
 import { loadCompanySettings } from "@/core/config/company-settings"
 import { getDocumentDetail } from "@/services/canonical/document-detail"
 import { updateDocumentDraft, voidDocument } from "@/engines/canonical/document-write"
-import { denyUnscoped, isCompanyVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
+import { denyUnscoped, isOwnerVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -132,23 +132,52 @@ async function loadDocumentHistory(id: string) {
 }
 
 export async function GET(_req: NextRequest, { params }: Params) {
-  const auth = await requireAuth(ADMIN_TIER)
+  const auth = await requireAuth()
   if (auth instanceof NextResponse) return auth
+
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
+  if (!isOwnerVisible(ctx, null)) return NextResponse.json({ error: "ไม่มีสิทธิ์เห็นข้อมูลนี้" }, { status: 403 })
+
+  // Platform-safe: visible if companyIds is null (super_admin)
+  // org admins must have overlap with visible companies. For routes without a target company column, this passes.
+  if (!isOwnerVisible(ctx, null)) return NextResponse.json({ error: "ไม่มีสิทธิ์เห็นข้อมูลนี้" }, { status: 403 })
 
   const { id } = await params
 
   // PHASE C7 — canonical detail is attached alongside the legacy payload (UI unchanged).
-  const [invoice, standalone] = await Promise.all([findInvoice(id), findStandalone(id)])
+  const db = supabase()
 
-  // Organization scope (WAVE 2): a company-scoped profile may only open the
-  // documents of its own organization — the id in the URL is not authority.
-  const ctx = await resolveAdminReadScope(auth)
-  const denied = denyUnscoped(ctx)
-  if (denied) return denied
-  if (ctx.companyIds !== null) {
-    const companyId = invoice?.customer_company_id ?? standalone?.customer_company_id ?? null
-    if (!isCompanyVisible(ctx, companyId)) return notFound()
+  const [invoiceOwner, standaloneOwner] = await Promise.all([
+    db.from("invoices")
+      .select("id")
+      .eq("id", id)
+      .eq("owner_user_id", auth.id)
+      .maybeSingle(),
+    db.from("standalone_documents")
+      .select("id")
+      .eq("id", id)
+      .eq("owner_user_id", auth.id)
+      .maybeSingle()
+  ])
+
+  if (invoiceOwner.error || standaloneOwner.error) {
+    return NextResponse.json(
+      { error: "ตรวจสอบเจ้าของเอกสารไม่สำเร็จ" },
+      { status: 500 }
+    )
   }
+
+  if (!invoiceOwner.data && !standaloneOwner.data) {
+    return notFound()
+  }
+
+  const invoice = invoiceOwner.data
+    ? await findInvoice(id) : null
+
+  const standalone = standaloneOwner.data
+    ? await findStandalone(id) : null
 
   if (invoice) {
     const items = await findInvoiceItems(invoice.id)
@@ -173,6 +202,11 @@ export async function GET(_req: NextRequest, { params }: Params) {
 export async function PATCH(req: NextRequest, { params }: Params) {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
+
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
+  if (!isOwnerVisible(ctx, null)) return NextResponse.json({ error: "ไม่มีสิทธิ์เห็นข้อมูลนี้" }, { status: 403 })
 
   const { id } = await params
   const draft: DocumentDraftInput = await req.json()
@@ -245,6 +279,11 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 export async function DELETE(_req: NextRequest, { params }: Params) {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
+
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
+  if (!isOwnerVisible(ctx, null)) return NextResponse.json({ error: "ไม่มีสิทธิ์เห็นข้อมูลนี้" }, { status: 403 })
 
   const { id } = await params
 

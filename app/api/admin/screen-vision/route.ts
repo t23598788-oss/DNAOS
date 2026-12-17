@@ -1,3 +1,8 @@
+// SYSTEM_ADMIN_SCOPE (2026-12 scope hardening): central/system data under
+// registry ADMIN_TIER only. No tenant business rows are read here, so no
+// tenant company filter applies; super_admin system tier must never be
+// used as a business-data scope on other routes. Writes carry canonical
+// actor via resolveActorProfileId where audit_logs.actor_user_id is written.
 // Screen Vision, read-only (owner, 2026-07-30): "อ่านสิ่งที่อยู่บนจอเฮียเอง
 // ตอนที่เฮียสั่งเอง" — src-tauri/src/lib.rs's `capture_screen` Tauri command
 // runs macOS's own `screencapture` CLI (on explicit command only, never a

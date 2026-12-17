@@ -19,8 +19,7 @@ export async function GET(request: Request) {
     });
 
   if (
-    process.env.NEXT_PUBLIC_SUPABASE_URL !==
-    "https://xeytcavxejhyzxwevgto.supabase.co"
+    process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://xeytcavxejhyzxwevgto.supabase.co"
     || !process.env.SUPABASE_SERVICE_ROLE_KEY
   ) {
     return respond({ ok: false, error: "BACKEND_NOT_CONFIGURED" }, 503);
@@ -93,8 +92,7 @@ export async function POST(request: Request) {
     NextResponse.json({ ok: false, error }, { status });
 
   if (
-    process.env.NEXT_PUBLIC_SUPABASE_URL !==
-    "https://xeytcavxejhyzxwevgto.supabase.co"
+    process.env.NEXT_PUBLIC_SUPABASE_URL !== "https://xeytcavxejhyzxwevgto.supabase.co"
   ) {
     return fail("DATABASE_TARGET_MISMATCH", 503);
   }

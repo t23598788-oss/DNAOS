@@ -104,7 +104,7 @@ echo "--- Checking for undeclared top-level directories ---"
 # source folders the build never imports, so they were flagged as Shadow Layers
 # on every run. Declared rather than deleted — deleting them would drop tests
 # and the deploy template.
-DECLARED_TOP_LEVEL="deploy sim tests core gateway engines cognitive presenter services plugins registry app components scripts supabase config node_modules backups public observatory docs styles src-tauri local-runtime dna-os-mcp-server _inventory platform project system workers e2e presentation dna-os-contractor device-connector tmp output sites handoff architecture connections assets external-packages reports"
+DECLARED_TOP_LEVEL="deploy sim tests core gateway engines cognitive presenter services plugins registry app components scripts supabase config node_modules backups public observatory docs styles src-tauri local-runtime dna-os-mcp-server _inventory platform project system workers e2e presentation dna-os-contractor device-connector tmp output sites handoff architecture connections assets external-packages reports _release audits dist preview registry-backups sandbox_workspace_events test-results"
 
 for dir in */; do
   dirname=$(basename "$dir")

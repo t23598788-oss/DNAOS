@@ -1,0 +1,23 @@
+{
+  "service_id": "DNAOS-LINE-CONNECT-001",
+  "webhook_url": "https://xeytcavxejhyzxwevgto.supabase.co/functions/v1/line-webhook-v2",
+  "entrypoint": "supabase/functions/line-webhook-v2/index.ts",
+  "owner_key": "auth.users.id",
+  "registry": "connect_external_accounts",
+  "ownership_column": "owner_user_id",
+  "message_writer": "mirror_line_event_to_conversation",
+  "credential_storage": "supabase_edge_secrets",
+  "mode": "PRIMARY_ACCOUNT_PILOT",
+  "multi_account_enabled": false,
+  "agent_scope": "UI_ONLY",
+  "protected": [
+    "webhook_url",
+    "authentication",
+    "api_contracts",
+    "database_schema",
+    "message_writer",
+    "routing",
+    "credentials"
+  ],
+  "deployment_status": "PENDING_OWNER_ACCEPTANCE"
+}

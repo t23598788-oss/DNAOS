@@ -5,41 +5,35 @@ import { supabaseAdmin as supabase, getDebtorPartners, getPartnersWithDocumentSu
 import { denyUnscoped, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 
 export async function GET(req: NextRequest) {
-  const auth = await requireAuth(ADMIN_TIER)
+  const auth = await requireAuth()
   if (auth instanceof NextResponse) return auth
-  const ctx = await resolveAdminReadScope(auth)
-  const denied = denyUnscoped(ctx)
-  if (denied) return denied
 
   const debtorsOnly = req.nextUrl.searchParams.get("debtorsOnly") === "true"
   const withSummary = req.nextUrl.searchParams.get("withSummary") === "true"
 
-  if (debtorsOnly) {
-    try {
-      const partners = await getDebtorPartners(ctx.scope)
-      return NextResponse.json({ partners })
-    } catch (e: unknown) {
-      console.error("[partners] list query failed:", e instanceof Error ? e.message : e)
-      return NextResponse.json({ partners: [] })
-    }
+  // Keep legacy financial summary routes restricted until
+  // their account ownership filters have been verified.
+  if (debtorsOnly || withSummary) {
+    const adminAuth = await requireAuth(ADMIN_TIER)
+    if (adminAuth instanceof NextResponse) return adminAuth
+
+    const ctx = await resolveAdminReadScope(adminAuth)
+    const denied = denyUnscoped(ctx)
+    if (denied) return denied
+
+    const partners = debtorsOnly
+      ? await getDebtorPartners(ctx.scope)
+      : await getPartnersWithDocumentSummary(ctx.scope)
+
+    return NextResponse.json({ partners })
   }
 
-  if (withSummary) {
-    try {
-      const partners = await getPartnersWithDocumentSummary(ctx.scope)
-      return NextResponse.json({ partners })
-    } catch (e: unknown) {
-      console.error("[partners] list query failed:", e instanceof Error ? e.message : e)
-      return NextResponse.json({ partners: [] })
-    }
-  }
-
-  if (ctx.companyIds && ctx.companyIds.size === 0) return NextResponse.json({ partners: [] })
-  let query = supabase()
+  const query = supabase()
     .from("companies")
     .select("id, name, type, phone, address, tax_id, email")
+    .eq("owner_user_id", auth.id)
     .order("name")
-  if (ctx.companyIds) query = query.in("id", [...ctx.companyIds])
+
   const { data, error } = await query
 
   if (error) {

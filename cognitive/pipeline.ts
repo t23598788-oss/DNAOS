@@ -1,4 +1,8 @@
-import { supabase } from "@/services/supabase/queries";
+import { supabase, supabaseAdmin } from "@/services/supabase/queries";
+import { loadConnectors } from "@/core/connector-loader";
+import { listOwnedPlatformAccounts, getOwnedPlatformAccount } from "@/engines/connect/platformAccounts";
+import { getOwnedKodchatAccount } from "@/engines/connect/kodchatAccounts";
+import { CAPABILITIES, TOOLS } from "@/plugins/capabilities";
 import { invokeAiGateway } from "@/services/ai/gateway";
 import { loadConfigs, getNum, getConfigUpdatedAt } from "@/core/config-loader";
 import { getKhonKaenWeatherNow, getKhonKaenWeatherForDay } from "@/engines/weather";
@@ -7,12 +11,18 @@ import { getLatestExchangeRates } from "@/engines/bot-exchange-rate";
 import { normalizeThaiColloquial } from "@/cognitive/normalize";
 import { translate as translateEntities } from "@/services/ai/translator";
 import { dispatch as dispatchCommand } from "@/engines/validation/dispatcher";
-import { composeBoard, type BoardResponse } from "@/cognitive/board";
-import { evaluate } from "@/cognitive/evaluation";
+import { SYSTEM_GUIDE_TEXT, systemGuideResult } from "@/app/api/chat/_lib/systemGuideResult";
+import { composeBoard, isDocumentLookup, type BoardResponse } from "@/cognitive/board";
+import { evaluate, type ExecutionOutput } from "@/cognitive/evaluation";
 import { executePlan } from "@/cognitive/executor";
 import { generateHypotheses } from "@/cognitive/hypothesis";
 import { learn } from "@/cognitive/learning";
-import { applyReflection, enrichWithMemory, getMemory, newSession, resetMemory } from "@/cognitive/memory";
+import {
+  applyReflection, cancelPending, clear, enrichWithMemory, get, getMemory, hasWho,
+  isSameSubject, isStale, newSession, resetMemory, updateFromExecutor, updateFromGoal,
+  whatChanged, whatIsCurrentGoal, whatIsPending, whatWasCancelled,
+  type ExecutorResult, type GoalOutput,
+} from "@/cognitive/memory";
 import { resolveObjective, type EnrichedInput, type Session } from "@/cognitive/objective";
 import { plan, type Decision, type WorkflowDefinition } from "@/cognitive/planner";
 import { reason, type Goal } from "@/cognitive/reasoning";
@@ -20,7 +30,9 @@ import { reflect, type ExecutionResult } from "@/cognitive/reflection";
 import { buildSituation } from "@/cognitive/situation";
 import { answerDocumentQuestion } from "@/engines/documents/qa";
 import { runOwnerRequestViaCline, type ClineWorkerTransport } from "@/app/api/chat/_lib/clineWorker";
+import { connectionPanelBlocks } from "@/app/api/chat/_lib/connectionPanelResult";
 import { runOwnerRequestViaRailwayTaskQueue } from "@/app/api/chat/_lib/clineTaskQueue";
+import { hasQuestionPhrase, looksLikeSystemQuestion } from "@/app/api/chat/_lib/questionFrame";
 import type { SituationInput } from "@/cognitive/state";
 
 const INTENT_CATALOG: Record<string, string[]> = {
@@ -38,6 +50,7 @@ const INTENT_CATALOG: Record<string, string[]> = {
   review_material: ["ดูวัสดุ", "วัสดุ", "ราคาวัสดุ"],
   review_job: ["ดูงาน", "งาน", "จัดส่ง", "โปรเจกต์"],
   review_document: ["ดูเอกสาร", "เอกสาร"],
+  review_financials: ["งบการเงิน", "งบดุล", "งบกำไร", "กระแสเงินสด", "เงินสดคงเหลือ", "เงินสดคงอยู่", "สรุปการเงิน", "ภาพรวมการเงิน", "สถานะการเงิน"],
   review_receipt: ["ดูใบเสร็จ", "ใบเสร็จ", "ใบเสร็จทั้งหมด"],
   review_quotation: ["ดูใบเสนอราคา", "แสดงใบเสนอราคา", "ใบเสนอราคาทั้งหมด"],
   review_boq: ["ดู boq", "แสดง boq", "ดูใบประมาณปริมาณงาน", "แสดงใบประมาณปริมาณงาน"],
@@ -45,6 +58,8 @@ const INTENT_CATALOG: Record<string, string[]> = {
   execute_pending: ["ส่งเลย", "ทำเลย", "ดำเนินการ"],
   continue_workflow: ["เหมือนเดิม", "ลองใหม่", "คำนวณใหม่"],
   navigation: ["ล้าง", "เคลียร์"],
+  review_capabilities: ["ทำอะไรได้บ้าง", "ทำอะไรได้", "มีความสามารถอะไร", "ความสามารถของระบบ", "ความสามารถของ DNA OS", "ความสามารถ DNA OS", "DNA OS ทำอะไรได้", "ระบบทำอะไรได้บ้าง", "ระบบนี้ทำอะไรได้", "what can you do", "what can DNA OS do"],
+  review_account: ["สถานะบัญชี", "บัญชีของฉันเชื่อมต่อกับอะไรไว้แล้วบ้าง", "บัญชีของฉัน", "บัญชีผู้ใช้ของฉัน", "ข้อมูลบัญชีของฉัน", "บัญชีที่ล็อกอิน", "ล็อกอินด้วยบัญชีอะไร", "ฉันล็อกอินอยู่ไหม", "ฉันเป็นใครในระบบ", "account status", "who am i logged in as"],
 };
 
 const WORKFLOW_INTENTS = new Set(["collect_debt", "continue_workflow"]);
@@ -676,6 +691,9 @@ export async function answerCompanyInfoQuestion(
   if (!match) {
     const q = message.replace(/\s*(?:หน่อย|ด้วย|นะ|ครับ|ค่ะ|คะ|ให้หน่อย)\s*$/g, "").trim();
     if (!q || q.length < 2) return null;
+    // ชื่อล้วนจริงเท่านั้น: ประโยคคำถาม (อะไร/คือ/ไหม/…) คำถามเกี่ยวกับตัวระบบ
+    // และข้อความยาวเกินชื่อ entity ต้องไม่ถูกยิงเป็น keyword ของ partner.find
+    if (q.length > 60 || hasQuestionPhrase(q) || looksLikeSystemQuestion(q)) return null;
     const findRes = await dispatch("partner.find", { keyword: q }).catch(() => null);
     const rows = findRes?.ok && Array.isArray(findRes.data) ? (findRes.data as { id?: string; name?: string }[]) : [];
     const norm = (x: string) => x.toLowerCase().replace(/\s+/g, "");
@@ -767,6 +785,188 @@ export async function answerCompanyInfoQuestion(
 }
 
 
+// ── Self / account status (existing mechanisms only) ──
+// Trigger เป็น objective.type จาก INTENT_CATALOG เดิมเท่านั้น (review_capabilities /
+// review_account) — ไม่มี regex/classifier ใหม่ และไม่มี producer แยกประโยค:
+// คำถามตัวตนของระบบตอบด้วยข้อความธุรกิจ (systemGuideResult) ส่วนข้อมูลบัญชี
+// อ่านจาก GET /api/account/identity|settings เดิม ด้วย cookie ของผู้เรียกคนเดิม
+// ผ่าน transport เดิม (requireAuth เดิมเป็นผู้ตรวจสิทธิ์)
+export async function answerCapabilityQuestion(
+  _deps: { dispatch?: typeof dispatchCommand } = {},
+): Promise<{ sender: "ai"; type: "text"; text: string; pulse_node: string; cline_result?: unknown }> {
+  // SYSTEM IDENTITY (owner directive 2026-12-11): คำถาม "DNA OS คือระบบอะไร /
+  // ระบบทำอะไรได้บ้าง / มีฟีเจอร์อะไร" ตอบด้วยข้อความธุรกิจชุดเดียวกับ
+  // systemGuideResult() — ไม่มีจำนวนโมดูล/ไดรเวอร์/อีเวนต์ ไม่มีรายการที่ยังไม่มี
+  // และไม่ลิงก์ /api/v1/capabilities หรือ registry/existence.json
+  return {
+    sender: "ai",
+    type: "text",
+    pulse_node: "module:cognitive/pipeline.answerCapabilityQuestion",
+    text: SYSTEM_GUIDE_TEXT,
+    cline_result: systemGuideResult(),
+  };
+}
+/**
+ * คำตอบเมื่อระบบอ่านข้อมูลจริงแล้วตอบไม่ได้ และผู้เรียกปิด AI fallback
+ * (Workspace core): บอกตรง ๆ ว่าอ่านอะไรไปแล้วและข้อมูลส่วนใดขาด
+ * ไม่เดาคำตอบและไม่เรียกโมเดลใด ๆ
+ */
+function answerInsufficientEvidence(
+  message: string,
+  objective: { type?: string } | null,
+): { sender: "ai"; type: "text"; text: string; pulse_node: string } {
+  const lines = [
+    "ยังตอบไม่ได้จากข้อมูลจริงในระบบ — และระบบไม่เรียก AI มาตอบแทน",
+    `• ชนิดคำถามที่ resolve ได้: ${objective?.type ?? "general"} (ไม่ตรงความสามารถที่ลงทะเบียนใน registry/existence.json)`,
+    "• ค้นคู่ค้า/งาน/บทสนทนาด้วยคำค้นจากประโยคแล้ว: ไม่มีรายการที่ตรง",
+    "• เอกสาร/การเงิน/คำสั่งธุรกิจ: ไม่ใช่คำสั่งที่ reader เดิมในทะเบียนรับผิดชอบ",
+    `ข้อมูลที่ขาด: reader หรือทะเบียนที่ผูกกับคำถามนี้ (คำถาม: "${message.slice(0, 80)}")`,
+    "ระบุชื่อ entity / เลขเอกสาร / ช่วงเวลา หรือชื่อ capability ที่ต้องการ แล้วระบบจะอ่านจาก reader เดิมให้",
+  ];
+  return {
+    sender: "ai",
+    type: "text",
+    text: lines.join("\n"),
+    pulse_node: "module:cognitive/pipeline.answerInsufficientEvidence",
+  };
+}
+
+export async function answerAccountQuestion(
+  transport?: ClineWorkerTransport | null,
+): Promise<{ sender: "ai"; type: "text"; text: string; pulse_node: string } | null> {
+  if (!transport?.origin) return null;
+  const headers = { cookie: transport.cookie ?? "" };
+  const get = async <T,>(path: string): Promise<T | null> => {
+    try {
+      const res = await fetch(new URL(path, transport.origin), { headers, cache: "no-store" });
+      if (!res.ok) return null;
+      return (await res.json()) as T;
+    } catch { return null; }
+  };
+  const [identity, settings] = await Promise.all([
+    get<{ hasIdentity?: boolean }>("/api/account/identity"),
+    get<{ ok?: boolean; identity?: { display_name?: string | null; email?: string | null } | null; companies?: { name?: string }[]; business_profiles?: { company_name?: string | null; verified_status?: string | null }[] }>("/api/account/settings"),
+  ]);
+  if (!settings?.ok) return null;
+  const lines: string[] = ["สถานะบัญชีของคุณ (อ่านจาก /api/account/identity + /api/account/settings เดิมด้วยสิทธิ์ของบัญชีที่ล็อกอินอยู่):"];
+  lines.push(settings.identity ? `• ผู้ใช้: ${settings.identity.display_name ?? "-"}${settings.identity.email ? ` (${settings.identity.email})` : ""}` : "• ยังไม่พบ identity ผูกกับบัญชีนี้");
+  lines.push(`• มี identity ในระบบ: ${identity?.hasIdentity ? "มี" : "ไม่มี/ตรวจไม่ได้"}`);
+  lines.push(`• บริษัทในขอบเขตบัญชีนี้: ${(settings.companies ?? []).length} แห่ง`);
+  for (const p of settings.business_profiles ?? []) {
+    lines.push(`• โปรไฟล์ธุรกิจ: ${p.company_name ?? "-"} — สถานะยืนยัน: ${p.verified_status ?? "-"}`);
+  }
+  lines.push("(ข้อมูลส่วนบุคคลของบัญชีนี้เท่านั้น — ไม่ผ่าน AI Gateway)");
+  const accFields = [
+    { kind: "field" as const, id: "account-user", label: "ผู้ใช้บัญชีนี้", value: settings.identity ? `${settings.identity.display_name ?? "-"}${settings.identity.email ? ` (${settings.identity.email})` : ""}` : "ยังไม่พบ identity ผูกกับบัญชีนี้" },
+    { kind: "field" as const, id: "account-identity", label: "มี identity ในระบบ", value: identity?.hasIdentity ? "มี" : "ไม่มี/ตรวจไม่ได้" },
+    { kind: "field" as const, id: "account-companies", label: "บริษัทในขอบเขตบัญชี", value: `${(settings.companies ?? []).length} แห่ง` },
+    ...(settings.business_profiles ?? []).map((p, i) => ({ kind: "field" as const, id: `account-profile-${i}`, label: "โปรไฟล์ธุรกิจ", value: `${p.company_name ?? "-"} — สถานะยืนยัน: ${p.verified_status ?? "-"}` })),
+  ];
+  return {
+    sender: "ai", type: "text", pulse_node: "module:cognitive/pipeline.answerAccountQuestion", text: lines.join("\n"),
+    cline_result: { type: "sections", blocks: [{ kind: "fields", id: "account.summary", title: "สถานะบัญชีของคุณ", fields: accFields }] },
+  } as { sender: "ai"; type: "text"; text: string; pulse_node: string; cline_result?: unknown };
+}
+
+/**
+ * สถานะการเชื่อมต่อของบัญชีปัจจุบัน — อ่านด้วยกลไกชุดเดียวกับหน้า
+ * /workspace/plugins (loadConnectors + platformAccounts ของเจ้าของบัญชี +
+ * ตรวจ LINE verified) โดยใช้รหัสผู้ใช้ที่ route เดิมส่งมาใน workerTransport
+ * (ผู้ใช้ที่ยืนยันตัวตนแล้วเท่านั้น) — ไม่ผ่าน AI, ไม่แตะข้อมูลลับ: แสดงเฉพาะ
+ * ชื่อบริการ / บัญชีภายนอก / สถานะ normalized แบบเดียวกับที่หน้านั้นแสดง
+ * fail-closed: อ่านไม่ได้ = คืน null เพื่อจบด้วยข้อความยืนยันตัวตนเดิม
+ */
+const CONNECTION_STATE_LABEL: Record<string, string> = {
+  connected: "เชื่อมต่อแล้ว",
+  partial: "เชื่อมต่อแล้ว · ยังไม่เปิดใช้งาน",
+  error: "การเชื่อมต่อล้มเหลว",
+  not_connected: "ยังไม่เชื่อมต่อ",
+};
+export async function answerAccountConnectionsQuestion(
+  transport?: ClineWorkerTransport | null,
+): Promise<{ sender: "ai"; type: "text"; text: string; pulse_node: string } | null> {
+  const ownerUserId = transport?.userId;
+  if (!ownerUserId) return null;
+  const db = supabaseAdmin();
+  const lines: string[] = ["บริการที่บัญชีของคุณเชื่อมต่อไว้ (อ่านจากกลไกเดียวกับหน้า /workspace/plugins):"];
+  const rows: { displayName: string; state: string; familyLabel: string; accounts: { id: string; label: string | null }[] }[] = [];
+  try {
+    const connectors = await loadConnectors(db);
+    const bySlug = new Map(connectors.map((c) => [c.slug, c]));
+    const ownSlug = new Map<string, string | null>();
+    const external = new Map<string, { id: string; label: string | null }[]>();
+    const lineAccounts = await listOwnedPlatformAccounts(db, ownerUserId, "line");
+    let lineVerified: boolean | null = false;
+    if (lineAccounts.length > 0) {
+      external.set("line", lineAccounts.map((a) => ({ id: a.externalAccountId, label: a.label })));
+      const { data, error } = await db
+        .from("line_channels")
+        .select("channel_id")
+        .in("channel_id", lineAccounts.map((a) => a.externalAccountId))
+        .not("token_verified_at", "is", null)
+        .limit(1);
+      lineVerified = error ? null : Boolean(data?.length);
+    }
+    const kodchat = await getOwnedKodchatAccount(db, ownerUserId);
+    if (kodchat) {
+      ownSlug.set("kodchat", kodchat.connectorSlug);
+      external.set("kodchat", [{ id: kodchat.externalAccountId, label: kodchat.label }]);
+    }
+    for (const provider of ["facebook", "tiktok"] as const) {
+      const own = await getOwnedPlatformAccount(db, ownerUserId, provider);
+      if (own) {
+        ownSlug.set(provider, own.connectorSlug);
+        external.set(provider, [{ id: own.externalAccountId, label: own.label }]);
+      }
+    }
+    const stateOf = (connector: { status: string; enabled: boolean } | undefined | null, unavailable = false): string =>
+      unavailable ? "ยังยืนยันสถานะไม่ได้"
+      : !connector ? "not_connected"
+      : connector.status === "error" ? "error"
+      : connector.status === "connected" ? (connector.enabled ? "connected" : "partial")
+      : "not_connected";
+    let shown = 0;
+    for (const tool of TOOLS) {
+      if (["database", "cloud", "development", "automation"].includes(tool.capability)) continue;
+      const isAccountScoped = ["kodchat", "facebook", "tiktok"].includes(tool.id);
+      const connector = tool.id === "line"
+        ? (lineVerified ? { status: "connected", enabled: true } : null)
+        : isAccountScoped ? bySlug.get(ownSlug.get(tool.id) ?? "")
+        : bySlug.get(tool.id);
+      const unavailable = tool.id === "line" && lineVerified === null;
+      const state = stateOf(connector, unavailable);
+      const accounts = external.get(tool.id) ?? [];
+      // คำถามถามเฉพาะที่เชื่อมต่อไว้แล้ว: บริการที่ไม่มีแถว connector และไม่มี
+      // บัญชีของเจ้าของรายนี้ ไม่ใช่รายการเชื่อมต่อ จึงไม่แสดง (สถานะของบริการ
+      // ที่เหลืออ่านจากแถวจริงชุดเดียวกับหน้า /workspace/plugins)
+      if (!connector && accounts.length === 0 && !unavailable) continue;
+      const displayName = tool.id === "line" ? "LINE Official Account" : tool.id === "facebook" ? "Facebook Page" : tool.name;
+      const familyLabel = CAPABILITIES[tool.capability]?.label ?? tool.capability;
+      rows.push({ displayName, state, familyLabel, accounts });
+      lines.push(`• ${displayName} — ${CONNECTION_STATE_LABEL[state] ?? state} (${familyLabel})`);
+      for (const acc of accounts) lines.push(`  บัญชีที่เชื่อมต่อ: ${acc.label ?? displayName}${acc.id ? ` (${acc.id})` : ""}`);
+      shown += 1;
+    }
+    if (shown === 0) lines.push("• ยังไม่มีบริการเชื่อมต่อในบัญชีนี้");
+  } catch {
+    return null;
+  }
+  lines.push("(สถานะจริงชุดเดียวกับ /workspace/plugins ของบัญชีเดียวกัน — ไม่แสดงข้อมูลลับใด ๆ และไม่ผ่าน AI Gateway)");
+  const connFields = rows.map((r, i) => ({ kind: "field" as const, id: `conn-${i}`, label: r.displayName, value: `${CONNECTION_STATE_LABEL[r.state] ?? r.state} (${r.familyLabel})${r.accounts.length ? ` · บัญชีที่เชื่อมต่อ: ${r.accounts.map((a) => a.label ?? r.displayName).join(", ")}` : ""}` }));
+  return {
+    sender: "ai", type: "text", pulse_node: "module:cognitive/pipeline.answerAccountConnectionsQuestion", text: lines.join("\n"),
+    cline_result: {
+      type: "sections",
+      blocks: [
+        { kind: "fields", id: "account.connections.owned", title: "บริการที่บัญชีนี้เชื่อมต่อไว้", fields: connFields },
+        { kind: "lines", id: "account.connections.how", title: "ช่องทางตั้งค่าเดิม", items: [
+          { kind: "text" as const, id: "conn-setup", text: "จัดการการเชื่อมต่อที่หน้า /workspace/plugins เดิม (ชื่อบริการ + สถานะชุดเดียวกัน ไม่แสดงข้อมูลลับ)" },
+        ] },
+      ],
+    },
+  } as { sender: "ai"; type: "text"; text: string; pulse_node: string; cline_result?: unknown };
+}
+
 export async function runCognitivePipeline(
   message: string,
   contactContext?: string | null,
@@ -774,6 +974,10 @@ export async function runCognitivePipeline(
   knownCustomer?: { id: string; name: string } | null,
   gatewayContext?: GatewayContext,
   workerTransport?: ClineWorkerTransport,
+  // Workspace selection contract: เมื่อ false ระบบจะไม่เรียก Cline/AI ใด ๆ
+  // แทนคำตอบที่หาไม่พบ แต่จะรายงานว่าข้อมูลส่วนใดขาด (ค่าเริ่มต้น = พฤติกรรมเดิม
+  // สำหรับผู้เรียกอื่น เช่น /ask)
+  opts?: { allowAiFallback?: boolean },
 ): Promise<PipelineResult> {
   // Central Intent Dispatcher, checked first — see classifyClientCommand()'s
   // header comment.
@@ -794,7 +998,45 @@ export async function runCognitivePipeline(
     return { sender: "ai", type: "text", text: "กลับหน้าหลักให้แล้วครับ", navigate_url: "/admin/relationships", pulse_node: clientDirective.pulse_node };
   }
 
-  return runCognitiveCore(message, contactContext, sessionKey, knownCustomer, gatewayContext, workerTransport);
+  const sessionReply = answerSessionStatus(message, sessionKey);
+  if (sessionReply) return { sender: "ai", type: "text", text: sessionReply };
+
+  return runCognitiveCore(message, contactContext, sessionKey, knownCustomer, gatewayContext, workerTransport, opts);
+}
+
+function answerSessionStatus(message: string, sessionKey?: string | null): string | null {
+  const command = message.trim().replace(/[?？]+$/, "").trim();
+  const requested = command.match(/^ยกเลิกรายการค้าง\s+(.+)$/)?.[1];
+  if (requested || /^(ยกเลิก|ไม่เอา|ไม่ต้อง|ไม่|ยกเลิกรายการค้าง)$/.test(command)) {
+    const actions = sessionKey?.trim() ? [...new Set(whatIsPending(sessionKey))] : [];
+    if (!actions.length) return "ไม่มีรายการค้างในเซสชันนี้";
+    const action = requested ?? (actions.length === 1 ? actions[0] : undefined);
+    if (!action) return "ระบุชื่อรายการที่จะยกเลิก\n" + actions.join("\n");
+    if (!actions.includes(action)) return "ไม่พบรายการค้างชื่อนี้ในเซสชัน";
+    cancelPending(action, sessionKey);
+    return "ยกเลิกรายการค้างแล้ว · " + action;
+  }
+  if (!sessionKey?.trim()) return null;
+
+  switch (command) {
+    case "มีอะไรค้างอยู่":
+    case "ดูรายการค้าง":
+      return whatIsPending(sessionKey).join("\n") || "ไม่มีรายการค้างในเซสชันนี้";
+    case "ยกเลิกอะไรไปแล้ว":
+    case "ดูรายการที่ยกเลิก":
+      return whatWasCancelled(sessionKey).join("\n") || "ยังไม่มีรายการที่ยกเลิกในเซสชันนี้";
+    case "ตอนนี้กำลังทำอะไร":
+    case "เป้าหมายปัจจุบัน":
+      return whatIsCurrentGoal(sessionKey) ?? "ยังไม่มีเป้าหมายในเซสชันนี้";
+    case "อะไรเปลี่ยนไป":
+    case "ดูสถานะที่เปลี่ยน":
+      return whatChanged(sessionKey).map(({ field, from, to }) =>
+        (field === "debt_status" ? "สถานะหนี้" : field === "document_status" ? "สถานะเอกสาร" : field)
+          + " · " + from + " → " + to,
+      ).join("\n") || "ยังไม่มีสถานะที่เปลี่ยนในเซสชันนี้";
+    default:
+      return null;
+  }
 }
 
 async function runCognitiveCore(
@@ -804,7 +1046,9 @@ async function runCognitiveCore(
   knownCustomer?: { id: string; name: string } | null,
   gatewayContext?: GatewayContext,
   workerTransport?: ClineWorkerTransport,
+  opts?: { allowAiFallback?: boolean },
 ): Promise<PipelineResult> {
+  const allowAiFallback = opts?.allowAiFallback !== false;
   // Owner directive (2026-08-01): "เกี่ยวกับเรื่องการเงินเอกสารไม่ต้องให้ ai
   // เข้ามาอยู่...มันเป็นตรรกะการบวกเลขเฉยๆ" — when the caller already knows
   // exactly which customer this is (e.g. an Action Bar button clicked from
@@ -817,7 +1061,11 @@ async function runCognitiveCore(
   // even when the identity was 100% known in code already (the real cause
   // of the 2026-07-31 wrong-company invoice/receipt incident).
   if (knownCustomer?.id) {
-    newSession(knownCustomer.name, sessionKey, knownCustomer.id);
+    // The context tracks the current subject — only re-seed the session
+    // when the provided customer is the same subject.
+    if (!hasWho(sessionKey) || isSameSubject(knownCustomer.name, sessionKey)) {
+      newSession(knownCustomer.name, sessionKey, knownCustomer.id);
+    }
   }
 
   // Real bug, owner-reported 2026-07-30: "เปิดไปหน้าแอดมินหน่อย" fell through
@@ -851,12 +1099,21 @@ async function runCognitiveCore(
 
   if (enriched.intent_type === "navigation") {
     resetMemory(sessionKey);
+    // CONTEXT ENGINE — navigation resets the world context too.
+    clear(sessionKey);
     return { sender: "ai", type: "command", command: "CLEAR_SCREEN" };
   }
 
   const session = toSession(memory);
+  // CONTEXT ENGINE — a context that has not been updated for 5 minutes is
+  // stale: reset it before it is read again. Otherwise adopt the context's
+  // tracked identity into the session seed when the session has none.
+  if (isStale(sessionKey)) clear(sessionKey);
+  const ctx = get(sessionKey);
+  if (!session.who && ctx.who) session.who = ctx.who;
+  if (!session.who_id && ctx.who_id) session.who_id = ctx.who_id;
   const objective = resolveObjective(enriched, session);
-  const dbResults = await fetchForSituation(enriched.who, enriched.what);
+  const dbResults = await fetchForSituation(objective.who, objective.who_id, enriched.what, enriched.intent_id ?? null);
   const situationInput: SituationInput = {
     objective_id: objective.id,
     intent_type: enriched.intent_type,
@@ -872,7 +1129,10 @@ async function runCognitiveCore(
   const rawWorldState = buildSituation(situationInput);
   const worldState = enrichWithMemory(rawWorldState, sessionKey);
   const hypotheses = generateHypotheses(worldState);
-  const reasoning = reason(toGoal(enriched), session);
+  const goal = toGoal(enriched);
+  const reasoning = reason(goal, session);
+  // CONTEXT ENGINE — connect the Goal Engine's goal output into the context
+  updateFromGoal(toContextGoalOutput(goal), sessionKey);
   const decision: Decision = {
     decision: reasoning.decision,
     tools_needed: reasoning.plan.map((s) => s.tool),
@@ -882,19 +1142,42 @@ async function runCognitiveCore(
     next_actions: reasoning.next_actions,
   };
   const executionPlan = plan(decision, objective, WORKFLOWS);
-  const executionResults = await executePlan(executionPlan, worldState);
+  const executionResults = await executePlan(executionPlan, worldState, sessionKey);
+  // CONTEXT ENGINE — connect the Executor's results into the context
+  updateFromExecutor(toExecutorResultList(executionResults), sessionKey);
   const evaluation = evaluate(executionResults, worldState, executionPlan.expected_result, objective.success_criteria);
   const reflection = reflect(executionResults as ExecutionResult[], worldState, decision.decision);
   const learned = learn(reflection, evaluation);
 
   applyReflection(reflection, sessionKey);
 
+  // SELF / ACCOUNT STATUS — gate on objective.type (INTENT_CATALOG เดิม) ก่อน
+  // ask_user/Cline/board/Gateway ทุกชั้น: planner/reasoning อาจสร้าง ask_user
+  // หรือ workflow plan ให้ objective กลุ่มนี้โดยไม่ตั้งใจ จึงจบตรงนี้ด้วย
+  // registry/account routes เดิมเท่านั้น (public vs personal แยกตามสิทธิ์เดิม)
+  if (objective.type === "review_capabilities") {
+    const capAnswer = await answerCapabilityQuestion();
+    if (capAnswer) return capAnswer;
+  }
+  if (objective.type === "review_account") {
+    // คำถามเฉพาะ "บัญชีของฉันเชื่อมต่อกับอะไรไว้แล้วบ้าง" = วลีที่ลงทะเบียนใน
+    // INTENT_CATALOG เดิมแล้ว — ตอบด้วยสถานะการเชื่อมต่อจริงชุดเดียวกับหน้า
+    // /workspace/plugins แทนสถานะบัญชีทั่วไป · วลีอื่นคงพฤติกรรมเดิม
+    if (message.includes("เชื่อมต่อกับอะไรไว้แล้วบ้าง")) {
+      const connAnswer = await answerAccountConnectionsQuestion(workerTransport);
+      if (connAnswer) return connAnswer;
+    }
+    const accAnswer = await answerAccountQuestion(workerTransport);
+    if (accAnswer) return accAnswer;
+    return { sender: "ai" as const, type: "text" as const, text: "อ่านสถานะบัญชีไม่สำเร็จครับ — ระบบยืนยันตัวตนจากบัญชีที่ล็อกอินอยู่ก่อน จึงยังไม่แสดงข้อมูลบัญชีใด ๆ (ไม่ผ่าน AI Gateway)", pulse_node: "module:cognitive/pipeline.answerAccountQuestion" };
+  }
+
   if (executionPlan.ask_user) {
     // OWNER WORKSPACE AI TOOL INTEGRATION: reasoning ติดปัญหา "ของใครครับ"
     // (identity ขาดจาก memory) → ถ้ามี Cline transport ให้ Cline ลองจัดการ
     // ก่อน (มี session context ต่อเนื่อง + ask-back เมื่อกำกวมจริง) —
     // fail-closed: Cline ไม่ตอบ → คำถามเดิมถูกส่งกลับเหมือนทุกพฤติกรรมก่อนหน้า
-    if (workerTransport) {
+    if (workerTransport && allowAiFallback) {
       const clineMemory = getMemory(sessionKey);
       const clineReply = await runOwnerClineWithFallback(message, {
         sessionKey,
@@ -916,6 +1199,23 @@ async function runCognitiveCore(
   }
 
   if (executionPlan.workflow_id === "none") {
+    // SELF / ACCOUNT STATUS (existing objectives from INTENT_CATALOG):
+    // คำถามความสามารถระบบ + สถานะบัญชีตอบจาก registry/account routes เดิม
+    // โดยตรง — ไม่ผ่าน Cline/AI Gateway (objective.type คือ gate เดิม
+    // ไม่ใช่ตัวจำแนกประโยคใหม่)
+    if (objective.type === "review_capabilities") {
+      const capAnswer = await answerCapabilityQuestion();
+      if (capAnswer) return capAnswer;
+    }
+    if (objective.type === "review_account") {
+      if (message.includes("เชื่อมต่อกับอะไรไว้แล้วบ้าง")) {
+        const connAnswer = await answerAccountConnectionsQuestion(workerTransport);
+        if (connAnswer) return connAnswer;
+      }
+      const accAnswer = await answerAccountQuestion(workerTransport);
+      if (accAnswer) return accAnswer;
+    }
+
     // DETERMINISTIC DOCUMENT Q&A FIRST (owner mission 2026-10-10): คำถามธุรกิจ
     // เรื่องเอกสารที่มีข้อมูลจริงอยู่แล้วต้องตอบจาก Business Engine ก่อน — ไม่ต้อง
     // ใช้ AI ไม่สร้างข้อมูลเอง ไม่แตะยอด (engines/documents/qa.ts อ่าน canonical
@@ -930,13 +1230,27 @@ async function runCognitiveCore(
     const companyAnswer = await answerCompanyInfoQuestion(message, { sessionKey });
     if (companyAnswer) return companyAnswer;
 
+    // CONNECTION PANEL (existing /workspace/plugins elements) ใน branch นี้เอง:
+    // คำถามเชื่อมต่อ/ตั้งค่าบริการไม่ว่าจะ objective แบบไหน ถ้า pipeline เดิม
+    // ตอบไม่ได้ต้องจบตรงนี้ด้วยองค์ประกอบหน้าจอเดิม ไม่หลุดไป Cline/Gateway
+    const connBlocks = connectionPanelBlocks(message);
+    if (connBlocks.length > 0) {
+      return {
+        sender: "ai" as const,
+        type: "text" as const,
+        text: "วิธีเชื่อมต่อ/ตั้งค่าบริการ — ดูรายละเอียดและเปิดหน้าต่างเชื่อมต่อจริงจากบล็อกด้านล่างครับ",
+        pulse_node: "module:app/api/chat/_lib/connectionPanelResult",
+        cline_result: { type: "sections", blocks: connBlocks },
+      } as any;
+    }
+
     // OWNER WORKSPACE AI TOOL INTEGRATION (2026-10-11): คำสั่งที่ deterministic
     // paths ตอบไม่ได้ (บริบทหลายขั้น/ต้องค้นหลายคำสั่ง) → ส่งต่อให้ **Cline**
     // (AI ที่ owner ติดตั้งจริง) คิดและเรียก business.dispatch ผ่าน owner
     // session — ไม่มี AI runtime ใหม่ ไม่มี reader/writer ใหม่ · fail-closed:
     // ไม่มี cline binary (เช่นบน Railway) / timeout / ตอบไม่เป็น JSON → null
     // → เส้นทางเดิม (classifyIntentViaAi/answerWithAi/bridge/owner-runtime) ต่อตามเดิม
-    if (workerTransport) {
+    if (workerTransport && allowAiFallback) {
       const clineMemory = getMemory(sessionKey);
       const clineReply = await runOwnerClineWithFallback(message, {
         sessionKey,
@@ -954,6 +1268,11 @@ async function runCognitiveCore(
         };
       }
     }
+
+    // Workspace selection contract: เมื่อผู้เรียกปิด AI fallback (Workspace)
+    // ระบบต้องไม่ถาม LLM แทน reader/registry ที่ตอบไม่ได้ — จบด้วยรายงาน
+    // หลักฐานว่าได้อ่านอะไรไปแล้วและข้อมูลใดยังขาด
+    if (!allowAiFallback) return answerInsufficientEvidence(message, objective);
 
     // Real gap, owner-reported 2026-07-30 — see classifyIntentViaAi()'s own
     // comment: before just talking about the message, check whether it
@@ -983,6 +1302,11 @@ async function runCognitiveCore(
 
   const board = composeBoard(worldState, hypotheses, executionResults, reflection, memory.turn_count + 1);
   board.debug = { ...board.debug, objective: objective.type, workflow: executionPlan.workflow_id, learning: learned };
+  if (executionResults.some(({ tool }) =>
+    tool === "debt.query" || isDocumentLookup(tool) || tool === "partner.list" || tool === "customer.list",
+  )) {
+    return board;
+  }
   // OWNER WORKSPACE AI TOOL INTEGRATION: จุดนี้คือจุดทุก deterministic path
   // (client directive, navigation, board Q&A, workflow, capability dispatcher,
   // reasoning) "ตอบไม่ได้จริง" และกำลังจะ fallback เป็น board overview ชุด
@@ -990,7 +1314,7 @@ async function runCognitiveCore(
   // ผ่าน business.dispatch) แล้วค่อยตกกลับเป็น board เมื่อ Cline ไม่ตอบ
   // (fail-closed เหมือนเดิม) · objective "workspace" = ถามสถานะหน้าเวิร์กสเปซ
   // ตรง ๆ  board คือคำตอบที่ถูกต้องอยู่แล้ว ไม่ต้องส่งให้ Cline
-  if (workerTransport && objective.type !== "workspace") {
+  if (workerTransport && allowAiFallback && objective.type !== "workspace") {
     const clineMemory = getMemory(sessionKey);
     const clineReply = await runOwnerClineWithFallback(message, {
       sessionKey,
@@ -1186,6 +1510,26 @@ async function answerWithAi(message: string, contactContext?: string | null, gat
   return { sender: "ai" as const, type: "text" as const, text };
 }
 
+/**
+ * จับชื่อที่ผู้ใช้เรียกด้วย "คุณ …" — หยุดที่คำกริยาคำสั่งแรก ไม่ใช่กินทั้งประโยค
+ * (แก้เคสที่ "ออกบิลให้คุณบจก. เคแพค … 2004 (สำราญ)" ถูกกัดทั้งประโยค)
+ */
+const MENTION_STOP =
+  /(ครับ|ค่ะ|นะครับ|นะคะ|หน่อยครับ|หน่อยค่ะ|หน่อย|ด้วยครับ|ด้วยค่ะ|ด้วย|ให้|ช่วย|ออกบิล|ออกใบ|สร้าง|ทำ|ส่ง|ดู|เปิด|ทวง|เก็บ|สรุป|ต้องการ|ขอ)$/;
+
+function captureMentionedName(input: string): string | null {
+  const nameMatch = input.match(/คุณ\s*(.+)/);
+  if (!nameMatch) return null;
+  const tokens = nameMatch[1].trim().split(/\s+/);
+  const kept: string[] = [];
+  for (const token of tokens) {
+    if (MENTION_STOP.test(token)) break;
+    kept.push(token);
+  }
+  const name = kept.join(" ").trim();
+  return name || null;
+}
+
 function operatingIntent(input: string, sessionKey?: string | null): EnrichedInput {
   const memory = getMemory(sessionKey);
   // Real incident (owner, 2026-07-31): \S+ stops at the first whitespace, so
@@ -1195,10 +1539,9 @@ function operatingIntent(input: string, sessionKey?: string | null): EnrichedInp
   // completely different, previously-active company. Capture the rest of
   // the phrase instead, trimming trailing politeness particles a Thai name
   // never ends with.
-  const nameMatch = input.match(/คุณ\s*(.+)/);
-  const who = nameMatch ? nameMatch[1].replace(/\s*(ครับ|ค่ะ|นะครับ|นะคะ|หน่อยครับ|หน่อยค่ะ|หน่อย|ด้วยครับ|ด้วยค่ะ|ด้วย)\s*$/, "").trim() || null : null;
+  const who = captureMentionedName(input);
   const isNewSession = !!who && who !== memory.who;
-  const clean = input.replace(/คุณ\s*\S+/, "").replace(/กลับไป/, "").trim();
+  const clean = (who ? input.replace(`คุณ${who}`, "") : input.replace(/คุณ\s*\S+/, "")).replace(/กลับไป/, "").trim();
   let matched: string | null = null;
   let bestLen = 0;
 
@@ -1211,7 +1554,8 @@ function operatingIntent(input: string, sessionKey?: string | null): EnrichedInp
     }
   }
 
-  let intentType: EnrichedInput["intent_type"] = "business";
+  // ข้อความที่ไม่ตรงกับ intent ใดไม่ใช่คำสั่งธุรกิจโดยอัตโนมัติ — default "general"
+  let intentType: EnrichedInput["intent_type"] = "general";
   let action: string | null = null;
   let what: string | null = null;
 
@@ -1223,6 +1567,10 @@ function operatingIntent(input: string, sessionKey?: string | null): EnrichedInp
   else if (matched === "navigation") intentType = "navigation";
   else if (matched?.startsWith("create_")) { action = "create"; what = matched.replace("create_", ""); }
   else if (matched?.startsWith("review_")) { action = "view"; what = matched.replace("review_", ""); }
+
+  if (matched && !["navigation", "workflow", "transport"].includes(intentType)) {
+    intentType = "business";
+  }
 
   if (isNewSession && who) newSession(who, sessionKey);
 
@@ -1281,37 +1629,92 @@ async function dispatchList(command: string, payload: Record<string, unknown> = 
   return Array.isArray(dispatched.data) ? dispatched.data as Record<string, unknown>[] : [dispatched.data as Record<string, unknown>];
 }
 
-async function fetchForSituation(who: string | null, what: string | null): Promise<Record<string, unknown[]>> {
+type SituationTarget = "identity" | "debt" | "document" | "job" | "material";
+
+/**
+ * แผนข้อมูลประกอบจาก intent ที่ registry จับได้ (INTENT_CATALOG) — ไม่ดึงทุกกลุ่ม
+ * เพียงเพราะมีชื่อบุคคล และไม่มีข้อมูลกลุ่มใดถูกยิงถ้า intent ไม่ต้องการ
+ */
+function situationTargets(intentId: string | null, what: string | null): Set<SituationTarget> {
+  const targets = new Set<SituationTarget>();
+  const id = intentId ?? "";
+
+  if (id === "open_profile" || id === "review_customer" || id === "review_partner") {
+    return new Set<SituationTarget>(["identity", "debt", "document"]);
+  }
+  if (id === "review_debt" || id === "collect_debt") {
+    return new Set<SituationTarget>(["identity", "debt"]);
+  }
+  if (id === "review_job") return new Set<SituationTarget>(["identity", "job"]);
+  if (id === "review_material") return new Set<SituationTarget>(["material"]);
+  if (["review_document", "review_receipt", "review_quotation", "review_boq"].includes(id)) {
+    return new Set<SituationTarget>(["document"]);
+  }
+  if (id.startsWith("create_")) return new Set<SituationTarget>(["identity"]);
+
+  if (what) {
+    if (/material|วัสดุ/i.test(what)) targets.add("material");
+    else if (/job|งาน/i.test(what)) targets.add("job");
+    else if (/debt|หนี้/i.test(what)) targets.add("debt");
+    else if (/document|เอกสาร|invoice|receipt|quotation|boq/i.test(what)) targets.add("document");
+  }
+  return targets;
+}
+
+async function fetchForSituation(
+  who: string | null,
+  whoId: string | null,
+  what: string | null,
+  intentId: string | null = null,
+): Promise<Record<string, unknown[]>> {
   const results: Record<string, unknown[]> = {};
+  const targets = situationTargets(intentId, who ? null : what);
 
   if (who) {
-    const [partners, trackings, debts, docs, jobs] = await Promise.all([
-      dispatchList("partner.list"),
-      dispatchList("debt.trackings"),
-      dispatchList("debt.list"),
-      dispatchList("document.list"),
-      dispatchList("job.list"),
-    ]);
-    const needle = who.toLowerCase();
-    const matchedDocs = docs.filter((doc) => String(doc.party_name ?? "").toLowerCase().includes(needle));
+    const partners = !whoId && (targets.has("identity") || targets.has("debt") || targets.has("document"))
+      ? await dispatchList("partner.find", { keyword: who })
+      : [];
+    if (targets.has("identity") && partners.length > 0) results.partners = partners;
 
-    results.partners = partners.filter((partner) => String(partner.name ?? "").toLowerCase().includes(needle));
-    results.debt_trackings = trackings.filter((tracking) => String(tracking.customer_name ?? "").toLowerCase().includes(needle));
-    results.invoice_debts = debts
-      .map((debt) => ({ ...debt, customer_name: matchedDocs.find((doc) => doc.id === debt.document_id)?.party_name ?? "" }))
-      .filter((debt) => String(debt.customer_name ?? "").toLowerCase().includes(needle));
-    results.documents = matchedDocs;
-    results.jobs = jobs.filter((job) =>
-      String(job.project_name ?? "").toLowerCase().includes(needle) ||
-      String(job.contact_name ?? "").toLowerCase().includes(needle)
-    );
+    const partnerId = whoId ?? (partners.length === 1 ? partners[0].id : null);
+    if (partnerId && (targets.has("document") || targets.has("debt"))) {
+      const docs = (await dispatchList(targets.has("document") ? "document.list" : "invoice.list"))
+        .filter(doc => doc.partner_id === partnerId);
+      if (targets.has("document") && docs.length > 0) results.documents = docs;
+
+      if (targets.has("debt")) {
+        const [trackings, debts] = await Promise.all([
+          dispatchList("debt.trackings"),
+          dispatchList("debt.list"),
+        ]);
+        const matchedTrackings = trackings.filter(tracking => tracking.partner_id === partnerId);
+        if (matchedTrackings.length > 0) results.debt_trackings = matchedTrackings;
+        const invoices = new Map(docs.filter(doc => doc.document_type === "invoice").map(doc => [doc.id, doc]));
+        const matchedDebts = debts.flatMap(debt => {
+          const invoice = invoices.get(debt.document_id);
+          return invoice ? [{ ...debt, partner_id: partnerId, customer_name: invoice.party_name }] : [];
+        });
+        if (matchedDebts.length > 0) results.invoice_debts = matchedDebts;
+      }
+    }
+    const needle = who.toLowerCase();
+    if (targets.has("job")) {
+      const jobs = (await dispatchList("job.list")).filter((job) =>
+        String(job.project_name ?? "").toLowerCase().includes(needle) ||
+        String(job.contact_name ?? "").toLowerCase().includes(needle),
+      );
+      if (jobs.length > 0) results.jobs = jobs;
+    }
   } else if (what) {
-    if (["debt", "invoice_debts"].includes(what)) results.invoice_debts = await dispatchList("debt.list");
-    if (["customer", "partner", "supplier"].includes(what)) results.partners = await dispatchList("partner.list");
-    if (what === "job") results.jobs = await dispatchList("job.list");
-    if (what === "material") results.material_types = await dispatchList("material.list");
-    if (["document", "invoice", "quotation", "boq", "receipt"].includes(what)) {
-      const command = what === "document" ? "document.list" : what === "invoice" ? "invoice.list" : what === "quotation" ? "document.boq" : what === "receipt" ? "document.receipt" : "document.list";
+    if (targets.has("debt")) results.invoice_debts = await dispatchList("debt.list");
+    if (targets.has("job")) results.jobs = await dispatchList("job.list");
+    if (targets.has("material")) results.material_types = await dispatchList("material.list");
+    if (targets.has("document")) {
+      const command =
+        what === "invoice" ? "invoice.list"
+        : what === "quotation" ? "document.boq"
+        : what === "receipt" ? "document.receipt"
+        : "document.list";
       results.documents = await dispatchList(command);
     }
   }
@@ -1333,6 +1736,24 @@ function toSession(memory: ReturnType<typeof getMemory>): Session {
     last_tool_results: Object.values(memory.last_results),
     history: memory.previous_goals,
   };
+}
+
+function toContextGoalOutput(goal: Goal): GoalOutput {
+  return {
+    goal: goal.raw_input || goal.what || "",
+    entities: {
+      who: goal.who ?? undefined,
+      what: goal.what ?? undefined,
+      action: goal.action ?? undefined,
+      detail: goal.detail ?? undefined,
+    },
+    is_continuation: goal.is_continuation,
+    is_general: goal.is_general,
+  };
+}
+
+function toExecutorResultList(results: ExecutionOutput[]): ExecutorResult[] {
+  return results.map((r) => ({ tool: r.tool, success: r.success, data: r.data }));
 }
 
 function toGoal(input: EnrichedInput): Goal {

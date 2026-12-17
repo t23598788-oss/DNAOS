@@ -19,6 +19,33 @@ export default function PwaRegistration() {
 
   useEffect(() => {
     if (!("serviceWorker" in navigator)) return;
+
+    // LOCAL DEV (owner review 2026-12-04): production's SW caches
+    // /_next/static/* cache-first because deployed chunk URLs are
+    // content-hashed and immutable. Turbopack dev chunk URLs are stable while
+    // their content changes on every rebuild, so a cached chunk can be served
+    // against a newer server build and fail with "module factory is not
+    // available" (real error seen while reviewing /workspace locally).
+    // Dev therefore never registers a SW, and removes any SW installed on this
+    // origin earlier together with the dnaos-static-* caches it left behind.
+    if (process.env.NODE_ENV !== "production") {
+      navigator.serviceWorker
+        .getRegistrations()
+        .then((regs) => Promise.all(regs.map((reg) => reg.unregister())))
+        .then(() => caches.keys())
+        .then((keys) =>
+          Promise.all(
+            keys
+              .filter((key) => key.startsWith("dnaos-static-"))
+              .map((key) => caches.delete(key)),
+          ),
+        )
+        .catch(() => {
+          /* ล้าง SW ไม่ได้ → ใช้ผ่านเว็บตามปกติ (ไม่บังคับ) */
+        });
+      return;
+    }
+
     const hadController = !!navigator.serviceWorker.controller;
     const onControllerChange = () => {
       if (hadController) window.location.reload();

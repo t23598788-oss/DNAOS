@@ -1,0 +1,75 @@
+# Wrangler configuration for DNA OS MCP Server
+# Deploy: npx wrangler deploy
+# Dev: npx wrangler dev
+
+name = "dna-os-mcp-server"
+main = "src/index-cloudflare.ts"
+compatibility_date = "2024-11-05"
+
+# Environment variables
+[vars]
+MCP_SERVER_ACCESS_TOKEN = "CHANGE_ME_IN_PRODUCTION"
+MCP_OAUTH_CLIENT_ID = "dna-os-mcp-client"
+
+# For production, use secrets instead:
+# npx wrangler secret put MCP_SERVER_ACCESS_TOKEN
+# npx wrangler secret put MCP_OAUTH_CLIENT_SECRET
+
+# If using Workers as reverse proxy to origin:
+# [vars]
+# ORIGIN_URL = "https://your-origin-server.example.com"
+# ORIGIN_ACCESS_TOKEN = "token-to-origin"
+
+# Custom domain setup (after deploying):
+# 1. Add domain in Cloudflare Dashboard > Workers & Pages > [worker] > Custom Domains
+# 2. Or use Wrangler: npx wrangler pages project create --custom-domain mcp.dnaos.dev
+# 3. Configure DNS record to point to Cloudflare
+
+# Routes (optional, for multiple domains):
+# [[routes]]
+# pattern = "mcp.dnaos.dev/*"
+# zone_name = "dnaos.dev"
+# custom_domain = true
+
+# If MCP server needs to call DNA OS API:
+# [vars]
+# DNA_OS_BASE_URL = "https://api.dnaos.dev"
+# DNA_OS_API_TOKEN = "CHANGE_ME_IN_PRODUCTION"
+
+# OAuth configuration (if using OAuth):
+# [vars]
+# MCP_OAUTH_BASE_URL = "https://mcp.dnaos.dev"
+# MCP_OAUTH_REDIRECT_URI = "https://your-client.example.com/oauth/callback"
+
+# Workers KV for token storage (optional, for production):
+# [[kv_namespaces]]
+# binding = "OAUTH_TOKENS"
+# id = "your-kv-namespace-id"
+
+# Workers D1 for persistent storage (optional):
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "dna-os-mcp-db"
+# database_id = "your-d1-database-id"
+
+# For development with local server:
+# Run: npx wrangler dev --local --port 8787
+# This will proxy requests to local MCP server
+
+# For production deployment:
+# 1. Build MCP server: npm run build
+# 2. Deploy to Cloudflare: npx wrangler deploy
+# 3. Configure custom domain in Cloudflare Dashboard
+# 4. Set up SSL/TLS (auto-handled by Cloudflare)
+# 5. Configure OAuth if needed
+
+# Note: Cloudflare Workers use isolate architecture - Node.js modules like
+# 'node:http', 'node:fs' are not available. For MCP server on Workers:
+# - Use fetch() for outbound HTTP calls
+# - Use Workers KV/D1 for state storage
+# - Use Web Crypto API for cryptographic operations
+# - Use Request/Response objects (not Node IncomingMessage/ServerResponse)
+#
+# For this implementation, we use Workers as a reverse proxy to a separate
+# origin server running MCP server, OR rewrite MCP server to use Workers-native
+# APIs. This configuration assumes the former (proxy pattern).

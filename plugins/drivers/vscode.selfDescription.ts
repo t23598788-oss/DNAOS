@@ -4,10 +4,10 @@ const DESCRIPTOR: DriverDescriptor = {
   driverKey: "vscode",
   targetFile: "plugins/drivers/vscode.ts",
   selfDescriptionFile: "plugins/drivers/vscode.selfDescription.ts",
-  appLabel: "VS Code",
+  appLabel: "Code Editor Driver",
   responsibilities: [
     "search(query) — if query looks like a path, opens it via the real `code` CLI shell command; otherwise opens Cmd+P (Quick Open) and types the query",
-    "click(target) — 'terminal' toggles the integrated terminal (Ctrl+`); 'shortcut:<keys>' sends a Cmd+<keys> shortcut",
+    "click(target) — sends supported UI command/shortcut via runtime adapter",
     "type(text) — sends raw keystrokes via System Events",
     "read() — returns the current window title via System Events",
   ],

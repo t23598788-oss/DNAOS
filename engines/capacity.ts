@@ -2,6 +2,8 @@ import { supabase, supabaseAdmin } from "@/services/supabase/queries";
 import { loadConfigs, getNum, audit, type AuditTrail } from "@/core/config-loader";
 
 export interface CapacityInput {
+  // quantity ในหน่ว่น ตัน (tons) — ตาม docs/PRICING_DOMAIN.md §7
+  // (price เป็นบาท/ตัน; load_capacity ในตัน; trips = ceil(qty_ton / load_capacity))
   quantity: number;
   vehicle_type_id?: string;
 }

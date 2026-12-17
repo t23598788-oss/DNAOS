@@ -11,6 +11,7 @@ export async function handleGroup(ctx: HandlerContext): Promise<void> {
     userId:  ctx.userId,
     groupId: ctx.groupId,
     channelDestination: ctx.channelDestination,
+    channelAccessToken: ctx.channelAccessToken,
     rawType: `group_${msg.type ?? "message"}`,
     rawText: text,
     status:  "new",

@@ -1,0 +1,14 @@
+
+ RUN  v2.1.9 /Users/tam/dna-runtime/app
+
+ ✓ tests/business-intelligence-local-db.test.ts (15 tests) 5498ms
+   ✓ business data intelligence on local Supabase > ingests the real DNA OS company from Open-DBD once and deduplicates an immediate refetch 1469ms
+   ✓ business data intelligence on local Supabase > verifies real active and dissolved DBD companies against source payloads 1852ms
+   ✓ business data intelligence on local Supabase > returns 404 for a real no-data registration and 400 for an invalid number 598ms
+   ✓ business data intelligence on local Supabase > rejects malformed source payloads and reports a real source outage without writing rows 921ms
+
+ Test Files  1 passed (1)
+      Tests  15 passed (15)
+   Start at  18:18:03
+   Duration  5.80s (transform 68ms, setup 0ms, collect 119ms, tests 5.50s, environment 0ms, prepare 31ms)
+

@@ -54,13 +54,14 @@ async function main() {
 console.log("=== A — scope resolution is fail-closed ===");
 {
   const platform = resolveDataScope({ profileId: "p-owner", role: "super_admin", organizationIds: [] });
-  expect(platform.mode === "platform", "A super_admin resolves to platform scope");
+  expect(platform.mode === "account" && platform.profileId === "p-owner", "A super_admin without org resolves to ACCOUNT scope (never platform)");
 
   const orgA = resolveDataScope({ profileId: "p-a", role: "admin", organizationIds: [ORG_A] });
   expect(orgA.mode === "organization" && orgA.organizationIds.includes(ORG_A), "A org member resolves to that organization");
 
   const noOrg = resolveDataScope({ profileId: "p-admin", role: "admin", organizationIds: [] });
-  expect(noOrg.mode === "none", "A admin without membership resolves to none (deny)");
+  expect(noOrg.mode === "account" && noOrg.profileId === "p-admin", "A verified profile without membership resolves to ACCOUNT scope (own companies only)");
+  expect(!scopeCoversOrganization(noOrg, ORG_A) && !scopeCoversOrganization(noOrg, null), "A account scope never covers an organization or NULL-org row");
 
   const noActor = resolveDataScope({ profileId: null, role: "admin", organizationIds: [ORG_A] });
   expect(noActor.mode === "none", "A missing profile resolves to none");
@@ -87,7 +88,7 @@ console.log("\n=== B — two organizations are isolated; NULL is platform-only =
   expect(!scopeCoversOrganization(scopeA, companyB.organizationId), "B org A cannot see org B's company");
   expect(!scopeCoversOrganization(scopeB, companyA.organizationId), "B org B cannot see org A's company");
   expect(!scopeCoversOrganization(scopeA, unowned.organizationId), "B NULL-org record is not implicitly claimed by org A");
-  expect(scopeCoversOrganization(platform, companyA.organizationId), "B platform scope sees org A");
+  expect(scopeCoversOrganization(platform, companyA.organizationId), "B explicit bridge platform scope sees org A");
   expect(scopeCoversOrganization(platform, companyB.organizationId), "B platform scope sees org B");
   expect(scopeCoversOrganization(platform, unowned.organizationId), "B platform scope sees unattributed records");
 }
@@ -129,7 +130,7 @@ console.log("\n=== D — four rights stay separate ===");
     discoverable: false,
   };
 
-  expect(resolveInternalReadRight(platform, resource).allowed, "D platform may read internally");
+  expect(!resolveInternalReadRight(platform, resource).allowed, "D super_admin role alone may NOT read another owner internal record");
   expect(resolveInternalReadRight(orgA, resource).allowed, "D org owner may read internally");
   expect(resolveInternalReadRight(owner, resource).allowed, "D resource owner may read internally");
   expect(!resolveInternalReadRight(stranger, resource).allowed, "D another org is denied internal read");
@@ -151,9 +152,11 @@ console.log("\n=== D — four rights stay separate ===");
   expect(!resolveTransactionRight(stranger, resource).allowed, "D another org cannot transact");
 
   expect(
-    resolveInternalReadRight(platform, resource).allowed && !resolveTransactionRight(platform, resource).allowed,
-    "D platform can read but not transact — rights are not collapsed",
+    !resolveInternalReadRight(platform, resource).allowed && !resolveTransactionRight(platform, resource).allowed,
+    "D super_admin system role grants neither internal read nor transaction on another owner's record",
   );
+  expect(resolveInternalReadRight({ profileId: "p-owner", role: "super_admin", organizationIds: [ORG_A] }, resource).allowed, "D super_admin who is a verified org member reads via membership only");
+  expect(resolveInternalReadRight({ profileId: "owner-1", role: "super_admin", organizationIds: [] }, resource).allowed, "D super_admin who owns the record reads via ownership only");
 }
 
 /* ------------------------------------------------------------------ */

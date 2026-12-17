@@ -8,7 +8,7 @@ import { isSafeInternalPath } from "@/core/auth/resolveDestination";
 // Supabase magic link (signInWithOtp), the click lands HERE with token_hash +
 // type (magiclink | recovery | signup | …), verifyOtp sets the session
 // server-side, then redirects through the SAME isSafeInternalPath ?next=
-// guard → /app role-bounce → workspace. Recovery uses this identical route —
+// guard and defaults to /workspace. Recovery uses this identical route —
 // one flow, one way in.
 
 // Per-IP sliding-window limiter against token_hash brute-forcing (TASK-001,
@@ -54,11 +54,11 @@ export async function GET(req: NextRequest) {
   const type = searchParams.get("type") as EmailOtpType | null;
   const code = searchParams.get("code"); // PKCE return from provider OAuth (Google/Apple/Microsoft)
   const providerError = searchParams.get("error"); // provider denied / not configured in Dashboard
-  const next = searchParams.get("next") ?? "/app";
+  const next = searchParams.get("next") ?? "/workspace";
   // ?next= is attacker-controllable: `new URL("//evil.com", origin)` resolves
   // to https://evil.com (protocol-relative). Guard through the SAME
   // isSafeInternalPath authority resolveDestination uses; unsafe → default.
-  const safeNext = isSafeInternalPath(next) ? next : "/app"; // /app = role-bounce entry (PWA start_url)
+  const safeNext = isSafeInternalPath(next) ? next : "/workspace";
   // REDIRECTS SEND A RELATIVE Location HEADER DIRECTLY (owner fix 2026-10-08,
   // found by real browser login test on Railway): `new URL(req.url).origin`
   // inside the container is http://localhost:8080 (the proxy forwards the

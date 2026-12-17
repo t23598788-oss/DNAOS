@@ -66,12 +66,11 @@ DNA OS ใช้สถาปัตยกรรมแบบ Layered ซึ่ง�
     *   `engines/connectors/tester`: ทำหน้าที่ทดสอบการเชื่อมต่อกับบริการภายนอกจริงๆ (Real network call). [18]
 
 ### 5. Plugins
-*   **หน้าที่**: เป็นส่วนที่สามารถแตกขยายได้อย่างไม่จำกัด ใช้สำหรับเชื่อมต่อและควบคุมแอปพลิเคชันภายนอก (App Drivers) เช่น LINE, Chrome, VSCode หรือระบบอัตโนมัติบน macOS. [2]
+*   **หน้าที่**: เป็นส่วนที่สามารถแตกขยายได้อย่างไม่จำกัด ใช้สำหรับเชื่อมต่อบริการภายนอกและส่วนขยายของระบบ (Plugins). [2]
 *   **หลักการสำคัญ**: Plugin ห้ามเรียกใช้ Core หรือ Plugin อื่นโดยตรง แต่ต้องสื่อสารผ่าน Gateway ด้วย Event เท่านั้น (Law 2 & 3). [16]
 *   **โมดูลตัวอย่าง**:
-    *   `plugins/drivers/base`: Driver พื้นฐานสำหรับควบคุมแอปพลิเคชันบน macOS. [4]
-    *   `plugins/drivers/line`: Driver สำหรับควบคุม LINE Desktop ผ่าน AppleScript. [4]
-    *   `platform/mac`: Platform Layer สำหรับจัดการ Action ต่างๆ บน macOS เช่น การคลิก, พิมพ์, หรือเปิดแอป. [4]
+    *   `plugins/drivers/base`: Driver พื้นฐานสำหรับส่วนขยายของระบบ. [4]
+    *   `plugins/drivers/line`: Driver สำหรับการเชื่อมต่อ LINE. [4]
 
 ### 6. Services
 *   **หน้าที่**: เป็นขอบเขตของการทำ I/O (Input/Output) ทั้งหมด เช่น การเชื่อมต่อฐานข้อมูล (DB), Realtime, สะพานเชื่อมต่อ AI และ Middleware ต่างๆ. [2]

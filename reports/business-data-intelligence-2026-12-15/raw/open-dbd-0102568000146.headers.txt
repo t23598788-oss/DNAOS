@@ -1,0 +1,11 @@
+HTTP/2 200 
+date: Tue, 15 Dec 2026 09:28:48 GMT
+content-type: text/html; charset=utf-8
+content-length: 2992
+access-control-allow-origin: *
+strict-transport-security: max-age=31536000; includeSubDomains
+set-cookie: visid_incap_3278456=dpAZuqPAQlKMZRGaO1NUPk8IIWsAAAAAQUIPAAAAAAAGxW1rm/jImPrujTXu9FSB; expires=Tue, 14 Dec 2027 18:42:05 GMT; HttpOnly; path=/; Domain=.dbd.go.th
+set-cookie: incap_ses_193_3278456=qoR7OYD4jERTT0g7Fq2tAk8IIWsAAAAAgE3oj9w1fgmfq0VfomRCjQ==; path=/; Domain=.dbd.go.th
+x-cdn: Imperva
+x-iinfo: 50-10629694-10596897 PNNN RT(1797326927391 20) q(0 0 0 -1) r(9 9) U12
+

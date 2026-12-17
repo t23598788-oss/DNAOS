@@ -35,7 +35,60 @@ const steps: Record<string, StepFn> = {
   "click:body":     (d) => d.click("body"),
   "shortcut:send":  (d) => d.click("shortcut:d"),
   "shortcut:push":  (d) => d.click("shortcut:p"),
+
+  // --- Workflow-registry aliases (bind existing registry names to existing handlers) ---
+  "OPEN_APP":       (d) => d.launch(),
+  "FOCUS_WINDOW":   (d) => d.focus(),
+  "WAIT":           async () => { await sleep(500); return { ok: true }; },
+  "GET_WINDOW_LIST": async () => {
+    // Single implementation shared with plugins/platform/mac/window-executor.
+    const windows = await listMacWindows();
+    return { ok: true, data: { windows } };
+  },
+  "CAPTURE_WINDOW": async (_d, a) => {
+    // Real capture requires mac screencapture; bind only when outputPath provided.
+    const path = String(a.outputPath ?? `/tmp/screenshot-${Date.now()}.png`);
+    const { execFile } = await import("node:child_process");
+    const { promisify } = await import("node:util");
+    const ex = promisify(execFile);
+    await ex("screencapture", ["-x", path], { timeout: 10000 });
+    return { ok: true, data: { path } };
+  },
+  "OCR_WINDOW":     async (_d, a) => {
+    // OCR requires imagePath and local swift/vision; return explicit block if missing.
+    const imagePath = String(a.imagePath ?? "");
+    if (!imagePath) return { ok: false, error: "OCR_WINDOW requires imagePath" };
+    const { execFile } = await import("node:child_process");
+    const { promisify } = await import("node:util");
+    const ex = promisify(execFile);
+    const swift = `import Vision\nimport Foundation\nlet url = URL(fileURLWithPath: "${imagePath.replace(/"/g, "")}")\nlet request = VNRecognizeTextRequest { req, _ in\n  let obs = req.results as? [VNRecognizedTextObservation] ?? []\n  let text = obs.compactMap { $0.topCandidates(1).first?.string }.joined(separator: "\\n")\n  print(text)\n}\nrequest.recognitionLevel = .accurate\ntry! VNImageRequestHandler(url: url).perform([request])`;
+    const { stdout } = await ex("swift", ["-e", swift], { timeout: 30000 });
+    return { ok: true, data: { text: stdout.trim() } };
+  },
+  // Bind registry key names to existing driver methods only.
+  "TYPE_TEXT:contact": (d, a) => d.type(a.contact ?? ""),
+  "TYPE_TEXT:query":    (d, a) => d.type(a.query ?? ""),
+  "TYPE_TEXT:message":  (d, a) => d.type(a.message ?? ""),
+  "TYPE_TEXT:to":       (d, a) => d.type(a.to ?? ""),
+  "TYPE_TEXT:subject":  (d, a) => d.type(a.subject ?? ""),
+  "TYPE_TEXT:body":     (d, a) => d.type(a.body ?? ""),
+  "TYPE_TEXT:command":  (d, a) => d.type(a.command ?? "vercel --prod"),
+  "CLICK:chat":         (d) => d.click("chat"),
+  "CLICK:compose":      (d) => d.click("compose"),
+  "CLICK:subject":      (d) => d.click("subject"),
+  "CLICK:body":         (d) => d.click("body"),
+  "PRESS_KEY:cmd+q":    (d) => d.close(),
 };
+
+
+export async function listMacWindows(): Promise<string[]> {
+  const { execFile } = await import("node:child_process");
+  const { promisify } = await import("node:util");
+  const ex = promisify(execFile);
+  const script = 'tell application "System Events"\nset windowList to {}\nrepeat with p in (every process whose visible is true)\nrepeat with w in (every window of p)\nset end of windowList to (name of p) & ": " & (name of w)\nend repeat\nend repeat\nreturn windowList\nend tell';
+  const { stdout } = await ex("osascript", ["-e", script], { timeout: 10000 });
+  return stdout.split(",").map((l: string) => l.trim()).filter(Boolean);
+}
 
 export function getWorkflow(name: string): WorkflowDef | undefined {
   return workflows[name];

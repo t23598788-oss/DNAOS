@@ -100,6 +100,8 @@ export default function DocumentsPage() {
   const openDoc = useCallback(async (id: string, kind: "pdf" | "png" = "pdf") => {
     setSelected(id)
     setFileUrl(null)
+    setHistory(null)
+    setFileOrigin("")
     const res = await fetch(`/api/admin/documents/${id}/file?kind=${kind}&source=auto`)
     if (res.ok) {
       const blob = await res.blob()
@@ -112,6 +114,24 @@ export default function DocumentsPage() {
     const hist = await fetch(`/api/admin/documents/${id}`).then((r) => r.json()).catch(() => null)
     setHistory(hist?.history ?? null)
   }, [])
+
+
+  // รับ Document ID จากหน้าจออื่นผ่านตัวเปิดเอกสารเดิม
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const id = params.get("documentId")
+
+    if (!id) return
+
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+      setError("รหัสเอกสารไม่ถูกต้อง")
+      return
+    }
+
+    void openDoc(id, "png").catch(() => {
+      setError("เปิดเอกสารไม่สำเร็จ")
+    })
+  }, [openDoc])
 
   const askAi = useCallback(async () => {
     const q = aiQuestion.trim()
@@ -140,15 +160,26 @@ export default function DocumentsPage() {
   )
 
   return (
-    <div style={{ padding: 24, fontFamily: "inherit", maxWidth: 1200 }}>
+    <div style={{ padding: 24, fontFamily: "inherit", width: "100%", maxWidth: "none", marginInline: "auto", boxSizing: "border-box" }}>
       <h1 style={{ fontSize: 20, fontWeight: 700, marginBottom: 4 }}>เอกสารทั้งหมด</h1>
       <p style={{ fontSize: 12, color: "#888", marginBottom: 16 }}>
-        ค้นหา เปิดดู ดาวน์โหลด พิมพ์ และตรวจสอบหลักฐานเอกสาร — อ่านจาก canonical record เดิม
-        (invoices / standalone_documents → document_versions → document_artifacts → storage) ไม่มีเอกสารชุดใหม่
+        ค้นหา เปิดดู ดาวน์โหลด พิมพ์ และตรวจสอบเอกสาร
       </p>
 
       <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 8, marginBottom: 8 }}>
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="ค้นหาชื่อบริษัท หรือเลขเอกสาร" style={input} />
+        <div style={{ position: "relative", minWidth: 0 }}>
+          <svg width="18" height="18" viewBox="0 0 24 24"
+            fill="none" stroke="#777" strokeWidth="1.8"
+            strokeLinecap="round" aria-hidden="true"
+            style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
+            <circle cx="11" cy="11" r="7" />
+            <path d="m16 16 4 4" />
+          </svg>
+          <input value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="ค้นหาชื่อบริษัท หรือเลขเอกสาร"
+            style={{ ...input, width: "100%", paddingLeft: 38, boxSizing: "border-box" }} />
+        </div>
         <select value={type} onChange={(e) => setType(e.target.value)} style={input}>
           <option value="">ทุกประเภทธุรกรรม</option>
           {Object.entries(TYPE_LABELS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -246,7 +277,7 @@ export default function DocumentsPage() {
         )}
       </div>
 
-      <div style={{ marginTop: 24, border: "1px solid #eee", borderRadius: 8, padding: 16 }}>
+      <div hidden style={{ display: "none", marginTop: 24, border: "1px solid #eee", borderRadius: 8, padding: 16 }}>
         <h2 style={{ fontSize: 14, fontWeight: 700, marginBottom: 6 }}>ถาม AI เรื่องเอกสาร</h2>
         <p style={{ fontSize: 11, color: "#888", marginBottom: 8 }}>
           ใช้ข้อมูลจริงจากระบบ (Business Engine / Document Engine) — เช่น &quot;เปิดใบแจ้งหนี้ INV-20260718-649&quot; หรือ &quot;เปรียบเทียบใบแจ้งหนี้ INV-20260731-299 กับ INV-20260731-358&quot;

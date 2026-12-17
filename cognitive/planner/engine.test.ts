@@ -95,7 +95,13 @@ const tests: { name: string; decision: Decision; objective: Objective; check: (p
     name: "05 create_invoice + who_id: skip resolve, 2 steps",
     decision: dec({ workspace_action: "replace" }),
     objective: obj({ type: "create_invoice", who: "เท่ห์", who_id: "uuid-xxx" }),
-    check: p => p.steps.length !== 2 ? `steps: ${p.steps.length}` : null,
+    check: p => {
+      if (p.steps.length !== 2) return "expected two steps";
+      const invoice = p.steps.find(step => step.tool === "invoice.create");
+      if (invoice?.depends_on !== 0) return "invoice must depend on the remapped debt step";
+      if (invoice.args.amount !== "$0.total") return "invoice must read the remapped debt step";
+      return null;
+    },
   },
   {
     name: "06 create_invoice ไม่มี who: ask_user",

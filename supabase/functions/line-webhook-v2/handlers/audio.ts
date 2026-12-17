@@ -14,6 +14,7 @@ export async function handleAudio(ctx: HandlerContext): Promise<void> {
     userId:  ctx.userId,
     groupId: ctx.groupId,
     channelDestination: ctx.channelDestination,
+    channelAccessToken: ctx.channelAccessToken,
     rawType: "audio",
     rawText: messageId,
     status:  "new",

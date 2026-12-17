@@ -8,7 +8,7 @@ export { calcFuel } from "./fuel";
 export { calcCost } from "./cost";
 export { calcPricing } from "./pricing";
 export { calcTax } from "./tax";
-export { calcDebtFull, calcCompoundInterest, calcDaysOverdue, checkOverdue, nextStatus } from "./debt/engine";
+export { calcDebtFull, calcCompoundInterest, calcDaysOverdue, checkOverdue, nextStatus, applyTransition, buildTransitionChain, checkBatch, calcDebtSummary } from "./debt/engine";
 export type { DebtStatus } from "./debt/engine";
 export { calcCapacity } from "./capacity";
 export { loadBusinessRules, calculatePrice, calculateDebt } from "./business";

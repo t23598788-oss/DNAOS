@@ -71,11 +71,15 @@ const L = {
   instagram:  "https://upload.wikimedia.org/wikipedia/commons/a/a5/Instagram_icon.png",
   tiktok:     "https://upload.wikimedia.org/wikipedia/en/a/a9/TikTok_logo.svg",
   x:          "https://upload.wikimedia.org/wikipedia/commons/c/ce/X_logo_2023.svg",
+  kobchat:    "/brands/kobchat.svg",
 };
 
 export const TOOLS: Tool[] = [
   // Communication
-  { id: "line",       name: "LINE",       capability: "communication", logo: L.line,      status: "connected",      handler: "driver",     driver_app: "line" },
+  { id: "line",       name: "LINE",       capability: "communication", logo: L.line,      status: "connected",      handler: "api" },
+  // 4th messaging connector — restored from the existing Kob Chat adapter/
+  // provider contract (engines/integration-gateway/adapters/kodchat.ts).
+  { id: "kodchat",    name: "Kob Chat",   capability: "communication", logo: L.kobchat,   status: "auth_required",  handler: "api" },
   { id: "whatsapp",   name: "WhatsApp",   capability: "communication", logo: L.whatsapp,  status: "disabled",       handler: "mcp" },
   { id: "messenger",  name: "Messenger",  capability: "communication", logo: L.messenger, status: "disabled",       handler: "mcp" },
   { id: "telegram",   name: "Telegram",   capability: "communication", logo: L.telegram,  status: "disabled",       handler: "mcp" },
@@ -83,8 +87,6 @@ export const TOOLS: Tool[] = [
   { id: "slack",      name: "Slack",      capability: "communication", logo: L.slack,     status: "connected",      handler: "mcp", mcp_server: "slack@openai-curated" },
 
   // Maps
-  { id: "gmaps",      name: "Google Maps",  capability: "maps",    logo: L.gmaps,   status: "connected",      handler: "driver",     driver_app: "google maps" },
-  { id: "gearth",     name: "Google Earth", capability: "maps",    logo: L.gearth,  status: "auth_required",  handler: "driver",     driver_app: "google earth" },
 
   // Storage
   { id: "gdrive",     name: "Google Drive", capability: "storage", logo: L.gdrive,  status: "connected",      handler: "mcp", mcp_server: "Google_Drive" },
@@ -108,7 +110,6 @@ export const TOOLS: Tool[] = [
 
   // Development
   { id: "github",     name: "GitHub",    capability: "development", logo: L.github, status: "connected",      handler: "mcp", mcp_server: "github@openai-curated" },
-  { id: "vscode",     name: "VS Code",   capability: "development", logo: L.vscode, status: "connected",      handler: "driver",     driver_app: "vs code" },
 
   // Business
   { id: "gmail",      name: "Gmail",     capability: "business", logo: L.gmail,   status: "connected",      handler: "mcp" },

@@ -109,9 +109,11 @@ console.log("A6 — direct provider caller cutover");
 
 // T21 — the AI layer still has zero canonical-write authority after A6.
 {
-  const files = [SCREEN_VISION, EVENT_BUILDER, "services/ai/gateway.ts", "services/ai/resolver.ts", "services/ai/adapters.ts"];
+  const files = [SCREEN_VISION, EVENT_BUILDER, "services/ai/gateway.ts", "services/ai/resolver.ts", "services/ai/adapters.ts", "services/ai/gatewayUsageMeter.ts"];
   const writes = files.flatMap((f) => [...read(f).matchAll(/\.from\("([a-z_]+)"\)\s*\.(insert|update|upsert|delete)\(/g)].map((m) => `${f}:${m[1]}:${m[2]}`));
-  const ALLOWED = ["services/ai/gateway.ts:system_health_status:upsert"];
+  // Owner-approved exception (Gateway Usage Meter): append-only INSERT into
+  // worker_usage_events from services/ai/gatewayUsageMeter.ts only.
+  const ALLOWED = ["services/ai/gateway.ts:system_health_status:upsert", "services/ai/gatewayUsageMeter.ts:worker_usage_events:insert"];
   const disallowed = writes.filter((w) => !ALLOWED.includes(w));
   check("T21 no business/canonical table write in the A6 cutover files", disallowed.length === 0, disallowed.join(","));
   check("T21a evidence telemetry is the only write target", writes.every((w) => ALLOWED.includes(w)), writes.join(","));
@@ -125,7 +127,7 @@ async function main(): Promise<void> {
   // T18 — the gateway's context/effect guards still work through the cutover path.
   const denied = await invokeAiGateway(
     { origin: "", ownerId: "o", sessionId: "s", capability: "screen.describe", effect: "analysis", prompt: "x" },
-    { emitEvidence: async () => {} },
+    { emitEvidence: async () => {}, recordUsage: async () => {} },
   );
   check("T18 context guard still denies a missing origin", !denied.ok && denied.error === "AI_GATEWAY_CONTEXT_REQUIRED", String(denied.error));
 
@@ -144,7 +146,7 @@ async function main(): Promise<void> {
   // configuration error (same code the pre-A6 gateway produced).
   const withEvidence = await invokeAiGateway(
     { origin: "test", ownerId: "o", sessionId: "s", capability: "text.entity_extract", effect: "classification", prompt: "x" },
-    { emitEvidence: async () => {} },
+    { emitEvidence: async () => {}, recordUsage: async () => {} },
   );
   check("T19c capability path reports the adapter error when evidence is available", !withEvidence.ok && withEvidence.error === "AI_GATEWAY_ANTHROPIC_NOT_CONFIGURED", String(withEvidence.error));
 

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
-import { ADMIN_TIER } from "@/core/auth/session"
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
+import { denyUnscoped, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 import {
   requestPartnerPayable,
   transitionPartnerPayable,
@@ -25,6 +26,9 @@ const strOrNull = (v: unknown): string | null =>
 export async function GET(req: NextRequest) {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
 
   const params = req.nextUrl.searchParams
   const limit = Math.min(Number(params.get("limit") ?? 100), 300)
@@ -38,6 +42,8 @@ export async function GET(req: NextRequest) {
     .order("created_at", { ascending: false })
     .limit(limit)
   if (status) query = query.eq("status", status)
+  // Tenant filter: partner_company_id must be in scope (bridge null = all)
+  if (ctx.companyIds !== null) query = query.in("partner_company_id", [...ctx.companyIds])
 
   const { data, error } = await query
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
@@ -47,6 +53,9 @@ export async function GET(req: NextRequest) {
 export async function POST(req: Request) {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
 
   const body = await req.json().catch(() => ({}))
   const partnerName = strOrNull(body?.partner_name)
@@ -63,6 +72,9 @@ export async function POST(req: Request) {
     if (!company) {
       return NextResponse.json({ error: "ไม่พบบริษัท/บุคคลนี้ในระบบ — เลือกรายการที่มีอยู่เท่านั้น", code: "PAYABLE_COMPANY_NOT_FOUND" }, { status: 400 })
     }
+    if (ctx.companyIds !== null && !ctx.companyIds.has(partnerCompanyId)) {
+      return NextResponse.json({ error: "ไม่มีสิทธิ์เข้าถึงส่วนนี้", code: "PAYABLE_COMPANY_OUT_OF_SCOPE" }, { status: 403 })
+    }
   }
 
   try {
@@ -72,6 +84,7 @@ export async function POST(req: Request) {
       amount,
       description: strOrNull(body?.description),
       actor: auth.email,
+      actor_user_id: resolveActorProfileId(auth),
       provenance: { channel: "admin_manual", received_via: "app:admin-finance" },
     })
     return NextResponse.json({ payable: created }, { status: 201 })
@@ -84,6 +97,9 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
 
   const body = await req.json().catch(() => ({}))
   const payableId = strOrNull(body?.payable_id)
@@ -106,12 +122,20 @@ export async function PATCH(req: Request) {
     )
   }
 
+  if (ctx.companyIds !== null) {
+    const { data: existingPayable } = await supabase().from("partner_payable_requests").select("partner_company_id").eq("id", payableId).maybeSingle()
+    if (!existingPayable || !existingPayable.partner_company_id || !ctx.companyIds.has(String(existingPayable.partner_company_id))) {
+      return NextResponse.json({ error: "ไม่พบข้อมูล" }, { status: 404 })
+    }
+  }
+
   try {
     const result = await transitionPartnerPayable({
       payable_id: payableId,
       to,
       bank_email_verified: wantsPaidEvidence,
       actor: auth.email,
+      actor_user_id: resolveActorProfileId(auth),
       provenance: {
         channel: "admin_manual",
         received_via: "app:admin-finance",

@@ -2,9 +2,7 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import fs from "node:fs"
 import path from "node:path"
-import {
-  Search, Package, Truck, Store, LayoutGrid, Users, Globe2, LogIn, ArrowRight, Phone,
-} from "lucide-react"
+import { Search } from "lucide-react"
 import { readPublicCatalog } from "@/services/public-catalog/reader"
 import type { CatalogFacets, CatalogType, PublicCatalogView } from "@/core/public-catalog/policy"
 import LineContactButton from "@/components/public/LineContactButton"
@@ -49,23 +47,6 @@ function heroImageSrc(): string | null {
   return null
 }
 
-type Entry = {
-  title: string
-  detail: string
-  href: string
-  icon: React.ElementType
-}
-
-const ENTRIES: Entry[] = [
-  { title: "สินค้าและราคาวัสดุ", detail: "ค้นราคาวัสดุจากผู้ประกอบการที่อนุญาตเผยแพร่", href: "/products/catalog?type=material", icon: Package },
-  { title: "เครื่องจักรและขนส่ง", detail: "รถขนส่ง เครื่องจักร และพื้นที่ให้บริการ", href: "/products/catalog?type=transport", icon: Truck },
-  { title: "ระบบธุรกิจ", detail: "ตารางงาน เอกสาร บัญชี และงานขาย", href: "/login?next=%2Fworkspace", icon: LayoutGrid },
-  { title: "พาร์ตเนอร์และผู้ประกอบการ", detail: "ลงขายสินค้า ร่วมเป็นคู่ค้า หรือเจ้าของทรัพยากร", href: "/register", icon: Store },
-  { title: "โครงการและการลงทุน", detail: "ภาพรวมโครงการและประกาศความร่วมมือ", href: "/solutions", icon: Globe2 },
-  { title: "ติดต่อ LINE OA", detail: "สอบถามราคาและส่งคำขอจองผ่าน LINE", href: "#line-contact", icon: Phone },
-  { title: "เข้าสู่ระบบ / สมัครสมาชิก", detail: "บัญชีเดียวใช้ได้ทั้งค้นหาและใช้งานระบบ", href: "/login", icon: LogIn },
-  { title: "ภาพรวมบริการทั้งหมด", detail: "ดูทุก Portal และบริการที่เปิดใช้งาน", href: "/products", icon: Users },
-]
 
 function baht(amount: number): string {
   return new Intl.NumberFormat("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount)
@@ -122,21 +103,18 @@ export default async function PublicHomePage({ searchParams }: Props) {
             <Link href="/" className="hover:text-stone-900 transition-colors">หน้าแรก</Link>
             <Link href="/products/catalog?type=material" className="hover:text-stone-900 transition-colors">สินค้าและราคาวัสดุ</Link>
             <Link href="/products/catalog?type=transport" className="hover:text-stone-900 transition-colors">เครื่องจักรและขนส่ง</Link>
-            <Link href="/login?next=%2Fworkspace" className="hover:text-stone-900 transition-colors">ระบบธุรกิจ</Link>
+            <Link href="/workspace" className="hover:text-stone-900 transition-colors">ระบบธุรกิจ</Link>
             <Link href="/register" className="hover:text-stone-900 transition-colors">พาร์ตเนอร์</Link>
             <Link href="/solutions" className="hover:text-stone-900 transition-colors">โครงการและการลงทุน</Link>
             <Link href="#line-contact" className="hover:text-stone-900 transition-colors">ติดต่อ LINE</Link>
           </nav>
 
           <div className="flex items-center gap-2 shrink-0">
-            <Link href="/login" className="px-3 py-2 text-sm text-stone-700 hover:text-stone-900 transition-colors">
-              เข้าสู่ระบบ
-            </Link>
             <Link
-              href="/register"
-              className="px-4 py-2 text-sm font-semibold rounded-lg bg-[#B49C7C] text-white hover:bg-[#a48d6e] transition-colors"
+              href="/login"
+              className="px-4 py-2 text-sm font-semibold rounded-lg bg-[#1e6fa8] text-white hover:bg-[#1e6fa8] transition-colors"
             >
-              สมัครสมาชิก
+              เข้าสู่ระบบ
             </Link>
           </div>
         </div>
@@ -265,32 +243,6 @@ export default async function PublicHomePage({ searchParams }: Props) {
           </div>
         </section>
       )}
-
-      {/* ── Entries ────────────────────────────────────────────────── */}
-      <section id="entries" className="bg-[#FDFBF8] border-y border-[#E9E1D6]">
-        <div className="mx-auto max-w-screen-lg px-4 sm:px-6 lg:px-8 py-12">
-          <h2 className="text-lg font-bold text-stone-900">ทางเข้าของ DNA OS</h2>
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {ENTRIES.map((entry) => {
-              const Icon = entry.icon
-              return (
-                <Link
-                  key={entry.title}
-                  href={entry.href}
-                  className="group rounded-2xl border border-[#E9E1D6] bg-white p-5 hover:border-[#B49C7C] transition-colors"
-                >
-                  <Icon className="w-5 h-5 text-[#B49C7C]" aria-hidden />
-                  <div className="mt-3 text-sm font-semibold text-stone-900">{entry.title}</div>
-                  <p className="mt-2 text-xs leading-relaxed text-stone-500">{entry.detail}</p>
-                  <div className="mt-3 text-xs text-stone-500 group-hover:text-[#1e6fa8] transition-colors inline-flex items-center gap-1">
-                    เปิด <ArrowRight className="w-3 h-3" />
-                  </div>
-                </Link>
-              )
-            })}
-          </div>
-        </div>
-      </section>
 
       {/* ── LINE contact ───────────────────────────────────────────── */}
       <section id="line-contact" className="mx-auto max-w-screen-lg px-4 sm:px-6 lg:px-8 py-12">

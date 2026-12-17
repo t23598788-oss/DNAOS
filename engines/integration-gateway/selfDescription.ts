@@ -20,12 +20,16 @@ export const ADAPTERS: AdapterDescription[] = [
   { provider: "github", observes: ["repository", "branch", "commit", "pull_request", "workflow_run"], ingress: "webhook" },
   { provider: "supabase", observes: ["health", "migration_state"], ingress: "poll" },
   { provider: "vercel", observes: ["deployment"], ingress: "webhook" },
-  { provider: "railway", observes: ["deployment"], ingress: "webhook" },
+
   // Messaging provider boundary (capability A, 2026-09-23) — what the LINE
   // adapter really translates today: inbound message / document / location /
   // identity signal / interaction. Listed by provider because this record is
   // about which adapter exists, not about a business capability.
   { provider: "line", observes: ["message", "document", "location", "identity_signal", "interaction"], ingress: "webhook" },
+  { provider: "facebook", observes: ["message", "document", "interaction"], ingress: "webhook" },
+  // Kob Chat uses the same canonical event/queue/processor path as LINE and
+  // Meta — the adapter only translates its Bot API v1 webhook shape.
+  { provider: "kodchat", observes: ["message", "document", "location", "interaction"], ingress: "webhook" },
 ];
 
 export const CHANNELS: { channel: GatewayChannel; enabled: boolean; description: string }[] = [

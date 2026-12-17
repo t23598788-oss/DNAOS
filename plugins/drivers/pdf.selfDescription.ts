@@ -4,7 +4,7 @@ const DESCRIPTOR: DriverDescriptor = {
   driverKey: "pdf",
   targetFile: "plugins/drivers/pdf.ts",
   selfDescriptionFile: "plugins/drivers/pdf.selfDescription.ts",
-  appLabel: "PDF Viewer",
+  appLabel: "PDF Driver",
   responsibilities: [
     "search(query) — if query looks like a path, opens it directly via Preview (real bundleId com.apple.Preview); otherwise sends Cmd+F and types the query",
     "click(target) — 'print' sends Cmd+P; 'export' sends Cmd+E",

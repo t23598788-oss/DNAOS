@@ -1,0 +1,18 @@
+HTTP/2 403 
+mime-version: 1.0
+content-length: 8437
+cache-control: no-cache, no-store, must-revalidate
+pragma: no-cache
+expires: 0
+content-type: text/html
+expires: Tue, 15 Dec 2026 08:21:07 GMT
+cache-control: max-age=0, no-cache, no-store
+pragma: no-cache
+date: Tue, 15 Dec 2026 08:21:07 GMT
+alt-svc: h3=":443"; ma=93600
+cache-control: no-store, no-cache, must-revalidate, max-age=0
+strict-transport-security: max-age=16070400; includeSubDomains
+content-security-policy: frame-ancestors 'self' *.sec.or.th
+x-xss-protection: 1; mode=block
+x-frame-options: DENY
+

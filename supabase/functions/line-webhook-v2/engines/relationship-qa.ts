@@ -5,7 +5,7 @@
 // Never guesses: if we don't know who this is, say so plainly instead of
 // answering as if we knew (DNA OS rule — ห้ามเดาแล้วนำเสนอเป็นความจริง).
 
-import { calcDebtTrackingSummary, deriveFreezeWindows as deriveSharedFreezeWindows } from "../../../../engines/debt/tracking-calculator.ts"
+import { type FreezeWindow, calcDebtTrackingSummary, deriveFreezeWindows as deriveSharedFreezeWindows } from "../../../../engines/debt/tracking-calculator.ts"
 
 const DEBT_KEYWORDS = ["หนี้", "ค้างชำระ", "ค้างจ่าย", "ค้างเงิน", "ติดเงิน", "ค้างเท่าไหร่", "ค้างเท่าไร"]
 

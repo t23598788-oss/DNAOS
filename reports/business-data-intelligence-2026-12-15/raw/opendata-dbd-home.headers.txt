@@ -1,0 +1,14 @@
+HTTP/2 200 
+date: Tue, 15 Dec 2026 08:33:47 GMT
+content-type: text/html; charset=utf-8
+content-length: 26044
+cache-control: private
+vary: Cookie
+set-cookie: ckan=a4864127a76d4f7e2fa161461bc85de7e5b53f7fgAJ9cQAoWAcAAABfZG9tYWlucQFOWAUAAABfcGF0aHECWAEAAAAvcQNYAwAAAF9pZHEEWCAAAABiNzBlNWJhMTk0NDQ0MzgyOTFkYjcwMjMwZDM1NjdmOHEFWAYAAABfZnJlc2hxBolYCwAAAF9jc3JmX3Rva2VucQdYKAAAADg4OTg1ZGI2N2E4NDI3ZDNhYzQ4MGQwMTE0NjFjZTQzNjU2NTFlZTZxCFgOAAAAX2NyZWF0aW9uX3RpbWVxCUdB2sg+2sIov1gOAAAAX2FjY2Vzc2VkX3RpbWVxCkdB2sg+2sIox3Uu; expires=Tue, 19-Jan-2038 10:14:07 GMT; HttpOnly; Path=/; SameSite=Lax
+set-cookie: dbd_cookie=1566550208.20480.0000; path=/; Httponly; Secure
+set-cookie: TS016ddcd6=01554f371935bec225c016e355564f5a595f561466fef5c66cc59e2fc8cb3a72397f4a9d8f020bf239bd87392028b2d586caa9121edf561ebf981b03702b9d531032386b9aa4e00c0d28e625fb20b0ad595a780334; Path=/; Domain=.opendata.dbd.go.th
+set-cookie: visid_incap_3295284=kjojZIu0SkCKYDHUJq6p02r7IGsAAAAAQUIPAAAAAAAZc25y9ijb+8IUs7H7O0/j; expires=Tue, 14 Dec 2027 16:08:27 GMT; HttpOnly; path=/; Domain=.dbd.go.th
+set-cookie: incap_ses_297_3295284=ObaXHf/2lkiqRsCAICgfBGr7IGsAAAAA3HUlp27xIbX90q5l19RNjA==; path=/; Domain=.dbd.go.th
+x-cdn: Imperva
+x-iinfo: 53-168865198-168865216 NNNN CT(6 5 0) RT(1797323626435 22) q(0 0 0 -1) r(5 5) U12
+

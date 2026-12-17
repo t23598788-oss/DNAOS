@@ -22,6 +22,7 @@
 // กับลูกค้าเรื่องที่ไม่มีบันทึกจริง)
 
 import { sendConnectInboundSource } from "../../_shared/connect-inbound.ts"
+import { resolveExternalIdentity, resolveLineEventProvenance } from "../../_shared/connect-identity.ts"
 
 const PAYMENT_CLAIM_PATTERN = /(โอน(เงิน)?(ให้)?แล้ว|โอนไปแล้ว|จ่าย(เงิน)?แล้ว|ชำระ(เงิน)?แล้ว)/
 
@@ -38,14 +39,16 @@ export async function tryRecordPaymentClaim(
   if (!isPaymentClaim(text)) return null
   if (!lineEventId) return null
 
-  // Same direct-link-first company match every other consumer uses — no
-  // company match, no way to attach this claim to a real debt, so it isn't
-  // recorded (a claim we can't attribute to anyone isn't useful evidence).
-  const { data: link } = await supabase
-    .from("company_line_links").select("company_id").eq("line_user_id", userId).maybeSingle()
-  const companyId = (link as any)?.company_id ?? null
+  // Canonical Connect identity (connect_identity_current) — the ONE read model
+  // every other consumer uses (process-classified-image, receipt-reconcile-sweep).
+  // The legacy company_line_links projection is HISTORICAL (migration
+  // 20260923000003) and empty for real senders, which silently dropped every
+  // payment claim. No company match => fail-closed: no row, no false promise.
+  const identity = await resolveExternalIdentity(supabase, "line", userId)
+  const companyId = identity?.companyId ?? null
   if (!companyId) return null
 
+  const sourceEvent = await resolveLineEventProvenance(supabase, lineEventId)
   const created = await sendConnectInboundSource({
     channel: "line",
     media_path: null,
@@ -55,9 +58,8 @@ export async function tryRecordPaymentClaim(
     raw_ocr_text: text,
     verification_level: 1,
     line_event_id: lineEventId,
-    actor: "system:line-claim",
-    provenance: { provider: "line", received_via: "edge:line-webhook-v2", claim_kind: "text" },
-  })
+    provenance: { provider: "line", received_via: "edge:line-webhook-v2", claim_kind: "text", channel_destination: sourceEvent.channelDestination, external_line_user_id: sourceEvent.lineUserId ?? userId },
+  }, "system:line-claim", sourceEvent.ownerUserId)
   if (!created.ok || !created.data) {
     console.error(`[payment-claim] INBOUND_CONNECT_FAILED: ${created.error}`)
     return null // ไม่มีแถวจริง = ไม่สัญญาเรื่อง "กำลังรอตรวจสอบ" กับลูกค้า

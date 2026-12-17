@@ -47,7 +47,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "ไม่ได้รับอนุญาต" }, { status: 401 });
   }
 
-  let body: { command?: string; actor?: string; payload?: Record<string, unknown> };
+  let body: { command?: string; actor?: string; actor_user_id?: string | null; payload?: Record<string, unknown> };
   try {
     body = (await req.json()) as typeof body;
   } catch {
@@ -61,6 +61,7 @@ export async function POST(req: Request) {
   }
   if (!actor) return NextResponse.json({ ok: false, error: "actor is required" }, { status: 400 });
   const p = obj(body.payload) ?? {};
+  const actorUserId = str(body.actor_user_id);
 
   try {
     switch (command) {
@@ -80,6 +81,7 @@ export async function POST(req: Request) {
           submitted_by_name: str(p.submitted_by_name),
           submitted_by_role: str(p.submitted_by_role),
           actor,
+          actor_user_id: actorUserId,
           provenance: obj(p.provenance),
         });
         return NextResponse.json({ ok: true, data: result });
@@ -98,6 +100,7 @@ export async function POST(req: Request) {
           description: str(p.description),
           business_event_id: str(p.business_event_id),
           actor,
+          actor_user_id: actorUserId,
           provenance: obj(p.provenance),
         });
         return NextResponse.json({ ok: true, data: result });
@@ -114,6 +117,7 @@ export async function POST(req: Request) {
           paid_line_event_id: str(p.paid_line_event_id),
           bank_email_verified: p.bank_email_verified === true,
           actor,
+          actor_user_id: actorUserId,
           provenance: obj(p.provenance),
         });
         return NextResponse.json({ ok: true, data: result });

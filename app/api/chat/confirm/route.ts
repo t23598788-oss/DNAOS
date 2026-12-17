@@ -44,7 +44,14 @@ export async function POST(request: Request) {
 
   // B-04C: the payment actor is SERVER context (the authenticated admin), never the
   // request body — any client-sent `actor` field is simply not read.
-  const result = await dispatchAction({ action, mode: "execute", payload: {}, preview_token, actor: auth.email });
+  const result = await dispatchAction({
+    action,
+    mode: "execute",
+    payload: {},
+    preview_token,
+    actor: auth.email,
+    ownerAccountId: auth.id,
+  });
   let lineSendError: string | undefined;
 
   if (!result.ok || action !== "document.create") {
@@ -117,6 +124,8 @@ export async function POST(request: Request) {
         raw_text: `📄 ${label} ${doc.document_number} ส่งให้ลูกค้าแล้ว`,
         status: "processed",
         direction: "out",
+        channel_destination: lineRes.externalAccountId ?? null,
+        delivery_status: lineRes.deliveryStatus ?? "API_ACCEPTED",
         // Owner request 2026-07-24: admin control room must show the EXACT
         // card the customer received, not a paraphrased summary.
         extracted: { flex },

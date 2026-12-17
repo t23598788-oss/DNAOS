@@ -2,7 +2,6 @@ import { headers } from "next/headers";
 import { requireAuthPage } from "@/core/auth/requireAuthPage";
 import { ADMIN_TIER } from "@/core/auth/session";
 import { LOCAL_UI_REVIEW_HEADER } from "@/core/auth/devReviewAccess";
-import { WorkspaceToolNavigation } from "@/app/workspace/WorkspaceFrame";
 import { VoiceStandbyWidget } from "@/components/admin/VoiceStandbyWidget";
 
 /**
@@ -59,7 +58,7 @@ export default async function AdminLayout({
   const isLocalUiReview =
     process.env.NODE_ENV !== "production" && requestHeaders.get(LOCAL_UI_REVIEW_HEADER) === "1";
   if (!isLocalUiReview) {
-    await requireAuthPage("/admin", ADMIN_TIER);
+    await requireAuthPage("/admin");
   }
 
   return (
@@ -67,7 +66,6 @@ export default async function AdminLayout({
       {/* ONE NAVIGATION (2026-10-06): ไม่มีแถบ Back/Home ถาวร —
           navigation = shell ของแต่ละหน้า (ปุ่มขอบจอ + drawer) กับ browser
           back เท่านั้น — หน้า children ทั้งหมดเลื่อนใน region เดียวด้านล่างนี้ */}
-      <WorkspaceToolNavigation />
       <div className="dna-admin-content">
         {children}
       </div>

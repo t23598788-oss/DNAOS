@@ -12,13 +12,11 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import commandRegistry from "@/registry/command-registry.json"
 import moduleRegistry  from "@/registry/module-registry.json"
-import driversRegistry from "@/registry/drivers.json"
 import workflowRegistry from "@/07-workflow-registry.json"
 
 // ── Live counts from registries ──
 const MODULE_COUNT   = Object.keys(moduleRegistry.modules).filter(k => !k.startsWith("_")).length
 const COMMAND_COUNT  = Object.keys(commandRegistry.commands).filter(k => !k.startsWith("_")).length
-const DRIVER_COUNT   = Object.keys(driversRegistry.drivers).length
 const WORKFLOW_COUNT = Object.keys((workflowRegistry as { workflows?: Record<string, unknown> }).workflows ?? {}).length
 
 
@@ -43,30 +41,6 @@ export const metadata: Metadata = {
 
 const GROUPS = [
   {
-    label: "Inspect",
-    sublabel: "เรียนรู้โครงสร้างระบบ",
-    cards: [
-      {
-        title: "Observer",
-        subtitle: "For AI",
-        description: "วาง URL นี้ใน Gemini, ChatGPT, Claude หรือ AI ใดก็ได้ เพื่ออ่านโครงสร้างระบบทั้งหมด",
-        href: "/observer",
-        cta: "เปิด Observer",
-        color: "sky",
-        badge: "READ ONLY",
-      },
-      {
-        title: "Machine Snapshot",
-        subtitle: "For AI · Full JSON",
-        description: "observer.json — สรุปโครงสร้างทั้งระบบในไฟล์เดียว พร้อม _links ไปยัง sub-registries",
-        href: "/observer.json",
-        cta: "เปิด observer.json",
-        color: "stone",
-        badge: "JSON",
-      },
-    ],
-  },
-  {
     label: "Build",
     sublabel: "เริ่มพัฒนาบน DNA OS",
     cards: [
@@ -82,35 +56,11 @@ const GROUPS = [
       {
         title: "System Knowledge",
         subtitle: "For Developers",
-        description: "ทุก Registry ของระบบ — Modules, Commands, Workflows, Constitution, Capabilities, Drivers",
+        description: "ทุก Registry ของระบบ — Modules, Commands, Workflows, Constitution, Capabilities",
         href: "/start#knowledge",
         cta: "ดู System Knowledge",
         color: "amber",
         badge: "JSON",
-      },
-      {
-        title: "Screen Examples",
-        subtitle: "For UI Designers",
-        description: "แต่ละหน้าจอต้องใช้ command อะไร — เริ่มออกแบบได้ทันทีโดยไม่ต้องอ่าน source code",
-        href: "/examples",
-        cta: "ดู Examples",
-        color: "emerald",
-        badge: "GUIDE",
-      },
-    ],
-  },
-  {
-    label: "Test",
-    sublabel: "ทดลองเรียก API จริง",
-    cards: [
-      {
-        title: "API Playground",
-        subtitle: "For Developers",
-        description: "ทดลองเรียก command ผ่านเบราว์เซอร์ ดูผลลัพธ์จริงจาก DNA OS โดยใช้ token ของท่าน",
-        href: "/playground",
-        cta: "เปิด Playground",
-        color: "rose",
-        badge: "LIVE",
       },
     ],
   },
@@ -122,7 +72,6 @@ const KNOWLEDGE_LINKS = [
   { label: "Workflows",    href: "/api/v1/workflows",    desc: `${WORKFLOW_COUNT} workflows — trigger + steps` },
   { label: "Constitution", href: "/api/v1/constitution", desc: "Iron Rules + design principles" },
   { label: "Capabilities", href: "/api/v1/capabilities", desc: "สิ่งที่ระบบทำได้และยังทำไม่ได้" },
-  { label: "Drivers",      href: "/api/v1/drivers",      desc: `${DRIVER_COUNT} drivers — hardware & platform connectors` },
 ]
 
 const PIPELINE = [
@@ -178,7 +127,6 @@ export default function StartPage() {
               { label: "Modules",      value: String(MODULE_COUNT) },
               { label: "Commands",     value: String(COMMAND_COUNT) },
               { label: "Workflows",    value: String(WORKFLOW_COUNT) },
-              { label: "Drivers",      value: String(DRIVER_COUNT) },
               { label: "Observer",     value: "Ready" },
             ].map(({ label, value }) => (
               <div key={label} className="bg-white px-4 py-3">

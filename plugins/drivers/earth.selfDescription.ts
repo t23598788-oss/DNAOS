@@ -4,9 +4,9 @@ const DESCRIPTOR: DriverDescriptor = {
   driverKey: "earth",
   targetFile: "plugins/drivers/earth.ts",
   selfDescriptionFile: "plugins/drivers/earth.selfDescription.ts",
-  appLabel: "Google Earth",
+  appLabel: "Earth Driver",
   responsibilities: [
-    "search(query) — calls Google Earth Pro's real native AppleScript SearchLocation command",
+    "search(query) — executes driver search command via runtime adapter",
     "click(target) — a real no-op stub: returns ok() immediately without sending any real AppleScript command (confirmed by reading the file directly, not assumed)",
     "type(text) — sends raw keystrokes via System Events",
     "read() — returns the current window title via System Events",

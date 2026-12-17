@@ -55,7 +55,7 @@ export async function tryQuoteMaterialPrice(
   quantity: number,
   gps: { lat: number; lng: number } | null
 ): Promise<QuoteResult> {
-  const { data: materialTypes } = await supabase().from("material_types").select("id, name");
+  const { data: materialTypes } = await supabase().from("material_types").select("id, name, density_ton_per_cbm");
   const match = resolveMaterial(materialText, (materialTypes ?? []) as MaterialTypeRow[]);
   if (!match.matched) {
     return {
@@ -66,6 +66,16 @@ export async function tryQuoteMaterialPrice(
     };
   }
   const material = match.matched;
+
+  // docs/PRICING_DOMAIN.md §7: the input quantity is in cbm (คิว); cbm->ton
+  // uses the material's real density only. No valid density → fail closed
+  // (same rule as the Deno engine).
+  const densitySource = (materialTypes ?? []).find((m: any) => m && String(m.id) === String(material.id));
+  const density = densitySource?.density_ton_per_cbm != null ? Number(densitySource.density_ton_per_cbm) : null;
+  if (density == null || !Number.isFinite(density) || density < 0.3 || density > 8) {
+    return { ok: false, text: `ขอโทษครับ ยังไม่มีค่าความหนาแน่นของ "${material.name}" ในระบบ แปลงคิวเป็นตันไม่ได้ รบกวนแจ้งปริมาตรเป็นตันแทบได้ไหมครับ` };
+  }
+  const quantityInTons = quantity * density;
 
   if (!gps) return { ok: false, text: "ยังไม่มีพิกัดของลูกค้าคนนี้ในระบบครับ รบกวนขอพิกัดก่อนถึงจะแจ้งราคาได้" };
 
@@ -86,11 +96,12 @@ export async function tryQuoteMaterialPrice(
   const unitPrice = Number(priceRow?.price);
   if (!unitPrice) return { ok: false, text: "เดี๋ยวแจ้งราคากลับไปครับ ขอเช็คราคาก่อนนะครับ" };
 
-  const total = unitPrice * quantity;
+  // pit_materials.price is THB/ton; total = Price A x qty_ton (docs/PRICING_DOMAIN.md §7/§10).
+  const total = unitPrice * quantityInTons;
 
   return {
     ok: true,
-    text: `${material.name} ที่บ่อ "${nearest_pit.name}" (ห่างประมาณ ${nearest_pit.distance_km.toFixed(1)} กม.) ราคา ${unitPrice.toLocaleString()} บาท/คิว รวม ${quantity} คิว = ${total.toLocaleString()} บาท (ยังไม่รวมค่าขนส่งครับ)`,
+    text: `${material.name} ที่บ่อ "${nearest_pit.name}" (ห่างประมาณ ${nearest_pit.distance_km.toFixed(1)} กม.) ราคา ${unitPrice.toLocaleString()} บาท/ตัน รวม ${quantity} คิว = ${total.toLocaleString()} บาท (ยังไม่รวมค่าขนส่งครับ)`,
     materialName: material.name,
     unitPrice,
     quantityUnit: "คิว",

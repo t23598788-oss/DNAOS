@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
+import { resolveAdminReadScope, denyUnscoped, isOwnerVisible } from "@/app/api/admin/_lib/read-scope"
 import { createBusinessEvent } from "@/engines/canonical/event-write"
 import { ADMIN_TIER } from "@/core/auth/session"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
@@ -28,6 +29,10 @@ export async function POST(req: Request, { params }: Params) {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
 
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
+
   const { lineUserId } = await params
   const body = await req.json().catch(() => ({}))
   const mode = body?.mode === "execute" ? "execute" : "preview"
@@ -37,6 +42,19 @@ export async function POST(req: Request, { params }: Params) {
     .from("company_line_links").select("companies(id, name)").eq("line_user_id", lineUserId).maybeSingle()
   const company = (link as any)?.companies ?? null
   if (!company) return NextResponse.json({ error: "ยังไม่จับคู่บริษัทลูกค้า" }, { status: 400 })
+
+  // --- Tenant isolation check START ---
+  // Verify admin can manage this company (via organization membership scope)
+  // The company.id from company_line_links maps to companies.id which connects
+  // to ctx.companyIds from data-scope. Without this check, any admin could send
+  // debt to any customer belonging to a different org.
+  if (!isOwnerVisible(ctx, company.id)) {
+    return NextResponse.json(
+      { error: "ไม่มีสิทธิ์ส่งหนี้ให้บริษัทนี้" },
+      { status: 403 }
+    )
+  }
+  // --- Tenant isolation check END ---
 
   // PHASE E5.2 — the amount sent to a real customer now comes from the canonical
   // ledger projection (company_debt_current). The legacy engine's
@@ -149,6 +167,8 @@ export async function POST(req: Request, { params }: Params) {
     // message id from the push answer — same field every other out writer
     // records since BATCH 38.
     line_message_id: lineRes.messageId ?? null,
+    channel_destination: lineRes.externalAccountId ?? null,
+    delivery_status: lineRes.deliveryStatus ?? "API_ACCEPTED",
     // Owner request 2026-07-24: admin control room must show the EXACT card
     // the customer received — the real Flex JSON, not a paraphrased summary.
     extracted: { flex },

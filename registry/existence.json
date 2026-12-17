@@ -560,6 +560,132 @@
         "failure_reason": "Unknown — file has been empty since at least the DNA OS v2.0 squash commit (99ce113); no evidence of it ever having real content in this repo's history.",
         "lessons_learned": "An explicit 'never delete' note without a cited reason is real, standing instruction and must be honored even when the file itself provides no evidence for why — this entry exists so a future pass has a real, dated record instead of re-deriving the same 'should this be deleted?' question from scratch.",
         "historical_references": "Flagged by scripts/pre-commit-check.sh's UNUSED check during production deploy-gate cleanup, 2026-08-08 — kept per the pre-existing file-preservation policy (not deleted), archived here instead per Rule 104 so the real gate can pass honestly."
+      },
+      {
+        "id": "AK-027",
+        "file": "components/admin/SystemConfigCenter.tsx",
+        "lifecycle_state": "ARCHIVED",
+        "architectural_knowledge": "Module SystemConfigCenter.tsx exports SystemConfigCenter. Archived as unused (no dependents/importers) during release closure cleanup. No active callers remain in the codebase.",
+        "business_knowledge": "Dead code removed from active use; original functionality (SystemConfigCenter) is not wired into any current flow.",
+        "replacement_successor": null,
+        "failure_reason": "No dependents — module is not imported by any other module and is not a runtime entry point."
+      },
+      {
+        "id": "AK-028",
+        "file": "components/admin/DevLoopVoiceAlerts.tsx",
+        "lifecycle_state": "ARCHIVED",
+        "architectural_knowledge": "Module DevLoopVoiceAlerts.tsx exports DevLoopVoiceAlerts. Archived as unused (no dependents/importers) during release closure cleanup. No active callers remain in the codebase.",
+        "business_knowledge": "Dead code removed from active use; original functionality (DevLoopVoiceAlerts) is not wired into any current flow.",
+        "replacement_successor": null,
+        "failure_reason": "No dependents — module is not imported by any other module and is not a runtime entry point."
+      },
+      {
+        "id": "AK-029",
+        "file": "app/api/admin/ide/_lib/workerSettingsRuntime.ts",
+        "lifecycle_state": "ARCHIVED",
+        "architectural_knowledge": "Module workerSettingsRuntime.ts exports ApprovalMode, FallbackPolicyMode, LocalCloudPreference, ProviderSettingsStatus, SettingsStatus, WorkerSettings. Archived as unused (no dependents/importers) during release closure cleanup. No active callers remain in the codebase.",
+        "business_knowledge": "Dead code removed from active use; original functionality (ApprovalMode, FallbackPolicyMode, LocalCloudPreference, ProviderSettingsStatus, SettingsStatus, WorkerSettings) is not wired into any current flow.",
+        "replacement_successor": null,
+        "failure_reason": "No dependents — module is not imported by any other module and is not a runtime entry point."
+      },
+      {
+        "id": "AK-031",
+        "file": "presentation/shell/TemplateShell.tsx",
+        "lifecycle_state": "ARCHIVED",
+        "architectural_knowledge": "Module TemplateShell.tsx exports Panel, StatusPill, TemplateShell. Archived as unused (no dependents/importers) during release closure cleanup. No active callers remain in the codebase.",
+        "business_knowledge": "Dead code removed from active use; original functionality (Panel, StatusPill, TemplateShell) is not wired into any current flow.",
+        "replacement_successor": null,
+        "failure_reason": "No dependents — module is not imported by any other module and is not a runtime entry point."
+      },
+      {
+        "id": "AK-032",
+        "file": "presentation/form/FormField.tsx",
+        "lifecycle_state": "ARCHIVED",
+        "architectural_knowledge": "Module FormField.tsx exports FormField, FormFieldProps. Archived as unused (no dependents/importers) during release closure cleanup. No active callers remain in the codebase.",
+        "business_knowledge": "Dead code removed from active use; original functionality (FormField, FormFieldProps) is not wired into any current flow.",
+        "replacement_successor": null,
+        "failure_reason": "No dependents — module is not imported by any other module and is not a runtime entry point."
+      },
+      {
+        "id": "AK-033",
+        "file": "presentation/form/FormActions.tsx",
+        "lifecycle_state": "ARCHIVED",
+        "architectural_knowledge": "Module FormActions.tsx exports FormActions, FormActionsProps. Archived as unused (no dependents/importers) during release closure cleanup. No active callers remain in the codebase.",
+        "business_knowledge": "Dead code removed from active use; original functionality (FormActions, FormActionsProps) is not wired into any current flow.",
+        "replacement_successor": null,
+        "failure_reason": "No dependents — module is not imported by any other module and is not a runtime entry point."
+      },
+      {
+        "id": "AK-034",
+        "file": "presentation/assets/manifest.ts",
+        "lifecycle_state": "ARCHIVED",
+        "architectural_knowledge": "Module manifest.ts exports PresentationAsset, presentationAssets. Archived as unused (no dependents/importers) during release closure cleanup. No active callers remain in the codebase.",
+        "business_knowledge": "Dead code removed from active use; original functionality (PresentationAsset, presentationAssets) is not wired into any current flow.",
+        "replacement_successor": null,
+        "failure_reason": "No dependents — module is not imported by any other module and is not a runtime entry point."
+      },
+      {
+        "id": "AK-035",
+        "file": "presentation/ai/ChatMessageList.tsx",
+        "lifecycle_state": "ARCHIVED",
+        "architectural_knowledge": "Module ChatMessageList.tsx exports ChatMessageList, ClarifyMeta. Archived as unused (no dependents/importers) during release closure cleanup. No active callers remain in the codebase.",
+        "business_knowledge": "Dead code removed from active use; original functionality (ChatMessageList, ClarifyMeta) is not wired into any current flow.",
+        "replacement_successor": null,
+        "failure_reason": "No dependents — module is not imported by any other module and is not a runtime entry point."
+      },
+      {
+        "id": "AK-036",
+        "file": "presentation/ai/ChatInput.tsx",
+        "lifecycle_state": "ARCHIVED",
+        "architectural_knowledge": "Module ChatInput.tsx exports ChatInput. Archived as unused (no dependents/importers) during release closure cleanup. No active callers remain in the codebase.",
+        "business_knowledge": "Dead code removed from active use; original functionality (ChatInput) is not wired into any current flow.",
+        "replacement_successor": null,
+        "failure_reason": "No dependents — module is not imported by any other module and is not a runtime entry point."
+      },
+      {
+        "id": "AK-038",
+        "file": "app/api/chat/_lib/localAiBridge.ts",
+        "lifecycle_state": "ARCHIVED",
+        "architectural_knowledge": "Module localAiBridge.ts exports LOCAL_AI_COMMAND_VOCABULARY, LocalAiCommand, translateLocalAiCommand. Archived as unused (no dependents/importers) during release closure cleanup. No active callers remain in the codebase.",
+        "business_knowledge": "Dead code removed from active use; original functionality (LOCAL_AI_COMMAND_VOCABULARY, LocalAiCommand, translateLocalAiCommand) is not wired into any current flow.",
+        "replacement_successor": null,
+        "failure_reason": "No dependents — module is not imported by any other module and is not a runtime entry point."
+      },
+      {
+        "id": "AK-039",
+        "file": "engines/canonical/partner-binding-write.ts",
+        "lifecycle_state": "ARCHIVED",
+        "architectural_knowledge": "Module partner-binding-write.ts exports BindLinePartnerInput, CreateCustomerPartnerProfileInput, CreatedPartnerProfile, PartnerBindingResult, bindLineChannelToPartner, createCustomerPartnerProfile. Archived as unused (no dependents/importers) during release closure cleanup. No active callers remain in the codebase.",
+        "business_knowledge": "Dead code removed from active use; original functionality (BindLinePartnerInput, CreateCustomerPartnerProfileInput, CreatedPartnerProfile, PartnerBindingResult, bindLineChannelToPartner, createCustomerPartnerProfile) is not wired into any current flow.",
+        "replacement_successor": null,
+        "failure_reason": "No dependents — module is not imported by any other module and is not a runtime entry point."
+      },
+      {
+        "id": "AK-041",
+        "file": "components/finance/BankStatementTab.tsx",
+        "lifecycle_state": "ARCHIVED",
+        "architectural_knowledge": "Module BankStatementTab.tsx exports BankStatementTab. Archived as unused (no dependents/importers) during release closure cleanup. No active callers remain in the codebase.",
+        "business_knowledge": "Dead code removed from active use; original functionality (BankStatementTab) is not wired into any current flow.",
+        "replacement_successor": null,
+        "failure_reason": "No dependents — module is not imported by any other module and is not a runtime entry point."
+      },
+      {
+        "id": "AK-042",
+        "file": "app/workspace/DesktopWorkspaceShell.tsx",
+        "lifecycle_state": "ARCHIVED",
+        "architectural_knowledge": "Module DesktopWorkspaceShell.tsx exports DesktopWorkspaceShell. Archived as unused (no dependents/importers) during release closure cleanup. No active callers remain in the codebase.",
+        "business_knowledge": "Dead code removed from active use; original functionality (DesktopWorkspaceShell) is not wired into any current flow.",
+        "replacement_successor": null,
+        "failure_reason": "No dependents — module is not imported by any other module and is not a runtime entry point."
+      },
+      {
+        "id": "AK-043",
+        "file": "app/workspace/usage/accountUsage.ts",
+        "lifecycle_state": "ARCHIVED",
+        "architectural_knowledge": "Module accountUsage.ts exports readAccountUsage. Archived as unused (no dependents/importers) during release closure cleanup. No active callers remain in the codebase.",
+        "business_knowledge": "Dead code removed from active use; original functionality (readAccountUsage) is not wired into any current flow.",
+        "replacement_successor": null,
+        "failure_reason": "No dependents — module is not imported by any other module and is not a runtime entry point."
       }
     ]
   },

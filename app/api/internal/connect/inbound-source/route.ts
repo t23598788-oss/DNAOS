@@ -43,6 +43,9 @@ interface InboundSourceRequest {
   channel?: string;
   document_type?: string;
   media_path?: string | null;
+  media_size_bytes?: number | null;
+  media_mime_type?: string | null;
+  media_sha256?: string | null;
   raw_ocr_text?: string | null;
   line_event_id?: string | null;
   customer_company_id?: string | null;
@@ -60,6 +63,8 @@ interface InboundSourceRequest {
   status?: string;
   provenance?: Record<string, unknown> | null;
   actor?: string;
+  /** รหัสผู้ใช้ที่ยืนยันแล้ว (profiles.id) — optional · writer ยืนยันแถว profiles จริงก่อนบันทึก */
+  actor_user_id?: string | null;
 }
 
 export async function POST(req: Request) {
@@ -99,6 +104,9 @@ export async function POST(req: Request) {
     const created = await recordInboundSource({
       channel,
       media_path: str(body.media_path) ?? (typeof body.media_path === "string" ? body.media_path : null),
+      media_size_bytes: numOrNull(body.media_size_bytes),
+      media_mime_type: str(body.media_mime_type) ?? null,
+      media_sha256: str(body.media_sha256) ?? null,
       document_type: documentType,
       raw_ocr_text: str(body.raw_ocr_text) ?? null,
       line_event_id: str(body.line_event_id) ?? null,
@@ -116,6 +124,7 @@ export async function POST(req: Request) {
       error_th: str(body.error_th) ?? null,
       status: status ?? undefined,
       actor,
+      actor_user_id: str(body.actor_user_id) ?? null,
       provenance: body.provenance ?? null,
     });
     return NextResponse.json({ ok: true, data: created });

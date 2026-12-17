@@ -43,7 +43,7 @@
 // customer's payment-confirmation message looks like every other real card
 // this system sends, and the admin timeline (FlexPreview) can render the
 // identical thing.
-import { getLineChannelAccessToken } from "../../_shared/line-client.ts"
+import { sendLinePush } from "../../_shared/line-send.ts"
 import { sendConnectEventCommand, CONNECT_PROVIDER } from "../../_shared/connect-event.ts"
 import { sendConnectPaymentConfirm } from "../../_shared/connect-payment.ts"
 
@@ -85,15 +85,6 @@ function paymentConfirmedFlex(opts: { companyName: string; amountPaid: number; o
   }
 }
 
-async function pushLineFlex(lineToken: string, lineUserId: string, altText: string, flex: object) {
-  const res = await fetch("https://api.line.me/v2/bot/message/push", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${lineToken}` },
-    body: JSON.stringify({ to: lineUserId, messages: [{ type: "flex", altText, contents: flex }] }),
-  }).catch(() => null)
-  return res?.ok ?? false
-}
-
 export interface AutoConfirmInput {
   receiptDocumentId: string
   customerCompanyId: string
@@ -123,12 +114,9 @@ export async function tryAutoConfirmPayment(
   supabase: any,
   input: AutoConfirmInput,
 ): Promise<AutoConfirmOutcome> {
-  // Canonical credential path (LINE cutover): bridge → Run gate — fail-closed
-  // (no token → leave as Pending Review for a human, exactly as before).
-  const lineToken = await getLineChannelAccessToken()
-  if (!lineToken) {
-    return { status: "skipped", reason: "LINE channel token unavailable — customer cannot be notified, left Pending Review" }
-  }
+  // Contact/OA gate is enforced by the central sender below. A blocked contact
+  // or an unconnected OA leaves the slip Pending Review instead of pretending
+  // the customer was notified.
 
   // LINE financial-edge removal P4 (owner decision D2 = ก, 2026-09-24): the
   // money mutation no longer runs in this provider tier. It goes through the
@@ -157,23 +145,19 @@ export async function tryAutoConfirmPayment(
 
   const outstandingAfter = Number(confirmed.data.new_outstanding ?? 0)
   const flex = paymentConfirmedFlex({ companyName: input.companyName, amountPaid: input.amount, outstandingAfter })
-  const sent = await pushLineFlex(lineToken, input.lineUserId, "ยืนยันรับชำระเงิน", flex)
+  // ONE central send: lifecycle/OA gate, per-OA credential, and the outbound
+  // evidence row (channel_destination + API_ACCEPTED + the real Flex JSON the
+  // admin timeline renders). No separate insert here.
+  const sent = await sendLinePush(supabase, {
+    to: input.lineUserId,
+    messages: [{ type: "flex", altText: "ยืนยันรับชำระเงิน", contents: flex }],
+    rawText: `💰 ยืนยันรับชำระเงิน ${input.amount.toLocaleString("th-TH")} บาท ส่งอัตโนมัติแล้ว`,
+    extracted: { flex },
+    source: "auto-confirm-payment",
+  })
 
-  // Owner request 2026-07-24: the admin control room must show the EXACT
-  // same card the customer received (via components/ui-kit/FlexPreview.tsx),
-  // not a separate internal summary — same pattern as send-debt/route.ts and
-  // debt-reminder-cron/index.ts. Previously this function sent a message but
-  // never recorded it here at all, so it wouldn't have shown up in the admin
-  // timeline in any form.
-  if (sent) {
-    await supabase.from("line_events").insert({
-      line_user_id: input.lineUserId,
-      raw_type: "flex",
-      raw_text: `💰 ยืนยันรับชำระเงิน ${input.amount.toLocaleString("th-TH")} บาท ส่งอัตโนมัติแล้ว`,
-      status: "processed",
-      direction: "out",
-      extracted: { flex },
-    })
+  if (!sent.ok && sent.blocked) {
+    return { status: "skipped", reason: `contact/OA suspended — ${sent.error}` }
   }
 
   // Reuses the SAME awaiting_payment_date + tryFollowUpDebtAck flow already
@@ -209,7 +193,7 @@ export async function tryAutoConfirmPayment(
 
   // B1: the ONLY success the caller may report — the canonical writer already
   // committed (confirmed.data came back from the real payment-confirm route).
-  return { status: "confirmed", new_outstanding: outstandingAfter, receiptMessageSent: sent }
+  return { status: "confirmed", new_outstanding: outstandingAfter, receiptMessageSent: sent.ok }
 }
 
 // Generates and pushes the real ใบเสร็จรับเงิน (receipt) via the existing

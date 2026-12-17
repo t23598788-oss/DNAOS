@@ -14,7 +14,7 @@ import { maybeCreatePrintJob, matchPaymentToPrintJob } from "./print-jobs.ts"
 import { alertOwnerAnomaly } from "./owner-dispatcher.ts"
 import { sendConnectEventCommand, CONNECT_PROVIDER } from "../../_shared/connect-event.ts"
 import { sendConnectInboundSource } from "../../_shared/connect-inbound.ts"
-import { resolveExternalIdentity } from "../../_shared/connect-identity.ts"
+import { resolveExternalIdentity, resolveLineEventProvenance } from "../../_shared/connect-identity.ts"
 import { sendConnectExpenseCommand } from "../../_shared/connect-expense.ts"
 
 export async function processClassifiedImage(
@@ -27,6 +27,7 @@ export async function processClassifiedImage(
   },
 ): Promise<void> {
   const { classified, mediaPath, lineEventId, userId } = params
+  const sourceEvent = await resolveLineEventProvenance(supabase, lineEventId)
 
   // Payment Verification Engine — Phase 1 (owner, 2026-07-18): a slip alone
   // is Pending Review, never auto-Verified. Matching the company here so a
@@ -117,14 +118,18 @@ export async function processClassifiedImage(
   // confirms the transaction happened ONCE, it doesn't grant permission to
   // use that same transaction to pay two different debts.
   let bankEmailVerified = false
+  let bankNotificationId: string | null = null
+  let bankGmailMessageId: string | null = null
   if (classified?.reference_number && classified?.amount) {
     const { data: bankMatch } = await supabase
       .from("bank_notifications")
-      .select("id, amount")
+      .select("id, amount, gmail_message_id")
       .eq("reference_number", classified.reference_number)
       .limit(1).maybeSingle()
     if (bankMatch && Math.abs(Number(bankMatch.amount) - Number(classified.amount)) <= 5) {
       bankEmailVerified = true
+      bankNotificationId = (bankMatch.id as string | null) ?? null
+      bankGmailMessageId = (bankMatch.gmail_message_id as string | null) ?? null
       if (!reusedSlipWarning) staleSlipWarning = null
     }
   }
@@ -157,13 +162,17 @@ export async function processClassifiedImage(
     confidence: classified?.confidence ?? null,
     verification_level: bankEmailVerified ? 3 : 2,
     error_th: ingestErrorTh,
-    actor: "system:auto-ocr",
     provenance: {
       provider: CONNECT_PROVIDER,
       received_via: "edge:line-webhook-v2",
       bank_email_verified: bankEmailVerified,
+      channel_destination: sourceEvent.channelDestination,
+      external_line_user_id: sourceEvent.lineUserId ?? userId,
+      line_event_id: lineEventId,
+      bank_notification_id: bankNotificationId,
+      bank_gmail_message_id: bankGmailMessageId,
     },
-  })
+  }, "system:auto-ocr", sourceEvent.ownerUserId)
   if (!inbound.ok) console.error(`[process-classified-image] INBOUND_CONNECT_FAILED: ${inbound.error}`)
   const insertedDoc = inbound.ok && inbound.data ? { id: inbound.data.receipt_document_id } : null
 
@@ -206,8 +215,12 @@ export async function processClassifiedImage(
   // through the Connect expense bridge → engines/canonical/expense-write
   // (+ canonical audit) — no direct money write remains in this file.
   if (classified && EXPENSE_DOCUMENT_TYPES.has(classified.document_type) && userId && insertedDoc) {
-    const { data: profile } = await supabase
-      .from("line_profiles").select("display_name, role, trust_level").eq("line_user_id", userId).maybeSingle()
+    // Canonical Connect identity (connect_identity_current) — role/trust are
+    // the Connect model's, never the legacy line_profiles projection's.
+    const internalIdentity = await resolveExternalIdentity(supabase, "line", userId)
+    const profile = internalIdentity
+      ? { display_name: internalIdentity.displayName, role: internalIdentity.role, trust_level: internalIdentity.trustLevel }
+      : null
     if (profile?.role && INTERNAL_EXPENSE_ROLES.has(profile.role) && profile?.trust_level === "verified") {
       // ของเดิม insert error ถูกกลืนเงียบ → log แล้วไปต่อ เหมือนเดิม (fail-closed ไม่มี fallback)
       const expense = await sendConnectExpenseCommand("expense.record", {
@@ -219,7 +232,8 @@ export async function processClassifiedImage(
         submitted_by_line_user_id: userId,
         submitted_by_name: profile.display_name,
         submitted_by_role: profile.role,
-      }, "system:auto-ocr")
+        provenance: { provider: CONNECT_PROVIDER, received_via: "edge:line-webhook-v2", channel_destination: sourceEvent.channelDestination, line_event_id: lineEventId },
+      }, "system:auto-ocr", sourceEvent.ownerUserId)
       if (!expense.ok) console.error(`[process-classified-image] EXPENSE_RECORD_FAILED: ${expense.error}`)
     }
   }

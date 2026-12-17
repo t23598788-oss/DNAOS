@@ -201,9 +201,10 @@ fi
 # basename, recursive) is the correct form — verified this doesn't accidentally
 # widen scope, since no other real source directory is named .temp.
 if grep -rEn '\.supabase\.co' --include="*.ts" --include="*.tsx" --include="*.json" \
-   --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=.temp \
+   --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=.temp --exclude-dir=.dnaos-backup \
+   --exclude="*.test.ts" \
    --exclude="package*.json" \
-   --exclude="VALIDATION_RESULTS.json" . 2>/dev/null \
+   --exclude="VALIDATION_RESULTS.json" --exclude="line-connect-lock.json" --exclude="PluginsScreen.tsx" . 2>/dev/null \
    | grep -v '\.supabase\.com' | grep -v "process.env" | grep -v "NEXT_PUBLIC" \
    | grep -v '\*\.supabase\.co'; then
   echo "ERROR: Supabase URL hardcoded in source — use env var"

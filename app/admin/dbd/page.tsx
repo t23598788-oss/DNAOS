@@ -5,6 +5,73 @@ import { useRouter } from "next/navigation";
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
+type ComponentStatus = "VERIFIED" | "UNVERIFIED" | "BLOCKED";
+
+interface ComponentIdentity {
+  type: string;
+  icon: string;
+  label: string;
+  service: string;
+  status: ComponentStatus;
+  evidence: string;
+  version: string;
+  missingEvidence?: string[];
+}
+
+interface ComponentLinks {
+  receivesFrom: string[];
+  receivesFromCount: number;
+  sendsTo: string[];
+  sendsToCount: number;
+  gateways: string[];
+  gatewaysCount: number;
+  apis: string[];
+  apisCount: number;
+  tables: string[];
+  capabilities: string[];
+  unknown: string[];
+  owner?: string | null;
+  usedBy?: string[];
+  relations?: unknown[];
+  commands?: string[];
+  domain?: string;
+}
+
+interface PathStep {
+  type: string;
+  icon: string;
+  label: string;
+  module: string;
+  status: ComponentStatus;
+  evidence: string;
+}
+
+interface EvidencePath {
+  id: string;
+  title: string;
+  status: ComponentStatus;
+  steps: PathStep[];
+  missingStages: string[];
+  blockers: string[];
+  scope: string | null;
+  evidence: string;
+}
+
+interface ComponentIdentityBundle {
+  types: Record<string, { icon: string; label: string }>;
+  summary: {
+    modules: { total: number; verified: number; unverified: number; blocked: number };
+    moduleTypes: Record<string, number>;
+    byType: Record<string, number>;
+    apis: { total: number; verified: number; unverified: number; blocked: number; entries: number; uniqueSources: number; unregisteredSources: number };
+    database: { total: number; verified: number; unverified: number; blocked: number; domains: number; totalTables: number; provider: string };
+    commands: { total: number; verified: number; unverified: number; blocked: number };
+    labeledTotal: number;
+    note: string;
+  };
+  paths: EvidencePath[];
+}
+
 interface DBDData {
   generated_at: string;
   runtime: {
@@ -18,24 +85,26 @@ interface DBDData {
     environment: { current: string; supported: string[]; planned: string[] };
     goals: { key: string; label: string; workflows: string[]; metrics: string[] }[];
   };
-  apis: { routes: { method: string; path: string; source: string }[]; total: number };
+  apis: { routes: { method: string; path: string; source: string; identity?: ComponentIdentity; links?: ComponentLinks }[]; total: number };
   modules: {
     total: number;
-    layers: Record<string, { id: string; name_en: string; purpose_th: string; status: string; error_th?: string; exports: string[] }[]>;
+    layers: Record<string, { id: string; name_en: string; purpose_th: string; status: string; error_th?: string; exports: string[]; layer?: string; identity?: ComponentIdentity; links?: ComponentLinks }[]>;
   };
   workflows: {
     commands_total: number;
-    by_layer: Record<string, { name: string; description: string; layer: string; input: string | null; output: string | null; available: boolean }[]>;
+    by_layer: Record<string, { name: string; description: string; layer: string; input: string | null; output: string | null; available: boolean; identity?: ComponentIdentity; links?: ComponentLinks }[]>;
     gaps: { action: string; effort: string; impact: string }[];
   };
   database: {
     domains: {
       name: string; name_th: string | null; purpose_th: string | null;
-      tables: { name: string; description: string; columns: string[]; softDelete: boolean }[];
-      commands: string[]; used_by: any[]; relations: any[];
+      tables: { name: string; description: string; columns: string[]; softDelete: boolean; identity?: ComponentIdentity; links?: ComponentLinks }[];
+      commands: string[]; used_by: any[]; relations: any[]; identity?: ComponentIdentity; links?: ComponentLinks;
     }[];
     total_tables: number;
+    provider?: string;
   };
+  component_identity?: ComponentIdentityBundle;
   arch: { nodes: any[]; edges: any[]; summary: any; generated_at: string };
   deploy: {
     git: { hash: string; branch: string; message: string; author: string; date: string } | null;
@@ -118,6 +187,45 @@ function Badge({ text, color }: { text: string; color: string }) {
 
 function Tag({ children }: { children: React.ReactNode }) {
   return <span className="text-[10px] font-mono bg-slate-800/60 text-slate-300 px-1.5 py-0.5 rounded">{children}</span>;
+}
+
+const COMPONENT_BADGE: Record<string, string> = {
+  cloudflare: "bg-orange-500/15 text-orange-300 border-orange-500/30",
+  supabase: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
+  api: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
+  engine: "bg-violet-500/15 text-violet-300 border-violet-500/30",
+  ui: "bg-sky-500/15 text-sky-300 border-sky-500/30",
+  gateway: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  registry: "bg-fuchsia-500/15 text-fuchsia-300 border-fuchsia-500/30",
+  workflow: "bg-rose-500/15 text-rose-300 border-rose-500/30",
+};
+
+const STATUS_PILL: Record<ComponentStatus, string> = {
+  VERIFIED: "bg-green-500/15 text-green-300 border-green-500/30",
+  UNVERIFIED: "bg-amber-500/15 text-amber-300 border-amber-500/30",
+  BLOCKED: "bg-red-500/15 text-red-300 border-red-500/30",
+};
+
+function IdentityBadge({ identity }: { identity?: ComponentIdentity }) {
+  if (!identity) return null;
+  return (
+    <span
+      title={`${identity.label} · ${identity.status}\nservice: ${identity.service}\nevidence: ${identity.evidence}\nversion: ${identity.version}${identity.missingEvidence?.length ? `\nmissing: ${identity.missingEvidence.join("; ")}` : ""}`}
+      className={`inline-flex items-center gap-1 text-[9px] font-semibold px-1.5 py-0.5 rounded border whitespace-nowrap ${COMPONENT_BADGE[identity.type] ?? "bg-slate-800/60 text-slate-300 border-slate-600/40"}`}
+    >
+      <span aria-hidden="true">{identity.icon}</span>
+      <span>{identity.label}</span>
+    </span>
+  );
+}
+
+function StatusPill({ status }: { status?: ComponentStatus }) {
+  if (!status) return null;
+  return (
+    <span className={`inline-block text-[9px] font-bold px-1.5 py-0.5 rounded border ${STATUS_PILL[status]}`}>
+      {status}
+    </span>
+  );
 }
 
 function Section({ title, count, children, action, actionLabel, onAction }: {
@@ -264,7 +372,9 @@ function APISection({ d, onNavigate }: { d: DBDData; onNavigate: (path: string) 
         {filtered.map((r) => (
           <div key={`${r.method}:${r.path}`} className="flex items-center gap-3 px-4 py-2 hover:bg-slate-800/40 group transition">
             <Badge text={r.method} color={METHOD_BADGE[r.method] ?? "bg-slate-800/60 text-slate-300"} />
+            <IdentityBadge identity={r.identity} />
             <span className="text-xs font-mono text-slate-200 flex-1 truncate">{r.path}</span>
+            <StatusPill status={r.identity?.status} />
             <button onClick={() => onNavigate(`/admin/reader?path=${encodeURIComponent(r.source)}`)}
               className="text-[10px] text-slate-500 hover:text-cyan-500 opacity-0 group-hover:opacity-100 transition">
               &lt;/&gt;
@@ -318,11 +428,20 @@ function ModuleSection({ d, onNavigate }: { d: DBDData; onNavigate: (path: strin
                 className="w-full flex items-start gap-3 px-4 py-2.5 hover:bg-slate-800/40 text-left group transition">
                 <span className={`w-2 h-2 rounded-full mt-1 shrink-0 ${STATUS_DOT[n.status] ?? "bg-slate-600"}`} />
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs font-mono text-slate-200 group-hover:text-cyan-300 truncate">
-                    {n.name_en.split("/").slice(-1)[0]}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-mono text-slate-200 group-hover:text-cyan-300 truncate">
+                      {n.name_en.split("/").slice(-1)[0]}
+                    </span>
+                    <IdentityBadge identity={n.identity} />
+                    <StatusPill status={n.identity?.status} />
                   </div>
                   {n.purpose_th && !n.purpose_th.startsWith("[Auto") && (
                     <div className="text-[10px] text-slate-500 truncate">{n.purpose_th}</div>
+                  )}
+                  {n.links && (
+                    <div className="text-[9px] text-slate-500 mt-0.5 truncate font-mono">
+                      ↖ {n.links.receivesFromCount} · ↗ {n.links.sendsToCount} · ◇ {n.links.gatewaysCount} · 🔌 {n.links.apisCount} · 🗄️ {n.links.tables.length}
+                    </div>
                   )}
                   {n.status === "BROKEN" && n.error_th && (
                     <div className="text-[10px] text-red-400">{n.error_th}</div>
@@ -371,13 +490,18 @@ function WorkflowSection({ d, onNavigate }: { d: DBDData; onNavigate: (path: str
               <div key={c.name} className="flex items-start gap-3 px-4 py-2.5">
                 <span className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${c.available ? "bg-green-400" : "bg-red-400"}`} />
                 <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-mono font-semibold text-slate-200">{c.name}</span>
+                    <IdentityBadge identity={c.identity} />
+                    <StatusPill status={c.identity?.status} />
                     <span className="text-[10px] px-1.5 py-0.5 rounded"
                       style={{ background: lc + "18", color: lc }}>
                       {c.layer || "—"}
                     </span>
                   </div>
+                  {c.links?.owner && (
+                    <div className="text-[9px] text-slate-500 font-mono mt-0.5 truncate">owner: {c.links.owner}</div>
+                  )}
                   {c.description && <div className="text-[11px] text-slate-500 truncate mt-0.5">{c.description}</div>}
                   {c.output && <div className="text-[10px] text-cyan-400 mt-0.5 font-mono">→ {c.output}</div>}
                 </div>
@@ -432,6 +556,7 @@ function DatabaseSection({ d }: { d: DBDData }) {
                   ? "bg-sky-500 text-white border-sky-500"
                   : "bg-slate-900/60 border-cyan-500/10 text-slate-300 hover:border-sky-400/40"
               }`}>
+              <span aria-hidden="true" className="mr-1">{dom.identity?.icon ?? "🗄️"}</span>
               {dom.name_th ?? dom.name}
               <span className="ml-1 opacity-60 text-[9px]">{dom.tables.length}t</span>
             </button>
@@ -441,6 +566,17 @@ function DatabaseSection({ d }: { d: DBDData }) {
         {/* Domain detail */}
         {domain && (
           <div className="bg-slate-900/60 border border-cyan-500/10 rounded-xl backdrop-blur-sm shadow-[0_0_20px_-10px_rgba(34,211,238,0.25)] overflow-hidden">
+            <div className="px-4 py-2.5 border-b border-slate-800/60 flex items-center gap-2 flex-wrap">
+              <span className="text-xs font-semibold text-sky-300">{domain.name_th ?? domain.name}</span>
+              <IdentityBadge identity={domain.identity} />
+              <StatusPill status={domain.identity?.status} />
+              <span className="text-[10px] text-slate-500">{d.database.provider ?? "provider UNKNOWN"}</span>
+            </div>
+            {domain.identity && (
+              <div className="px-4 py-1.5 border-b border-slate-800/60 text-[9px] text-slate-500 font-mono break-all">
+                {domain.identity.evidence} · {domain.identity.version}
+              </div>
+            )}
             {domain.purpose_th && (
               <div className="px-4 py-2.5 border-b border-slate-800/60 text-[11px] text-slate-400">
                 {domain.purpose_th}
@@ -450,8 +586,12 @@ function DatabaseSection({ d }: { d: DBDData }) {
               <div className="divide-y divide-slate-800/40">
                 {domain.tables.map((t) => (
                   <div key={t.name} className="px-4 py-2.5">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex items-center gap-2 mb-1 flex-wrap">
+                      <span aria-hidden="true" className="text-xs">{t.identity?.icon ?? "🗄️"}</span>
                       <span className="text-xs font-mono font-semibold text-sky-300">{t.name}</span>
+                      {t.identity && (
+                        <span className="text-[9px] text-slate-500">{t.identity.label} · {t.identity.status}</span>
+                      )}
                       {t.softDelete && (
                         <span className="text-[9px] bg-slate-800/60 text-slate-400 px-1 rounded">soft-delete</span>
                       )}
@@ -487,6 +627,27 @@ function DatabaseSection({ d }: { d: DBDData }) {
                 </div>
               </div>
             )}
+            {(domain.used_by?.length ?? 0) > 0 && (
+              <div className="px-4 py-2.5 border-t border-slate-800/60 bg-slate-800/40">
+                <div className="text-[10px] text-slate-500 mb-1.5">Used by ({domain.used_by.length})</div>
+                <div className="flex flex-wrap gap-1">
+                  {domain.used_by.slice(0, 8).map((u, i) => <Tag key={`${typeof u === "string" ? u : i}`}>{typeof u === "string" ? u : JSON.stringify(u)}</Tag>)}
+                </div>
+              </div>
+            )}
+            {(domain.relations?.length ?? 0) > 0 && (
+              <div className="px-4 py-2.5 border-t border-slate-800/60 bg-slate-800/40">
+                <div className="text-[10px] text-slate-500 mb-1.5">Relations ({domain.relations.length})</div>
+                <div className="flex flex-wrap gap-1">
+                  {domain.relations.map((r, i) => {
+                    const row = r && typeof r === "object" ? r as Record<string, unknown> : null;
+                    return (
+                      <Tag key={i}>{row?.table ? `${domain.name}.${String(row.foreignKey ?? "?")} → ${String(row.table)}` : JSON.stringify(r)}</Tag>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         )}
       </Section>
@@ -495,64 +656,241 @@ function DatabaseSection({ d }: { d: DBDData }) {
 }
 
 function GraphSection({ d, onNavigate }: { d: DBDData; onNavigate: (path: string) => void }) {
-  const layerMap: Record<string, { ok: number; broken: number; unused: number; total: number }> = {};
-  for (const n of d.arch.nodes) {
-    if (n.type !== "Module") continue;
-    const l = n.layer || "unknown";
-    if (!layerMap[l]) layerMap[l] = { ok: 0, broken: 0, unused: 0, total: 0 };
-    layerMap[l].total++;
-    if (n.status === "OK") layerMap[l].ok++;
-    else if (n.status === "BROKEN") layerMap[l].broken++;
-    else if (n.status === "UNUSED") layerMap[l].unused++;
-  }
-  const layers = Object.entries(layerMap).sort(([, a], [, b]) => b.broken - a.broken);
+  const [search, setSearch] = useState("");
+  const [selectedModule, setSelectedModule] = useState<string | null>(null);
+  const ci = d.component_identity;
+  const paths = ci?.paths ?? [];
 
-  const BOX_W = 130; const BOX_H = 32; const GAP_X = 8; const GAP_Y = 6;
+  const allModules = useMemo(
+    () =>
+      Object.entries(d.modules.layers).flatMap(([layer, nodes]) =>
+        nodes.map((n) => ({ ...n, layer: n.layer ?? layer })),
+      ),
+    [d.modules.layers],
+  );
+
+  const layerStats = useMemo(() => {
+    const map: Record<string, { total: number; ok: number; broken: number; unused: number; types: Record<string, number> }> = {};
+    for (const n of allModules) {
+      const l = n.layer || "unknown";
+      if (!map[l]) map[l] = { total: 0, ok: 0, broken: 0, unused: 0, types: {} };
+      map[l].total++;
+      if (n.status === "OK") map[l].ok++;
+      else if (n.status === "BROKEN") map[l].broken++;
+      else if (n.status === "UNUSED") map[l].unused++;
+      const t = n.identity?.type;
+      if (t) map[l].types[t] = (map[l].types[t] ?? 0) + 1;
+    }
+    return Object.entries(map).sort(([, a], [, b]) => b.broken - a.broken);
+  }, [allModules]);
+
+  const filtered = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = q
+      ? allModules.filter((n) => n.name_en.toLowerCase().includes(q) || (n.purpose_th ?? "").toLowerCase().includes(q))
+      : allModules;
+    return list.slice(0, 80);
+  }, [allModules, search]);
+
+  const selected = selectedModule ? allModules.find((n) => n.name_en === selectedModule) ?? null : null;
+
+  const BOX_W = 136; const BOX_H = 34; const GAP_X = 8; const GAP_Y = 6;
   const COLS = 5;
-  const rows = Math.ceil(layers.length / COLS);
+  const rows = Math.ceil(layerStats.length / COLS);
   const SVG_W = COLS * BOX_W + (COLS - 1) * GAP_X + 4;
   const SVG_H = rows * BOX_H + (rows - 1) * GAP_Y + 4;
 
   return (
-    <Section title="Architecture Graph"
-      count={d.arch.nodes.filter((n: any) => n.type === "Module").length}>
-      {d.arch.summary && (
-        <div className="flex gap-4 text-xs mb-3">
-          <span className="text-slate-400">nodes: <b>{d.arch.nodes.length}</b></span>
-          <span className="text-slate-400">edges: <b>{d.arch.edges.length}</b></span>
-          <span className="text-green-400">OK: <b>{d.arch.summary.ok}</b></span>
-          <span className="text-red-400">broken: <b>{d.arch.summary.broken}</b></span>
-          <span className="text-yellow-400">unused: <b>{d.arch.summary.unused}</b></span>
-        </div>
+    <div className="space-y-4">
+      {ci && (
+        <Section title="Component Identity & Relationships" count={ci.summary.labeledTotal}>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {[
+              { label: "Modules", s: ci.summary.modules },
+              { label: "API route entries", s: ci.summary.apis, extra: `${ci.summary.apis.uniqueSources} sources · ${ci.summary.apis.unregisteredSources} unregistered` },
+              { label: "Database tables", s: ci.summary.database, extra: `${ci.summary.database.domains} domains · ${ci.summary.database.provider}` },
+              { label: "Workflow commands", s: ci.summary.commands },
+            ].map((x) => (
+              <div key={x.label} className="bg-slate-900/60 border border-cyan-500/10 rounded-xl p-3">
+                <div className="text-[10px] text-slate-500">{x.label}</div>
+                <div className="text-xl font-bold text-slate-100 mt-0.5">{x.s.total}</div>
+                <div className="flex flex-wrap gap-1 mt-1.5">
+                  <span className="text-[9px] px-1.5 py-0.5 rounded border bg-green-500/15 text-green-300 border-green-500/30">VERIFIED {x.s.verified}</span>
+                  <span className="text-[9px] px-1.5 py-0.5 rounded border bg-amber-500/15 text-amber-300 border-amber-500/30">UNVERIFIED {x.s.unverified}</span>
+                  <span className="text-[9px] px-1.5 py-0.5 rounded border bg-red-500/15 text-red-300 border-red-500/30">BLOCKED {x.s.blocked}</span>
+                </div>
+                {x.extra && <div className="text-[9px] text-slate-500 mt-1">{x.extra}</div>}
+              </div>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-1.5 mt-3">
+            {Object.entries(ci.types).map(([key, meta]) => (
+              <span key={key} className={`inline-flex items-center gap-1 text-[10px] px-2 py-1 rounded border ${COMPONENT_BADGE[key] ?? "bg-slate-800/60 text-slate-300 border-slate-600/40"}`}>
+                <span aria-hidden="true">{meta.icon}</span>
+                <span>{meta.label}</span>
+                <span className="opacity-70">· {ci.summary.byType?.[key] ?? ci.summary.moduleTypes[key] ?? 0} labeled</span>
+              </span>
+            ))}
+          </div>
+          <p className="text-[10px] text-slate-500 mt-2">{ci.summary.note}</p>
+        </Section>
       )}
-      <div className="bg-slate-900/60 border border-cyan-500/10 rounded-xl backdrop-blur-sm shadow-[0_0_20px_-10px_rgba(34,211,238,0.25)] p-3 overflow-auto">
-        <svg width={SVG_W} height={SVG_H} className="block">
-          {layers.map(([layer, s], i) => {
-            const col = i % COLS;
-            const row = Math.floor(i / COLS);
-            const x = 2 + col * (BOX_W + GAP_X);
-            const y = 2 + row * (BOX_H + GAP_Y);
-            const pct = s.total > 0 ? s.ok / s.total : 1;
-            const fill = s.broken > 0 ? "#450a0a33" : "#05966918";
-            const stroke = s.broken > 0 ? "#f8717166" : "#22d3ee4d";
-            return (
-              <g key={layer}>
-                <rect x={x} y={y} width={BOX_W} height={BOX_H} rx={6} fill={fill} stroke={stroke} strokeWidth={1} />
-                <text x={x + 6} y={y + 13} fontSize={9} fontWeight="600" fill="#e2e8f0">
-                  {layer.length > 16 ? layer.slice(0, 16) + "…" : layer}
-                </text>
-                <text x={x + 6} y={y + 24} fontSize={8} fill={s.broken > 0 ? "#f87171" : "#64748b"}>
-                  {s.total} modules · {Math.round(pct * 100)}%
-                </text>
-                <rect x={x + BOX_W - 34} y={y + 18} width={28} height={3} rx={1.5} fill="#1e293b" />
-                <rect x={x + BOX_W - 34} y={y + 18} width={28 * pct} height={3} rx={1.5}
-                  fill={pct >= 0.7 ? "#22d3ee" : pct >= 0.4 ? "#fbbf24" : "#f87171"} />
-              </g>
-            );
-          })}
-        </svg>
-      </div>
-    </Section>
+
+      {paths.length > 0 && (
+        <Section title="Workflow Paths (evidence-backed)" count={paths.length}>
+          <div className="space-y-3">
+            {paths.map((p) => (
+              <div key={p.id} className="bg-slate-900/60 border border-cyan-500/10 rounded-xl p-3">
+                <div className="flex items-center gap-2 flex-wrap mb-2">
+                  <span className="text-xs font-semibold text-slate-200">{p.title}</span>
+                  <StatusPill status={p.status} />
+                </div>
+                <div className="flex flex-wrap items-stretch gap-2">
+                  {p.steps.map((s, i) => (
+                    <div key={`${p.id}-${i}`} className="flex items-center gap-2">
+                      <div className="rounded-lg border border-slate-700/60 bg-slate-950/60 px-2.5 py-2 max-w-xs" title={s.evidence}>
+                        <div className="flex items-center gap-1.5">
+                          <span aria-hidden="true">{s.icon}</span>
+                          <span className="text-[10px] font-semibold text-slate-200">{s.label}</span>
+                          <StatusPill status={s.status} />
+                        </div>
+                        <div className="text-[9px] font-mono text-cyan-300 mt-0.5 break-all">{s.module}</div>
+                        <div className="text-[9px] text-slate-500 mt-0.5 max-w-[280px] truncate">{s.evidence}</div>
+                      </div>
+                      {i < p.steps.length - 1 && <span className="text-slate-500">→</span>}
+                    </div>
+                  ))}
+                </div>
+                {p.missingStages.length > 0 && (
+                  <div className="text-[10px] text-amber-300 mt-2">ยังขาดหลักฐาน: {p.missingStages.join(" · ")}</div>
+                )}
+                {p.blockers.length > 0 && (
+                  <div className="text-[10px] text-red-300 mt-1">BLOCKED: {p.blockers.join(" · ")}</div>
+                )}
+                {p.scope && <div className="text-[10px] text-slate-400 mt-1">ขอบเขตสิทธิ์: {p.scope}</div>}
+                <div className="text-[9px] text-slate-500 font-mono mt-1 break-all">{p.evidence}</div>
+              </div>
+            ))}
+          </div>
+        </Section>
+      )}
+
+      <Section title="Relationship Explorer" count={allModules.length}>
+        <div className="flex gap-2">
+          <input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="ค้นหาชื่อโมดูลหรือหน้าที่…"
+            className="flex-1 px-3 py-1.5 text-xs border border-cyan-500/10 rounded-lg outline-none focus:border-cyan-400 bg-slate-900/60 text-slate-200 placeholder:text-slate-500"
+          />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <div className="bg-slate-900/60 border border-cyan-500/10 rounded-xl overflow-hidden divide-y divide-slate-800/40 max-h-80 overflow-y-auto">
+            {filtered.map((n) => (
+              <button
+                key={n.id}
+                onClick={() => setSelectedModule(n.name_en)}
+                className={`w-full text-left px-3 py-2 hover:bg-slate-800/50 transition ${selectedModule === n.name_en ? "bg-slate-800/70" : ""}`}
+              >
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[11px] font-mono text-slate-200 truncate">{n.name_en}</span>
+                  <IdentityBadge identity={n.identity} />
+                  <StatusPill status={n.identity?.status} />
+                </div>
+                {n.purpose_th && !n.purpose_th.startsWith("[Auto") && (
+                  <div className="text-[10px] text-slate-500 truncate mt-0.5">{n.purpose_th}</div>
+                )}
+              </button>
+            ))}
+            {filtered.length === 0 && (
+              <div className="px-3 py-4 text-center text-[11px] text-slate-500">ไม่พบโมดูล</div>
+            )}
+          </div>
+
+          <div className="bg-slate-900/60 border border-cyan-500/10 rounded-xl p-3 min-h-[12rem]">
+            {selected ? (
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <IdentityBadge identity={selected.identity} />
+                  <StatusPill status={selected.identity?.status} />
+                  <span className="text-[10px] text-slate-400">service: {selected.identity?.service ?? "UNKNOWN"}</span>
+                </div>
+                <div className="text-xs font-mono font-semibold text-cyan-300 break-all">{selected.name_en}</div>
+                {selected.purpose_th && <div className="text-[11px] text-slate-400">{selected.purpose_th}</div>}
+                <div className="text-[9px] text-slate-500 font-mono break-all">หลักฐาน: {selected.identity?.evidence ?? "UNKNOWN"}</div>
+                <div className="text-[9px] text-slate-500 font-mono break-all">เวอร์ชัน: {selected.identity?.version ?? "UNKNOWN"}</div>
+                {selected.identity?.missingEvidence?.length ? (
+                  <div className="text-[10px] text-amber-300">หลักฐานที่ยังขาด: {selected.identity.missingEvidence.join(" · ")}</div>
+                ) : null}
+                <div className="grid grid-cols-1 gap-1.5 text-[10px] text-slate-300 pt-1">
+                  <div><span className="text-slate-500">รับข้อมูลจาก: </span>{selected.links?.receivesFrom?.length ? selected.links.receivesFrom.join(", ") : "ไม่พบหลักฐาน"}{selected.links && selected.links.receivesFromCount > selected.links.receivesFrom.length ? ` (+${selected.links.receivesFromCount - selected.links.receivesFrom.length})` : ""}</div>
+                  <div><span className="text-slate-500">ส่งข้อมูล/คำสั่งไป: </span>{selected.links?.sendsTo?.length ? selected.links.sendsTo.join(", ") : "ไม่พบหลักฐาน"}{selected.links && selected.links.sendsToCount > selected.links.sendsTo.length ? ` (+${selected.links.sendsToCount - selected.links.sendsTo.length})` : ""}</div>
+                  <div><span className="text-slate-500">Gateway: </span>{selected.links?.gateways?.length ? selected.links.gateways.join(", ") : "ไม่พบหลักฐาน"}</div>
+                  <div><span className="text-slate-500">API: </span>{selected.links?.apis?.length ? selected.links.apis.join(", ") : "ไม่พบหลักฐาน"}</div>
+                  <div><span className="text-slate-500">ฐานข้อมูล: </span>{selected.links?.tables?.length ? selected.links.tables.join(", ") : "ไม่พบหลักฐาน"}</div>
+                  <div><span className="text-slate-500">Capabilities: </span>{selected.links?.capabilities?.length ? selected.links.capabilities.join(", ") : "ไม่พบหลักฐาน"}</div>
+                  {selected.links?.unknown?.length ? (
+                    <div className="text-amber-300"><span className="text-slate-500">ข้อมูลที่ยัง UNKNOWN: </span>{selected.links.unknown.join(" · ")}</div>
+                  ) : null}
+                </div>
+                <button
+                  onClick={() => onNavigate(`/admin/reader?path=${encodeURIComponent(selected.name_en)}`)}
+                  className="text-[11px] text-cyan-400 hover:text-cyan-200 border border-cyan-500/30 hover:bg-cyan-500/10 px-2.5 py-1 rounded-lg transition"
+                >
+                  เปิดไฟล์ต้นทาง →
+                </button>
+              </div>
+            ) : (
+              <div className="h-full flex items-center justify-center text-[11px] text-slate-500 text-center">
+                เลือกส่วนประกอบเพื่อดูประเภท หน้าที่ หลักฐาน และความสัมพันธ์
+              </div>
+            )}
+          </div>
+        </div>
+      </Section>
+
+      <Section title="Architecture Layers" count={allModules.length}>
+        {d.arch.summary && (
+          <div className="flex gap-4 text-xs mb-3 flex-wrap">
+            <span className="text-slate-400">nodes: <b>{allModules.length}</b></span>
+            <span className="text-slate-400">edges: <b>{d.arch.summary.total ? d.arch.edges.length : 0}</b> (sample)</span>
+            <span className="text-green-400">OK: <b>{d.arch.summary.ok}</b></span>
+            <span className="text-red-400">broken: <b>{d.arch.summary.broken}</b></span>
+            <span className="text-yellow-400">unused: <b>{d.arch.summary.unused}</b></span>
+          </div>
+        )}
+        <div className="bg-slate-900/60 border border-cyan-500/10 rounded-xl backdrop-blur-sm shadow-[0_0_20px_-10px_rgba(34,211,238,0.25)] p-3 overflow-auto">
+          <svg width={SVG_W} height={SVG_H} className="block">
+            {layerStats.map(([layer, s], i) => {
+              const col = i % COLS;
+              const row = Math.floor(i / COLS);
+              const x = 2 + col * (BOX_W + GAP_X);
+              const y = 2 + row * (BOX_H + GAP_Y);
+              const pct = s.total > 0 ? s.ok / s.total : 1;
+              const fill = s.broken > 0 ? "#450a0a33" : "#05966918";
+              const stroke = s.broken > 0 ? "#f8717166" : "#22d3ee4d";
+              const topType = Object.entries(s.types).sort(([, a], [, b]) => b - a)[0]?.[0];
+              const icon = topType ? ci?.types[topType]?.icon ?? "" : "";
+              return (
+                <g key={layer}>
+                  <title>{`${layer}: ${s.total} modules (${ci?.types[topType ?? ""]?.label ?? "UNKNOWN"}) — VERIFIED ${s.ok} · UNUSED ${s.unused} · BROKEN ${s.broken}`}</title>
+                  <rect x={x} y={y} width={BOX_W} height={BOX_H} rx={6} fill={fill} stroke={stroke} strokeWidth={1} />
+                  <text x={x + 6} y={y + 13} fontSize={9} fontWeight="600" fill="#e2e8f0">
+                    {icon} {layer.length > 16 ? layer.slice(0, 16) + "…" : layer}
+                  </text>
+                  <text x={x + 6} y={y + 24} fontSize={8} fill={s.broken > 0 ? "#f87171" : "#64748b"}>
+                    {s.total} modules · {Math.round(pct * 100)}%
+                  </text>
+                  <rect x={x + BOX_W - 34} y={y + 20} width={28} height={3} rx={1.5} fill="#1e293b" />
+                  <rect x={x + BOX_W - 34} y={y + 20} width={28 * pct} height={3} rx={1.5}
+                    fill={pct >= 0.7 ? "#22d3ee" : pct >= 0.4 ? "#fbbf24" : "#f87171"} />
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+      </Section>
+    </div>
   );
 }
 

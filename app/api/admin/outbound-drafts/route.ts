@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
 import { ADMIN_TIER } from "@/core/auth/session"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
+import { denyUnscoped, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 
 // Approval queue for outbound LINE messages that carry real financial figures
 // — see supabase/functions/line-webhook-v2/engines/relationship-qa.ts, which
@@ -11,6 +12,9 @@ import { supabaseAdmin as supabase } from "@/services/supabase/queries"
 export async function GET() {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
 
   const db = supabase()
   const { data, error } = await db
@@ -26,5 +30,6 @@ export async function GET() {
     console.error("[outbound-drafts] list query failed:", error.message)
     return NextResponse.json({ drafts: [] })
   }
-  return NextResponse.json({ drafts: data ?? [] })
+  const scoped = ctx.companyIds === null ? (data ?? []) : (data ?? []).filter((d: any) => d.company_id && ctx.companyIds!.has(String(d.company_id)))
+  return NextResponse.json({ drafts: scoped })
 }

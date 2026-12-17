@@ -32,9 +32,11 @@ async function fetchLineProfileOnce(userId: string, token: string): Promise<Line
 // Retries transient failures (network blips, LINE-side 5xx, brief propagation
 // delay right after a "follow") — does NOT retry 404 (not a friend, will never
 // succeed) since that's a real, permanent answer, not a glitch.
-export async function fetchLineProfile(userId: string): Promise<LineProfile | null> {
+export async function fetchLineProfile(userId: string, accountToken?: string | null): Promise<LineProfile | null> {
   // Canonical credential path (LINE cutover): bridge → Run gate — fail-closed.
-  const token = await getLineChannelAccessToken()
+  const token = accountToken === undefined
+    ? await getLineChannelAccessToken()
+    : accountToken
   if (!token) return { displayName: null, pictureUrl: null, error: 'LINE connector ยังไม่พร้อม (เช็ค lifecycle ที่ /admin/connectors)' }
 
   const delays = [0, 400, 1200]

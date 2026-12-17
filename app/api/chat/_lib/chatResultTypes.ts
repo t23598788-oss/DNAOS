@@ -12,7 +12,8 @@
  * ไฟล์นี้มีแต่ type — client (WorkspaceFrame) import แบบ type-only ได้ปลอดภัย
  */
 import type { PartnerSummary, PartnerTimelineEntry } from "@/core/shared/types";
-import type { DisplayBlock } from "@/app/admin/ui-gallery/_lib/businessDisplayModel";
+import type { DisplayBlock } from "@/presentation/business-display/businessDisplayModel";
+import type { DocData } from "@/engines/documents/types";
 
 export interface ResultField {
   id: string;
@@ -71,7 +72,17 @@ export type ChatResult =
       notes: string[];
       table: ResultTable;
     }
-  | { type: "document"; title: string; html: string }
+  | {
+      type: "document";
+      title: string;
+      html: string;
+      /** ส่งต่อ DocData ที่อ่านจาก snapshot จริงให้ DocumentPreview เดิมเมื่อไม่มีไฟล์ต้นฉบับ */
+      docData?: DocData;
+      /** ขนาดกระดาษ A4 จาก a4-master เดิม ให้ Viewer pageMode ย่อพอดีกรอบโดยไม่ตัดเนื้อหา */
+      documentPageWidth?: number;
+      documentPageHeight?: number;
+      documentSheets?: number;
+    }
   | { type: "file"; name: string; path: string; mime: string; size: number }
   | { type: "image"; name: string; path: string; mime: string; size: number }
   | {
@@ -94,4 +105,14 @@ export type ChatResult =
       html?: string;
     }
   /** board response workspace.sections (ยุบมาจากเลขาเดิม) → BusinessDisplayRenderer */
-  | { type: "sections"; blocks: DisplayBlock[] };
+  | { type: "sections"; blocks: DisplayBlock[] }
+  /**
+   * คำอธิบายเชิงธุรกิจ (ระบบทำอะไรได้ / ตั้งค่าที่ไหน) — ข้อความเล่าเรื่อง +
+   * ลิงก์ไปหน้าจอจริงใน Workspace เท่านั้น ไม่มี field-value/ตัวเลขทางเทคนิค
+   */
+  | {
+      type: "narrative";
+      title: string;
+      paragraphs: string[];
+      links: { label: string; href: string }[];
+    };

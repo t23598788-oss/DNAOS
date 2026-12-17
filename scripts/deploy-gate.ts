@@ -16,7 +16,8 @@
  *     surfaces its lesson too.
  */
 import { readFileSync, existsSync } from "fs";
-import { join } from "path";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
 import { execSync } from "child_process";
 import { recordKnowledgeEntry } from "../services/knowledge/client";
 import {
@@ -37,6 +38,7 @@ async function getDb() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } });
 }
 
+const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
 
 // Standalone CLI runs do not receive Next.js env loading. Without this, the

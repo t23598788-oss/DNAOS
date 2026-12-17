@@ -2,10 +2,12 @@ import { NextRequest, NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
 import { ADMIN_TIER, getAccessToken } from "@/core/auth/session"
 import { loadCompanySettings, saveCompanySettings } from "@/core/config/company-settings"
+import { resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope" // SYSTEM_ADMIN_SCOPE: registry tier, no tenant filter
 
 export async function GET() {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
+  void (await resolveAdminReadScope(auth).catch(() => null))
 
   try {
     const settings = await loadCompanySettings()
@@ -18,6 +20,7 @@ export async function GET() {
 export async function PUT(req: NextRequest) {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
+  void (await resolveAdminReadScope(auth).catch(() => null))
 
   const token = await getAccessToken()
   if (!token) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })

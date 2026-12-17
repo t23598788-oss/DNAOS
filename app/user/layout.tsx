@@ -13,7 +13,7 @@ const USER_ROLES = permissions.route_access.find((r) => r.prefix === "/user")!.r
 // same redirect behavior as before this file existed — nothing about the
 // auth flow itself changed, only where the call is made from.
 export default async function UserLayout({ children }: { children: React.ReactNode }) {
-  const user = await requireAuthPage("/user", USER_ROLES);
+  const user = await requireAuthPage("/user");
   const navItems = resolveNavItems(user.role);
 
   return (

@@ -5,6 +5,7 @@ import { ResponseGateway } from "../engines/response.ts"
 import { classifyReceiptImage } from "../engines/ocr-classify.ts"
 import { processClassifiedImage } from "../engines/process-classified-image.ts"
 import { guessMediaType, bytesToBase64 } from "./image.ts"
+import { resolveExternalIdentity } from "../../_shared/connect-identity.ts"
 
 // Human Reality Timeline / TASK-001 Restore Original Human Data (owner,
 // 2026-07-17): "PDF → เปิด PDF ต้นฉบับ" — LINE's "file" message type covers
@@ -31,6 +32,7 @@ export async function handleFile(ctx: HandlerContext): Promise<void> {
     userId:  ctx.userId,
     groupId: ctx.groupId,
     channelDestination: ctx.channelDestination,
+    channelAccessToken: ctx.channelAccessToken,
     rawType: "file",
     rawText: fileName ?? messageId,
     status:  "new",
@@ -50,14 +52,15 @@ export async function handleFile(ctx: HandlerContext): Promise<void> {
 
   if (!ctx.userId) return
 
-  const { data: profile } = await ctx.supabase
-    .from("line_profiles").select("role").eq("line_user_id", ctx.userId).maybeSingle()
+  // Canonical Connect identity (connect_identity_current) — legacy
+  // line_profiles is a read-only projection, never authority.
+  const identity = await resolveExternalIdentity(ctx.supabase, "line", ctx.userId)
 
   const { data: fileData } = await ctx.supabase.storage.from("attachments").download(mediaPath)
   const classified = fileData
     ? await classifyReceiptImage(
         { base64: bytesToBase64(new Uint8Array(await fileData.arrayBuffer())), mediaType: guessMediaType(mediaPath) },
-        profile?.role ?? null,
+        identity?.role ?? null,
       ).catch((e: Error) => { console.error("[handleFile] Claude classify failed:", e.message); return null })
     : null
 

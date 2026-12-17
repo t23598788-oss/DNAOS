@@ -8,12 +8,12 @@ import { dispatch as dispatchCommand, isRegistered } from "@/engines/validation/
 import { DOC_LABELS, type DocType } from "@/engines/documents/engine";
 import type { CurrentDebt } from "@/engines/debt/tracking";
 import { executeCapability } from "@/plugins/capability-manager";
-import { execute as executeV6 } from "@/plugins";
 import { formatDocumentCreateResult } from "@/presenter/formatter";
 import type { ExecutionPlan, ToolStepPlan } from "../planner";
 import type { WorldState } from "../state";
 import type { ExecutionOutput } from "../evaluation";
 import { emitExecutionEvent } from "@/core/runtime/trace";
+import { executePending, whatIsPending } from "@/cognitive/memory/session";
 
 type StepData = Record<string, unknown> | Record<string, unknown>[] | null;
 
@@ -31,10 +31,11 @@ const DIRECT_READ_TOOLS = new Set([
   "job.query",
 ]);
 
-export async function executePlan(plan: ExecutionPlan, worldState: WorldState): Promise<StepResult[]> {
+export async function executePlan(plan: ExecutionPlan, worldState: WorldState, sessionKey?: string | null): Promise<StepResult[]> {
   if (plan.ask_user || plan.steps.length === 0) return [];
 
   const results: StepResult[] = [];
+  const resultsById = new Map<number, StepResult>();
 
   for (const step of [...plan.steps].sort((a, b) => a.group - b.group || a.id - b.id)) {
     const started = Date.now();
@@ -59,7 +60,30 @@ export async function executePlan(plan: ExecutionPlan, worldState: WorldState): 
       });
     }
     try {
-      const data = await runStep(step, worldState, results);
+      const args = resolveRuntimeArgs(step.args, resultsById);
+      // An "action.execute" step executes the session's pending action
+      // (the step's "$pending_action" arg is a placeholder for it).
+      // Resolve the action only when it is unambiguous (exactly one
+      // pending action) — never pick the latest one on my own.
+      if (step.tool === "action.execute" && (!args.action || args.action === "$pending_action")) {
+        const pending = sessionKey ? whatIsPending(sessionKey) : [];
+        if (pending.length === 1) {
+          args.action = pending[0];
+        }
+      }
+      const data = await runStep(step, args, worldState, results);
+      // The task becomes executed only after the action.execute step's
+      // tool has actually run successfully.
+      if (step.tool === "action.execute" && args.action && args.action !== "$pending_action") {
+        executePending(args.action, sessionKey ?? null);
+      }
+      if (step.tool.endsWith(".create")) {
+        const document = Array.isArray(data) ? null : data;
+        const documentId = document?.document_id ?? document?.id;
+        if (!document?._preview_pending && (typeof documentId !== "string" || !documentId.trim())) {
+          throw new Error(String(document?.reason ?? "ยังไม่มีเอกสารที่บันทึกแล้วสำหรับดำเนินการต่อ"));
+        }
+      }
       if (directReader) {
         emitExecutionEvent({
           event: "reader.completed",
@@ -69,12 +93,14 @@ export async function executePlan(plan: ExecutionPlan, worldState: WorldState): 
           durationMs: Date.now() - started,
         });
       }
-      results.push({
+      const result = {
         tool: step.tool,
         success: true,
         data,
         duration_ms: Date.now() - started,
-      });
+      };
+      results.push(result);
+      resultsById.set(step.id, result);
       // Rule 72: a *.create step that only produced a preview (no real DB
       // write yet, no document_id) must not flow into document.present /
       // pdf.export / line.send — those steps need a real, saved document.
@@ -97,16 +123,14 @@ export async function executePlan(plan: ExecutionPlan, worldState: WorldState): 
         error: error instanceof Error ? error.message : String(error),
         duration_ms: Date.now() - started,
       });
-      if (step.on_fail === "abort") break;
+      if (step.on_fail === "abort" || step.tool.endsWith(".create")) break;
     }
   }
 
   return results;
 }
 
-async function runStep(step: ToolStepPlan, worldState: WorldState, results: StepResult[]): Promise<StepData> {
-  const args = resolveRuntimeArgs(step.args, results);
-
+async function runStep(step: ToolStepPlan, args: Record<string, string>, worldState: WorldState, results: StepResult[]): Promise<StepData> {
   const registryCommand = toRegistryCommand(step.tool);
   if (registryCommand && isRegistered(registryCommand)) {
     const dispatched = await dispatchCommand(registryCommand, args, !step.tool.endsWith(".create"));
@@ -127,7 +151,8 @@ async function runStep(step: ToolStepPlan, worldState: WorldState, results: Step
     case "invoice.query":
     case "quotation.query":
     case "boq.query":
-      return queryDocuments(args.customer_id, worldState, results, args.document_type);
+      return queryDocuments(args.customer_id, worldState, results, args.document_type
+        ?? (step.tool === "document.query" ? undefined : step.tool.split(".")[0]));
     case "customer.list":
     case "partner.list":
       return dispatchToData("partner.list", {});
@@ -199,15 +224,15 @@ async function resolveIdentity(name: string): Promise<Record<string, unknown>[]>
 
 async function queryDebt(customerId: string | undefined, worldState: WorldState, results: StepResult[]): Promise<Record<string, unknown>[]> {
   const resolved = resolveCustomer(customerId, worldState, results);
-  const customerName = resolved.name ?? worldState.context.who;
-  const [debts, docs] = await Promise.all([dispatchToData("debt.list", {}), dispatchToData("document.list", {})]);
-
-  const invoiceDebts = debts
-    .map((debt) => {
-      const doc = docs.find((d) => d.id === debt.document_id);
-      return { ...debt, customer_name: doc?.party_name ?? customerName ?? "" };
-    })
-    .filter((debt) => matchesCustomer(debt.customer_name, customerName));
+  if (!resolved.id) return [];
+  const [debts, docs] = await Promise.all([dispatchToData("debt.list", {}), dispatchToData("invoice.list", {})]);
+  const customerInvoices = new Map(
+    docs.filter(doc => doc.partner_id === resolved.id).map(doc => [doc.id, doc]),
+  );
+  const invoiceDebts = debts.flatMap(debt => {
+    const invoice = customerInvoices.get(debt.document_id);
+    return invoice ? [{ ...debt, customer_name: invoice.party_name ?? resolved.name }] : [];
+  });
 
   if (invoiceDebts.length > 0) return invoiceDebts;
 
@@ -221,7 +246,6 @@ async function queryDebt(customerId: string | undefined, worldState: WorldState,
   // (debt-interest-rate/grace-period-hours/collection-fee-rate/limit do not
   // exist in app_configs) and was silently swallowed by a try/catch that
   // fell back to raw, uninflated principal_amount.
-  if (!resolved.id) return [];
   const dispatched = await dispatchCommand("debt.current", { partner_id: resolved.id });
   if (!dispatched.ok || !dispatched.data) return [];
   const debt = dispatched.data as {
@@ -230,7 +254,7 @@ async function queryDebt(customerId: string | undefined, worldState: WorldState,
   };
 
   return [{
-    customer_name: customerName,
+    customer_name: resolved.name,
     principal_amount: debt.principal,
     interest_amount: debt.interest,
     fee_amount: debt.collection_fee,
@@ -243,15 +267,21 @@ async function queryDebt(customerId: string | undefined, worldState: WorldState,
 
 function documentCommandFor(docType?: string): string {
   if (docType === "invoice") return "invoice.list";
-  if (docType === "quotation") return "document.boq";
+  if (docType === "boq") return "document.boq";
   if (docType === "receipt") return "document.receipt";
   return "document.list";
 }
 
 async function queryDocuments(customerId: string | undefined, worldState: WorldState, results: StepResult[], docType?: string): Promise<Record<string, unknown>[]> {
   const resolved = resolveCustomer(customerId, worldState, results);
+  const targeted = Boolean(customerId || worldState.context.who || worldState.context.who_id)
+    || results.some(result => result.tool === "identity.resolve");
+  if (targeted && !resolved.id) return [];
   const docs = await dispatchToData(documentCommandFor(docType), {});
-  return docs.filter((doc) => matchesCustomer(doc.party_name, resolved.name ?? worldState.context.who));
+  return docs.filter(doc =>
+    (!resolved.id || doc.partner_id === resolved.id)
+    && (docType !== "quotation" || doc.document_type === "quotation"),
+  );
 }
 
 async function queryJobs(worldState: WorldState): Promise<Record<string, unknown>[]> {
@@ -499,25 +529,18 @@ async function sendLine(args: Record<string, string>, results: StepResult[]): Pr
   return result.result ?? {};
 }
 
-async function openLineRuntime(): Promise<Record<string, unknown>> {
-  const result = await executeV6({
-    tool_id: "line",
-    action: "open",
-    payload: {},
-    confirmed: true,
-  });
-
-  if (!result.ok) throw new Error(result.error ?? "เปิด LINE ไม่สำเร็จ");
-  return result.result ?? {};
-}
-
 async function executePendingAction(action: string | undefined): Promise<Record<string, unknown>> {
   if (!action) throw new Error("ไม่มี pending action ให้ดำเนินการ");
-  if (/LINE|ไลน์/i.test(action)) return openLineRuntime();
+  // LINE Desktop driver path removed: pending LINE actions are not executed via
+  // the Desktop driver. LINE sends go through communication.send_message
+  // (Messaging API) in sendLine(); opening the Desktop app has no runtime.
+  if (/LINE|ไลน์/i.test(action)) {
+    throw new Error("pending action เปิดแอป LINE บนเดสก์ท็อปไม่มี runtime รองรับอีกต่อไป (ใช้ LINE Messaging API ผ่าน communication.send_message)");
+  }
   throw new Error(`pending action ยังไม่มี runtime รองรับ: ${action}`);
 }
 
-function resolveRuntimeArgs(args: Record<string, string>, results: StepResult[]): Record<string, string> {
+function resolveRuntimeArgs(args: Record<string, string>, results: ReadonlyMap<number, StepResult>): Record<string, string> {
   return Object.fromEntries(Object.entries(args).map(([key, value]) => {
     if (!value.startsWith("$")) return [key, value];
     const resolved = resolveReference(value, results);
@@ -525,11 +548,11 @@ function resolveRuntimeArgs(args: Record<string, string>, results: StepResult[])
   }));
 }
 
-function resolveReference(ref: string, results: StepResult[]): unknown {
+function resolveReference(ref: string, results: ReadonlyMap<number, StepResult>): unknown {
   const match = ref.match(/^\$(\d+)\.(.+)$/);
   if (!match) return undefined;
-  const result = results[Number(match[1])];
-  const data = Array.isArray(result?.data) ? result.data[0] ?? null : result?.data;
+  const result = results.get(Number(match[1]));
+  const data = Array.isArray(result?.data) ? (result.data.length === 1 ? result.data[0] : undefined) : result?.data;
   return readPath(data, match[2]);
 }
 
@@ -560,7 +583,7 @@ function resolveCustomer(customerId: string | undefined, worldState: WorldState,
   return {
     id: customerId && !customerId.startsWith("$")
       ? customerId
-      : String(first?.id ?? (identityAttempted ? "" : worldState.context.who_id ?? "")),
+      : String(first?.id ?? (identityAttempted || customerId?.startsWith("$") ? "" : worldState.context.who_id ?? "")),
     name: String(first?.name ?? (identityAttempted ? "" : worldState.context.who ?? "")),
   };
 }

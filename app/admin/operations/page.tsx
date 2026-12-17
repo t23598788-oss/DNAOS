@@ -19,6 +19,6 @@ import OperationalWorkspace from "@/app/OperationalWorkspace"
 export const dynamic = "force-dynamic"
 
 export default async function AdminOperationsPage() {
-  await requireAuthPage("/admin/operations", ADMIN_TIER)
+  await requireAuthPage("/admin/operations")
   return <OperationalWorkspace />
 }
