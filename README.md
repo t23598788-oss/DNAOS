@@ -76,7 +76,7 @@
 
 วิธีคิดของผมเริ่มเชื่อมโยงเข้ากับหลักการทางฟิสิกส์และกลศาสตร์ เพราะผมไม่ได้มองธุรกิจเป็นเพียงการซื้อสินค้าแล้วนำไปขาย แต่ผมมองเห็นการเคลื่อนตัวของทรัพยากร ความต้องการ เวลา เงิน และข้อมูล
 
-#### [E = mc²](engines/cost.ts#L60-L80) — การแปลงมวลเป็นพลังงาน
+#### E = mc² — การแปลงมวลเป็นพลังงาน
 
 ผมนำสมการนี้มาใช้เป็นอุปมาในการอธิบายศักยภาพทางเศรษฐกิจ
 
@@ -88,7 +88,7 @@
 
 เลขยกกำลังสองจึงถูกนำมาใช้เพื่อสื่อถึงการขยายตัวของศักยภาพที่ไม่ได้เพิ่มขึ้นตามจำนวนองค์ประกอบเพียงอย่างเดียว
 
-#### [F = ma](engines/fuel.ts#L59-L75) — แรงและการเคลื่อนตัว
+#### F = ma — แรงและการเคลื่อนตัว
 
 หากพลังงานคือศักยภาพที่มีอยู่ แรงคือสิ่งที่เกี่ยวข้องกับการทำให้ทรัพยากรเกิดการเคลื่อนตัว
 
@@ -374,7 +374,7 @@ Gateway Actions ที่ตรวจพบควบคุม payment, document.
 *   **โมดูลตัวอย่าง**:
     *   [`registry/modules`](registry/modules.json): ทะเบียนของทุกโมดูลในระบบ. [2]
     *   [`registry/commands`](registry/command-registry.json): ทะเบียนของทุกคำสั่งที่ระบบรู้จัก. [2]
-    *   `registry/database/*`: ทะเบียนสำหรับ Metadata Layer ที่เชื่อมระหว่างโค้ดกับฐานข้อมูล. [2]
+    *   [`registry/database/*`](registry/database): ทะเบียนสำหรับ Metadata Layer ที่เชื่อมระหว่างโค้ดกับฐานข้อมูล. [2]
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Module Registry](registry/module-registry.json) · [Command Registry](registry/command-registry.json) · [Capability Registry](registry/capability-registry.json) · [Architecture Book](registry/architecture-book.json) · [Events](registry/events.json)
 
@@ -383,7 +383,7 @@ Gateway Actions ที่ตรวจพบควบคุม payment, document.
 *   **หลักการสำคัญ**: ห้าม hardcode ค่าทางธุรกิจ แต่ต้องดึงจาก [`config-loader`](core/config-loader.ts#L24-L79) เสมอ. [12]
 *   **โมดูลตัวอย่าง**:
     *   [`engines/pricing`](engines/pricing.ts#L24-L67): คำนวณราคาขายจาก ต้นทุน + markup. [4]
-    *   `engines/debt/engine`: เครื่องยนต์หลักสำหรับจัดการหนี้ คำนวณสถานะ, ดอกเบี้ย, และยอดรวม. [4]
+    *   [`engines/debt/engine`](engines/debt/engine.ts#L51-L125): เครื่องยนต์หลักสำหรับจัดการหนี้ คำนวณสถานะ, ดอกเบี้ย, และยอดรวม. [4]
     *   [`engines/partner/timeline`](engines/partner/timeline.ts#L73-L162): สร้าง Timeline ของคู่ค้าโดยรวมเอกสารและ Business Events เข้าด้วยกัน. [4]
     *   [`engines/connectors/tester`](engines/connectors/tester.ts): ทำหน้าที่ทดสอบการเชื่อมต่อกับบริการภายนอกจริงๆ (Real network call). [18]
 
@@ -431,7 +431,7 @@ Gateway Actions ที่ตรวจพบควบคุม payment, document.
 
 ### [8. Presenter](registry/architecture.json#L27)
 *   **หน้าที่**: สรุป จัดรูปแบบ และอธิบายผลที่ผ่านการประมวลผลมาแล้ว (Post-hoc Summarization / Explanation).
-*   **หลักการสำคัญ**: Presenter ไม่ใช่ผู้กำหนดผลทางธุรกิจ และห้าม import จาก Engines ตามกฎ `presenter_no_engines` ใน Dependency Graph. การสร้าง Timeline เป็นหน้าที่ของ Engines ไม่ใช่ Presenter.
+*   **หลักการสำคัญ**: Presenter ไม่ใช่ผู้กำหนดผลทางธุรกิจ และห้าม import จาก Engines ตามกฎ `presenter_no_engines` ใน [Dependency Graph](registry/dependency-graph.json#L41-L44). การสร้าง Timeline เป็นหน้าที่ของ Engines ไม่ใช่ Presenter.
 *   **โมดูลตัวอย่าง**:
     *   [`presenter/enricher`](presenter/enricher.ts#L17): จัดเตรียมข้อมูลประกอบการนำเสนอ.
     *   [`presenter/formatter`](presenter/formatter.ts): จัดรูปแบบผลลัพธ์ให้เหมาะกับการสื่อสาร.
