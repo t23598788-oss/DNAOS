@@ -4,25 +4,73 @@
 
 ## AI Execution Protocol (อ่านก่อนเริ่มงานทุกครั้ง)
 
-ศูนย์บัญชาการอยู่ที่ `registry/` — ห้ามสร้างไฟล์สถานะซ้ำที่อื่น เริ่มงานทุกครั้งตามลำดับ:
+**One Entry. One Architecture. One Registry. One Source of Truth.**
 
-```
-README.md (ไฟล์นี้)
+ศูนย์บัญชาการอยู่ที่ `registry/` — ใช้ทะเบียนและกลไกเดิมเป็นแหล่งอ้างอิงร่วมกัน ห้ามสร้างไฟล์สถานะ ระบบควบคุม หรือสถาปัตยกรรมคู่ขนาน
+
+DNA OS is the Control Plane, not an AI Model. ผู้ก่อตั้งกำหนดเจตนา ความหมายและกฎของระบบ Runtime บังคับใช้กฎ ส่วน AI และเครื่องมือปฏิบัติงานทำงานภายในขอบเขตที่ได้รับมอบหมาย ไม่ใช่ผู้กำหนดกฎหรือความสัมพันธ์ทางธุรกิจแทนผู้ก่อตั้ง
+
+### เส้นทางการทำงาน
+
+```text
+README.md
    ↓
-registry/CURRENT_STATE.json   ← งานที่ค้างอยู่, ใครทำล่าสุด, ทำต่อจากตรงไหน
+registry/owner-context.json + registry/CONSTITUTION.json
+   ← เจตนา หลักการ กฎและอำนาจในการตัดสินใจ
    ↓
-registry/TASK_QUEUE.json      ← งานที่รอทำ เรียงตาม priority
+registry/EXECUTION_CONTRACT.json
+   ← วิธีปฏิบัติงาน ขอบเขต และเงื่อนไขการส่งมอบ
    ↓
-registry/*.json               ← architecture, module-registry, dependency-graph, portals, ฯลฯ
+registry/CURRENT_STATE.json + registry/HANDOFF.json
+   ← สถานะล่าสุด งานเดิมที่ค้าง และ next_step
    ↓
-ทำงาน
+registry/TASK_QUEUE.json + registry/SCHEDULER.json
+registry/AI_REGISTRY.json + registry/AI_SESSIONS.json + registry/LOCK_MANAGER.json
+   ← ขอบเขตงาน ผู้รับผิดชอบ และการป้องกันงานทับซ้อน
    ↓
-registry/CHANGELOG.json       ← บันทึกการเปลี่ยนแปลง อ้างอิงด้วย change_id
+registry/architecture.json + registry/module-registry.json
+registry/capability-registry.json + registry/command-registry.json
+registry/dependency-graph.json + registry/existence.json
+   ← กลไกเดิม ความสัมพันธ์ ข้อจำกัด และบทเรียนของระบบ
    ↓
-registry/CURRENT_STATE.json   ← อัปเดตก่อนจบเสมอ
+INSPECT → TRACE → IMPACT → REPORT
+   ↓
+ผู้ก่อตั้งยืนยันความหมายและขอบเขต (เมื่อมีประเด็นต้องตัดสินใจ)
+   ↓
+EXECUTE เฉพาะงานที่ได้รับอนุญาต → VERIFY
+   ↓
+บันทึกผลและบทเรียนผ่านทะเบียนเดิมตาม Execution Contract
+   ↓
+ส่งมอบสถานะ / ปลดล็อกเฉพาะงานของตน / STOP
 ```
 
-รายละเอียดทั้งหมดอยู่ที่ [`registry/README.md`](registry/README.md) ห้ามเดา ห้ามสมมติ ห้าม hardcode ห้ามเริ่มงานใหม่ถ้า `registry/CURRENT_STATE.json` มี `current_task` ค้างอยู่ (status ไม่ใช่ `DONE`) — ให้ทำต่อจาก `next_step`/`handoff` เท่านั้น เจอปัญหาให้วิเคราะห์และยืนยันสาเหตุก่อน ห้ามแก้ทันที
+หากมีงานเดิมค้าง ให้ตรวจสถานะและ `next_step` ก่อนเริ่มงาน ห้ามข้าม Plan Lock หรือทับงานผู้อื่น การอ่านเพื่อตรวจสอบ (READ ONLY) ให้จบที่ REPORT → STOP โดยไม่อัปเดตไฟล์สถานะหรือขยายขอบเขตเอง การบันทึกสถานะและการล็อกงานสำหรับงานที่ได้รับอนุญาตให้เปลี่ยนแปลง ต้องดำเนินตามลำดับของ Execution Contract เดิม
+
+### หลักการตรวจสอบก่อนดำเนินงาน
+
+- **เจตนาและบริบทมาก่อนการแก้ไข:** ทำความเข้าใจเหตุการณ์ทางธุรกิจและความหมายที่ผู้ก่อตั้งกำหนด ตรวจสอบเส้นทางที่เกี่ยวข้องจากตัวตน สิทธิ์ สัญญาข้อมูล คำสั่ง ความสัมพันธ์ การประมวลผล จนถึงผลกระทบ ไม่ตัดสินจากชื่อไฟล์ ชื่อโมดูล หรือความคล้ายกันของข้อมูลเพียงอย่างเดียว
+- **Connect before Create, Compose before Expand (Rule 101):** อ่านทะเบียนและคำอธิบายตนเองของโมดูล (หากมี) ก่อนตรวจ Source Code ใช้กลไกเดิมก่อนเสนอสร้างใหม่ ห้ามสร้าง Shadow System, Registry, Engine, Capability หรือ Business Logic ซ้ำ
+- **ตรวจสอบความสัมพันธ์และผลกระทบ:** การมีข้อมูลอยู่ในระบบไม่ใช่การอนุญาตให้นำไปสร้างความสัมพันธ์ การเป็นเจ้าของระเบียนไม่เท่ากับการเป็นเจ้าของกิจการหรือมีอำนาจดำเนินการแทนนิติบุคคล ห้ามเชื่อมบัญชีกับบริษัทโดยอัตโนมัติเพียงเพราะข้อมูลมีอยู่เดิม ชื่อสอดคล้องกัน หรือมีประเภท CORE เมื่อยังไม่มีความหมายและเงื่อนไขที่ผู้ก่อตั้งกำหนด
+- **รักษาเส้นทางควบคุม:** ตรวจสอบ Identity, Authority, Data Scope, Contract, Registry, Dependency Graph, Data Integrity และ Impact Analysis ในบริบทของเหตุการณ์เดียวกัน การกระทำที่ต้องได้รับการยืนยันต้องเคารพ Gateway และกฎ Preview → Token → Execute (Rule 72) ห้ามใช้ช่องทางอื่นเพื่อข้ามข้อจำกัดเดิม
+- **แยกขอบเขตอำนาจของ AI:** AI ที่ทำงานภายใน DNA OS อยู่ภายใต้กฎของระบบ ส่วน AI Development Agent เป็นผู้ช่วยพัฒนาภายนอก ไม่ได้รับสิทธิ์เข้าถึงข้อมูลธุรกิจหรืออำนาจของผู้ใช้งานโดยอัตโนมัติ
+
+### ขอบเขตสำหรับ Development Agent และ Stop Conditions
+
+- งานตรวจสอบให้ใช้ Source Code เอกสาร ทะเบียน และหลักฐานเดิมในขอบเขตที่อนุญาตเท่านั้น ไม่เดา ไม่สมมติ ไม่ hardcode และไม่ใช้ผลการอ่านโค้ดแทนผลการทดสอบจริง
+- ห้าม Development Agent อ่านหรือเขียนฐานข้อมูลโดยตรง ห้ามเข้าถึง Credentials, Secrets หรือ Keychain ห้ามสร้าง session หรือสวมสิทธิ์ผู้ใช้ ใช้เฉพาะ API/UI เดิมที่ได้รับอนุญาตอย่างชัดเจน
+- ห้ามแก้ Schema, Migration, Security Controls, สิทธิ์ข้ามบัญชี หรือ Production และห้าม Build, Commit, Push หรือ Deploy นอกขอบเขตที่ได้รับอนุญาต ห้ามหาช่องทางเลี่ยงเมื่อถูกปฏิเสธสิทธิ์
+- หากพบความเสี่ยงต่อข้อมูลธุรกิจ เงิน ธุรกรรม ตัวตน สิทธิ์ ความสัมพันธ์ หรือ Production ให้หยุดก่อนลงมือ รายงานหลักฐาน จุดติดขัด ผลกระทบ และประเด็นที่ต้องให้ผู้ก่อตั้งตัดสินใจ ห้ามแก้ไขเองเพียงเพราะตรวจพบปัญหา
+- การตรวจหน้าจอธุรกิจให้ใช้ Browser/UI ตามขอบเขตที่ได้รับอนุญาต ไม่ใช้ Terminal หรือ API response เป็นตัวแทนผลการตรวจหน้าจอ และไม่แสดงรายละเอียดหลังบ้านบน Workspace ของผู้ใช้งาน
+
+### บทเรียนจากการตรวจสอบ 17 ธันวาคม 2026
+
+กรณี Account Settings และ Business Registration แสดงให้เห็นว่าการดึงข้อมูลบริษัทที่มีอยู่เดิมและการสมัครยืนยันตัวตนผู้ประกอบการมีความหมายต่างกัน การเชื่อมโยงข้อมูลต้องอาศัยเหตุการณ์ เจตนา และอำนาจที่ถูกต้อง ไม่ใช่ความสอดคล้องของข้อมูลเพียงอย่างเดียว การตรวจ Source Code ยังพบเส้นทางบันทึก Account Settings ที่ไม่ผ่านวงจร Gateway หลักตามรายงานการตรวจสอบ Local จึงต้องรายงานให้ผู้ก่อตั้งพิจารณาก่อนกำหนดแนวทาง ไม่ถือเป็นการอนุญาตให้แก้ไขระบบ
+
+เมื่อได้รับอนุญาตให้บันทึกผล ให้ใช้ `registry/CHANGELOG.json`, `registry/CURRENT_STATE.json`, `registry/HANDOFF.json` และ `registry/existence.json` ตามหน้าที่และ Execution Contract เดิม (Rule 100) โดยระบุหลักฐาน ขอบเขต ผลกระทบ สถานะจริง และงานถัดไป ห้ามสร้างทะเบียนบทเรียนหรือไฟล์สถานะซ้ำ
+
+เอกสารส่วนนี้เป็นแนวทางปฏิบัติงานและข้อกำหนดจากผู้ก่อตั้ง ไม่ใช่การประกาศกฎหมายเลขใหม่หรือการเปลี่ยน Constitution, Execution Contract หรือสถาปัตยกรรม
+
+**เอกสารแกนกลาง:** [Owner Context](registry/owner-context.json) · [Constitution](registry/CONSTITUTION.json) · [Execution Contract](registry/EXECUTION_CONTRACT.json) · [Current State](registry/CURRENT_STATE.json) · [Architecture](registry/architecture.json) · [Dependency Graph](registry/dependency-graph.json) · [Existence / Knowledge](registry/existence.json)
 
 ## ภาพรวม
 
