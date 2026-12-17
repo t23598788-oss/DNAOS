@@ -1608,6 +1608,32 @@ flowchart LR
     I["ระยะทางกิโลเมตร"] --> E["selectVehicle"] --> O["ประเภทรถ สเปก เหตุผล"]
 ```
 
+```typescript
+export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResult {
+  let type: "รถหกล้อ" | "รถสิบล้อ" | "รถพ่วง";
+  let reason: string;
+
+  if (input.distance_km <= 30) {
+    type = "รถหกล้อ";
+    reason = `ระยะ ${input.distance_km} กม. (≤30) — รถเล็กคล่องตัวกว่า ได้ปริมาณต่อเวลามากกว่า`;
+  } else if (input.distance_km <= 100) {
+    type = "รถสิบล้อ";
+    reason = `ระยะ ${input.distance_km} กม. (31–100) — สมดุลระหว่างความจุและค่าน้ำมัน`;
+  } else {
+    type = "รถพ่วง";
+    reason = `ระยะ ${input.distance_km} กม. (>100) — รถใหญ่ลดต้นทุนต่อคิวในระยะไกล`;
+  }
+
+  const spec = SPECS[type];
+  const rules = { distance_km: input.distance_km, thresholds: "≤30: หกล้อ, 31-100: สิบล้อ, >100: พ่วง" };
+
+  return {
+    recommended_type: type,
+    spec,
+    reason,
+    audit: audit("vehicle-selector", input, rules, { recommended_type: type }),
+```
+
 [เปิด Source Code ต้นฉบับ — engines/vehicle-selector.ts L29–51](engines/vehicle-selector.ts#L29-L51)
 
 #### คำนวณใบเสนอราคาเต็มรูปแบบ
@@ -1615,6 +1641,28 @@ flowchart LR
 ```mermaid
 flowchart LR
     I["พิกัดหน้างาน วัสดุ ปริมาณ ประเภทรถ ความเร่งด่วน ตัวเลือกภาษี"] --> E["calcFullQuote"] --> O["แหล่งผลิต ระยะทาง เที่ยว เวลา ต้นทุน ราคาขาย กำไร ภาษี ยอดสุทธิ"]
+```
+
+```typescript
+  return {
+    distance_km: dist.distance_km,
+    pit_name: dist.nearest_pit?.name ?? "-",
+    pit_id: dist.nearest_pit?.id ?? "-",
+    trips: cap.trips_required,
+    vehicle_capacity: cap.vehicle_capacity,
+    hours_total: time.total_hours,
+    material_cost: cost.material_cost,
+    fuel_cost: cost.fuel_cost,
+    wear_cost: pricing.wear_cost,
+    total_cost: cost.total_cost,
+    selling_price_ex_vat: pricing.selling_price_ex_vat,
+    selling_price: pricing.selling_price,
+    profit: pricing.profit,
+    vat_amount: tax.vat_amount,
+    net_amount: tax.net_amount,
+    audits,
+  };
+}
 ```
 
 [เปิด Source Code ต้นฉบับ — engines/index.ts L94–112](engines/index.ts#L94-L112)
@@ -1635,6 +1683,25 @@ flowchart LR
 ```mermaid
 flowchart LR
     I["ชื่อวัสดุ รายการชนิดวัสดุ"] --> E["resolveMaterial"] --> O["วัสดุที่ตรงกันหรือรายการตัวเลือก"]
+```
+
+```typescript
+export function resolveMaterial(input: string, materialTypes: MaterialTypeRow[]): MaterialMatch {
+  const normInput = normalize(input)
+
+  // Exact name match first.
+  const exact = materialTypes.find((m) => normalize(m.name) === normInput)
+  if (exact) return { input, matched: exact, candidates: [] }
+
+  // Substring match in either direction (handles "ดินลูกรัง" vs registered
+  // "ลูกรัง", or "หินคลุก" matching "หินคลุก" exactly, or partial names).
+  const candidates = materialTypes.filter(
+    (m) => normalize(m.name).includes(normInput) || normInput.includes(normalize(m.name))
+  )
+
+  if (candidates.length === 1) return { input, matched: candidates[0], candidates: [] }
+  if (candidates.length > 1) return { input, matched: null, candidates } // ambiguous — human picks
+  return { input, matched: null, candidates: [] } // no match at all — human enters manually
 ```
 
 [เปิด Source Code ต้นฉบับ — engines/material-resolver.ts L31–46](engines/material-resolver.ts#L31-L46)
@@ -1662,6 +1729,19 @@ flowchart LR
     I["ชื่อวัสดุ ปริมาณ พิกัด"] --> E["tryQuoteMaterialPrice"] --> O["ราคาต่อหน่วย หน่วย แหล่ง ระยะทาง ข้อความผล"]
 ```
 
+```typescript
+  const total = unitPrice * quantity;
+
+  return {
+    ok: true,
+    text: `${material.name} ที่บ่อ "${nearest_pit.name}" (ห่างประมาณ ${nearest_pit.distance_km.toFixed(1)} กม.) ราคา ${unitPrice.toLocaleString()} บาท/คิว รวม ${quantity} คิว = ${total.toLocaleString()} บาท (ยังไม่รวมค่าขนส่งครับ)`,
+    materialName: material.name,
+    unitPrice,
+    quantityUnit: "คิว",
+    pitProfileId: nearest_pit.id,
+    distanceKm: nearest_pit.distance_km,
+```
+
 [เปิด Source Code ต้นฉบับ — engines/quote-price.ts L89–98](engines/quote-price.ts#L89-L98)
 
 #### บันทึกราคาวัสดุ
@@ -1669,6 +1749,25 @@ flowchart LR
 ```mermaid
 flowchart LR
     I["แหล่งผลิต วัสดุ ราคา ผู้ดำเนินการ อำนาจ หลักฐาน"] --> E["ApplyPriceAtomicInput / ApplyPriceAtomicResult"] --> O["สถานะเปลี่ยนราคา เลขรายการ ราคาเดิม"]
+```
+
+```typescript
+export interface ApplyPriceAtomicInput {
+  pit_profile_id: string;
+  material_type_id: string;
+  price: number;
+  actor: string;
+  actor_profile_id: string;
+  authority: Record<string, unknown>;
+  evidence: Record<string, unknown>;
+}
+
+export interface ApplyPriceAtomicResult {
+  changed: boolean;
+  price_id: string;
+  audit_id: string | null;
+  previous_price: number | null;
+}
 ```
 
 [เปิด Source Code ต้นฉบับ — engines/canonical/material-price-write.ts L99–114](engines/canonical/material-price-write.ts#L99-L114)
@@ -1680,6 +1779,22 @@ flowchart LR
     I["แหล่งเหตุการณ์ ทรัพยากร งาน เวลาเริ่ม ชั่วโมง หลักฐาน ผู้ดำเนินการ"] --> E["recordResourceTransaction"] --> O["เลขธุรกรรม สถานะซ้ำ ต้นทุนและราคาต่อหน่วย ต้นทุนรวม"]
 ```
 
+```typescript
+export interface ResourceTransactionResult {
+  resource_transaction_id: string;
+  duplicate: boolean;
+  unit_cost: number;
+  unit_price: number;
+  fuel_price_reference: number;
+  gross_cost: number;
+}
+
+export interface MachineryRatesConfig {
+  base_rate_per_hour: number;
+  fuel_consumption_lph: number;
+  markup_margin: number;
+```
+
 [เปิด Source Code ต้นฉบับ — engines/canonical/resource-transaction-write.ts L49–61](engines/canonical/resource-transaction-write.ts#L49-L61)
 
 #### ชั่วโมงเครื่องจักร
@@ -1687,6 +1802,27 @@ flowchart LR
 ```mermaid
 flowchart LR
     I["สัญญาณก่อนหน้าและปัจจุบัน พร้อมเวลาและสถานะเครื่องยนต์"] --> E["computeEngineHoursDelta"] --> O["ชั่วโมงที่เพิ่มและค่าก่อนจำกัด"]
+```
+
+```typescript
+export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming: TelemetryPing): EngineHoursDelta {
+  if (!previous || !previous.engineRunning || !incoming.engineRunning) {
+    return { deltaHours: 0, cappedFromHours: null }
+  }
+
+  const prevMs = new Date(previous.recordedAt).getTime()
+  const curMs = new Date(incoming.recordedAt).getTime()
+  if (!Number.isFinite(prevMs) || !Number.isFinite(curMs) || curMs <= prevMs) {
+    // Out-of-order or malformed timestamp — never subtract hours or trust
+    // a negative/zero delta as real running time.
+    return { deltaHours: 0, cappedFromHours: null }
+  }
+
+  const rawHours = (curMs - prevMs) / (1000 * 60 * 60)
+  if (rawHours > MAX_GAP_HOURS) {
+    return { deltaHours: MAX_GAP_HOURS, cappedFromHours: rawHours }
+  }
+  return { deltaHours: rawHours, cappedFromHours: null }
 ```
 
 [เปิด Source Code ต้นฉบับ — engines/equipment/engine-hours.ts L42–59](engines/equipment/engine-hours.ts#L42-L59)
