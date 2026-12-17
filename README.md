@@ -2,11 +2,13 @@
 
 # DNA OS Developer Guide
 
-## SELF-OBSERVATION
+## [SELF-OBSERVATION](core/runtime/self-awareness.ts#L375-L496)
 
 ### การมองเห็นความคิดของตนเอง และการเฝ้าระวังความคิดและการกระทำ
 
 **Observation of Thought, Self-Observation & Action Monitoring**
+
+> **วิธีอ่านลิงก์:** หัวข้อปรัชญาเชื่อมไปยังกลไกที่สัมพันธ์กับวิธีคิด ส่วนลิงก์ในเนื้อหาชี้ไปยังนิยาม กฎ หรือฟังก์ชันที่เกี่ยวข้องโดยตรง มิใช่การอ้างว่าความคิดมนุษย์หรือสมการทางฟิสิกส์เป็นฟังก์ชันในโค้ด ลิงก์บรรทัดอ้างอิงไฟล์ในสาขานี้ ณ การจัดทำเอกสาร ควรตรวจตำแหน่งอีกครั้งเมื่อโค้ดเปลี่ยนแปลง
 
 จุดเริ่มต้นของ DNA OS ไม่ได้เกิดจากการมองเห็นความบกพร่องของผู้อื่น แต่เกิดจากการมองเห็นความคิดของตัวเอง
 
@@ -22,7 +24,7 @@
 
 ---
 
-### 1. ประสบการณ์ การสร้างเหตุ และความสัมพันธ์
+### [1. ประสบการณ์ การสร้างเหตุ และความสัมพันธ์](core/runtime/trace.ts#L95-L175)
 
 **Experience, Causality & Interdependence**
 
@@ -38,9 +40,13 @@
 
 ประสบการณ์เหล่านี้ทำให้ผมเริ่มเข้าใจความหมายของ Causality, Interdependence, Intervention, Consequence, Propagation และ Feedback ก่อนที่จะนำคำศัพท์เหล่านี้มาใช้ในการอธิบายระบบคอมพิวเตอร์
 
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Runtime Event](core/runtime/engine.ts#L109-L124) · [Execution Trace / Lineage](core/runtime/trace.ts#L122-L205) · [Dependency Graph (ข้อกำหนดการเชื่อมโยง)](registry/dependency-graph.json#L3-L61) · [Impact Analyzer (งานพัฒนา)](scripts/impact-analyzer.ts#L48-L76)
+
+ตัวอย่างความเชื่อมโยงในระบบ: Event และ Trace ใช้ติดตามการดำเนินงาน ส่วน Impact Analyzer ใน `scripts/` วิเคราะห์ผลกระทบของการเปลี่ยนไฟล์ เป็นคนละหน้าที่กับการตรวจผลกระทบทางธุรกิจ
+
 ---
 
-### 2. ความโลภ ความต้องการ และธรรมชาติของมนุษย์
+### [2. ความโลภ ความต้องการ และธรรมชาติของมนุษย์](registry/CONSTITUTION.json#L213-L230)
 
 **Greed, Desire, Ego & Human Nature**
 
@@ -58,15 +64,19 @@
 
 นี่คือความสัมพันธ์ระหว่าง Human Nature, Desire, Greed, Self-Observation และ Self-Restraint
 
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Owner Context](registry/owner-context.json#L22-L41) · [Constitution / Iron Rules](registry/CONSTITUTION.json#L213-L230) · [Authority Resolver](core/authority/resolve.ts#L107-L166) · [Rule 72](registry/rule-coverage.json#L127)
+
+ความโลภ ความอยาก และ Ego เป็นรากฐานทางความคิด ไม่ใช่ค่าที่ระบบวัดหรือใช้คำนวณพฤติกรรมของผู้ใช้
+
 ---
 
-### 3. มวล พลังงาน แรง และความเร่ง
+### [3. มวล พลังงาน แรง และความเร่ง](engines/cost.ts#L30-L80)
 
 **Mass, Energy, Force & Acceleration**
 
 วิธีคิดของผมเริ่มเชื่อมโยงเข้ากับหลักการทางฟิสิกส์และกลศาสตร์ เพราะผมไม่ได้มองธุรกิจเป็นเพียงการซื้อสินค้าแล้วนำไปขาย แต่ผมมองเห็นการเคลื่อนตัวของทรัพยากร ความต้องการ เวลา เงิน และข้อมูล
 
-#### E = mc² — การแปลงมวลเป็นพลังงาน
+#### [E = mc²](engines/cost.ts#L60-L80) — การแปลงมวลเป็นพลังงาน
 
 ผมนำสมการนี้มาใช้เป็นอุปมาในการอธิบายศักยภาพทางเศรษฐกิจ
 
@@ -78,7 +88,7 @@
 
 เลขยกกำลังสองจึงถูกนำมาใช้เพื่อสื่อถึงการขยายตัวของศักยภาพที่ไม่ได้เพิ่มขึ้นตามจำนวนองค์ประกอบเพียงอย่างเดียว
 
-#### F = ma — แรงและการเคลื่อนตัว
+#### [F = ma](engines/fuel.ts#L59-L75) — แรงและการเคลื่อนตัว
 
 หากพลังงานคือศักยภาพที่มีอยู่ แรงคือสิ่งที่เกี่ยวข้องกับการทำให้ทรัพยากรเกิดการเคลื่อนตัว
 
@@ -92,9 +102,13 @@
 
 สมการเหล่านี้เป็นอุปมาทางความคิดที่ผมนำมาประยุกต์ใช้ในการมองระบบเศรษฐกิจ ไม่ใช่การเปลี่ยนความหมายของสมการฟิสิกส์ดั้งเดิม
 
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [แหล่งวัสดุ / ราคาฐาน](engines/quote-price.ts#L53-L99) · [ระยะทางจากพิกัด](engines/distance.ts#L17-L38) · [ความจุและจำนวนเที่ยว](engines/capacity.ts#L22-L55) · [พลังงานน้ำมัน](engines/fuel.ts#L21-L75) · [ต้นทุนรวม](engines/cost.ts#L30-L80) · [นโยบายราคา](docs/PRICING_DOMAIN.md) · [อัตราค่าบริการ](engines/commission.ts#L39-L69) · [สูตรราคาอีกเส้นทาง](engines/pricing.ts#L24-L67)
+
+สมการทางฟิสิกส์ข้างต้นเป็นอุปมา ส่วนสูตรคอมพิวเตอร์ที่เชื่อมกับทรัพยากรจริงอ่านได้จากฟังก์ชันเหล่านี้ โดย `material.quote` ประสานงานผ่าน [Dispatcher](engines/validation/dispatcher.ts#L107-L181) ซึ่งเรียกหาแหล่งวัสดุ ความจุ ต้นทุน และอัตราค่าบริการ ไม่ได้เรียก `calcPricing()` ทุกครั้ง
+
 ---
 
-### 4. เวลา การไหล และการสะท้อนกลับ
+### [4. เวลา การไหล และการสะท้อนกลับ](engines/time.ts#L15-L31)
 
 **Time, Velocity, Flow & Feedback Loop**
 
@@ -114,9 +128,13 @@
 
 แต่การทำให้วงจรนี้เคลื่อนตัวเร็วขึ้นโดยไม่มีข้อจำกัด อาจทำให้ผลกระทบที่ไม่พึงประสงค์ขยายตัวเร็วขึ้นด้วยเช่นกัน
 
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Time Engine](engines/time.ts#L15-L31) · [Runtime Events](core/runtime/engine.ts#L109-L124) · [Trace / Replay](core/runtime/trace.ts#L175-L225) · [Cognitive Reflection](cognitive/reflection/engine.ts#L41) · [Evaluation](cognitive/evaluation/engine.ts#L41)
+
+Time Engine คำนวณเวลาจากระยะทาง ความเร็ว จำนวนเที่ยว และเวลาขนถ่าย ส่วนการทบทวนและบันทึกเหตุการณ์เป็นกลไกที่สัมพันธ์กับแนวคิด Feedback; ไม่ได้หมายความว่ามีวงจรเพิ่มรายรับไม่สิ้นสุดหรือเวลาถูกคิดเป็นเงินในทุกเส้นทางราคา
+
 ---
 
-### 5. ผู้สังเกตการณ์ และการเฝ้าระวังผู้สังเกตการณ์
+### [5. ผู้สังเกตการณ์ และการเฝ้าระวังผู้สังเกตการณ์](core/runtime/self-awareness.ts#L375-L496)
 
 **The Observer, Observation & Self-Observation**
 
@@ -134,9 +152,11 @@
 
 จากความต้องการควบคุมการไหลของทรัพยากร จึงนำมาสู่ความจำเป็นในการกำหนดข้อจำกัดของผู้ที่มีอำนาจควบคุมทรัพยากรเหล่านั้น
 
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Self-Awareness / Diagnosis](core/runtime/self-awareness.ts#L375-L496) · [Existence / Known Mistakes](registry/existence.json#L3-L5) · [Core Learning / Rule 100](registry/CONSTITUTION.json#L229-L230) · [Config Audit Trail](core/config-loader.ts#L82-L99) · [Runtime Trace](core/runtime/trace.ts#L122-L175)
+
 ---
 
-### 6. กฎ กติกา อำนาจ และสภาพแวดล้อม
+### [6. กฎ กติกา อำนาจ และสภาพแวดล้อม](registry/CONSTITUTION.json#L35-L106)
 
 **Constitution, Governance, Authority & System Environment**
 
@@ -148,15 +168,17 @@
 
 โดยไม่ต้องให้ผมเข้าไปตัดสินใจแทนทุกคนในทุกเหตุการณ์
 
-Constitution จึงเป็นกฎของสภาพแวดล้อม Governance คือการกำกับการดำเนินงานภายใต้กฎ Authority คืออำนาจที่เกิดขึ้นตามสิทธิ์และหน้าที่ และ Contract คือข้อตกลงที่ทำให้องค์ประกอบต่าง ๆ สามารถดำเนินงานร่วมกันได้
+[Constitution](registry/CONSTITUTION.json) จึงเป็นกฎของสภาพแวดล้อม [Governance](registry/EXECUTION_CONTRACT.json#L36) คือการกำกับการดำเนินงานภายใต้กฎ [Authority](core/authority/resolve.ts#L107-L166) คืออำนาจที่เกิดขึ้นตามสิทธิ์และหน้าที่ และ [Contract](registry/EXECUTION_CONTRACT.json) คือข้อตกลงที่ทำให้องค์ประกอบต่าง ๆ สามารถดำเนินงานร่วมกันได้
 
 ผู้สร้างเองก็ต้องเฝ้าระวังความคิดและการใช้อำนาจของตัวเองภายในสภาพแวดล้อมที่ตนสร้างขึ้น
 
 นี่คือเหตุผลของการสร้างข้อจำกัด ไม่ใช่เพราะต้องการลดความสามารถของระบบ แต่เพราะความสามารถที่ปราศจากข้อจำกัดสามารถก่อให้เกิดผลกระทบต่อสิ่งอื่นได้อย่างต่อเนื่อง
 
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [กฎสูงสุด / Iron Rules](registry/CONSTITUTION.json#L213-L230) · [สิทธิ์จากตัวตน](engines/authority/session-scope.ts#L24-L66) · [Data Scope](core/authority/data-scope.ts#L85-L125) · [Gateway / Rule 72](gateway/actions.ts#L836-L873) · [Command Registry](registry/command-registry.json) · [Dependency Policy](registry/dependency-graph.json#L3-L61)
+
 ---
 
-### 7. การถ่ายทอดความคิดเป็นสถาปัตยกรรมคอมพิวเตอร์
+### [7. การถ่ายทอดความคิดเป็นสถาปัตยกรรมคอมพิวเตอร์](registry/architecture.json#L22-L31)
 
 **From Human Thought to System Architecture**
 
@@ -166,25 +188,29 @@ Constitution จึงเป็นกฎของสภาพแวดล้อ�
 
 การสร้างความสัมพันธ์ระหว่างข้อมูลสองรายการอาจส่งผลต่อสิทธิ์ ความเป็นเจ้าของ ความรับผิดชอบ และอำนาจในการดำเนินงาน
 
-ผมจึงนำ Identity, Authority, Authorization, Contract, Dependency Graph, Routing, Data Integrity, Change Propagation และ Impact Analysis มาใช้เป็นภาษาทางเทคนิคในการถ่ายทอดความสัมพันธ์เหล่านี้
+ผมจึงนำ [Identity](core/auth/requireAuth.ts#L12-L32), [Authority](core/authority/resolve.ts#L107-L166), [Authorization](core/authority/data-scope.ts#L85-L125), [Contract](engines/validation/dispatcher.ts#L379-L390), [Dependency Graph](registry/dependency-graph.json#L3-L61), [Routing](core/runtime/engine.ts#L58-L107), [Data Integrity](core/config-loader.ts#L104-L153), [Change Propagation](scripts/impact-analyzer.ts#L48-L76) และ [Impact Analysis](engines/impact/engine.ts#L21-L93) มาใช้เป็นภาษาทางเทคนิคในการถ่ายทอดความสัมพันธ์เหล่านี้
 
-Registry ทำให้ระบบรับรู้ถึงสิ่งที่มีอยู่ Core ประสานการทำงาน Gateway ควบคุมเงื่อนไขของการกระทำ Engines ประมวลผลตามกฎและหน้าที่ของตนเอง Cognitive เชื่อมเจตนาเข้ากับกระบวนการดำเนินงาน Presenter ถ่ายทอดผลลัพธ์กลับสู่ความเข้าใจของมนุษย์ ขณะที่ Services, Plugins และ Browser เป็นองค์ประกอบที่เชื่อมโยงการทำงานกับสภาพแวดล้อมที่เกี่ยวข้อง
+[Registry](registry/module-registry.json) ทำให้ระบบรับรู้ถึงสิ่งที่มีอยู่ [Core](core/runtime/engine.ts#L38-L107) ประสานการทำงาน [Gateway](gateway/actions.ts#L836-L873) ควบคุมเงื่อนไขของการกระทำ [Engines](engines/validation/dispatcher.ts#L393-L493) ประมวลผลตามกฎและหน้าที่ของตนเอง [Cognitive](cognitive/pipeline.ts) เชื่อมเจตนาเข้ากับกระบวนการดำเนินงาน [Presenter](presenter/formatter.ts) ถ่ายทอดผลลัพธ์กลับสู่ความเข้าใจของมนุษย์ ขณะที่ [Services](services/supabase/queries.ts#L7-L24), [Plugins](plugins/drivers/base.ts#L16-L58) และ [Browser](registry/architecture.json#L31) เป็นองค์ประกอบที่เชื่อมโยงการทำงานกับสภาพแวดล้อมที่เกี่ยวข้อง
 
 ทั้งหมดนี้ไม่ได้มีความหมายเพียงเพราะชื่อของโมดูล แต่มีความหมายจากความสัมพันธ์ เหตุการณ์ กฎ และผลกระทบที่เกิดขึ้นเมื่อองค์ประกอบเหล่านั้นทำงานร่วมกัน
 
-หลัก Preview → Token → Execute จึงมีความหมายมากกว่าลำดับการเรียกคำสั่ง เพราะเป็นการนำหลักการเฝ้าระวังความคิดและการกระทำมาถ่ายทอดเป็นเงื่อนไขก่อนเกิดการดำเนินงาน
+หลัก [Preview → Token → Execute](gateway/actions.ts#L73-L121) จึงมีความหมายมากกว่าลำดับการเรียกคำสั่ง เพราะเป็นการนำหลักการเฝ้าระวังความคิดและการกระทำมาถ่ายทอดเป็นเงื่อนไขก่อนเกิดการดำเนินงาน
 
 การเข้าใจเจตนาไม่ใช่การได้รับอนุญาตให้กระทำ การมองเห็นความสัมพันธ์ไม่ใช่การได้รับอำนาจให้เปลี่ยนแปลงความสัมพันธ์ และการมีความสามารถไม่ได้หมายความว่าควรใช้ความสามารถนั้นโดยไม่มีข้อจำกัด
 
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Architecture (9 Layers)](registry/architecture.json#L22-L31) · [Allowed Imports](registry/dependency-graph.json#L5-L61) · [Capability Registry](registry/capability-registry.json) · [Architecture Book (nodes/edges)](registry/architecture-book.json) · [Data Scope / Command Dispatch](engines/validation/dispatcher.ts#L393-L451)
+
+Impact Analysis ทางธุรกิจที่ลิงก์ไว้เป็นการสรุปผลกระทบการเงินและปฏิบัติการ ส่วน Change Propagation ที่ลิงก์ไว้เป็นเครื่องมือประเมิน dependency ในงานพัฒนา ไม่ใช่หลักฐานว่าทุกธุรกรรมผ่านตัวป้องกันผลกระทบเดียวกัน
+
 ---
 
-### 8. ปัญญา วิธีคิด วิสัยทัศน์ และการออกแบบ DNA OS
+### [8. ปัญญา วิธีคิด วิสัยทัศน์ และการออกแบบ DNA OS](registry/owner-context.json#L22-L41)
 
 **Wisdom, Mindset, Vision & System Design**
 
 DNA OS ไม่ได้เกิดจากความพยายามสร้างเทคโนโลยีใหม่ แต่เกิดจากการนำความเข้าใจในธรรมชาติของมนุษย์ เหตุปัจจัย เวลา พลังงาน แรง ความสัมพันธ์ และผลกระทบ มาถ่ายทอดเป็นสถาปัตยกรรมที่คอมพิวเตอร์สามารถนำไปปฏิบัติได้
 
-#### 8.1 ความคิดของมนุษย์กับการทำงานของ AI
+#### [8.1 ความคิดของมนุษย์กับการทำงานของ AI](services/ai/gateway.ts#L67-L90)
 
 **Human Thought, Perception & Artificial Intelligence**
 
@@ -202,9 +228,11 @@ DNA OS ไม่ได้เกิดจากความพยายามส�
 
 หากปราศจากเครื่องมือ ช่องทางเชื่อมต่อ ข้อมูล สิทธิ์ และกลไกดำเนินงาน โมเดลภาษาไม่สามารถนำข้อความที่สร้างขึ้นไปเปลี่ยนแปลงทรัพยากร เงิน เอกสาร หรือความสัมพันธ์ทางธุรกิจได้ด้วยตนเอง
 
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [AI Gateway / Effect Guard](services/ai/gateway.ts#L67-L90) · [AI Provider Invocation](services/ai/gateway.ts#L90-L205) · [Cognitive Executor](cognitive/executor/index.ts#L24-L65)
+
 ความสามารถในการสร้างข้อความจึงไม่ใช่ความสามารถในการดำเนินงาน และความสามารถในการประมวลผลภาษาไม่ใช่อำนาจในการตัดสินใจแทนผู้ประกอบการ
 
-#### 8.2 จากความคิดสู่คำสั่ง และจากคำสั่งสู่การกระทำ
+#### [8.2 จากความคิดสู่คำสั่ง และจากคำสั่งสู่การกระทำ](services/ai/translator.ts#L143-L160)
 
 **Thought, Language, Command & Execution**
 
@@ -218,15 +246,19 @@ DNA OS ไม่ได้เกิดจากความพยายามส�
 
 ผมจึงกำหนดบทบาทของ AI ภายใน DNA OS ให้เป็นเครื่องมือแปลภาษามนุษย์เข้าสู่ภาษาที่ระบบสามารถรับรู้ได้ (Language Translation & Structured Command Generation)
 
-เมื่อมีเจตนาที่ต้องการเรียกใช้ความสามารถของระบบ AI จะทำหน้าที่ถ่ายทอดเจตนานั้นออกมาเป็น JSON Command ตาม Contract และโครงสร้างที่ DNA OS กำหนดไว้
+เมื่อมีเจตนาที่ต้องการเรียกใช้ความสามารถของระบบ AI จะทำหน้าที่ถ่ายทอดเจตนานั้นออกมาเป็น [JSON Command](services/ai/translator.ts#L143-L160) ตาม Contract และโครงสร้างที่ DNA OS กำหนดไว้
 
 AI ไม่ใช่ผู้สร้าง Contract ไม่ใช่ผู้กำหนดความหมายของคำสั่ง ไม่ใช่ผู้อนุมัติคำสั่ง และไม่ใช่ผู้ดำเนินการทางธุรกิจด้วยตนเอง
 
 JSON Command ที่ AI ส่งกลับมาจึงเป็นเพียงข้อมูลคำขอ ไม่ใช่อำนาจในการดำเนินงาน
 
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Translator (Intent + Entity → Command)](services/ai/translator.ts#L143-L160) · [Command Registry](registry/command-registry.json#L3-L51) · [Validate Input](engines/validation/dispatcher.ts#L379-L390) · [External Command Entry / Data Scope](app/api/v1/query/route.ts#L174-L178)
+
+Translator ที่พบเป็นการจับ intent/entity และสร้างโครงสร้างคำสั่ง ส่วน AI Gateway ควบคุมการเรียกโมเดล ทั้งสองไม่ใช่ฟังก์ชันเดียวกัน
+
 **การแปลความคิดเป็นคำสั่ง ไม่เท่ากับการอนุญาตให้นำคำสั่งนั้นไปกระทำ**
 
-#### 8.3 ระบบเป็นผู้ควบคุม AI ไม่ใช่ AI เป็นผู้ควบคุมระบบ
+#### [8.3 ระบบเป็นผู้ควบคุม AI ไม่ใช่ AI เป็นผู้ควบคุมระบบ](services/ai/gateway.ts#L67-L90)
 
 **System-Controlled AI, Execution Boundary & Governance**
 
@@ -240,17 +272,19 @@ AI ไม่ได้รับอนุญาตให้กำหนดเส�
 
 การเข้าถึงฐานข้อมูล การเปลี่ยนแปลงราคา การสร้างหนี้ การชำระเงิน การสร้างเอกสาร และการกำหนดความสัมพันธ์ระหว่างผู้ประกอบการ ต้องเป็นหน้าที่ของกลไกที่ระบบกำหนด ไม่ใช่ผลจากการตัดสินใจของโมเดลภาษา
 
-ผมจึงนำ AI Bridge, Command Registry, Contract Validation, Authority, Data Scope, Gateway และ Execution Boundary มาใช้ร่วมกัน เพื่อกำหนดขอบเขตและปิดช่องทางที่ AI อาจใช้ข้ามกฎของระบบ
+ผมจึงนำ [AI Bridge](services/ai/gateway.ts#L67-L90), [Command Registry](registry/command-registry.json), [Contract Validation](engines/validation/dispatcher.ts#L379-L390), [Authority](core/authority/resolve.ts#L107-L166), [Data Scope](core/authority/data-scope.ts#L85-L125), [Gateway](gateway/actions.ts#L836-L873) และ [Execution Boundary](app/api/v1/query/route.ts#L174-L178) มาใช้ร่วมกัน เพื่อกำหนดขอบเขตและปิดช่องทางที่ AI อาจใช้ข้ามกฎของระบบ
 
 หาก AI ต้องการข้อมูล ระบบจะเป็นผู้พิจารณาว่าข้อมูลใดสามารถถูกส่งไปให้ AI ประมวลผลได้ตามสิทธิ์และวัตถุประสงค์ที่ได้รับอนุญาต
 
 หาก AI ส่งคำขอกลับมา ระบบจะเป็นผู้ตรวจสอบว่าคำขอนั้นมีความหมายอย่างไร อยู่ภายใต้ Contract ใด มีสิทธิ์ดำเนินการหรือไม่ และต้องผ่านกลไกควบคุมใดก่อนเกิดการกระทำ
 
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [AI effect: analysis / classification / draft](services/ai/gateway.ts#L67-L89) · [Session / API Token Scope](engines/authority/session-scope.ts#L24-L66) · [Dispatcher: unknown command / scope / confirmation](engines/validation/dispatcher.ts#L393-L451) · [Token Guard](gateway/actions.ts#L73-L121)
+
 AI จึงไม่ใช่ผู้ที่ถือครองเครื่องมือทั้งหมดแล้วเลือกใช้งานได้ตามความต้องการของตนเอง แต่เป็นองค์ประกอบที่ถูกเรียกใช้ภายในสภาพแวดล้อมที่ DNA OS เป็นผู้ควบคุม
 
-#### 8.4 ความสัมพันธ์ระหว่าง AI กับ Business Logic
+#### [8.4 ความสัมพันธ์ระหว่าง AI กับ Business Logic](engines/validation/dispatcher.ts#L107-L181)
 
-**Language Processing, Deterministic Business Logic & Data Integrity**
+**Language Processing, Deterministic Business Logic & [Data Integrity](core/config-loader.ts#L104-L153)**
 
 ตัวอย่างเช่น เมื่อผู้ประกอบการพูดว่า ต้องการลดราคาสินค้าลง 10 เปอร์เซ็นต์
 
@@ -258,11 +292,11 @@ AI จึงไม่ใช่ผู้ที่ถือครองเคร�
 
 AI ไม่ใช่ผู้คำนวณราคาขายสุดท้าย ไม่ใช่ผู้ประเมินต้นทุน ไม่ใช่ผู้กำหนดกำไร และไม่ใช่ผู้เปลี่ยนแปลงราคาสินค้า
 
-เมื่อคำขอเข้าสู่กระบวนการของ DNA OS ระบบจะนำ Identity, Authority, Contract, Routing, Dependency Graph, Pricing Engine, Data Integrity และ Impact Analysis มาทำงานร่วมกันตามบริบทของเหตุการณ์นั้น
+เมื่อคำขอเข้าสู่กระบวนการของ DNA OS ระบบจะนำ [Identity](core/auth/requireAuth.ts#L12-L32), [Authority](core/authority/resolve.ts#L107-L166), [Contract](engines/validation/dispatcher.ts#L379-L390), [Routing](core/runtime/engine.ts#L58-L107), [Dependency Graph](registry/dependency-graph.json#L3-L61), [Pricing Engine](engines/pricing.ts#L24-L67), Data Integrity และ [Impact Analysis](engines/impact/engine.ts#L21-L93) มาทำงานร่วมกันตามบริบทของเหตุการณ์นั้น
 
 ระบบต้องรับรู้ว่าใครเป็นผู้ส่งคำขอ ผู้ส่งมีอำนาจดำเนินการหรือไม่ การเปลี่ยนแปลงราคาจะกระทบกับข้อมูลและความสัมพันธ์ใด และผลลัพธ์ที่เกิดขึ้นจะสอดคล้องกับกฎทางธุรกิจหรือไม่
 
-สำหรับการกระทำที่ต้องได้รับการยืนยัน กลไก Preview → Token → Execute ถูกนำมาใช้เพื่อควบคุมการเปลี่ยนผ่านจากคำขอไปสู่การกระทำจริง
+สำหรับการกระทำที่ต้องได้รับการยืนยัน กลไก [Preview → Token → Execute](gateway/actions.ts#L836-L873) ถูกนำมาใช้เพื่อควบคุมการเปลี่ยนผ่านจากคำขอไปสู่การกระทำจริง
 
 ผลลัพธ์ทางธุรกิจจึงเกิดจากข้อมูล กฎเกณฑ์ และกระบวนการประมวลผลของ DNA OS ไม่ใช่เกิดจากการคาดการณ์หรือข้อความที่ AI สร้างขึ้น
 
@@ -270,7 +304,11 @@ AI ไม่ใช่ผู้คำนวณราคาขายสุดท�
 
 นี่คือเหตุผลที่ผมออกแบบให้ DNA OS เป็นอิสระจากโมเดล AI และไม่ผูกแกนกลางของระบบไว้กับความสามารถของปัญญาประดิษฐ์ตัวใดตัวหนึ่ง
 
-#### 8.5 ความฉลาดที่เกิดจากข้อจำกัด
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [material.quote: ไม่ต้องยืนยันเพื่อคำนวณ](registry/command-registry.json#L40-L51) · [เส้นทางราคา / ขนส่ง](engines/validation/dispatcher.ts#L107-L181) · [การปฏิเสธเมื่ออัตราค่าบริการไม่ถูกต้อง](engines/commission.ts#L39-L69) · [ปฏิเสธราคาน้ำมันล้าสมัย](engines/fuel.ts#L21-L34) · [ยอดเอกสารและส่วนลด](engines/documents/document-editor.ts#L128-L139) · [การบันทึกเอกสารตามยอดที่คำนวณ](engines/canonical/document-write.ts#L78-L103) · [Gateway: การเปลี่ยนสถานะ](gateway/actions.ts#L836-L873) · [Rule 72](registry/rule-coverage.json#L127)
+
+จุดเชื่อมสำหรับตรวจความสอดคล้อง: การคำนวณราคาไม่ต้องรอมนุษย์ตาม Command Registry แต่ Rule 72 เดิมกำหนดการยืนยันการเขียนข้อมูล โค้ดยังมี markup/commission และฟังก์ชันคำนวณส่วนลดเอกสาร จึงไม่ควรตีความว่ามีกฎปฏิเสธส่วนลดทุกเส้นทางแล้ว
+
+#### [8.5 ความฉลาดที่เกิดจากข้อจำกัด](registry/CONSTITUTION.json#L213-L230)
 
 **Intelligence Through Constraints**
 
@@ -300,90 +338,120 @@ AI สามารถสร้างข้อความและคำสั�
 
 นี่คือที่มาของ DNA OS
 
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Owner Context: AI Role](registry/owner-context.json#L22-L41) · [Constitution / Constraints](registry/CONSTITUTION.json#L213-L230) · [AI Gateway](services/ai/gateway.ts#L67-L90) · [Rule-based Dispatcher](engines/validation/dispatcher.ts#L393-L451) · [Execution Contract](registry/EXECUTION_CONTRACT.json#L22-L36)
+
 ---
 
 ## โครงสร้างสถาปัตยกรรม (Layered Architecture)
 
 DNA OS ใช้สถาปัตยกรรมแบบ Layered ซึ่งแต่ละชั้น (Layer) มีหน้าที่และความรับผิดชอบที่ชัดเจนตามที่ระบุไว้ใน `registry/architecture.json`. [2]
 
-### 1. Core
+### [1. Core](registry/architecture.json#L23)
 *   **หน้าที่**: เป็นแกนกลางของ Runtime, ไม่เคยเปลี่ยนแปลง (never forks) และเป็นศูนย์รวมของกฎเกณฑ์และความจริงสูงสุด (Single Source of Truth) ของระบบ. [2, 16]
 *   **หลักการสำคัญ**: Core จะรู้จักแค่ "สัญญา" (Contract) ของโมดูล แต่ไม่รู้จักตัวตนหรือชื่อของโมดูลนั้นๆ โดยตรง (Law 1). [16]
 *   **โมดูลตัวอย่าง**:
-    *   `runtime/engine`: เครื่องยนต์หลักสำหรับโหลด Registry, รันคำสั่ง และกระจาย Event. [4]
-    *   `runtime/self-awareness`: ระบบรู้จักและอธิบาย DNA ของตัวเองได้. [4]
-    *   `config-loader`: โหลด Business Rules และการตั้งค่าต่างๆ จากฐานข้อมูล. [4]
-    *   `connector-loader`: จัดการ Dynamic Registry สำหรับการเชื่อมต่อภายนอก (Connectors). [18]
+    *   [`runtime/engine`](core/runtime/engine.ts#L38-L109): เครื่องยนต์หลักสำหรับโหลด Registry, รันคำสั่ง และกระจาย Event. [4]
+    *   [`runtime/self-awareness`](core/runtime/self-awareness.ts#L375-L496): ระบบรู้จักและอธิบาย DNA ของตัวเองได้. [4]
+    *   [`config-loader`](core/config-loader.ts#L24-L79): โหลด Business Rules และการตั้งค่าต่างๆ จากฐานข้อมูล. [4]
+    *   [`connector-loader`](core/connector-loader.ts#L57-L94): จัดการ Dynamic Registry สำหรับการเชื่อมต่อภายนอก (Connectors). [18]
 
-### 2. Gateway
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Runtime register/execute](core/runtime/engine.ts#L58-L107) · [Registry resolution](core/runtime/engine.ts#L38-L56) · [Trace](core/runtime/trace.ts#L95-L175)
+
+### [2. Gateway](registry/architecture.json#L24)
 *   **หน้าที่**: เป็นประตูเพียงบานเดียวสำหรับการเขียนข้อมูลที่ต้องมีการยืนยัน (Confirmed Writes) เช่น การชำระเงิน, การสร้างเอกสาร หรือการจัดการ Connectors. [2]
-*   **หลักการสำคัญ**: ใช้รูปแบบ `preview → token → execute` เพื่อให้มนุษย์ยืนยันการกระทำที่มีความเสี่ยง (Rule 72). [12]
+*   **หลักการสำคัญ**: ใช้รูปแบบ [`preview → token → execute`](gateway/actions.ts#L836-L873) เพื่อให้มนุษย์ยืนยันการกระทำที่มีความเสี่ยง ([Rule 72](registry/rule-coverage.json#L127)). [12]
 *   **โมดูลตัวอย่าง**:
-    *   `gateway/actions`: จัดการ Action API สำหรับการ preview และ execute การกระทำต่างๆ. [4]
-    *   `gateway/connectors`: เป็นส่วนที่เขียนข้อมูลของ Connector และบังคับใช้กฎของ Lifecycle. [18]
+    *   [`gateway/actions`](gateway/actions.ts#L836-L873): จัดการ Action API สำหรับการ preview และ execute การกระทำต่างๆ. [4]
+    *   [`gateway/connectors`](gateway/connectors.ts#L96-L202): เป็นส่วนที่เขียนข้อมูลของ Connector และบังคับใช้กฎของ Lifecycle. [18]
 
-### 3. Registry
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Token issuance and consumption](gateway/actions.ts#L73-L121) · [Payment preview](gateway/actions.ts#L239-L273) · [Document preview](gateway/actions.ts#L348-L379) · [Dispatch execute](gateway/actions.ts#L836-L873) · [Connector Lifecycle](registry/connector-lifecycle.json) · [Connector Loader](core/connector-loader.ts#L144-L161)
+
+Gateway Actions ที่ตรวจพบควบคุม payment, document.create และ debt.create ส่วน Connector Gateway มีเส้นทางจัดการ lifecycle ของตนเอง ไม่สรุปว่าทุกฟังก์ชันใช้ token flow เดียวกัน
+
+### [3. Registry](registry/architecture.json#L30)
 *   **หน้าที่**: เป็นศูนย์รวมทะเบียนของระบบ (Source of Truth for Runtime) ที่ทุกโมดูลต้องมาลงทะเบียนเพื่อให้ Core รู้จัก. [2]
 *   **หลักการสำคัญ**: ระบบจะไม่มี "Shadow System" หรือโมดูลที่ไม่ได้ลงทะเบียน. [4] Registry แบ่งตามโดเมนต่างๆ เช่น `communication`, `execution`, `trace` และแต่ละโดเมนจะมี `_loader`, `_resolver`, `_schema`, `_validator` ของตัวเอง. [4]
 *   **โมดูลตัวอย่าง**:
-    *   `registry/modules`: ทะเบียนของทุกโมดูลในระบบ. [2]
-    *   `registry/commands`: ทะเบียนของทุกคำสั่งที่ระบบรู้จัก. [2]
+    *   [`registry/modules`](registry/modules.json): ทะเบียนของทุกโมดูลในระบบ. [2]
+    *   [`registry/commands`](registry/command-registry.json): ทะเบียนของทุกคำสั่งที่ระบบรู้จัก. [2]
     *   `registry/database/*`: ทะเบียนสำหรับ Metadata Layer ที่เชื่อมระหว่างโค้ดกับฐานข้อมูล. [2]
 
-### 4. Engines
-*   **หน้าที่**: เป็นส่วนคำนวณ Business Logic ต่างๆ เช่น ราคา, ภาษี, ดอกเบี้ย, สถานะ, รวมถึงการตรวจสอบความถูกต้อง (Validation) และจัดการ Workflow ของเอกสารและธุรกรรม. [2]
-*   **หลักการสำคัญ**: ห้าม hardcode ค่าทางธุรกิจ แต่ต้องดึงจาก `config-loader` เสมอ. [12]
-*   **โมดูลตัวอย่าง**:
-    *   `engines/pricing`: คำนวณราคาขายจาก ต้นทุน + markup. [4]
-    *   `engines/debt/engine`: เครื่องยนต์หลักสำหรับจัดการหนี้ คำนวณสถานะ, ดอกเบี้ย, และยอดรวม. [4]
-    *   `engines/partner/timeline`: สร้าง Timeline ของคู่ค้าโดยรวมเอกสารและ Business Events เข้าด้วยกัน. [4]
-    *   `engines/connectors/tester`: ทำหน้าที่ทดสอบการเชื่อมต่อกับบริการภายนอกจริงๆ (Real network call). [18]
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Module Registry](registry/module-registry.json) · [Command Registry](registry/command-registry.json) · [Capability Registry](registry/capability-registry.json) · [Architecture Book](registry/architecture-book.json) · [Events](registry/events.json)
 
-### 5. Plugins
+### [4. Engines](registry/architecture.json#L25)
+*   **หน้าที่**: เป็นส่วนคำนวณ Business Logic ต่างๆ เช่น ราคา, ภาษี, ดอกเบี้ย, สถานะ, รวมถึงการตรวจสอบความถูกต้อง (Validation) และจัดการ Workflow ของเอกสารและธุรกรรม. [2]
+*   **หลักการสำคัญ**: ห้าม hardcode ค่าทางธุรกิจ แต่ต้องดึงจาก [`config-loader`](core/config-loader.ts#L24-L79) เสมอ. [12]
+*   **โมดูลตัวอย่าง**:
+    *   [`engines/pricing`](engines/pricing.ts#L24-L67): คำนวณราคาขายจาก ต้นทุน + markup. [4]
+    *   `engines/debt/engine`: เครื่องยนต์หลักสำหรับจัดการหนี้ คำนวณสถานะ, ดอกเบี้ย, และยอดรวม. [4]
+    *   [`engines/partner/timeline`](engines/partner/timeline.ts#L73-L162): สร้าง Timeline ของคู่ค้าโดยรวมเอกสารและ Business Events เข้าด้วยกัน. [4]
+    *   [`engines/connectors/tester`](engines/connectors/tester.ts): ทำหน้าที่ทดสอบการเชื่อมต่อกับบริการภายนอกจริงๆ (Real network call). [18]
+
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Material Resolver](engines/material-resolver.ts#L31-L48) · [Quote handler](engines/validation/dispatcher.ts#L107-L181) · [Cost](engines/cost.ts#L30-L80) · [Fuel](engines/fuel.ts#L21-L75) · [Document totals](engines/documents/document-editor.ts#L128-L139) · [Business Impact](engines/impact/engine.ts#L21-L93)
+
+### [5. Plugins](registry/architecture.json#L29)
 *   **หน้าที่**: เป็นส่วนที่สามารถแตกขยายได้อย่างไม่จำกัด ใช้สำหรับเชื่อมต่อและควบคุมแอปพลิเคชันภายนอก (App Drivers) เช่น LINE, Chrome, VSCode หรือระบบอัตโนมัติบน macOS. [2]
 *   **หลักการสำคัญ**: Plugin ห้ามเรียกใช้ Core หรือ Plugin อื่นโดยตรง แต่ต้องสื่อสารผ่าน Gateway ด้วย Event เท่านั้น (Law 2 & 3). [16]
 *   **โมดูลตัวอย่าง**:
-    *   `plugins/drivers/base`: Driver พื้นฐานสำหรับควบคุมแอปพลิเคชันบน macOS. [4]
-    *   `plugins/drivers/line`: Driver สำหรับควบคุม LINE Desktop ผ่าน AppleScript. [4]
+    *   [`plugins/drivers/base`](plugins/drivers/base.ts#L16-L58): Driver พื้นฐานสำหรับควบคุมแอปพลิเคชันบน macOS. [4]
+    *   [`plugins/drivers/line`](plugins/drivers/line.ts): Driver สำหรับควบคุม LINE Desktop ผ่าน AppleScript. [4]
     *   `platform/mac`: Platform Layer สำหรับจัดการ Action ต่างๆ บน macOS เช่น การคลิก, พิมพ์, หรือเปิดแอป. [4]
 
-### 6. Services
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Base Driver](plugins/drivers/base.ts#L16-L58) · [LINE Driver](plugins/drivers/line.ts) · [Shell / macOS operations](plugins/runtime/shell.ts#L8-L50) · [Plugin dependencies](registry/dependency-graph.json#L45-L50)
+
+ชื่อ `platform/mac` ในข้อความเดิมไม่พบไฟล์ `.ts` ตามตำแหน่งที่ตรวจ จึงเชื่อมไปยังฟังก์ชัน macOS ที่พบจริงโดยไม่เปลี่ยนชื่อเดิมในเอกสาร
+
+### [6. Services](registry/architecture.json#L28)
 *   **หน้าที่**: เป็นขอบเขตของการทำ I/O (Input/Output) ทั้งหมด เช่น การเชื่อมต่อฐานข้อมูล (DB), Realtime, สะพานเชื่อมต่อ AI และ Middleware ต่างๆ. [2]
 *   **หลักการสำคัญ**: Layer อื่นๆ (ยกเว้น Core และ Gateway บางส่วน) ห้าม import `@supabase/supabase-js` โดยตรง แต่ต้องเรียกผ่าน Services Layer. [12]
 *   **โมดูลตัวอย่าง**:
-    *   `services/supabase/queries`: เป็นที่เดียวสำหรับสร้าง Supabase client และฟังก์ชัน Query ทั้งหมด. [4]
+    *   [`services/supabase/queries`](services/supabase/queries.ts#L7-L24): เป็นที่เดียวสำหรับสร้าง Supabase client และฟังก์ชัน Query ทั้งหมด. [4]
     *   `services/ai/bridge-openai`: ใช้ GPT-4o-mini ในการแปลภาษาไทยเป็น JSON command. [4]
     *   `services/middleware/auth`: Middleware สำหรับตรวจสอบสิทธิ์ผู้ใช้ผ่าน Bearer token. [4]
 
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Supabase queries](services/supabase/queries.ts#L7-L24) · [Translator](services/ai/translator.ts#L143-L160) · [AI Gateway](services/ai/gateway.ts#L67-L205) · [Require Auth](core/auth/requireAuth.ts#L12-L32) · [Service dependencies](registry/dependency-graph.json#L55-L57)
 
-### 7. Cognitive
+ชื่อ `services/ai/bridge-openai` และ `services/middleware/auth` ในคำอธิบายเดิมไม่พบไฟล์ `.ts` ณ ตำแหน่งที่ระบุ จึงใช้ลิงก์ไปยังกลไกปัจจุบันที่อ่านได้ ไม่อ้างว่าไฟล์เก่ายังคงอยู่
+
+
+### [7. Cognitive](registry/architecture.json#L26)
 *   **หน้าที่**: ประสานกระบวนการทำความเข้าใจเจตนา วางแผน ดำเนินงาน และทบทวนผล (Cognitive Pipeline: Intent → Plan → Execute → Reflect).
 *   **หลักการสำคัญ**: แผนการดำเนินงานต้องอยู่ภายใต้สัญญาและกฎเกณฑ์ของระบบ การเข้าใจเจตนาไม่ใช่การได้รับอำนาจในการอนุมัติธุรกรรมแทนผู้ใช้.
 *   **โมดูลตัวอย่าง**:
-    *   `cognitive/intent` และ `cognitive/objective`: จัดการเจตนาและเป้าหมายของการดำเนินงาน.
-    *   `cognitive/pipeline`: ประสานกระบวนการตั้งแต่รับเจตนาจนถึงการทบทวนผล.
-    *   `cognitive/planner`: วางแผนลำดับการทำงาน.
-    *   `cognitive/executor`: ดำเนินงานตามแผนผ่านกลไกที่เกี่ยวข้อง.
-    *   `cognitive/reflection` และ `cognitive/evaluation`: ทบทวนและประเมินผล.
+    *   [`cognitive/intent`](cognitive/intent/index.ts) และ [`cognitive/objective`](cognitive/objective/manager.ts#L113): จัดการเจตนาและเป้าหมายของการดำเนินงาน.
+    *   [`cognitive/pipeline`](cognitive/pipeline.ts): ประสานกระบวนการตั้งแต่รับเจตนาจนถึงการทบทวนผล.
+    *   [`cognitive/planner`](cognitive/planner/engine.ts#L106): วางแผนลำดับการทำงาน.
+    *   [`cognitive/executor`](cognitive/executor/index.ts#L24-L65): ดำเนินงานตามแผนผ่านกลไกที่เกี่ยวข้อง.
+    *   [`cognitive/reflection`](cognitive/reflection/engine.ts#L41) และ [`cognitive/evaluation`](cognitive/evaluation/engine.ts#L41): ทบทวนและประเมินผล.
 *   **ความหมายในโลกธุรกิจ**: เมื่อผู้ประกอบการต้องการติดตามยอดค้างชำระของคู่ค้า การเข้าใจเจตนาว่าต้องการตรวจสอบหนี้ ไม่ใช่สั่งตัดหนี้หรือเปลี่ยนยอดเงิน เป็นจุดเริ่มต้นของการวางแผน การเรียกข้อมูลและการประมวลผลต้องสัมพันธ์กับ Registry, Engines และขอบเขตสิทธิ์ของผู้สั่งงาน โดย Gateway คงบทบาทในการควบคุมการกระทำที่ต้องได้รับการยืนยัน.
 
-### 8. Presenter
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Objective](cognitive/objective/manager.ts#L113) · [Planner](cognitive/planner/engine.ts#L106) · [Executor / material.quote](cognitive/executor/index.ts#L604-L652) · [Document preview](cognitive/executor/index.ts#L415-L453) · [Reflection](cognitive/reflection/engine.ts#L41)
+
+ไฟล์ intent/index.ts ที่ลิงก์ไว้เป็นจุดประกาศ (stub); intent catalog ที่ใช้ใน pipeline อ่านได้จาก [cognitive/pipeline.ts](cognitive/pipeline.ts#L25-L53)
+
+### [8. Presenter](registry/architecture.json#L27)
 *   **หน้าที่**: สรุป จัดรูปแบบ และอธิบายผลที่ผ่านการประมวลผลมาแล้ว (Post-hoc Summarization / Explanation).
 *   **หลักการสำคัญ**: Presenter ไม่ใช่ผู้กำหนดผลทางธุรกิจ และห้าม import จาก Engines ตามกฎ `presenter_no_engines` ใน Dependency Graph. การสร้าง Timeline เป็นหน้าที่ของ Engines ไม่ใช่ Presenter.
 *   **โมดูลตัวอย่าง**:
-    *   `presenter/enricher`: จัดเตรียมข้อมูลประกอบการนำเสนอ.
-    *   `presenter/formatter`: จัดรูปแบบผลลัพธ์ให้เหมาะกับการสื่อสาร.
-    *   `presenter/ranker`: จัดลำดับข้อมูลสำหรับนำเสนอ.
-    *   `presenter/explainer`: อธิบายที่มา วิธีคำนวณ และเวลาของข้อมูล.
+    *   [`presenter/enricher`](presenter/enricher.ts#L17): จัดเตรียมข้อมูลประกอบการนำเสนอ.
+    *   [`presenter/formatter`](presenter/formatter.ts): จัดรูปแบบผลลัพธ์ให้เหมาะกับการสื่อสาร.
+    *   [`presenter/ranker`](presenter/ranker.ts#L41): จัดลำดับข้อมูลสำหรับนำเสนอ.
+    *   [`presenter/explainer`](presenter/explainer.ts): อธิบายที่มา วิธีคำนวณ และเวลาของข้อมูล.
 *   **ความหมายในโลกธุรกิจ**: เมื่อข้อมูลหนี้ของคู่ค้าผ่านการประมวลผลแล้ว ผู้ประกอบการต้องเข้าใจยอดค้างชำระและที่มาของยอดนั้นเพื่อใช้วางแผนกระแสเงินสด Presenter มีหน้าที่ถ่ายทอดผลดังกล่าวให้อ่านเข้าใจได้ โดยไม่เปลี่ยนยอดหนี้หรือสร้างความหมายทางการเงินใหม่แทนกระบวนการที่รับผิดชอบ.
 
-### 9. Browser
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Formatter](presenter/formatter.ts) · [Ranker](presenter/ranker.ts#L41) · [Explainer](presenter/explainer.ts) · [Presenter dependency](registry/dependency-graph.json#L41-L44) · [Partner Timeline (Engine)](engines/partner/timeline.ts#L73-L162)
+
+### [9. Browser](registry/architecture.json#L31)
 *   **หน้าที่**: เป็นขอบเขตสถาปัตยกรรมสำหรับการทำงานที่เหมาะสมกับเบราว์เซอร์ (Browser Safe).
 *   **หลักการสำคัญ**: การนำการสังเกตหรือการแสดงผลไปสู่เบราว์เซอร์ไม่ใช่การให้อำนาจแก่เบราว์เซอร์ในการเปลี่ยนกฎหรือข้ามกลไกควบคุมของระบบ.
 *   **โมดูลที่ระบุในทะเบียน**:
     *   `observatory/index.html`: จุดที่ระบุไว้สำหรับ Observatory.
 *   **ความหมายในโลกธุรกิจ**: การมองเห็นสถานะของการดำเนินงานผ่านหน้าจอเปรียบได้กับการมองแผงควบคุมของกิจการ ผู้ใช้งานรับรู้สิ่งที่กำลังเกิดขึ้นเพื่อประกอบการตัดสินใจ แต่การรับรู้ข้อมูลกับการมีอำนาจสั่งเปลี่ยนแปลงข้อมูลไม่ใช่สิ่งเดียวกัน.
-*   **สถานะตามทะเบียนสถาปัตยกรรม**: Browser Safe เป็นชั้นที่ประกาศไว้ใน `registry/architecture.json` (declared, not yet built).
+*   **สถานะตามทะเบียนสถาปัตยกรรม**: Browser Safe เป็นชั้นที่ประกาศไว้ใน [`registry/architecture.json`](registry/architecture.json#L31) (declared, not yet built).
+
+**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Browser declaration](registry/architecture.json#L31) · [Existing status / Existence](registry/existence.json#L687)
+
+ไม่มีลิงก์ไปยัง `observatory/index.html` เพราะตำแหน่งที่ตรวจไม่พบไฟล์ และทะเบียนระบุว่า declared, not yet built
 
 แหล่งอ้างอิงของชั้นที่ 7–9: [Architecture Registry](registry/architecture.json), [Dependency Graph](registry/dependency-graph.json).
 
