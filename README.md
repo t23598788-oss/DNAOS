@@ -1124,9 +1124,11 @@ flowchart TD
       await openApp(this.macName);
       await waitUntilRunning(this.macName);
       return ok("launch", this.appName, s, { launched: this.appName });
+    } catch (e) { return fail("launch", this.appName, s, (e as Error).message); }
+  }
 ```
 
-ที่มา: [plugins/drivers/base.ts L18–23](plugins/drivers/base.ts#L18-L23)
+ที่มา: [plugins/drivers/base.ts L23–30](plugins/drivers/base.ts#L23-L30)
 
 ```typescript
   const gate = await signatureGate(rawBody, signature, channelSecret)
