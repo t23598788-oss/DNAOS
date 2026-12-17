@@ -2,6 +2,8 @@
 
 # DNA OS Developer Guide
 
+> **วิธีอ่านส่วนเพิ่มเติม (ผู้ก่อตั้งยืนยัน 17 ธันวาคม 2026):** V1–V6 คือองค์ประกอบที่ออกแบบร่วมกันตั้งแต่วันแรก ไม่ใช่เวอร์ชันที่แทนกันตามเวลา. แผนภาพอธิบาย source path หรือความสัมพันธ์เชิงหน้าที่ที่ระบุไว้; เส้นประไม่ใช่การเรียกฟังก์ชันที่ยืนยันแล้ว. โค้ดเป็น excerpt จากสาขานี้ ไม่ใช่โค้ดใหม่สำหรับรัน; หลักฐานย้อนหลังต้องอ่านคู่วันที่ สภาพแวดล้อม และ commit/deployment เดิม. ไม่ยก Local/build เป็น Production และไม่ใช้ประวัติ Deployment เป็นอำนาจอนุมัติปัจจุบัน.
+
 ## [SELF-OBSERVATION](core/runtime/self-awareness.ts#L375-L496)
 
 ### การมองเห็นความคิดของตนเอง และการเฝ้าระวังความคิดและการกระทำ
@@ -21,6 +23,37 @@
 เมื่อความคิดถูกส่งต่อไปเป็นเจตนา การตัดสินใจ และการกระทำ สิ่งที่เคยเป็นนามธรรมจึงเริ่มส่งผลกระทบต่อโลกที่เป็นรูปธรรม
 
 สิ่งที่ต้องเฝ้าระวังจึงไม่ใช่เพียงการกระทำ แต่คือความคิดซึ่งเป็นจุดกำเนิดของการกระทำนั้นด้วย
+
+
+**SELF-OBSERVATION — เส้นทางปฏิบัติและหลักฐาน**
+
+กลไกวินิจฉัยเรียก generateDigitalDNA และแสดงข้อมูลที่รวบรวม ไม่ใช่การอ้างว่าระบบมีจิตสำนึกหรือวัดความคิดมนุษย์.
+
+```mermaid
+flowchart TD
+    A["runDiagnosis()"]
+    B["generateDigitalDNA()"]
+    C["สถานะกฎ / คำสั่ง / โมดูล"]
+    A --> B --> C
+```
+
+```typescript
+export function runDiagnosis() {
+  // ── Digital DNA ──
+  const dna = generateDigitalDNA();
+  header("DIGITAL DNA");
+  line(`  ตัวตน              ${dna.identity}`);
+  line(`  อายุระบบ           ${dna.age_days} วัน`);
+  line(`  Constitution       ${dna.constitution_rules} ข้อ (บังคับใช้ ${dna.business_rules_enforced})`);
+  line(`  Workflows          ${dna.workflows}`);
+  line(`  Commands           ${dna.commands}`);
+  line(`  Modules            ${dna.modules}`);
+  line(`  Capabilities       ${dna.capabilities_active} active / ${dna.capabilities_missing} missing`);
+```
+
+ที่มา: [core/runtime/self-awareness.ts L375–385](core/runtime/self-awareness.ts#L375-L385)
+
+**ขอบเขตหลักฐาน:** [DNA-000234](registry/CHANGELOG.json#L3879) (2026-12-12) มีบันทึกผลตรวจ architecture book และ TypeScript ที่ยังไม่ผ่าน; SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่.
 
 ---
 
@@ -43,6 +76,46 @@
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Runtime Event](core/runtime/engine.ts#L109-L124) · [Execution Trace / Lineage](core/runtime/trace.ts#L122-L205) · [Dependency Graph (ข้อกำหนดการเชื่อมโยง)](registry/dependency-graph.json#L3-L61) · [Impact Analyzer (งานพัฒนา)](scripts/impact-analyzer.ts#L48-L76)
 
 ตัวอย่างความเชื่อมโยงในระบบ: Event และ Trace ใช้ติดตามการดำเนินงาน ส่วน Impact Analyzer ใน `scripts/` วิเคราะห์ผลกระทบของการเปลี่ยนไฟล์ เป็นคนละหน้าที่กับการตรวจผลกระทบทางธุรกิจ
+
+
+**เหตุ → เหตุการณ์ → ร่องรอย — เส้นทางปฏิบัติและหลักฐาน**
+
+Runtime มี command.received, command.completed, command.failed; emitExecutionEvent ใช้ context และไม่บันทึกเมื่อไม่มี context. ไม่อ้างว่าทุก API เรียก executeCommand.
+
+```mermaid
+flowchart TD
+    A["Runtime command"]
+    B["startTrace / handler"]
+    C["Execution event"]
+    D["Trace / callback"]
+    A --> B
+    B --> C
+    C --> D
+```
+
+```typescript
+export function emitExecutionEvent(event: ExecutionEventInput): void {
+  const context = executionContext.getStore();
+  if (!context) return;
+
+  const sequence = ++context.sequence;
+  const trace = traceStore.get(context.traceId);
+  const recorded: ExecutionEvent = {
+    ...event,
+    traceId: context.traceId,
+    sequence,
+    actorId: context.actorId,
+    scopeMode: context.scopeMode,
+    organizationIds: [...context.organizationIds],
+    timestamp: new Date().toISOString(),
+  };
+  trace?.events.push(recorded);
+  context.onEvent?.(recorded);
+```
+
+ที่มา: [core/runtime/trace.ts L122–138](core/runtime/trace.ts#L122-L138)
+
+**ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) MCP → Dispatcher → Reader และการปฏิเสธคำสั่งนอกทะเบียนบน Mac; เป็น entry path ต่างจากตัวอย่าง runtime.
 
 ---
 
@@ -67,6 +140,35 @@
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Owner Context](registry/owner-context.json#L22-L41) · [Constitution / Iron Rules](registry/CONSTITUTION.json#L213-L230) · [Authority Resolver](core/authority/resolve.ts#L107-L166) · [Rule 72](registry/rule-coverage.json#L127)
 
 ความโลภ ความอยาก และ Ego เป็นรากฐานทางความคิด ไม่ใช่ค่าที่ระบบวัดหรือใช้คำนวณพฤติกรรมของผู้ใช้
+
+
+**เจตนา → อำนาจ → ข้อจำกัด — เส้นทางปฏิบัติและหลักฐาน**
+
+ความโลภไม่ใช่ค่าที่ระบบวัด. การกระทำต้องผ่าน actor, action, resource และกฎ.
+
+```mermaid
+flowchart TD
+    A["actor / action / resource"]
+    B["resolveAuthority()"]
+    C["deny"]
+    D["เงื่อนไขอนุญาต"]
+    A --> B
+    B --> C
+    B --> D
+```
+
+```typescript
+export function resolveAuthority(input: ResolveAuthorityInput): AuthorityDecision {
+  const { actor, action, resource, grants = [] } = input;
+
+  // R5 — no actor, no authority.
+  if (!actor || !actor.profileId) return deny("ACTOR_REQUIRED");
+  if (!isKnownAction(action)) return deny("ACTION_NOT_ALLOWED");
+```
+
+ที่มา: [core/authority/resolve.ts L107–112](core/authority/resolve.ts#L107-L112)
+
+**ขอบเขตหลักฐาน:** [DNA-000212](registry/CHANGELOG.json#L3424) (2026-10-11) บันทึกการป้องกันการยืนยันการเงินซ้ำ ไม่ใช่การทดสอบทุกสาขา authority.
 
 ---
 
@@ -106,6 +208,58 @@
 
 สมการทางฟิสิกส์ข้างต้นเป็นอุปมา ส่วนสูตรคอมพิวเตอร์ที่เชื่อมกับทรัพยากรจริงอ่านได้จากฟังก์ชันเหล่านี้ โดย `material.quote` ประสานงานผ่าน [Dispatcher](engines/validation/dispatcher.ts#L107-L181) ซึ่งเรียกหาแหล่งวัสดุ ความจุ ต้นทุน และอัตราค่าบริการ ไม่ได้เรียก `calcPricing()` ทุกครั้ง
 
+
+**มวลและพลังงาน → สูตรจริง — เส้นทางปฏิบัติและหลักฐาน**
+
+E = mc² และ F = ma เป็นอุปมาของผู้ก่อตั้ง ไม่ใช่สูตรคำนวณบัญชี. Q = ปริมาณวัสดุ, C = ความจุ, d = ระยะทางขาเดียว, r = กม./ลิตร, p = บาท/ลิตร, n = จำนวนเที่ยว. n = ceil(Q/C); ลิตรต่อเที่ยว = 2d/r; ต้นทุนน้ำมัน = (2d/r) × p × n; ต้นทุนวัสดุ = Q × ราคาต่อหน่วย. ไม่มีการคำนวณแรงนิวตันหรือความต้องการกำลังสองในฟังก์ชันเหล่านี้.
+
+```mermaid
+flowchart TD
+    A["quantity"]
+    B["calcCapacity()"]
+    C["calcCost()"]
+    D["calcFuel()"]
+    E["material cost + fuel cost"]
+    A --> B --> C --> D
+    D --> E
+    C --> E
+```
+
+```typescript
+  const trips = Math.ceil(input.quantity / capacity);
+
+  const rules = { vehicle_capacity_cubic: capacity, source, formula: "ceil(quantity / capacity)" };
+```
+
+ที่มา: [engines/capacity.ts L48–50](engines/capacity.ts#L48-L50)
+
+```typescript
+  const roundTripKm = input.distance_km * 2;
+  const litersPerTrip = roundTripKm / consumptionRate;
+  const costPerTrip = litersPerTrip * fuelPrice;
+  const totalCost = costPerTrip * input.trips;
+```
+
+ที่มา: [engines/fuel.ts L59–62](engines/fuel.ts#L59-L62)
+
+```typescript
+  assertAllKnown([materialVerified]);
+
+  const materialCost = input.quantity * materialPrice;
+
+  const fuel = await calcFuel({
+    distance_km: input.distance_km,
+    trips: input.trips,
+    vehicle_type_id: input.vehicle_type_id,
+  });
+
+  const totalCost = materialCost + fuel.total_fuel_cost;
+```
+
+ที่มา: [engines/cost.ts L58–68](engines/cost.ts#L58-L68)
+
+**ขอบเขตหลักฐาน:** SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่.
+
 ---
 
 ### [4. เวลา การไหล และการสะท้อนกลับ](engines/time.ts#L15-L31)
@@ -132,6 +286,46 @@
 
 Time Engine คำนวณเวลาจากระยะทาง ความเร็ว จำนวนเที่ยว และเวลาขนถ่าย ส่วนการทบทวนและบันทึกเหตุการณ์เป็นกลไกที่สัมพันธ์กับแนวคิด Feedback; ไม่ได้หมายความว่ามีวงจรเพิ่มรายรับไม่สิ้นสุดหรือเวลาถูกคิดเป็นเงินในทุกเส้นทางราคา
 
+
+**ระยะทาง → เวลา → Audit — เส้นทางปฏิบัติและหลักฐาน**
+
+T = ((2d/v) + L/60) × n โดย v = กม./ชม., L = นาทีขนถ่าย, n = จำนวนเที่ยว. ไม่อ้างว่า material.quote เรียก calcTime โดยตรง.
+
+```mermaid
+flowchart TD
+    A["distance / trips"]
+    B["loadConfigs"]
+    C["calcTime()"]
+    D["hours_per_trip / total_hours / audit"]
+    A --> C
+    B --> C
+    C --> D
+```
+
+```typescript
+export async function calcTime(input: TimeInput): Promise<TimeResult> {
+  const configs = await loadConfigs(supabase());
+  const avgSpeed = getNum(configs, "avg-speed-kmh");
+  const loadUnloadMin = getNum(configs, "load-unload-minutes");
+
+  const driveHours = input.distance_km / avgSpeed;
+  const loadHours = loadUnloadMin / 60;
+  const roundTrip = (driveHours * 2) + loadHours;
+  const total = roundTrip * input.trips;
+
+  const rules = { avg_speed_kmh: avgSpeed, load_unload_minutes: loadUnloadMin, formula: "(distance/speed)*2 + load_time" };
+
+  return {
+    hours_per_trip: parseFloat(roundTrip.toFixed(2)),
+    total_hours: parseFloat(total.toFixed(2)),
+    audit: audit("time", input, rules, { hours_per_trip: roundTrip, total_hours: total }),
+  };
+```
+
+ที่มา: [engines/time.ts L15–31](engines/time.ts#L15-L31)
+
+**ขอบเขตหลักฐาน:** SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่.
+
 ---
 
 ### [5. ผู้สังเกตการณ์ และการเฝ้าระวังผู้สังเกตการณ์](core/runtime/self-awareness.ts#L375-L496)
@@ -154,6 +348,39 @@ Time Engine คำนวณเวลาจากระยะทาง ควา�
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Self-Awareness / Diagnosis](core/runtime/self-awareness.ts#L375-L496) · [Existence / Known Mistakes](registry/existence.json#L3-L5) · [Core Learning / Rule 100](registry/CONSTITUTION.json#L229-L230) · [Config Audit Trail](core/config-loader.ts#L82-L99) · [Runtime Trace](core/runtime/trace.ts#L122-L175)
 
+
+**ผู้สังเกตการณ์ → ตรวจสอบย้อนกลับ — เส้นทางปฏิบัติและหลักฐาน**
+
+การสังเกตสถานะและเก็บ trace ช่วยตรวจเหตุ; ทะเบียนบทเรียนแยกการตรวจด้วยกลไกจริงจาก manual detection. ไม่อนุญาต AI แก้กฎเอง.
+
+```mermaid
+flowchart TD
+    A["Execution event"]
+    B["Trace"]
+    C["ตรวจสาเหตุ"]
+    D["บทเรียนในทะเบียนเดิม"]
+    A --> B
+    B -.-> C
+    C -.-> D
+```
+
+```typescript
+export function addStep(traceId: string, step: Omit<TraceStep, "seq" | "timestamp">): void {
+  const trace = traceStore.get(traceId);
+  if (!trace) return;
+
+  trace.steps.push({
+    ...step,
+    seq: trace.steps.length + 1,
+    timestamp: new Date().toISOString(),
+  });
+}
+```
+
+ที่มา: [core/runtime/trace.ts L141–150](core/runtime/trace.ts#L141-L150)
+
+**ขอบเขตหลักฐาน:** [existence.json](registry/existence.json); [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) ตัวอย่าง handler ขาด declaration จึงถูกปฏิเสธ.
+
 ---
 
 ### [6. กฎ กติกา อำนาจ และสภาพแวดล้อม](registry/CONSTITUTION.json#L35-L106)
@@ -175,6 +402,45 @@ Time Engine คำนวณเวลาจากระยะทาง ควา�
 นี่คือเหตุผลของการสร้างข้อจำกัด ไม่ใช่เพราะต้องการลดความสามารถของระบบ แต่เพราะความสามารถที่ปราศจากข้อจำกัดสามารถก่อให้เกิดผลกระทบต่อสิ่งอื่นได้อย่างต่อเนื่อง
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [กฎสูงสุด / Iron Rules](registry/CONSTITUTION.json#L213-L230) · [สิทธิ์จากตัวตน](engines/authority/session-scope.ts#L24-L66) · [Data Scope](core/authority/data-scope.ts#L85-L125) · [Gateway / Rule 72](gateway/actions.ts#L836-L873) · [Command Registry](registry/command-registry.json) · [Dependency Policy](registry/dependency-graph.json#L3-L61)
+
+
+**อำนาจ → Preview → Execute — เส้นทางปฏิบัติและหลักฐาน**
+
+Gateway ตรวจ preview token ก่อน execute; ใช้ payload ที่อนุมัติจริง. ไม่รับรองว่าทุก caller เดินผ่านเส้นทางนี้.
+
+```mermaid
+flowchart TD
+    A["dispatchAction"]
+    B["preview / issueToken"]
+    C["มนุษย์ยืนยัน"]
+    D["consumeToken"]
+    E["execute action"]
+    F["reject"]
+    A --> B --> C --> D
+    D -->|valid| E
+    D -->|invalid| F
+```
+
+```typescript
+  if (mode === "execute") {
+    if (!req.preview_token) {
+      return { ok: false, mode, action, error: "ต้อง preview ก่อน — ไม่มี preview_token" };
+    }
+    const guard = await consumeToken(req.preview_token, action);
+    if (!guard.valid) {
+      return { ok: false, mode, action, error: guard.error! };
+    }
+    // Rule 72's whole point: execute must run on exactly what was previewed
+    // and approved, not whatever the caller sends at confirm time — bug
+    // found 2026-07-11: consumeToken() used to discard the stored payload,
+    // so every confirm ran executeDocumentCreate() with an empty payload.
+    payload = guard.payload ?? payload;
+  }
+```
+
+ที่มา: [gateway/actions.ts L840–853](gateway/actions.ts#L840-L853)
+
+**ขอบเขตหลักฐาน:** [DNA-000212](registry/CHANGELOG.json#L3424) (2026-10-11) บันทึก token ใช้ครั้งเดียวข้าม instance และผลตรวจการเงินย้อนหลัง.
 
 ---
 
@@ -201,6 +467,50 @@ Time Engine คำนวณเวลาจากระยะทาง ควา�
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Architecture (9 Layers)](registry/architecture.json#L22-L31) · [Allowed Imports](registry/dependency-graph.json#L5-L61) · [Capability Registry](registry/capability-registry.json) · [Architecture Book (nodes/edges)](registry/architecture-book.json) · [Data Scope / Command Dispatch](engines/validation/dispatcher.ts#L393-L451)
 
 Impact Analysis ทางธุรกิจที่ลิงก์ไว้เป็นการสรุปผลกระทบการเงินและปฏิบัติการ ส่วน Change Propagation ที่ลิงก์ไว้เป็นเครื่องมือประเมิน dependency ในงานพัฒนา ไม่ใช่หลักฐานว่าทุกธุรกรรมผ่านตัวป้องกันผลกระทบเดียวกัน
+
+
+**สถาปัตยกรรมตั้งต้นและหน้าที่ปัจจุบัน — เส้นทางปฏิบัติและหลักฐาน**
+
+V1–V6 เป็นองค์ประกอบออกแบบร่วมกันตั้งแต่วันแรกตามคำยืนยันของผู้ก่อตั้ง ไม่ใช่ลำดับเวอร์ชัน. โครงสร้าง 9 ชั้นเป็นการจัดกลุ่มหน้าที่ในทะเบียนปัจจุบัน; ไม่จับคู่ V1–V6 กับ 9 ชั้นแบบหนึ่งต่อหนึ่งโดยเดา. เส้นประคือความสัมพันธ์เชิงหน้าที่ ไม่ใช่ call graph.
+
+```mermaid
+flowchart TD
+    A["Registry / Constitution"]
+    B["Core"]
+    C["Gateway"]
+    D["Engines"]
+    E["Cognitive"]
+    F["Services"]
+    G["Presenter"]
+    H["Plugins - optional"]
+    I["Browser - declared"]
+    A -.-> B
+    B -.-> C
+    C -.-> D
+    E -.-> C
+    D -.-> F
+    D -.-> G
+    H -.-> C
+    G -.-> I
+```
+
+```typescript
+  // Resolve handler
+  const resolveStart = Date.now();
+  const handler = commandHandlers[cmd.command];
+  if (!handler) {
+    events.push(emitEvent("command.unknown", "runtime", traceId, { command: cmd.command }));
+    addStep(traceId, { layer: "runtime", module: "engine", action: "resolve.handler", input: { command: cmd.command }, duration_ms: Date.now() - resolveStart, error: `unknown command: ${cmd.command}` });
+    completeTrace(traceId, "failed");
+    return { success: false, command: cmd.command, traceId, timestamp, source: "runtime", error: `unknown command: ${cmd.command}`, events };
+  }
+
+  addStep(traceId, { layer: "runtime", module: "engine", action: "resolve.handler", input: { command: cmd.command }, duration_ms: Date.now() - resolveStart });
+```
+
+ที่มา: [core/runtime/engine.ts L78–88](core/runtime/engine.ts#L78-L88)
+
+**ขอบเขตหลักฐาน:** [Architecture](registry/architecture.json) · [Dependency Graph](registry/dependency-graph.json) · [DNA-000234](registry/CHANGELOG.json#L3879) (2026-12-12) ผลตรวจ commit 7b40677f; mapping ตั้งต้นรายองค์ประกอบยังต้องตรวจต้นฉบับเพิ่มเติม.
 
 ---
 
@@ -232,6 +542,35 @@ DNA OS ไม่ได้เกิดจากความพยายามส�
 
 ความสามารถในการสร้างข้อความจึงไม่ใช่ความสามารถในการดำเนินงาน และความสามารถในการประมวลผลภาษาไม่ใช่อำนาจในการตัดสินใจแทนผู้ประกอบการ
 
+
+**AI Gateway → ขอบเขตผลกระทบ — เส้นทางปฏิบัติและหลักฐาน**
+
+AI ต้องมี context, capability และ effect ที่อนุญาต; analysis/classification/draft ไม่ใช่สิทธิ์เปลี่ยนยอดเงินหรือเขียนธุรกรรม.
+
+```mermaid
+flowchart TD
+    A["AI request"]
+    B["assertSafeRequest"]
+    C["analysis / classification / draft"]
+    D["deny"]
+    A --> B
+    B -->|allowed| C
+    B -->|invalid| D
+```
+
+```typescript
+function assertSafeRequest(request: AiGatewayRequest): void {
+  if (!request.origin || !request.ownerId || !request.sessionId) throw new Error("AI_GATEWAY_CONTEXT_REQUIRED");
+  if (!request.capability || !loadAiAdapterRegistry().capabilities[request.capability]) throw new Error("AI_GATEWAY_CAPABILITY_NOT_REGISTERED");
+  if (!["analysis", "classification", "draft"].includes(request.effect)) throw new Error("AI_GATEWAY_EFFECT_DENIED");
+  if (!request.prompt || request.prompt.length > 200_000) throw new Error("AI_GATEWAY_PROMPT_INVALID");
+}
+```
+
+ที่มา: [services/ai/gateway.ts L67–72](services/ai/gateway.ts#L67-L72)
+
+**ขอบเขตหลักฐาน:** SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่.
+
 #### [8.2 จากความคิดสู่คำสั่ง และจากคำสั่งสู่การกระทำ](services/ai/translator.ts#L143-L160)
 
 **Thought, Language, Command & Execution**
@@ -258,6 +597,51 @@ Translator ที่พบเป็นการจับ intent/entity และ
 
 **การแปลความคิดเป็นคำสั่ง ไม่เท่ากับการอนุญาตให้นำคำสั่งนั้นไปกระทำ**
 
+
+**คำพูด → Command → Entry — เส้นทางปฏิบัติและหลักฐาน**
+
+translate ใช้ intent patterns และ entity extraction; API query เป็นอีกจุดรับ command โดยตรง ไม่อ้างว่า API นี้เรียก translate เอง.
+
+```mermaid
+flowchart TD
+    A["ข้อความ"]
+    B["translate()"]
+    C["command / args"]
+    D["API query"]
+    E["resolveTokenDataScope"]
+    F["dispatch()"]
+    A --> B --> C
+    C -.-> D
+    D --> E --> F
+```
+
+```typescript
+  for (const pattern of intentPatterns) {
+    if (pattern.patterns.some((p) => p.test(t))) {
+      const entities = pattern.extract(text);
+      const command = intentToCommand[pattern.intent];
+
+      return {
+        ok: true,
+        intent: pattern.intent,
+        entities,
+        confidence: 0.9,
+        raw: text,
+        command: { version: 1, command, args: entities as Record<string, unknown> },
+      };
+```
+
+ที่มา: [services/ai/translator.ts L146–158](services/ai/translator.ts#L146-L158)
+
+```typescript
+  const scope = await resolveTokenDataScope(callerProfile)
+  const result = await runWithDataScope(scope, () => dispatch(rawCommand, args, false))
+```
+
+ที่มา: [app/api/v1/query/route.ts L177–178](app/api/v1/query/route.ts#L177-L178)
+
+**ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) เส้นทาง MCP → Dispatcher → Reader ผ่านในสภาพแวดล้อมเดิม.
+
 #### [8.3 ระบบเป็นผู้ควบคุม AI ไม่ใช่ AI เป็นผู้ควบคุมระบบ](services/ai/gateway.ts#L67-L90)
 
 **System-Controlled AI, Execution Boundary & Governance**
@@ -281,6 +665,79 @@ AI ไม่ได้รับอนุญาตให้กำหนดเส�
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [AI effect: analysis / classification / draft](services/ai/gateway.ts#L67-L89) · [Session / API Token Scope](engines/authority/session-scope.ts#L24-L66) · [Dispatcher: unknown command / scope / confirmation](engines/validation/dispatcher.ts#L393-L451) · [Token Guard](gateway/actions.ts#L73-L121)
 
 AI จึงไม่ใช่ผู้ที่ถือครองเครื่องมือทั้งหมดแล้วเลือกใช้งานได้ตามความต้องการของตนเอง แต่เป็นองค์ประกอบที่ถูกเรียกใช้ภายในสภาพแวดล้อมที่ DNA OS เป็นผู้ควบคุม
+
+
+**ข้อห้ามที่บังคับจริง — เส้นทางปฏิบัติและหลักฐาน**
+
+ปฏิเสธคำสั่งนอก registry, tenant read ที่ไม่ผ่าน scope และคำสั่งที่ต้องยืนยันแต่ยังไม่ยืนยัน.
+
+```mermaid
+flowchart TD
+    A["dispatch"]
+    B["registered?"]
+    C["scope verified?"]
+    D["confirmation / inputs"]
+    E["handler"]
+    F["deny"]
+    A --> B
+    B -->|no| F
+    B -->|yes| C
+    C -->|denied| F
+    C -->|pass| D
+    D -->|invalid| F
+    D -->|pass| E
+```
+
+```typescript
+  const def = commands[command];
+
+  if (!def) {
+    return {
+      ok: false,
+      command,
+      data: null,
+      requires_confirmation: false,
+      violations: [`command "${command}" ไม่อยู่ใน registry — Shadow Command ถูกปฏิเสธ`],
+    };
+  }
+```
+
+ที่มา: [engines/validation/dispatcher.ts L399–409](engines/validation/dispatcher.ts#L399-L409)
+
+```typescript
+  const scope = accessScope ?? currentDataScope();
+  if (isTenantScopedRead(command) && !scopeCanReadTenantData(scope)) {
+    emitExecutionEvent({
+      event: "tool.selected",
+      toolId: command,
+      sourceReference: `registry/command-registry.json#${command}`,
+      status: "denied",
+    });
+```
+
+ที่มา: [engines/validation/dispatcher.ts L414–421](engines/validation/dispatcher.ts#L414-L421)
+
+```typescript
+  if (def.requires_confirmation && !confirmed) {
+    return {
+      ok: false,
+      command,
+      data: null,
+      requires_confirmation: true,
+      violations: violations.length > 0
+        ? violations
+        : [`command "${command}" ต้องได้รับการยืนยันจากมนุษย์ก่อน (Rule 72)`],
+    };
+  }
+
+  if (violations.length > 0) {
+    return { ok: false, command, data: null, requires_confirmation: def.requires_confirmation, violations };
+  }
+```
+
+ที่มา: [engines/validation/dispatcher.ts L437–451](engines/validation/dispatcher.ts#L437-L451)
+
+**ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) partner.delete ถูกปฏิเสธ; ไม่ยืนยันทุกกรณีสิทธิ์.
 
 #### [8.4 ความสัมพันธ์ระหว่าง AI กับ Business Logic](engines/validation/dispatcher.ts#L107-L181)
 
@@ -307,6 +764,59 @@ AI ไม่ใช่ผู้คำนวณราคาขายสุดท�
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [material.quote: ไม่ต้องยืนยันเพื่อคำนวณ](registry/command-registry.json#L40-L51) · [เส้นทางราคา / ขนส่ง](engines/validation/dispatcher.ts#L107-L181) · [การปฏิเสธเมื่ออัตราค่าบริการไม่ถูกต้อง](engines/commission.ts#L39-L69) · [ปฏิเสธราคาน้ำมันล้าสมัย](engines/fuel.ts#L21-L34) · [ยอดเอกสารและส่วนลด](engines/documents/document-editor.ts#L128-L139) · [การบันทึกเอกสารตามยอดที่คำนวณ](engines/canonical/document-write.ts#L78-L103) · [Gateway: การเปลี่ยนสถานะ](gateway/actions.ts#L836-L873) · [Rule 72](registry/rule-coverage.json#L127)
 
 จุดเชื่อมสำหรับตรวจความสอดคล้อง: การคำนวณราคาไม่ต้องรอมนุษย์ตาม Command Registry แต่ Rule 72 เดิมกำหนดการยืนยันการเขียนข้อมูล โค้ดยังมี markup/commission และฟังก์ชันคำนวณส่วนลดเอกสาร จึงไม่ควรตีความว่ามีกฎปฏิเสธส่วนลดทุกเส้นทางแล้ว
+
+
+**material.quote → เครื่องยนต์ธุรกิจ — เส้นทางปฏิบัติและหลักฐาน**
+
+getMaterialTypes → resolveMaterial → getCustomerGps → tryQuoteMaterialPrice; ถ้าข้อมูลไม่ครบส่ง error/candidates. เมื่อมี pit และ distance เรียก calcCapacity แล้ว calcCost (ซึ่งเรียก calcFuel); อ่าน commission และคืนผลคำนวณ. ไม่ได้สร้างเอกสารหรือยืนยันเงินจริงด้วยคำสั่งนี้.
+
+```mermaid
+flowchart TD
+    A["material.quote"]
+    B["resolveMaterial"]
+    C["getCustomerGps"]
+    D["tryQuoteMaterialPrice"]
+    E["calcCapacity"]
+    F["calcCost / calcFuel"]
+    G["readCommissionRate"]
+    H["total_price"]
+    I["error / candidates"]
+    A --> B --> C --> D
+    B -->|no match| I
+    C -->|no GPS| I
+    D -->|failed| I
+    D -->|pit and distance| E --> F --> G
+    D -->|no pit or distance| G
+    G --> H
+```
+
+```typescript
+    if (quote.pitProfileId != null && quote.distanceKm != null) {
+      const capacity = await calcCapacity({ quantity });
+      const cost = await calcCost({
+        distance_km: quote.distanceKm,
+        quantity,
+        trips: capacity.trips_required,
+        material_type_id: match.matched.id,
+        pit_profile_id: quote.pitProfileId,
+      });
+      transportCost = cost.fuel_cost;
+      trips = capacity.trips_required;
+    }
+```
+
+ที่มา: [engines/validation/dispatcher.ts L138–149](engines/validation/dispatcher.ts#L138-L149)
+
+```typescript
+    const rate = await readCommissionRate();
+    const unitPriceCustomer = quote.unitPrice * (1 + rate);
+    const materialTotal = quote.unitPrice * quantity * (1 + rate);
+    const transportTotal = transportCost * (1 + rate);
+```
+
+ที่มา: [engines/validation/dispatcher.ts L160–163](engines/validation/dispatcher.ts#L160-L163)
+
+**ขอบเขตหลักฐาน:** SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่. [DNA-000207](registry/CHANGELOG.json#L3326) (2026-10-10) เป็นหลักฐานการส่ง LINE และรับทราบชำระเงิน Production เดิม ไม่ใช่การทดสอบ material.quote.
 
 #### [8.5 ความฉลาดที่เกิดจากข้อจำกัด](registry/CONSTITUTION.json#L213-L230)
 
@@ -340,6 +850,44 @@ AI สามารถสร้างข้อความและคำสั�
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Owner Context: AI Role](registry/owner-context.json#L22-L41) · [Constitution / Constraints](registry/CONSTITUTION.json#L213-L230) · [AI Gateway](services/ai/gateway.ts#L67-L90) · [Rule-based Dispatcher](engines/validation/dispatcher.ts#L393-L451) · [Execution Contract](registry/EXECUTION_CONTRACT.json#L22-L36)
 
+
+**ข้อจำกัด → ปฏิเสธ → เรียนรู้ — เส้นทางปฏิบัติและหลักฐาน**
+
+ผลผิดพลาดต้องคงเป็นหลักฐาน ไม่เปลี่ยน FAIL เป็น PASS และไม่ใช้ความต้องการแทนสิทธิ์.
+
+```mermaid
+flowchart TD
+    A["command"]
+    B["registry / scope / confirmation"]
+    C["reject"]
+    D["ตรวจหลักฐาน"]
+    A --> B
+    B -->|denied| C
+    C -.-> D
+```
+
+```typescript
+  if (def.requires_confirmation && !confirmed) {
+    return {
+      ok: false,
+      command,
+      data: null,
+      requires_confirmation: true,
+      violations: violations.length > 0
+        ? violations
+        : [`command "${command}" ต้องได้รับการยืนยันจากมนุษย์ก่อน (Rule 72)`],
+    };
+  }
+
+  if (violations.length > 0) {
+    return { ok: false, command, data: null, requires_confirmation: def.requires_confirmation, violations };
+  }
+```
+
+ที่มา: [engines/validation/dispatcher.ts L437–451](engines/validation/dispatcher.ts#L437-L451)
+
+**ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) ปฏิเสธคำสั่งนอกทะเบียน; [DNA-000234](registry/CHANGELOG.json#L3879) (2026-12-12) TypeScript 64 errors ณ 7b40677f.
+
 ---
 
 ## โครงสร้างสถาปัตยกรรม (Layered Architecture)
@@ -357,6 +905,41 @@ DNA OS ใช้สถาปัตยกรรมแบบ Layered ซึ่ง�
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Runtime register/execute](core/runtime/engine.ts#L58-L107) · [Registry resolution](core/runtime/engine.ts#L38-L56) · [Trace](core/runtime/trace.ts#L95-L175)
 
+
+**Core — resolve handler — เส้นทางปฏิบัติและหลักฐาน**
+
+Runtime resolve handler จาก commandHandlers; unknown command ถูกปฏิเสธก่อนเรียก handler.
+
+```mermaid
+flowchart TD
+    A["RuntimeCommand"]
+    B["commandHandlers"]
+    C["handler"]
+    D["completeTrace"]
+    E["unknown / failed"]
+    A --> B
+    B -->|found| C --> D
+    B -->|missing| E
+```
+
+```typescript
+  // Resolve handler
+  const resolveStart = Date.now();
+  const handler = commandHandlers[cmd.command];
+  if (!handler) {
+    events.push(emitEvent("command.unknown", "runtime", traceId, { command: cmd.command }));
+    addStep(traceId, { layer: "runtime", module: "engine", action: "resolve.handler", input: { command: cmd.command }, duration_ms: Date.now() - resolveStart, error: `unknown command: ${cmd.command}` });
+    completeTrace(traceId, "failed");
+    return { success: false, command: cmd.command, traceId, timestamp, source: "runtime", error: `unknown command: ${cmd.command}`, events };
+  }
+
+  addStep(traceId, { layer: "runtime", module: "engine", action: "resolve.handler", input: { command: cmd.command }, duration_ms: Date.now() - resolveStart });
+```
+
+ที่มา: [core/runtime/engine.ts L78–88](core/runtime/engine.ts#L78-L88)
+
+**ขอบเขตหลักฐาน:** SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่.
+
 ### [2. Gateway](registry/architecture.json#L24)
 *   **หน้าที่**: เป็นประตูเพียงบานเดียวสำหรับการเขียนข้อมูลที่ต้องมีการยืนยัน (Confirmed Writes) เช่น การชำระเงิน, การสร้างเอกสาร หรือการจัดการ Connectors. [2]
 *   **หลักการสำคัญ**: ใช้รูปแบบ [`preview → token → execute`](gateway/actions.ts#L836-L873) เพื่อให้มนุษย์ยืนยันการกระทำที่มีความเสี่ยง ([Rule 72](registry/rule-coverage.json#L127)). [12]
@@ -368,6 +951,44 @@ DNA OS ใช้สถาปัตยกรรมแบบ Layered ซึ่ง�
 
 Gateway Actions ที่ตรวจพบควบคุม payment, document.create และ debt.create ส่วน Connector Gateway มีเส้นทางจัดการ lifecycle ของตนเอง ไม่สรุปว่าทุกฟังก์ชันใช้ token flow เดียวกัน
 
+
+**Gateway — อนุมัติ — เส้นทางปฏิบัติและหลักฐาน**
+
+issueToken เก็บ action/payload/expiry; consumeToken ตรวจและ claim ครั้งเดียว; dispatchAction ใช้ payload ที่อนุมัติ.
+
+```mermaid
+flowchart TD
+    A["preview"]
+    B["issueToken"]
+    C["consumeToken"]
+    D["execute"]
+    E["reject"]
+    A --> B --> C
+    C -->|valid| D
+    C -->|invalid| E
+```
+
+```typescript
+  if (mode === "execute") {
+    if (!req.preview_token) {
+      return { ok: false, mode, action, error: "ต้อง preview ก่อน — ไม่มี preview_token" };
+    }
+    const guard = await consumeToken(req.preview_token, action);
+    if (!guard.valid) {
+      return { ok: false, mode, action, error: guard.error! };
+    }
+    // Rule 72's whole point: execute must run on exactly what was previewed
+    // and approved, not whatever the caller sends at confirm time — bug
+    // found 2026-07-11: consumeToken() used to discard the stored payload,
+    // so every confirm ran executeDocumentCreate() with an empty payload.
+    payload = guard.payload ?? payload;
+  }
+```
+
+ที่มา: [gateway/actions.ts L840–853](gateway/actions.ts#L840-L853)
+
+**ขอบเขตหลักฐาน:** [DNA-000212](registry/CHANGELOG.json#L3424) (2026-10-11) บันทึกการตรวจและปรับ token ใน Production เดิม.
+
 ### [3. Registry](registry/architecture.json#L30)
 *   **หน้าที่**: เป็นศูนย์รวมทะเบียนของระบบ (Source of Truth for Runtime) ที่ทุกโมดูลต้องมาลงทะเบียนเพื่อให้ Core รู้จัก. [2]
 *   **หลักการสำคัญ**: ระบบจะไม่มี "Shadow System" หรือโมดูลที่ไม่ได้ลงทะเบียน. [4] Registry แบ่งตามโดเมนต่างๆ เช่น `communication`, `execution`, `trace` และแต่ละโดเมนจะมี `_loader`, `_resolver`, `_schema`, `_validator` ของตัวเอง. [4]
@@ -377,6 +998,40 @@ Gateway Actions ที่ตรวจพบควบคุม payment, document.
     *   [`registry/database/*`](registry/database): ทะเบียนสำหรับ Metadata Layer ที่เชื่อมระหว่างโค้ดกับฐานข้อมูล. [2]
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Module Registry](registry/module-registry.json) · [Command Registry](registry/command-registry.json) · [Capability Registry](registry/capability-registry.json) · [Architecture Book](registry/architecture-book.json) · [Events](registry/events.json)
+
+
+**Registry — คำสั่งที่มีอำนาจ — เส้นทางปฏิบัติและหลักฐาน**
+
+การมี handler จริงไม่เพียงพอหากไม่มี declaration ใน command registry.
+
+```mermaid
+flowchart TD
+    A["command"]
+    B["registry"]
+    C["validateInput / dispatch"]
+    D["reject"]
+    A --> B
+    B -->|exists| C
+    B -->|absent| D
+```
+
+```typescript
+  const def = commands[command];
+
+  if (!def) {
+    return {
+      ok: false,
+      command,
+      data: null,
+      requires_confirmation: false,
+      violations: [`command "${command}" ไม่อยู่ใน registry — Shadow Command ถูกปฏิเสธ`],
+    };
+  }
+```
+
+ที่มา: [engines/validation/dispatcher.ts L399–409](engines/validation/dispatcher.ts#L399-L409)
+
+**ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) พบ partner.timeline มี handler แต่ไม่มี declaration.
 
 ### [4. Engines](registry/architecture.json#L25)
 *   **หน้าที่**: เป็นส่วนคำนวณ Business Logic ต่างๆ เช่น ราคา, ภาษี, ดอกเบี้ย, สถานะ, รวมถึงการตรวจสอบความถูกต้อง (Validation) และจัดการ Workflow ของเอกสารและธุรกรรม. [2]
@@ -389,17 +1044,105 @@ Gateway Actions ที่ตรวจพบควบคุม payment, document.
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Material Resolver](engines/material-resolver.ts#L31-L48) · [Quote handler](engines/validation/dispatcher.ts#L107-L181) · [Cost](engines/cost.ts#L30-L80) · [Fuel](engines/fuel.ts#L21-L75) · [Document totals](engines/documents/document-editor.ts#L128-L139) · [Business Impact](engines/impact/engine.ts#L21-L93)
 
+
+**Engines — คำนวณจากข้อมูล — เส้นทางปฏิบัติและหลักฐาน**
+
+calcCost ตรวจข้อมูลก่อนคำนวณและเรียก calcFuel; fuel engine ตรวจ freshness ก่อนใช้ราคา (ดู L21–34).
+
+```mermaid
+flowchart TD
+    A["material price / quantity"]
+    B["calcCost"]
+    C["calcFuel"]
+    D["total_cost / audit"]
+    E["reject stale price"]
+    A --> B --> C
+    C -->|fresh| D
+    C -->|stale| E
+```
+
+```typescript
+  assertAllKnown([materialVerified]);
+
+  const materialCost = input.quantity * materialPrice;
+
+  const fuel = await calcFuel({
+    distance_km: input.distance_km,
+    trips: input.trips,
+    vehicle_type_id: input.vehicle_type_id,
+  });
+
+  const totalCost = materialCost + fuel.total_fuel_cost;
+```
+
+ที่มา: [engines/cost.ts L58–68](engines/cost.ts#L58-L68)
+
+```typescript
+  assertNotStale([fuelPriceVerified]);
+```
+
+ที่มา: [engines/fuel.ts L34–34](engines/fuel.ts#L34-L34)
+
+**ขอบเขตหลักฐาน:** SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่.
+
 ### [5. Plugins](registry/architecture.json#L29)
-*   **หน้าที่**: เป็นส่วนที่สามารถแตกขยายได้อย่างไม่จำกัด ใช้สำหรับเชื่อมต่อและควบคุมแอปพลิเคชันภายนอก (App Drivers) เช่น LINE, Chrome, VSCode หรือระบบอัตโนมัติบน macOS. [2]
+*   **หน้าที่**: พื้นที่ส่วนขยายและเครื่องมือเสริม (Developer Accessories) เช่น local App Drivers, Computer Use และ macOS Automation; ไม่ใช่แกนหลักของธุรกิจหรือเส้นทาง LINE OA. [2]
 *   **หลักการสำคัญ**: Plugin ห้ามเรียกใช้ Core หรือ Plugin อื่นโดยตรง แต่ต้องสื่อสารผ่าน Gateway ด้วย Event เท่านั้น (Law 2 & 3). [16]
 *   **โมดูลตัวอย่าง**:
-    *   [`plugins/drivers/base`](plugins/drivers/base.ts#L16-L58): Driver พื้นฐานสำหรับควบคุมแอปพลิเคชันบน macOS. [4]
-    *   [`plugins/drivers/line`](plugins/drivers/line.ts): Driver สำหรับควบคุม LINE Desktop ผ่าน AppleScript. [4]
-    *   `platform/mac`: Platform Layer สำหรับจัดการ Action ต่างๆ บน macOS เช่น การคลิก, พิมพ์, หรือเปิดแอป. [4]
+    *   [`plugins/drivers/base`](plugins/drivers/base.ts#L16-L58): Driver พื้นฐานสำหรับเปิด/โฟกัส/ปิดแอปและตรวจสถานะบนเครื่องพัฒนา macOS. [4]
+    *   [`plugins/drivers/line`](plugins/drivers/line.ts): เครื่องมือเสริมจำลองการโต้ตอบ UI ของ LINE Desktop ผ่าน AppleScript; ไม่ใช่ LINE OA API และไม่ยืนยันว่าคำสั่ง UI ใช้งานสำเร็จจริง. [4]
+    *   `platform/mac`: ชื่อในทะเบียนเดิมสำหรับ local computer-use operations; ไม่ใช่ข้อกำหนดของ Production. [4]
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Base Driver](plugins/drivers/base.ts#L16-L58) · [LINE Driver](plugins/drivers/line.ts) · [Shell / macOS operations](plugins/runtime/shell.ts#L8-L50) · [Plugin dependencies](registry/dependency-graph.json#L45-L50)
 
 ชื่อ `platform/mac` ในข้อความเดิมไม่พบไฟล์ `.ts` ตามตำแหน่งที่ตรวจ จึงเชื่อมไปยังฟังก์ชัน macOS ที่พบจริงโดยไม่เปลี่ยนชื่อเดิมในเอกสาร
+
+
+**Plugins — Developer Accessories กับ LINE OA — เส้นทางปฏิบัติและหลักฐาน**
+
+macOS เป็นเครื่องที่ผู้พัฒนาใช้ทดสอบ; desktop driver เป็นเครื่องมือ local computer use ไม่ใช่ LINE OA API. LINE OA ใช้ Webhook และ Messaging API; legacy handlers ใน webhook เดิมยังมีอยู่ ไม่อ้างว่าทุก handler ย้ายเสร็จแล้ว.
+
+```mermaid
+flowchart TD
+    A["LINE Official Account"]
+    B["line-webhook-v2"]
+    C["signatureGate / forwardLineInbound"]
+    D["DNA OS Connect"]
+    E["existing handlers"]
+    F["Messaging API"]
+    G["Developer macOS"]
+    H["BaseDriver / local UI"]
+    A --> B --> C --> D
+    B --> E --> F
+    G --> H
+```
+
+```typescript
+  async launch(): Promise<StepResult> {
+    const s = Date.now();
+    try {
+      await openApp(this.macName);
+      await waitUntilRunning(this.macName);
+      return ok("launch", this.appName, s, { launched: this.appName });
+```
+
+ที่มา: [plugins/drivers/base.ts L18–23](plugins/drivers/base.ts#L18-L23)
+
+```typescript
+  const gate = await signatureGate(rawBody, signature, channelSecret)
+```
+
+ที่มา: [supabase/functions/line-webhook-v2/index.ts L69–69](supabase/functions/line-webhook-v2/index.ts#L69-L69)
+
+```typescript
+  const forward = forwardLineInbound(rawBody, signature)
+```
+
+ที่มา: [supabase/functions/line-webhook-v2/index.ts L134–134](supabase/functions/line-webhook-v2/index.ts#L134-L134)
+
+[Messaging API reply / push](supabase/functions/line-webhook-v2/engines/response.ts#L153-L200)
+
+**ขอบเขตหลักฐาน:** [DNA-000183](registry/CHANGELOG.json#L2902) (2026-09-23) 53/53 และ negative controls 5/5 แต่ additive/no deploy; [DNA-000205](registry/CHANGELOG.json#L3286) (2026-10-10) signed webhook tests; [DNA-000207](registry/CHANGELOG.json#L3326) (2026-10-10) Railway production 8b6a0a33 ส่ง LINE สำเร็จ ไม่ใช่ Desktop Driver.
 
 ### [6. Services](registry/architecture.json#L28)
 *   **หน้าที่**: เป็นขอบเขตของการทำ I/O (Input/Output) ทั้งหมด เช่น การเชื่อมต่อฐานข้อมูล (DB), Realtime, สะพานเชื่อมต่อ AI และ Middleware ต่างๆ. [2]
@@ -412,6 +1155,41 @@ Gateway Actions ที่ตรวจพบควบคุม payment, document.
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Supabase queries](services/supabase/queries.ts#L7-L24) · [Translator](services/ai/translator.ts#L143-L160) · [AI Gateway](services/ai/gateway.ts#L67-L205) · [Require Auth](core/auth/requireAuth.ts#L12-L32) · [Service dependencies](registry/dependency-graph.json#L55-L57)
 
 ชื่อ `services/ai/bridge-openai` และ `services/middleware/auth` ในคำอธิบายเดิมไม่พบไฟล์ `.ts` ณ ตำแหน่งที่ระบุ จึงใช้ลิงก์ไปยังกลไกปัจจุบันที่อ่านได้ ไม่อ้างว่าไฟล์เก่ายังคงอยู่
+
+
+**Services — Connector Run Gate — เส้นทางปฏิบัติและหลักฐาน**
+
+ก่อน Run ต้องพบ Connector ผ่าน Test และ Enable; ไม่ใช่การเปิดแอปบน macOS.
+
+```mermaid
+flowchart TD
+    A["service caller"]
+    B["requireConnector"]
+    C["connected and enabled"]
+    D["run"]
+    E["reject"]
+    A --> B --> C
+    C -->|yes| D
+    C -->|no| E
+```
+
+```typescript
+  if (c.status !== "connected") {
+    await logConnectorLifecycleEvent(db, c.id, "run_rejected", { note: `caller=${caller}`, newValue: `status=${c.status}` });
+    throw new ConnectorRejectedError(slug, `ยังไม่ผ่าน Test (status ปัจจุบัน: ${c.status})`);
+  }
+  if (!c.enabled) {
+    await logConnectorLifecycleEvent(db, c.id, "run_rejected", { note: `caller=${caller}`, newValue: "enabled=false" });
+    throw new ConnectorRejectedError(slug, "ยังไม่ได้ Enable — ต้องกด Enable จากหน้า /admin/connectors ก่อน");
+  }
+
+  await logConnectorLifecycleEvent(db, c.id, "run", { note: `caller=${caller}` });
+  return c;
+```
+
+ที่มา: [core/connector-loader.ts L150–160](core/connector-loader.ts#L150-L160)
+
+**ขอบเขตหลักฐาน:** [DNA-000205](registry/CHANGELOG.json#L3286) (2026-10-10) บันทึก Connect กับ LINE เดิม; ไม่ยืนยันทุก branch ของ Run Gate.
 
 
 ### [7. Cognitive](registry/architecture.json#L26)
@@ -429,6 +1207,42 @@ Gateway Actions ที่ตรวจพบควบคุม payment, document.
 
 ไฟล์ intent/index.ts ที่ลิงก์ไว้เป็นจุดประกาศ (stub); intent catalog ที่ใช้ใน pipeline อ่านได้จาก [cognitive/pipeline.ts](cognitive/pipeline.ts#L25-L53)
 
+
+**Cognitive — วางแผนและเรียกเครื่องมือ — เส้นทางปฏิบัติและหลักฐาน**
+
+executePlan หยุดเมื่อถามผู้ใช้หรือไม่มี step; เรียงกลุ่มและ step; แยก registry command กับ direct reader. ไม่อ้างว่าทุก step ไป dispatcher โดยตรง.
+
+```mermaid
+flowchart TD
+    A["ExecutionPlan"]
+    B["ask_user / empty?"]
+    C["sort steps"]
+    D["registry command / direct reader"]
+    E["runStep"]
+    F["no execution"]
+    A --> B
+    B -->|yes| F
+    B -->|no| C --> D --> E
+```
+
+```typescript
+export async function executePlan(plan: ExecutionPlan, worldState: WorldState): Promise<StepResult[]> {
+  if (plan.ask_user || plan.steps.length === 0) return [];
+
+  const results: StepResult[] = [];
+
+  for (const step of [...plan.steps].sort((a, b) => a.group - b.group || a.id - b.id)) {
+    const started = Date.now();
+    const registryCommand = toRegistryCommand(step.tool);
+    const usesRegistryCommand = Boolean(registryCommand && isRegistered(registryCommand));
+    const directReader = !usesRegistryCommand && DIRECT_READ_TOOLS.has(step.tool);
+    const sourceReference = `cognitive/executor/index.ts#${step.tool}`;
+```
+
+ที่มา: [cognitive/executor/index.ts L34–44](cognitive/executor/index.ts#L34-L44)
+
+**ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) หลักฐาน MCP/Reader ไม่ใช่ทุก Cognitive workflow.
+
 ### [8. Presenter](registry/architecture.json#L27)
 *   **หน้าที่**: สรุป จัดรูปแบบ และอธิบายผลที่ผ่านการประมวลผลมาแล้ว (Post-hoc Summarization / Explanation).
 *   **หลักการสำคัญ**: Presenter ไม่ใช่ผู้กำหนดผลทางธุรกิจ และห้าม import จาก Engines ตามกฎ `presenter_no_engines` ใน [Dependency Graph](registry/dependency-graph.json#L41-L44). การสร้าง Timeline เป็นหน้าที่ของ Engines ไม่ใช่ Presenter.
@@ -440,6 +1254,31 @@ Gateway Actions ที่ตรวจพบควบคุม payment, document.
 *   **ความหมายในโลกธุรกิจ**: เมื่อข้อมูลหนี้ของคู่ค้าผ่านการประมวลผลแล้ว ผู้ประกอบการต้องเข้าใจยอดค้างชำระและที่มาของยอดนั้นเพื่อใช้วางแผนกระแสเงินสด Presenter มีหน้าที่ถ่ายทอดผลดังกล่าวให้อ่านเข้าใจได้ โดยไม่เปลี่ยนยอดหนี้หรือสร้างความหมายทางการเงินใหม่แทนกระบวนการที่รับผิดชอบ.
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Formatter](presenter/formatter.ts) · [Ranker](presenter/ranker.ts#L41) · [Explainer](presenter/explainer.ts) · [Presenter dependency](registry/dependency-graph.json#L41-L44) · [Partner Timeline (Engine)](engines/partner/timeline.ts#L73-L162)
+
+
+**Presenter — แสดงผล — เส้นทางปฏิบัติและหลักฐาน**
+
+formatDocumentCreateResult อ่านยอดจาก summary และจัดรูปแบบ; fallback 0 ไม่ใช่สิทธิ์สร้างยอดใหม่ หากผลไม่ครบต้องตรวจต้นทาง.
+
+```mermaid
+flowchart TD
+    A["document result"]
+    B["formatDocumentCreateResult"]
+    C["formatted total"]
+    A --> B --> C
+```
+
+```typescript
+export function formatDocumentCreateResult(record: Record<string, unknown>): FormattedResult {
+  const summary = record.summary as Record<string, unknown> | undefined;
+  const total = Number(summary?.total ?? 0);
+  const documentNumber = String(record.document_number ?? "-");
+  const partyName = String(record.party_name ?? "-");
+```
+
+ที่มา: [presenter/formatter.ts L75–79](presenter/formatter.ts#L75-L79)
+
+**ขอบเขตหลักฐาน:** [DNA-000210](registry/CHANGELOG.json#L3377) (2026-10-10) กู้คืนไฟล์เอกสารบน Railway production f05b903e; ไม่ใช่ผลทดสอบ formatter โดยตรง.
 
 ### [9. Browser](registry/architecture.json#L31)
 *   **หน้าที่**: เป็นขอบเขตสถาปัตยกรรมสำหรับการทำงานที่เหมาะสมกับเบราว์เซอร์ (Browser Safe).
@@ -453,7 +1292,34 @@ Gateway Actions ที่ตรวจพบควบคุม payment, document.
 
 ไม่มีลิงก์ไปยัง `observatory/index.html` เพราะตำแหน่งที่ตรวจไม่พบไฟล์ และทะเบียนระบุว่า declared, not yet built
 
+
+
+**Browser — ขอบเขตที่ประกาศไว้**
+
+```mermaid
+flowchart TD
+    A["Architecture Registry"]
+    B["Browser Safe - declared"]
+    C["Observatory - not yet built"]
+    A -.-> B
+    B -.-> C
+```
+
+ทะเบียนระบุ Browser Safe (declared, not yet built) ([architecture.json](registry/architecture.json#L31)); ไม่พบ observatory/index.html จากการตรวจเดิม จึงไม่แทรกโค้ดสมมติ. [DNA-000220](registry/CHANGELOG.json#L3582) (2026-12-11) Workspace ที่เคย Deploy ไม่ใช่หลักฐานว่าชั้น Observatory ถูกสร้างแล้ว.
 แหล่งอ้างอิงของชั้นที่ 7–9: [Architecture Registry](registry/architecture.json), [Dependency Graph](registry/dependency-graph.json).
+
+
+
+**ประวัติ Deployment และสถานะของหลักฐาน — ไม่ใช่คำสั่ง Deploy**
+
+| ประเภทหลักฐาน | บันทึกเดิม | ขอบเขต |
+|---|---|---|
+| Historical Production: Railway | [DNA-000207](registry/CHANGELOG.json#L3326) (2026-10-10); [DNA-000210](registry/CHANGELOG.json#L3377) (2026-10-10) | ส่ง LINE และกู้เอกสาร ณ deployment ที่บันทึก |
+| Historical Production: Cloudflare | [DNA-000229](registry/CHANGELOG.json#L3775) (2026-11-24); [DNA-000220](registry/CHANGELOG.json#L3582) (2026-12-11); [DNA-000221](registry/CHANGELOG.json#L3619) (2026-12-11) | auth entry และ Workspace slices; ไม่ยืนยันทุก API/session |
+| Local/test | [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11); [DNA-000183](registry/CHANGELOG.json#L2902) (2026-09-23) | MCP/Dispatcher และ LINE Connect tests; ไม่ใช่ Production PASS |
+| Known gaps | [DNA-000232](registry/CHANGELOG.json#L3839) (2026-11-24); [DNA-000234](registry/CHANGELOG.json#L3879) (2026-12-12) | stale routes และ TypeScript 64 errors ณ 7b40677f |
+
+[VALIDATION_RESULTS](registry/VALIDATION_RESULTS.json) และ [CHANGELOG](registry/CHANGELOG.json) เป็นทะเบียนเดิม; จำนวนรายการไม่ใช่จำนวน Production PASS. ก่อน Deploy ตรวจ route และ deployment contract ปัจจุบันจากหลักฐานที่ได้รับอนุญาต. Railway, Vercel, Cloudflare หรือ Local ในบันทึกเก่าไม่ใช่คำสั่งเลือกปลายทาง. ไม่คัดข้อมูลลูกค้า token หรือ provider message ID มาใส่ README.
 
 ## AI Execution Protocol (อ่านก่อนเริ่มงานทุกครั้ง)
 
