@@ -1,5 +1,3 @@
-/** Supabase SSR session cookie helpers for the auth-entry worker (createWorkspaceSession). */
-
 import { createServerClient, parseCookieHeader, serializeCookieHeader } from "@supabase/ssr";
 import type { AuthError, User } from "@supabase/supabase-js";
 

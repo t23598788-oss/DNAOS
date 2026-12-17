@@ -68,9 +68,8 @@
       "purpose": "Root Domain UI Conversion: Server Component gate for \"/\" — calls requireAuthPage(ADMIN_TIER) then renders OperationalWorkspace.tsx. \"/\" is the Owner Control Center now, not a public landing page.",
       "purpose_th": "Root Domain UI Conversion: จุดตรวจสิทธิ์ (Server Component) ของ \"/\" — เรียก requireAuthPage(ADMIN_TIER) แล้ว render OperationalWorkspace.tsx เพราะ \"/\" กลายเป็น Owner Control Center แล้ว ไม่ใช่หน้าเว็บสาธารณะ",
       "exports": [
-        "PublicHomePage",
-        "metadata",
-        "revalidate"
+        "HomePage",
+        "metadata"
       ],
       "status": "active"
     },
@@ -14500,28 +14499,6 @@
       ],
       "status": "active"
     },
-    "components/public/PublicPriceTable.tsx": {
-      "owner": "components",
-      "layer": "components",
-      "purpose": "Public price table (2026-10-24) — columns required by the owner:",
-      "purpose_th": "Public price table (2026-10-24) — columns required by the owner:",
-      "exports": [
-        "PublicPriceTable",
-        "PublicPriceTableProps"
-      ],
-      "status": "active"
-    },
-    "components/public/LineContactButton.tsx": {
-      "owner": "components",
-      "layer": "components",
-      "purpose": "LINE OA contact button (2026-10-24 public entry pass).",
-      "purpose_th": "LINE OA contact button (2026-10-24 public entry pass).",
-      "exports": [
-        "LineContactButton",
-        "LineContactButtonProps"
-      ],
-      "status": "active"
-    },
     "core/public-catalog/structured-data.ts": {
       "owner": "core",
       "layer": "core",
@@ -15364,17 +15341,6 @@
       ],
       "status": "active"
     },
-    "components/public/LineContactButtonClient.tsx": {
-      "owner": "components",
-      "layer": "components",
-      "purpose": "Thin click-tracking wrapper for the SERVER-rendered LINE CTA.",
-      "purpose_th": "Thin click-tracking wrapper for the SERVER-rendered LINE CTA.",
-      "exports": [
-        "LineContactButtonClient",
-        "LineContactButtonClientProps"
-      ],
-      "status": "active"
-    },
     "app/register/layout.tsx": {
       "owner": "app",
       "layer": "app",
@@ -15394,16 +15360,6 @@
       "exports": [
         "SegmentLayout",
         "metadata"
-      ],
-      "status": "active"
-    },
-    "core/analytics.ts": {
-      "owner": "core",
-      "layer": "core",
-      "purpose": "Client-side analytics helper.",
-      "purpose_th": "Client-side analytics helper.",
-      "exports": [
-        "trackEvent"
       ],
       "status": "active"
     },
@@ -16014,7 +15970,9 @@
       "layer": "workers",
       "purpose": "Vite and Cloudflare plugin configuration for building the DNA OS Gateway Worker.",
       "purpose_th": "Vite and Cloudflare plugin configuration for building the DNA OS Gateway Worker.",
-      "exports": [],
+      "exports": [
+        "default"
+      ],
       "status": "active",
       "entry_point": true
     },
@@ -16523,9 +16481,7 @@
         "INBOX_CHANNELS",
         "InboxChannel",
         "InboxChannelId",
-        "InboxEmailContext",
         "InboxMessage",
-        "InboxMessageClass",
         "InboxSeenMap",
         "InboxSourceEvent",
         "InboxThread",
@@ -16538,7 +16494,6 @@
         "formatMessageTime",
         "lineContactKey",
         "loadWorkspaceHistory",
-        "readCachedEmailThreads",
         "readInboxSeen",
         "storedInboxMessage",
         "storedInboxThread",
@@ -16546,7 +16501,6 @@
         "totalUnread",
         "unreadCount",
         "workspaceHistoryWindow",
-        "writeCachedEmailThreads",
         "writeInboxSeen"
       ],
       "status": "active"
@@ -18106,6 +18060,123 @@
       "exports": [
         "POST",
         "dynamic"
+      ],
+      "status": "active"
+    },
+    "scripts/register-development-change-set.ts": {
+      "owner": "scripts",
+      "layer": "scripts",
+      "purpose": "DNA OS MODULE: Register one capability-sized DNA bundle, its Git-tracked files,",
+      "purpose_th": "DNA OS MODULE: Register one capability-sized DNA bundle, its Git-tracked files,",
+      "exports": [],
+      "status": "active"
+    },
+    "scripts/record-development-event.ts": {
+      "owner": "scripts",
+      "layer": "scripts",
+      "purpose": "Module record-development-event.ts — provides none.",
+      "purpose_th": "โมดูล record-development-event.ts — ให้บริการ none.",
+      "exports": [],
+      "status": "active"
+    },
+    "scripts/read-development-history.ts": {
+      "owner": "scripts",
+      "layer": "scripts",
+      "purpose": "Module read-development-history.ts — provides none.",
+      "purpose_th": "โมดูล read-development-history.ts — ให้บริการ none.",
+      "exports": [],
+      "status": "active"
+    },
+    "workers/www-redirect/index.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "purpose: Canonicalize www requests to the apex host without routing static requests through the homepage Worker.",
+      "purpose_th": "purpose: Canonicalize www requests to the apex host without routing static requests through the homepage Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/landing-entry/index.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "purpose: Serve the public DNA OS landing page and its assets on the root domain route.",
+      "purpose_th": "purpose: Serve the public DNA OS landing page and its assets on the root domain route.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/auth-entry/vite.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Vite and Cloudflare plugin configuration for building the DNA OS Gateway Worker.",
+      "purpose_th": "Vite and Cloudflare plugin configuration for building the DNA OS Gateway Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/auth-entry/index.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Public auth-only surface. The business Gateway is never exposed by this Worker.",
+      "purpose_th": "Public auth-only surface. The business Gateway is never exposed by this Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/auth-entry/cloudflare.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Production configuration for the isolated DNA OS login surface.",
+      "purpose_th": "Production configuration for the isolated DNA OS login surface.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "app/admin/settings/page.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "/admin/settings — Settings tool's real page (Integrated Development",
+      "purpose_th": "/admin/settings — Settings tool's real page (Integrated Development",
+      "exports": [
+        "SettingsPage"
+      ],
+      "status": "active"
+    },
+    "app/admin/ui-gallery/visual-review/page.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "VISUAL REVIEW — แสดง icon / logo / image asset ที่มีอยู่จริงทั้งหมดในระบบ",
+      "purpose_th": "VISUAL REVIEW — แสดง icon / logo / image asset ที่มีอยู่จริงทั้งหมดในระบบ",
+      "exports": [
+        "VisualReviewPage"
+      ],
+      "status": "active"
+    },
+    "app/admin/ui-gallery/_lib/visualAssets.ts": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "Visual Asset Inventory — ข้อมูลสำหรับหน้าจอ Review เท่านั้น",
+      "purpose_th": "Visual Asset Inventory — ข้อมูลสำหรับหน้าจอ Review เท่านั้น",
+      "exports": [
+        "AssetState",
+        "BRAND_ASSETS",
+        "BUSINESS_MODULE_ICONS",
+        "BusinessModuleIconEntry",
+        "INTERNAL_CAPABILITY_IDENTITIES",
+        "PROVIDER_BRANDS",
+        "ProviderBrandEntry",
+        "VISUAL_ASSET_SOURCE_NOTES",
+        "VisualAsset"
       ],
       "status": "active"
     }
@@ -20171,6 +20242,34 @@
       "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
       "last_status": "active",
       "purpose_th": "ส่ง drivers registry รายการ hardware และ platform ที่ DNA OS ควบคุมได้"
+    },
+    {
+      "path": "components/public/PublicPriceTable.tsx",
+      "retired_at": "2026-12-17T05:15:44.614Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Public price table (2026-10-24) — columns required by the owner:"
+    },
+    {
+      "path": "components/public/LineContactButton.tsx",
+      "retired_at": "2026-12-17T05:15:44.615Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "LINE OA contact button (2026-10-24 public entry pass)."
+    },
+    {
+      "path": "components/public/LineContactButtonClient.tsx",
+      "retired_at": "2026-12-17T05:15:44.615Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Thin click-tracking wrapper for the SERVER-rendered LINE CTA."
+    },
+    {
+      "path": "core/analytics.ts",
+      "retired_at": "2026-12-17T05:15:44.615Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Client-side analytics helper."
     }
   ]
 }

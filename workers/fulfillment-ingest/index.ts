@@ -9,7 +9,7 @@ import {
   safeFailureLog,
   type WorkerDatabaseEnv,
   UUID_RE,
-} from "../shared/workerIdentity";
+} from "../shared/workerIdentity.ts";
 
 interface Env extends WorkerDatabaseEnv {}
 interface FulfillmentInput {

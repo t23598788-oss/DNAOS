@@ -8,7 +8,7 @@ import {
   rpcStatus,
   safeFailureLog,
   type WorkerDatabaseEnv,
-} from "../shared/workerIdentity";
+} from "../shared/workerIdentity.ts";
 
 interface Env extends WorkerDatabaseEnv {}
 interface StockInput {

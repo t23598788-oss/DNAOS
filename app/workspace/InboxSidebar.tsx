@@ -68,8 +68,6 @@ export function InboxSidebar({
   onClose,
   extra,
   systemAction,
-  onOpenGmail,
-  gmailLoading,
 }: {
   status: "loading" | "unauthorized" | "error" | "ready";
   threads: InboxThread[];
@@ -82,8 +80,6 @@ export function InboxSidebar({
   extra?: ReactNode;
   /** ตัวเริ่มกระบวนการจริง — แสดงเฉพาะเมื่อเปิดช่องทาง DNA OS */
   systemAction?: ReactNode;
-  onOpenGmail?: () => void;
-  gmailLoading?: boolean;
 }) {
   const [filter, setFilter] = useState<InboxChannelId | "all">("all");
   const [query, setQuery] = useState("");
@@ -299,7 +295,7 @@ export function InboxSidebar({
                 type="button"
                 aria-label="Gmail"
                 title="Gmail"
-                onClick={() => { setFilter("email"); onOpenGmail?.(); }}
+                onClick={() => setFilter("email")}
                 aria-pressed={filter === "email"}
                 style={{
                   flexShrink: 0,
@@ -450,9 +446,7 @@ export function InboxSidebar({
                   ? "ยังไม่มีบทสนทนาจากการทำงานของระบบ — เริ่มกระบวนการด้านบน"
                   : threads.length === 0
                     ? "ยังไม่มีข้อความ"
-                    : filter === "email" && gmailLoading
-                      ? "กำลังอ่าน Gmail"
-                      : "ไม่พบบทสนทนาที่ตรงกับตัวกรอง"}
+                    : "ไม่พบบทสนทนาที่ตรงกับตัวกรอง"}
               </p>
             ) : (
               <ul className="thread-list">

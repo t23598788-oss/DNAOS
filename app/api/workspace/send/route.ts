@@ -1,5 +1,3 @@
-/** Workspace send route (Next.js route handler for the LINE send action). */
-
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/core/auth/requireAuth";
 import { supabaseAdmin } from "@/services/supabase/queries";

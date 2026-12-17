@@ -159,39 +159,10 @@ export interface InboxThread {
   preview: string;
   lastAt: string;
   messages: InboxMessage[];
-  /**
-   * ข้อมูลอีเมลที่อ่านจาก Gmail (อ่านอย่างเดียว) — ใช้เป็นบริบทของกล่องคำสั่ง
-   * เท่านั้น ไม่ได้ส่งกลับไปยัง Gmail
-   */
-  emailContext?: InboxEmailContext;
-  /** ประเภทเหตุการณ์จากมาตรฐานกลาง (แจ้งเตือนอัตโนมัติ/ความปลอดภัย/… ) */
-  messageClass?: InboxMessageClass;
   profileKnown?: boolean;
   /** system channel only: run outcome stated by the stored records */
   runStatus?: "completed" | "blocked" | "failed";
   runSummary?: string;
-}
-
-export interface InboxEmailContext {
-  messageId: string;
-  from: string;
-  to: string;
-  cc: string;
-  replyTo: string;
-  date: string;
-  subject: string;
-  body: string;
-  headers: Record<string, string>;
-  truncated: boolean;
-}
-
-export interface InboxMessageClass {
-  kind: string;
-  kindLabel: string;
-  automated: boolean;
-  requiresAction: boolean;
-  requiresReply: boolean;
-  sensitivity?: "normal" | "sensitive";
 }
 
 export interface HeldLinePhoto {
@@ -296,47 +267,6 @@ export function unreadCount(thread: InboxThread, seen: InboxSeenMap): number {
 
 export function totalUnread(threads: InboxThread[], seen: InboxSeenMap): number {
   return threads.reduce((sum, t) => sum + unreadCount(t, seen), 0);
-}
-
-// ── แคชรายการอีเมลของบัญชีนี้ (มาตรฐานเดียวกับสถานะอ่านแล้วของ LINE) ──────
-// DNA OS ไม่มีสิทธิ์เปลี่ยนสถานะอ่านบน Gmail (scope = gmail.readonly) จึงเก็บ
-// "อ่านแล้ว/ยังไม่อ่าน/จำนวนค้างอ่าน" ไว้ใน DNA OS เอง: seen map ข้างบนใช้กับ
-// เธรดอีเมลได้ทันที (key = thread id) และแคชนี้ทำให้เปิดกล่องซ้ำแล้วเห็นรายการ
-// เดิมพร้อมจำนวนค้างอ่านโดยไม่ต้องเรียก Gmail API โหลดทั้งหมดใหม่ทุกครั้ง
-const EMAIL_CACHE_KEY = "dna.gmail.inbox.v1";
-
-export function readCachedEmailThreads(owner: string): InboxThread[] {
-  if (typeof window === "undefined" || !owner) return [];
-  try {
-    const raw = window.localStorage.getItem(EMAIL_CACHE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : null;
-    if (!parsed || typeof parsed !== "object") return [];
-    const entry = (parsed as Record<string, unknown>)[owner];
-    const threads = entry && typeof entry === "object"
-      ? (entry as { threads?: unknown }).threads
-      : null;
-    if (!Array.isArray(threads)) return [];
-    return threads.filter((thread): thread is InboxThread =>
-      !!thread && typeof thread === "object" &&
-      (thread as InboxThread).channel === "email" &&
-      typeof (thread as InboxThread).id === "string" &&
-      Array.isArray((thread as InboxThread).messages));
-  } catch {
-    return [];
-  }
-}
-
-export function writeCachedEmailThreads(owner: string, threads: InboxThread[]): void {
-  if (typeof window === "undefined" || !owner) return;
-  try {
-    const raw = window.localStorage.getItem(EMAIL_CACHE_KEY);
-    const parsed: unknown = raw ? JSON.parse(raw) : null;
-    const all = parsed && typeof parsed === "object" ? { ...(parsed as Record<string, unknown>) } : {};
-    all[owner] = { threads, cachedAt: new Date().toISOString() };
-    window.localStorage.setItem(EMAIL_CACHE_KEY, JSON.stringify(all));
-  } catch {
-    // ที่เก็บเต็ม/ถูกปิด — รายการยังใช้งานได้ เพียงไม่แคชไว้ข้ามการเปิดใหม่
-  }
 }
 
 // ── เวลา (แสดงแบบไทย อ่านง่าย) ────────────────────────────────────────────

@@ -1,8 +1,8 @@
 {
-  "generated_at": "2026-12-17T05:07:52.516Z",
-  "total_nodes": 1855,
-  "total_edges": 5387,
-  "modules": 1448,
+  "generated_at": "2026-12-17T05:17:01.223Z",
+  "total_nodes": 1862,
+  "total_edges": 5400,
+  "modules": 1455,
   "layers": 9,
   "commands": 106,
   "events": 61,
@@ -11,8 +11,8 @@
   "drivers": 11,
   "connector_stages": 5,
   "module_health": {
-    "total": 1448,
-    "ok": 1448,
+    "total": 1455,
+    "ok": 1455,
     "broken": 0,
     "unused": 0,
     "unregistered": 0
@@ -26,7 +26,7 @@
   "unknown_field_counts": {
     "nodes_with_unknown_source_file": 83,
     "nodes_with_unknown_status": 167,
-    "nodes_with_unknown_provider": 1831
+    "nodes_with_unknown_provider": 1838
   },
   "unknown_dimensions": [
     "ai_model_registry",

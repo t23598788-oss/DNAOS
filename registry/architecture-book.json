@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T05:07:52.212Z",
+  "generated_at": "2026-12-17T05:17:00.923Z",
   "version": 1,
   "nodes": [
     {
@@ -706,18 +706,12 @@
       "name_en": "app/page.tsx",
       "purpose_th": "Root Domain UI Conversion: จุดตรวจสิทธิ์ (Server Component) ของ \"/\" — เรียก requireAuthPage(ADMIN_TIER) แล้ว render OperationalWorkspace.tsx เพราะ \"/\" กลายเป็น Owner Control Center แล้ว ไม่ใช่หน้าเว็บสาธารณะ",
       "exports": [
-        "PublicHomePage",
-        "metadata",
-        "revalidate"
+        "HomePage",
+        "metadata"
       ],
       "status": "OK",
       "runtime_entry_point": true,
-      "internal_dependencies": [
-        "module:components/public/LineContactButton.tsx",
-        "module:components/public/PublicPriceTable.tsx",
-        "module:core/public-catalog/policy.ts",
-        "module:services/public-catalog/reader.ts"
-      ],
+      "internal_dependencies": [],
       "dependents": [],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
@@ -733,44 +727,16 @@
       "related_services": "UNKNOWN",
       "symbols": [
         {
-          "name": "revalidate",
-          "kind": "const",
-          "line_start": 32,
-          "line_end": 32
-        },
-        {
           "name": "metadata",
           "kind": "const",
-          "line_start": 34,
-          "line_end": 39
+          "line_start": 3,
+          "line_end": 6
         },
         {
-          "name": "PublicHomePage",
+          "name": "HomePage",
           "kind": "function",
-          "line_start": 65,
-          "line_end": 304
-        }
-      ],
-      "import_sites": [
-        {
-          "specifier": "@/services/public-catalog/reader",
-          "line": 6,
-          "resolved_target": "services/public-catalog/reader.ts"
-        },
-        {
-          "specifier": "@/core/public-catalog/policy",
-          "line": 7,
-          "resolved_target": "core/public-catalog/policy.ts"
-        },
-        {
-          "specifier": "@/components/public/LineContactButton",
-          "line": 8,
-          "resolved_target": "components/public/LineContactButton.tsx"
-        },
-        {
-          "specifier": "@/components/public/PublicPriceTable",
-          "line": 9,
-          "resolved_target": "components/public/PublicPriceTable.tsx"
+          "line_start": 8,
+          "line_end": 18
         }
       ]
     },
@@ -13516,6 +13482,7 @@
       "internal_dependencies": [],
       "dependents": [
         "module:app/admin/links/page.tsx",
+        "module:app/admin/settings/page.tsx",
         "module:app/api/admin/workspace/database/route.ts",
         "module:app/layout.tsx",
         "module:app/products/[slug]/page.tsx",
@@ -18415,6 +18382,7 @@
         "module:app/admin/operations/page.tsx",
         "module:app/admin/relationships/[relationshipId]/page.tsx",
         "module:app/admin/relationships/page.tsx",
+        "module:app/admin/settings/page.tsx",
         "module:app/admin/users/page.tsx",
         "module:app/api/account/avatar/route.ts",
         "module:app/api/account/company-registry/connect/route.ts",
@@ -18901,6 +18869,7 @@
         "module:app/admin/partners/page.tsx",
         "module:app/admin/relationships/[relationshipId]/page.tsx",
         "module:app/admin/relationships/page.tsx",
+        "module:app/admin/settings/page.tsx",
         "module:app/admin/users/page.tsx",
         "module:app/business/layout.tsx",
         "module:app/oauth/authorize/page.tsx",
@@ -36098,10 +36067,12 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/server.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/server.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/index.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "mcp",
@@ -36126,12 +36097,12 @@
         {
           "specifier": "./config.js",
           "line": 8,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "./server.js",
           "line": 9,
-          "resolved_target": "dna-os-mcp-server/src/server.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/server.ts"
         }
       ]
     },
@@ -36147,20 +36118,25 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/errors.js.ts",
-        "module:dna-os-mcp-server/src/normalize.js.ts",
-        "module:dna-os-mcp-server/src/resources/constitutionGetRules.js.ts",
-        "module:dna-os-mcp-server/src/tools/architectureDependencyGraph.js.ts",
-        "module:dna-os-mcp-server/src/tools/architectureSystemSummary.js.ts",
-        "module:dna-os-mcp-server/src/tools/contractorEvidenceSubmit.js.ts",
-        "module:dna-os-mcp-server/src/tools/contractorStatus.js.ts",
-        "module:dna-os-mcp-server/src/tools/contractorTaskClaim.js.ts",
-        "module:dna-os-mcp-server/src/tools/registryListCommands.js.ts",
-        "module:dna-os-mcp-server/src/tools/registryListModules.js.ts",
-        "module:dna-os-mcp-server/src/tools/runtimeQuery.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/errors.ts",
+        "module:dna-os-mcp-server/src/normalize.ts",
+        "module:dna-os-mcp-server/src/resources/constitutionGetRules.ts",
+        "module:dna-os-mcp-server/src/tools/architectureDependencyGraph.ts",
+        "module:dna-os-mcp-server/src/tools/architectureSystemSummary.ts",
+        "module:dna-os-mcp-server/src/tools/contractorEvidenceSubmit.ts",
+        "module:dna-os-mcp-server/src/tools/contractorStatus.ts",
+        "module:dna-os-mcp-server/src/tools/contractorTaskClaim.ts",
+        "module:dna-os-mcp-server/src/tools/registryListCommands.ts",
+        "module:dna-os-mcp-server/src/tools/registryListModules.ts",
+        "module:dna-os-mcp-server/src/tools/runtimeQuery.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/http.ts",
+        "module:dna-os-mcp-server/src/index-https.ts",
+        "module:dna-os-mcp-server/src/stdio.ts",
+        "module:dna-os-mcp-server/src/test-browser-login.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "mcp",
@@ -36185,62 +36161,62 @@
         {
           "specifier": "./config.js",
           "line": 16,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "./errors.js",
           "line": 17,
-          "resolved_target": "dna-os-mcp-server/src/errors.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/errors.ts"
         },
         {
           "specifier": "./normalize.js",
           "line": 18,
-          "resolved_target": "dna-os-mcp-server/src/normalize.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/normalize.ts"
         },
         {
           "specifier": "./tools/architectureSystemSummary.js",
           "line": 20,
-          "resolved_target": "dna-os-mcp-server/src/tools/architectureSystemSummary.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/tools/architectureSystemSummary.ts"
         },
         {
           "specifier": "./tools/registryListModules.js",
           "line": 21,
-          "resolved_target": "dna-os-mcp-server/src/tools/registryListModules.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/tools/registryListModules.ts"
         },
         {
           "specifier": "./tools/registryListCommands.js",
           "line": 22,
-          "resolved_target": "dna-os-mcp-server/src/tools/registryListCommands.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/tools/registryListCommands.ts"
         },
         {
           "specifier": "./tools/architectureDependencyGraph.js",
           "line": 23,
-          "resolved_target": "dna-os-mcp-server/src/tools/architectureDependencyGraph.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/tools/architectureDependencyGraph.ts"
         },
         {
           "specifier": "./tools/runtimeQuery.js",
           "line": 24,
-          "resolved_target": "dna-os-mcp-server/src/tools/runtimeQuery.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/tools/runtimeQuery.ts"
         },
         {
           "specifier": "./tools/contractorTaskClaim.js",
           "line": 25,
-          "resolved_target": "dna-os-mcp-server/src/tools/contractorTaskClaim.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/tools/contractorTaskClaim.ts"
         },
         {
           "specifier": "./tools/contractorEvidenceSubmit.js",
           "line": 26,
-          "resolved_target": "dna-os-mcp-server/src/tools/contractorEvidenceSubmit.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/tools/contractorEvidenceSubmit.ts"
         },
         {
           "specifier": "./tools/contractorStatus.js",
           "line": 27,
-          "resolved_target": "dna-os-mcp-server/src/tools/contractorStatus.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/tools/contractorStatus.ts"
         },
         {
           "specifier": "./resources/constitutionGetRules.js",
           "line": 28,
-          "resolved_target": "dna-os-mcp-server/src/resources/constitutionGetRules.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/resources/constitutionGetRules.ts"
         }
       ]
     },
@@ -36258,7 +36234,18 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/resources/constitutionGetRules.ts",
+        "module:dna-os-mcp-server/src/server.ts",
+        "module:dna-os-mcp-server/src/tools/architectureDependencyGraph.ts",
+        "module:dna-os-mcp-server/src/tools/architectureSystemSummary.ts",
+        "module:dna-os-mcp-server/src/tools/contractorEvidenceSubmit.ts",
+        "module:dna-os-mcp-server/src/tools/contractorStatus.ts",
+        "module:dna-os-mcp-server/src/tools/contractorTaskClaim.ts",
+        "module:dna-os-mcp-server/src/tools/registryListCommands.ts",
+        "module:dna-os-mcp-server/src/tools/registryListModules.ts",
+        "module:dna-os-mcp-server/src/tools/runtimeQuery.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "mcp",
@@ -36308,11 +36295,21 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/errors.js.ts",
-        "module:dna-os-mcp-server/src/httpClient.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/errors.ts",
+        "module:dna-os-mcp-server/src/httpClient.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/resources/constitutionGetRules.ts",
+        "module:dna-os-mcp-server/src/tools/architectureDependencyGraph.ts",
+        "module:dna-os-mcp-server/src/tools/architectureSystemSummary.ts",
+        "module:dna-os-mcp-server/src/tools/contractorEvidenceSubmit.ts",
+        "module:dna-os-mcp-server/src/tools/contractorStatus.ts",
+        "module:dna-os-mcp-server/src/tools/contractorTaskClaim.ts",
+        "module:dna-os-mcp-server/src/tools/registryListCommands.ts",
+        "module:dna-os-mcp-server/src/tools/registryListModules.ts",
+        "module:dna-os-mcp-server/src/tools/runtimeQuery.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "mcp",
@@ -36361,17 +36358,17 @@
         {
           "specifier": "./config.js",
           "line": 14,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "./httpClient.js",
           "line": 15,
-          "resolved_target": "dna-os-mcp-server/src/httpClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/httpClient.ts"
         },
         {
           "specifier": "./errors.js",
           "line": 16,
-          "resolved_target": "dna-os-mcp-server/src/errors.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/errors.ts"
         }
       ]
     },
@@ -36391,10 +36388,21 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/errors.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/errors.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/manifestClient.ts",
+        "module:dna-os-mcp-server/src/resources/constitutionGetRules.ts",
+        "module:dna-os-mcp-server/src/tools/architectureDependencyGraph.ts",
+        "module:dna-os-mcp-server/src/tools/architectureSystemSummary.ts",
+        "module:dna-os-mcp-server/src/tools/contractorEvidenceSubmit.ts",
+        "module:dna-os-mcp-server/src/tools/contractorStatus.ts",
+        "module:dna-os-mcp-server/src/tools/contractorTaskClaim.ts",
+        "module:dna-os-mcp-server/src/tools/registryListCommands.ts",
+        "module:dna-os-mcp-server/src/tools/registryListModules.ts",
+        "module:dna-os-mcp-server/src/tools/runtimeQuery.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "mcp",
@@ -36443,12 +36451,12 @@
         {
           "specifier": "./config.js",
           "line": 6,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "./errors.js",
           "line": 7,
-          "resolved_target": "dna-os-mcp-server/src/errors.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/errors.ts"
         }
       ]
     },
@@ -36467,7 +36475,20 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/httpClient.ts",
+        "module:dna-os-mcp-server/src/manifestClient.ts",
+        "module:dna-os-mcp-server/src/resources/constitutionGetRules.ts",
+        "module:dna-os-mcp-server/src/server.ts",
+        "module:dna-os-mcp-server/src/tools/architectureDependencyGraph.ts",
+        "module:dna-os-mcp-server/src/tools/architectureSystemSummary.ts",
+        "module:dna-os-mcp-server/src/tools/contractorEvidenceSubmit.ts",
+        "module:dna-os-mcp-server/src/tools/contractorStatus.ts",
+        "module:dna-os-mcp-server/src/tools/contractorTaskClaim.ts",
+        "module:dna-os-mcp-server/src/tools/registryListCommands.ts",
+        "module:dna-os-mcp-server/src/tools/registryListModules.ts",
+        "module:dna-os-mcp-server/src/tools/runtimeQuery.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "mcp",
@@ -36522,7 +36543,27 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/governanceHttp.ts",
+        "module:dna-os-mcp-server/src/governanceServer.ts",
+        "module:dna-os-mcp-server/src/http.ts",
+        "module:dna-os-mcp-server/src/httpClient.ts",
+        "module:dna-os-mcp-server/src/index-governance-http.ts",
+        "module:dna-os-mcp-server/src/index-https.ts",
+        "module:dna-os-mcp-server/src/manifestClient.ts",
+        "module:dna-os-mcp-server/src/resources/constitutionGetRules.ts",
+        "module:dna-os-mcp-server/src/server.ts",
+        "module:dna-os-mcp-server/src/stdio.ts",
+        "module:dna-os-mcp-server/src/test-browser-login.ts",
+        "module:dna-os-mcp-server/src/tools/architectureDependencyGraph.ts",
+        "module:dna-os-mcp-server/src/tools/architectureSystemSummary.ts",
+        "module:dna-os-mcp-server/src/tools/contractorEvidenceSubmit.ts",
+        "module:dna-os-mcp-server/src/tools/contractorStatus.ts",
+        "module:dna-os-mcp-server/src/tools/contractorTaskClaim.ts",
+        "module:dna-os-mcp-server/src/tools/registryListCommands.ts",
+        "module:dna-os-mcp-server/src/tools/registryListModules.ts",
+        "module:dna-os-mcp-server/src/tools/runtimeQuery.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "mcp",
@@ -36576,13 +36617,15 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/errors.js.ts",
-        "module:dna-os-mcp-server/src/httpClient.js.ts",
-        "module:dna-os-mcp-server/src/manifestClient.js.ts",
-        "module:dna-os-mcp-server/src/normalize.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/errors.ts",
+        "module:dna-os-mcp-server/src/httpClient.ts",
+        "module:dna-os-mcp-server/src/manifestClient.ts",
+        "module:dna-os-mcp-server/src/normalize.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/server.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "mcp",
@@ -36619,27 +36662,27 @@
         {
           "specifier": "../config.js",
           "line": 7,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "../httpClient.js",
           "line": 8,
-          "resolved_target": "dna-os-mcp-server/src/httpClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/httpClient.ts"
         },
         {
           "specifier": "../manifestClient.js",
           "line": 9,
-          "resolved_target": "dna-os-mcp-server/src/manifestClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/manifestClient.ts"
         },
         {
           "specifier": "../normalize.js",
           "line": 10,
-          "resolved_target": "dna-os-mcp-server/src/normalize.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/normalize.ts"
         },
         {
           "specifier": "../errors.js",
           "line": 11,
-          "resolved_target": "dna-os-mcp-server/src/errors.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/errors.ts"
         }
       ]
     },
@@ -36657,13 +36700,15 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/errors.js.ts",
-        "module:dna-os-mcp-server/src/httpClient.js.ts",
-        "module:dna-os-mcp-server/src/manifestClient.js.ts",
-        "module:dna-os-mcp-server/src/normalize.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/errors.ts",
+        "module:dna-os-mcp-server/src/httpClient.ts",
+        "module:dna-os-mcp-server/src/manifestClient.ts",
+        "module:dna-os-mcp-server/src/normalize.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/server.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "mcp",
@@ -36700,27 +36745,27 @@
         {
           "specifier": "../config.js",
           "line": 7,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "../httpClient.js",
           "line": 8,
-          "resolved_target": "dna-os-mcp-server/src/httpClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/httpClient.ts"
         },
         {
           "specifier": "../manifestClient.js",
           "line": 9,
-          "resolved_target": "dna-os-mcp-server/src/manifestClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/manifestClient.ts"
         },
         {
           "specifier": "../normalize.js",
           "line": 10,
-          "resolved_target": "dna-os-mcp-server/src/normalize.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/normalize.ts"
         },
         {
           "specifier": "../errors.js",
           "line": 11,
-          "resolved_target": "dna-os-mcp-server/src/errors.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/errors.ts"
         }
       ]
     },
@@ -36737,13 +36782,15 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/errors.js.ts",
-        "module:dna-os-mcp-server/src/httpClient.js.ts",
-        "module:dna-os-mcp-server/src/manifestClient.js.ts",
-        "module:dna-os-mcp-server/src/normalize.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/errors.ts",
+        "module:dna-os-mcp-server/src/httpClient.ts",
+        "module:dna-os-mcp-server/src/manifestClient.ts",
+        "module:dna-os-mcp-server/src/normalize.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/server.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "mcp",
@@ -36774,27 +36821,27 @@
         {
           "specifier": "../config.js",
           "line": 8,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "../httpClient.js",
           "line": 9,
-          "resolved_target": "dna-os-mcp-server/src/httpClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/httpClient.ts"
         },
         {
           "specifier": "../manifestClient.js",
           "line": 10,
-          "resolved_target": "dna-os-mcp-server/src/manifestClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/manifestClient.ts"
         },
         {
           "specifier": "../normalize.js",
           "line": 11,
-          "resolved_target": "dna-os-mcp-server/src/normalize.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/normalize.ts"
         },
         {
           "specifier": "../errors.js",
           "line": 12,
-          "resolved_target": "dna-os-mcp-server/src/errors.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/errors.ts"
         }
       ]
     },
@@ -36811,13 +36858,15 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/errors.js.ts",
-        "module:dna-os-mcp-server/src/httpClient.js.ts",
-        "module:dna-os-mcp-server/src/manifestClient.js.ts",
-        "module:dna-os-mcp-server/src/normalize.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/errors.ts",
+        "module:dna-os-mcp-server/src/httpClient.ts",
+        "module:dna-os-mcp-server/src/manifestClient.ts",
+        "module:dna-os-mcp-server/src/normalize.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/server.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "mcp",
@@ -36848,27 +36897,27 @@
         {
           "specifier": "../config.js",
           "line": 1,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "../httpClient.js",
           "line": 2,
-          "resolved_target": "dna-os-mcp-server/src/httpClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/httpClient.ts"
         },
         {
           "specifier": "../manifestClient.js",
           "line": 3,
-          "resolved_target": "dna-os-mcp-server/src/manifestClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/manifestClient.ts"
         },
         {
           "specifier": "../normalize.js",
           "line": 4,
-          "resolved_target": "dna-os-mcp-server/src/normalize.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/normalize.ts"
         },
         {
           "specifier": "../errors.js",
           "line": 5,
-          "resolved_target": "dna-os-mcp-server/src/errors.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/errors.ts"
         }
       ]
     },
@@ -36885,13 +36934,15 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/errors.js.ts",
-        "module:dna-os-mcp-server/src/httpClient.js.ts",
-        "module:dna-os-mcp-server/src/manifestClient.js.ts",
-        "module:dna-os-mcp-server/src/normalize.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/errors.ts",
+        "module:dna-os-mcp-server/src/httpClient.ts",
+        "module:dna-os-mcp-server/src/manifestClient.ts",
+        "module:dna-os-mcp-server/src/normalize.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/server.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "mcp",
@@ -36922,27 +36973,27 @@
         {
           "specifier": "../config.js",
           "line": 1,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "../httpClient.js",
           "line": 2,
-          "resolved_target": "dna-os-mcp-server/src/httpClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/httpClient.ts"
         },
         {
           "specifier": "../manifestClient.js",
           "line": 3,
-          "resolved_target": "dna-os-mcp-server/src/manifestClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/manifestClient.ts"
         },
         {
           "specifier": "../normalize.js",
           "line": 4,
-          "resolved_target": "dna-os-mcp-server/src/normalize.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/normalize.ts"
         },
         {
           "specifier": "../errors.js",
           "line": 5,
-          "resolved_target": "dna-os-mcp-server/src/errors.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/errors.ts"
         }
       ]
     },
@@ -36959,13 +37010,15 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/errors.js.ts",
-        "module:dna-os-mcp-server/src/httpClient.js.ts",
-        "module:dna-os-mcp-server/src/manifestClient.js.ts",
-        "module:dna-os-mcp-server/src/normalize.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/errors.ts",
+        "module:dna-os-mcp-server/src/httpClient.ts",
+        "module:dna-os-mcp-server/src/manifestClient.ts",
+        "module:dna-os-mcp-server/src/normalize.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/server.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "mcp",
@@ -36996,27 +37049,27 @@
         {
           "specifier": "../config.js",
           "line": 1,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "../httpClient.js",
           "line": 2,
-          "resolved_target": "dna-os-mcp-server/src/httpClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/httpClient.ts"
         },
         {
           "specifier": "../manifestClient.js",
           "line": 3,
-          "resolved_target": "dna-os-mcp-server/src/manifestClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/manifestClient.ts"
         },
         {
           "specifier": "../normalize.js",
           "line": 4,
-          "resolved_target": "dna-os-mcp-server/src/normalize.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/normalize.ts"
         },
         {
           "specifier": "../errors.js",
           "line": 5,
-          "resolved_target": "dna-os-mcp-server/src/errors.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/errors.ts"
         }
       ]
     },
@@ -37078,7 +37131,7 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/stdio.js.ts"
+        "module:dna-os-mcp-server/src/stdio.ts"
       ],
       "dependents": [],
       "data_tables": "UNKNOWN",
@@ -37097,7 +37150,7 @@
         {
           "specifier": "./stdio.js",
           "line": 1,
-          "resolved_target": "dna-os-mcp-server/src/stdio.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/stdio.ts"
         }
       ]
     },
@@ -37114,7 +37167,11 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/http.ts",
+        "module:dna-os-mcp-server/src/index-governance-http.ts",
+        "module:dna-os-mcp-server/src/index-https.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "mcp",
@@ -37154,11 +37211,13 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/httpTransportConfig.js.ts",
-        "module:dna-os-mcp-server/src/server.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/httpTransportConfig.ts",
+        "module:dna-os-mcp-server/src/server.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/index-http.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "mcp",
@@ -37183,17 +37242,17 @@
         {
           "specifier": "./config.js",
           "line": 21,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "./httpTransportConfig.js",
           "line": 22,
-          "resolved_target": "dna-os-mcp-server/src/httpTransportConfig.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/httpTransportConfig.ts"
         },
         {
           "specifier": "./server.js",
           "line": 23,
-          "resolved_target": "dna-os-mcp-server/src/server.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/server.ts"
         }
       ]
     },
@@ -37207,7 +37266,7 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/http.js.ts"
+        "module:dna-os-mcp-server/src/http.ts"
       ],
       "dependents": [],
       "data_tables": "UNKNOWN",
@@ -37226,7 +37285,7 @@
         {
           "specifier": "./http.js",
           "line": 1,
-          "resolved_target": "dna-os-mcp-server/src/http.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/http.ts"
         }
       ]
     },
@@ -42017,10 +42076,12 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/governanceHttp.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/governanceHttp.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/index-governance-http.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "dna-os-mcp-server",
@@ -42045,12 +42106,12 @@
         {
           "specifier": "./config.js",
           "line": 3,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "./governanceHttp.js",
           "line": 4,
-          "resolved_target": "dna-os-mcp-server/src/governanceHttp.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/governanceHttp.ts"
         }
       ]
     },
@@ -42068,9 +42129,11 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts"
+        "module:dna-os-mcp-server/src/config.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/governanceServer.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "dna-os-mcp-server",
@@ -42107,7 +42170,7 @@
         {
           "specifier": "./config.js",
           "line": 1,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         }
       ]
     },
@@ -50673,9 +50736,9 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/governanceServer.js.ts",
-        "module:dna-os-mcp-server/src/httpTransportConfig.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/governanceServer.ts",
+        "module:dna-os-mcp-server/src/httpTransportConfig.ts"
       ],
       "dependents": [],
       "data_tables": "UNKNOWN",
@@ -50694,17 +50757,17 @@
         {
           "specifier": "./config.js",
           "line": 5,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "./httpTransportConfig.js",
           "line": 6,
-          "resolved_target": "dna-os-mcp-server/src/httpTransportConfig.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/httpTransportConfig.ts"
         },
         {
           "specifier": "./governanceServer.js",
           "line": 7,
-          "resolved_target": "dna-os-mcp-server/src/governanceServer.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/governanceServer.ts"
         }
       ]
     },
@@ -68594,6 +68657,7 @@
         "module:presentation/feedback/EmptyState.tsx"
       ],
       "dependents": [
+        "module:app/admin/ui-gallery/visual-review/page.tsx",
         "module:app/workspace/WorkspaceFrame.tsx",
         "module:app/workspace/account/DocumentLibrary.tsx",
         "module:presentation/business-display/BusinessDisplayRenderer.tsx"
@@ -68753,6 +68817,7 @@
         "module:presentation/feedback/EmptyState.tsx"
       ],
       "dependents": [
+        "module:app/admin/ui-gallery/visual-review/page.tsx",
         "module:presentation/business-display/BusinessDisplayRenderer.tsx"
       ],
       "data_tables": "UNKNOWN",
@@ -68977,7 +69042,9 @@
       "status": "OK",
       "runtime_entry_point": false,
       "internal_dependencies": [],
-      "dependents": [],
+      "dependents": [
+        "module:app/admin/ui-gallery/visual-review/page.tsx"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "presentation",
@@ -69018,7 +69085,9 @@
       "status": "OK",
       "runtime_entry_point": false,
       "internal_dependencies": [],
-      "dependents": [],
+      "dependents": [
+        "module:app/admin/ui-gallery/visual-review/page.tsx"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "presentation",
@@ -69060,6 +69129,7 @@
       "runtime_entry_point": false,
       "internal_dependencies": [],
       "dependents": [
+        "module:app/admin/ui-gallery/visual-review/page.tsx",
         "module:presentation/panels/Inspector.tsx",
         "module:presentation/viewer/MapView.tsx"
       ],
@@ -69207,6 +69277,7 @@
       "runtime_entry_point": false,
       "internal_dependencies": [],
       "dependents": [
+        "module:app/admin/ui-gallery/visual-review/page.tsx",
         "module:presentation/business-display/BusinessDisplayRenderer.tsx",
         "module:presentation/panels/Inspector.tsx",
         "module:presentation/shell/navigation/ListColumn.tsx",
@@ -69352,7 +69423,7 @@
           "name": "presentationAssets",
           "kind": "const",
           "line_start": 29,
-          "line_end": 78
+          "line_end": 106
         }
       ]
     },
@@ -69525,7 +69596,9 @@
         "module:presentation/ai/ResultCard.tsx",
         "module:presentation/ai/conversationState.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:app/admin/ui-gallery/visual-review/page.tsx"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "presentation",
@@ -69587,7 +69660,9 @@
       "status": "OK",
       "runtime_entry_point": false,
       "internal_dependencies": [],
-      "dependents": [],
+      "dependents": [
+        "module:app/admin/ui-gallery/visual-review/page.tsx"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "presentation",
@@ -72134,13 +72209,15 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/errors.js.ts",
-        "module:dna-os-mcp-server/src/httpClient.js.ts",
-        "module:dna-os-mcp-server/src/manifestClient.js.ts",
-        "module:dna-os-mcp-server/src/normalize.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/errors.ts",
+        "module:dna-os-mcp-server/src/httpClient.ts",
+        "module:dna-os-mcp-server/src/manifestClient.ts",
+        "module:dna-os-mcp-server/src/normalize.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/server.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "dna-os-mcp-server",
@@ -72177,27 +72254,27 @@
         {
           "specifier": "../config.js",
           "line": 11,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "../httpClient.js",
           "line": 12,
-          "resolved_target": "dna-os-mcp-server/src/httpClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/httpClient.ts"
         },
         {
           "specifier": "../manifestClient.js",
           "line": 13,
-          "resolved_target": "dna-os-mcp-server/src/manifestClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/manifestClient.ts"
         },
         {
           "specifier": "../normalize.js",
           "line": 14,
-          "resolved_target": "dna-os-mcp-server/src/normalize.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/normalize.ts"
         },
         {
           "specifier": "../errors.js",
           "line": 15,
-          "resolved_target": "dna-os-mcp-server/src/errors.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/errors.ts"
         }
       ]
     },
@@ -72215,13 +72292,15 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/errors.js.ts",
-        "module:dna-os-mcp-server/src/httpClient.js.ts",
-        "module:dna-os-mcp-server/src/manifestClient.js.ts",
-        "module:dna-os-mcp-server/src/normalize.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/errors.ts",
+        "module:dna-os-mcp-server/src/httpClient.ts",
+        "module:dna-os-mcp-server/src/manifestClient.ts",
+        "module:dna-os-mcp-server/src/normalize.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/server.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "dna-os-mcp-server",
@@ -72258,27 +72337,27 @@
         {
           "specifier": "../config.js",
           "line": 9,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "../httpClient.js",
           "line": 10,
-          "resolved_target": "dna-os-mcp-server/src/httpClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/httpClient.ts"
         },
         {
           "specifier": "../manifestClient.js",
           "line": 11,
-          "resolved_target": "dna-os-mcp-server/src/manifestClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/manifestClient.ts"
         },
         {
           "specifier": "../normalize.js",
           "line": 12,
-          "resolved_target": "dna-os-mcp-server/src/normalize.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/normalize.ts"
         },
         {
           "specifier": "../errors.js",
           "line": 13,
-          "resolved_target": "dna-os-mcp-server/src/errors.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/errors.ts"
         }
       ]
     },
@@ -72296,13 +72375,15 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/errors.js.ts",
-        "module:dna-os-mcp-server/src/httpClient.js.ts",
-        "module:dna-os-mcp-server/src/manifestClient.js.ts",
-        "module:dna-os-mcp-server/src/normalize.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/errors.ts",
+        "module:dna-os-mcp-server/src/httpClient.ts",
+        "module:dna-os-mcp-server/src/manifestClient.ts",
+        "module:dna-os-mcp-server/src/normalize.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:dna-os-mcp-server/src/server.ts"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "dna-os-mcp-server",
@@ -72339,27 +72420,27 @@
         {
           "specifier": "../config.js",
           "line": 10,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "../httpClient.js",
           "line": 11,
-          "resolved_target": "dna-os-mcp-server/src/httpClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/httpClient.ts"
         },
         {
           "specifier": "../manifestClient.js",
           "line": 12,
-          "resolved_target": "dna-os-mcp-server/src/manifestClient.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/manifestClient.ts"
         },
         {
           "specifier": "../normalize.js",
           "line": 13,
-          "resolved_target": "dna-os-mcp-server/src/normalize.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/normalize.ts"
         },
         {
           "specifier": "../errors.js",
           "line": 14,
-          "resolved_target": "dna-os-mcp-server/src/errors.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/errors.ts"
         }
       ]
     },
@@ -74093,7 +74174,8 @@
       "runtime_entry_point": false,
       "internal_dependencies": [],
       "dependents": [
-        "module:app/admin/line-customers/page.tsx"
+        "module:app/admin/line-customers/page.tsx",
+        "module:app/admin/settings/page.tsx"
       ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
@@ -76335,14 +76417,14 @@
         {
           "name": "WorkspaceFrame",
           "kind": "function",
-          "line_start": 1044,
-          "line_end": 2721
+          "line_start": 985,
+          "line_end": 2514
         },
         {
           "name": "WorkspaceToolNavigation",
           "kind": "function",
-          "line_start": 3210,
-          "line_end": 3250
+          "line_start": 3003,
+          "line_end": 3043
         }
       ],
       "import_sites": [
@@ -76388,62 +76470,62 @@
         },
         {
           "specifier": "./systemRuns",
-          "line": 49,
+          "line": 47,
           "resolved_target": "app/workspace/systemRuns.ts"
         },
         {
           "specifier": "@/components/admin/openExternal",
-          "line": 50,
+          "line": 48,
           "resolved_target": "components/admin/openExternal.ts"
         },
         {
           "specifier": "./OrgContextControl",
-          "line": 51,
+          "line": 49,
           "resolved_target": "app/workspace/OrgContextControl.tsx"
         },
         {
           "specifier": "@/presentation/viewer/FlexPreview",
-          "line": 52,
+          "line": 50,
           "resolved_target": "presentation/viewer/FlexPreview.tsx"
         },
         {
           "specifier": "@/presentation/viewer/Viewer",
-          "line": 53,
+          "line": 51,
           "resolved_target": "presentation/viewer/Viewer.tsx"
         },
         {
           "specifier": "@/presentation/ai/RichText",
-          "line": 54,
+          "line": 52,
           "resolved_target": "presentation/ai/RichText.tsx"
         },
         {
           "specifier": "@/presentation/panels/PartnerTimeline",
-          "line": 55,
+          "line": 53,
           "resolved_target": "presentation/panels/PartnerTimeline.tsx"
         },
         {
           "specifier": "@/presentation/business-display/BusinessDisplayRenderer",
-          "line": 56,
+          "line": 54,
           "resolved_target": "presentation/business-display/BusinessDisplayRenderer.tsx"
         },
         {
           "specifier": "@/presentation/business-display/businessDisplayModel",
-          "line": 57,
+          "line": 55,
           "resolved_target": "presentation/business-display/businessDisplayModel.ts"
         },
         {
           "specifier": "@/app/api/chat/_lib/chatResultTypes",
-          "line": 58,
+          "line": 56,
           "resolved_target": "app/api/chat/_lib/chatResultTypes.ts"
         },
         {
           "specifier": "@/components/admin/ttsSpeak",
-          "line": 59,
+          "line": 57,
           "resolved_target": "components/admin/ttsSpeak.ts"
         },
         {
           "specifier": "@/services/supabase/browser",
-          "line": 60,
+          "line": 58,
           "resolved_target": "services/supabase/browser.ts"
         }
       ]
@@ -80707,7 +80789,6 @@
         "module:app/api/admin/publications/route.ts",
         "module:app/api/public/products/[slug]/route.ts",
         "module:app/api/public/products/route.ts",
-        "module:app/page.tsx",
         "module:app/products/[slug]/page.tsx",
         "module:app/products/catalog/page.tsx",
         "module:app/sitemap.ts",
@@ -81268,117 +81349,6 @@
       ]
     },
     {
-      "id": "module:components/public/PublicPriceTable.tsx",
-      "type": "Module",
-      "layer": "components",
-      "name_en": "components/public/PublicPriceTable.tsx",
-      "purpose_th": "Public price table (2026-10-24) — columns required by the owner:",
-      "exports": [
-        "PublicPriceTable",
-        "PublicPriceTableProps"
-      ],
-      "status": "OK",
-      "runtime_entry_point": false,
-      "internal_dependencies": [
-        "module:components/public/LineContactButton.tsx",
-        "module:core/public-catalog/policy.ts"
-      ],
-      "dependents": [
-        "module:app/page.tsx"
-      ],
-      "data_tables": "UNKNOWN",
-      "business_capabilities": "UNKNOWN",
-      "domain_owner": "components",
-      "lifecycle_status": "active",
-      "deprecated": false,
-      "event_producer": "UNKNOWN",
-      "event_consumer": "UNKNOWN",
-      "related_workflows": "UNKNOWN",
-      "related_business_events": "UNKNOWN",
-      "related_documents": "UNKNOWN",
-      "related_commands": "UNKNOWN",
-      "related_services": "UNKNOWN",
-      "symbols": [
-        {
-          "name": "PublicPriceTableProps",
-          "kind": "interface",
-          "line_start": 34,
-          "line_end": 40
-        },
-        {
-          "name": "PublicPriceTable",
-          "kind": "function",
-          "line_start": 46,
-          "line_end": 211
-        }
-      ],
-      "import_sites": [
-        {
-          "specifier": "@/components/public/LineContactButton",
-          "line": 18,
-          "resolved_target": "components/public/LineContactButton.tsx"
-        },
-        {
-          "specifier": "@/core/public-catalog/policy",
-          "line": 19,
-          "resolved_target": "core/public-catalog/policy.ts"
-        }
-      ]
-    },
-    {
-      "id": "module:components/public/LineContactButton.tsx",
-      "type": "Module",
-      "layer": "components",
-      "name_en": "components/public/LineContactButton.tsx",
-      "purpose_th": "LINE OA contact button (2026-10-24 public entry pass).",
-      "exports": [
-        "LineContactButton",
-        "LineContactButtonProps"
-      ],
-      "status": "OK",
-      "runtime_entry_point": false,
-      "internal_dependencies": [
-        "module:components/public/LineContactButtonClient.tsx"
-      ],
-      "dependents": [
-        "module:app/page.tsx",
-        "module:components/public/PublicPriceTable.tsx"
-      ],
-      "data_tables": "UNKNOWN",
-      "business_capabilities": "UNKNOWN",
-      "domain_owner": "components",
-      "lifecycle_status": "active",
-      "deprecated": false,
-      "event_producer": "UNKNOWN",
-      "event_consumer": "UNKNOWN",
-      "related_workflows": "UNKNOWN",
-      "related_business_events": "UNKNOWN",
-      "related_documents": "UNKNOWN",
-      "related_commands": "UNKNOWN",
-      "related_services": "UNKNOWN",
-      "symbols": [
-        {
-          "name": "LineContactButtonProps",
-          "kind": "interface",
-          "line_start": 26,
-          "line_end": 33
-        },
-        {
-          "name": "LineContactButton",
-          "kind": "function",
-          "line_start": 53,
-          "line_end": 69
-        }
-      ],
-      "import_sites": [
-        {
-          "specifier": "./LineContactButtonClient",
-          "line": 24,
-          "resolved_target": "components/public/LineContactButtonClient.tsx"
-        }
-      ]
-    },
-    {
       "id": "module:core/public-catalog/structured-data.ts",
       "type": "Module",
       "layer": "core",
@@ -81462,9 +81432,7 @@
       "dependents": [
         "module:app/api/admin/publications/route.ts",
         "module:app/api/public/products/route.ts",
-        "module:app/page.tsx",
         "module:app/products/catalog/page.tsx",
-        "module:components/public/PublicPriceTable.tsx",
         "module:core/public-catalog/authority.ts",
         "module:core/public-catalog/structured-data.ts",
         "module:scripts/public-catalog-authority-audit.ts",
@@ -86073,58 +86041,6 @@
       ]
     },
     {
-      "id": "module:components/public/LineContactButtonClient.tsx",
-      "type": "Module",
-      "layer": "components",
-      "name_en": "components/public/LineContactButtonClient.tsx",
-      "purpose_th": "Thin click-tracking wrapper for the SERVER-rendered LINE CTA.",
-      "exports": [
-        "LineContactButtonClient",
-        "LineContactButtonClientProps"
-      ],
-      "status": "OK",
-      "runtime_entry_point": false,
-      "internal_dependencies": [
-        "module:core/analytics.ts"
-      ],
-      "dependents": [
-        "module:components/public/LineContactButton.tsx"
-      ],
-      "data_tables": "UNKNOWN",
-      "business_capabilities": "UNKNOWN",
-      "domain_owner": "components",
-      "lifecycle_status": "active",
-      "deprecated": false,
-      "event_producer": "UNKNOWN",
-      "event_consumer": "UNKNOWN",
-      "related_workflows": "UNKNOWN",
-      "related_business_events": "UNKNOWN",
-      "related_documents": "UNKNOWN",
-      "related_commands": "UNKNOWN",
-      "related_services": "UNKNOWN",
-      "symbols": [
-        {
-          "name": "LineContactButtonClientProps",
-          "kind": "interface",
-          "line_start": 21,
-          "line_end": 25
-        },
-        {
-          "name": "LineContactButtonClient",
-          "kind": "function",
-          "line_start": 27,
-          "line_end": 39
-        }
-      ],
-      "import_sites": [
-        {
-          "specifier": "@/core/analytics",
-          "line": 19,
-          "resolved_target": "core/analytics.ts"
-        }
-      ]
-    },
-    {
       "id": "module:app/register/layout.tsx",
       "type": "Module",
       "layer": "app",
@@ -86203,42 +86119,6 @@
           "kind": "function",
           "line_start": 23,
           "line_end": 25
-        }
-      ]
-    },
-    {
-      "id": "module:core/analytics.ts",
-      "type": "Module",
-      "layer": "core",
-      "name_en": "core/analytics.ts",
-      "purpose_th": "Client-side analytics helper.",
-      "exports": [
-        "trackEvent"
-      ],
-      "status": "OK",
-      "runtime_entry_point": false,
-      "internal_dependencies": [],
-      "dependents": [
-        "module:components/public/LineContactButtonClient.tsx"
-      ],
-      "data_tables": "UNKNOWN",
-      "business_capabilities": "UNKNOWN",
-      "domain_owner": "core",
-      "lifecycle_status": "active",
-      "deprecated": false,
-      "event_producer": "UNKNOWN",
-      "event_consumer": "UNKNOWN",
-      "related_workflows": "UNKNOWN",
-      "related_business_events": "UNKNOWN",
-      "related_documents": "UNKNOWN",
-      "related_commands": "UNKNOWN",
-      "related_services": "UNKNOWN",
-      "symbols": [
-        {
-          "name": "trackEvent",
-          "kind": "function",
-          "line_start": 17,
-          "line_end": 22
         }
       ]
     },
@@ -88403,7 +88283,7 @@
       ],
       "import_sites": [
         {
-          "specifier": "../shared/workerIdentity",
+          "specifier": "../shared/workerIdentity.ts",
           "line": 2,
           "resolved_target": "workers/shared/workerIdentity.ts"
         }
@@ -88741,14 +88621,14 @@
         {
           "name": "createWorkspaceSession",
           "kind": "function",
-          "line_start": 19,
-          "line_end": 90
+          "line_start": 17,
+          "line_end": 88
         },
         {
           "name": "WorkspaceSession",
           "kind": "type",
-          "line_start": 92,
-          "line_end": 92
+          "line_start": 90,
+          "line_end": 90
         }
       ]
     },
@@ -88872,7 +88752,7 @@
       ],
       "import_sites": [
         {
-          "specifier": "../shared/workerIdentity",
+          "specifier": "../shared/workerIdentity.ts",
           "line": 2,
           "resolved_target": "workers/shared/workerIdentity.ts"
         }
@@ -88966,7 +88846,9 @@
       "layer": "workers",
       "name_en": "workers/business-onboarding/vite.config.ts",
       "purpose_th": "Vite and Cloudflare plugin configuration for building the DNA OS Gateway Worker.",
-      "exports": [],
+      "exports": [
+        "default"
+      ],
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [],
@@ -88982,7 +88864,15 @@
       "related_business_events": "UNKNOWN",
       "related_documents": "UNKNOWN",
       "related_commands": "UNKNOWN",
-      "related_services": "UNKNOWN"
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 5,
+          "line_end": 5
+        }
+      ]
     },
     {
       "id": "module:workers/business-onboarding/landing-page.ts",
@@ -89039,6 +88929,7 @@
         "module:workers/shared/gatewayTrace.ts"
       ],
       "dependents": [
+        "module:workers/auth-entry/index.ts",
         "module:workers/dnaos-auth-entry/index.ts"
       ],
       "data_tables": "UNKNOWN",
@@ -89057,8 +88948,8 @@
         {
           "name": "default",
           "kind": "default",
-          "line_start": 815,
-          "line_end": 848
+          "line_start": 854,
+          "line_end": 887
         }
       ],
       "import_sites": [
@@ -89121,7 +89012,7 @@
           "name": "entryPage",
           "kind": "function",
           "line_start": 2,
-          "line_end": 205
+          "line_end": 149
         }
       ]
     },
@@ -89195,22 +89086,22 @@
           "name": "default",
           "kind": "default",
           "line_start": 7,
-          "line_end": 37
+          "line_end": 35
         }
       ],
       "import_sites": [
         {
-          "specifier": "../stock-ingest/cloudflare.config",
+          "specifier": "../stock-ingest/cloudflare.config.ts",
           "line": 3,
           "resolved_target": "workers/stock-ingest/cloudflare.config.ts"
         },
         {
-          "specifier": "../demand-ingest/cloudflare.config",
+          "specifier": "../demand-ingest/cloudflare.config.ts",
           "line": 4,
           "resolved_target": "workers/demand-ingest/cloudflare.config.ts"
         },
         {
-          "specifier": "../fulfillment-ingest/cloudflare.config",
+          "specifier": "../fulfillment-ingest/cloudflare.config.ts",
           "line": 5,
           "resolved_target": "workers/fulfillment-ingest/cloudflare.config.ts"
         }
@@ -89287,7 +89178,7 @@
       ],
       "import_sites": [
         {
-          "specifier": "../shared/workerIdentity",
+          "specifier": "../shared/workerIdentity.ts",
           "line": 2,
           "resolved_target": "workers/shared/workerIdentity.ts"
         }
@@ -90326,7 +90217,6 @@
         "module:gateway/connectors.ts"
       ],
       "dependents": [
-        "module:app/api/workspace/messages/route.ts",
         "module:tests/gmail-readonly-inbox.test.ts",
         "module:tests/message-evidence.test.ts"
       ],
@@ -90927,8 +90817,8 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/server.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/server.ts"
       ],
       "dependents": [],
       "data_tables": "UNKNOWN",
@@ -90947,12 +90837,12 @@
         {
           "specifier": "./server.js",
           "line": 6,
-          "resolved_target": "dna-os-mcp-server/src/server.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/server.ts"
         },
         {
           "specifier": "./config.js",
           "line": 7,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         }
       ]
     },
@@ -91058,9 +90948,9 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:dna-os-mcp-server/src/config.js.ts",
-        "module:dna-os-mcp-server/src/httpTransportConfig.js.ts",
-        "module:dna-os-mcp-server/src/server.js.ts"
+        "module:dna-os-mcp-server/src/config.ts",
+        "module:dna-os-mcp-server/src/httpTransportConfig.ts",
+        "module:dna-os-mcp-server/src/server.ts"
       ],
       "dependents": [],
       "data_tables": "UNKNOWN",
@@ -91087,17 +90977,17 @@
         {
           "specifier": "./config.js",
           "line": 26,
-          "resolved_target": "dna-os-mcp-server/src/config.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/config.ts"
         },
         {
           "specifier": "./httpTransportConfig.js",
           "line": 27,
-          "resolved_target": "dna-os-mcp-server/src/httpTransportConfig.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/httpTransportConfig.ts"
         },
         {
           "specifier": "./server.js",
           "line": 28,
-          "resolved_target": "dna-os-mcp-server/src/server.js.ts"
+          "resolved_target": "dna-os-mcp-server/src/server.ts"
         }
       ]
     },
@@ -91566,9 +91456,7 @@
         "INBOX_CHANNELS",
         "InboxChannel",
         "InboxChannelId",
-        "InboxEmailContext",
         "InboxMessage",
-        "InboxMessageClass",
         "InboxSeenMap",
         "InboxSourceEvent",
         "InboxThread",
@@ -91581,7 +91469,6 @@
         "formatMessageTime",
         "lineContactKey",
         "loadWorkspaceHistory",
-        "readCachedEmailThreads",
         "readInboxSeen",
         "storedInboxMessage",
         "storedInboxThread",
@@ -91589,7 +91476,6 @@
         "totalUnread",
         "unreadCount",
         "workspaceHistoryWindow",
-        "writeCachedEmailThreads",
         "writeInboxSeen"
       ],
       "status": "OK",
@@ -91684,115 +91570,91 @@
           "name": "InboxThread",
           "kind": "interface",
           "line_start": 132,
-          "line_end": 173
-        },
-        {
-          "name": "InboxEmailContext",
-          "kind": "interface",
-          "line_start": 175,
-          "line_end": 186
-        },
-        {
-          "name": "InboxMessageClass",
-          "kind": "interface",
-          "line_start": 188,
-          "line_end": 195
+          "line_end": 166
         },
         {
           "name": "HeldLinePhoto",
           "kind": "interface",
-          "line_start": 197,
-          "line_end": 200
+          "line_start": 168,
+          "line_end": 171
         },
         {
           "name": "lineContactKey",
           "kind": "function",
-          "line_start": 202,
-          "line_end": 205
+          "line_start": 173,
+          "line_end": 176
         },
         {
           "name": "currentLinePhoto",
           "kind": "function",
-          "line_start": 207,
-          "line_end": 212
+          "line_start": 178,
+          "line_end": 183
         },
         {
           "name": "threadsFromEvents",
           "kind": "function",
-          "line_start": 233,
-          "line_end": 262
+          "line_start": 204,
+          "line_end": 233
         },
         {
           "name": "InboxSeenMap",
           "kind": "type",
-          "line_start": 267,
-          "line_end": 267
+          "line_start": 238,
+          "line_end": 238
         },
         {
           "name": "readInboxSeen",
           "kind": "function",
-          "line_start": 269,
-          "line_end": 278
+          "line_start": 240,
+          "line_end": 249
         },
         {
           "name": "writeInboxSeen",
           "kind": "function",
-          "line_start": 280,
-          "line_end": 287
+          "line_start": 251,
+          "line_end": 258
         },
         {
           "name": "unreadCount",
           "kind": "function",
-          "line_start": 289,
-          "line_end": 295
+          "line_start": 260,
+          "line_end": 266
         },
         {
           "name": "totalUnread",
           "kind": "function",
-          "line_start": 297,
-          "line_end": 299
-        },
-        {
-          "name": "readCachedEmailThreads",
-          "kind": "function",
-          "line_start": 308,
-          "line_end": 327
-        },
-        {
-          "name": "writeCachedEmailThreads",
-          "kind": "function",
-          "line_start": 329,
-          "line_end": 340
+          "line_start": 268,
+          "line_end": 270
         },
         {
           "name": "formatInboxTime",
           "kind": "function",
-          "line_start": 343,
-          "line_end": 351
+          "line_start": 273,
+          "line_end": 281
         },
         {
           "name": "formatMessageTime",
           "kind": "function",
-          "line_start": 353,
-          "line_end": 357
+          "line_start": 283,
+          "line_end": 287
         },
         {
           "name": "WORKSPACE_HISTORY_DAYS",
           "kind": "const",
-          "line_start": 363,
-          "line_end": 363
+          "line_start": 293,
+          "line_end": 293
         },
         {
           "name": "workspaceHistoryWindow",
           "kind": "function",
-          "line_start": 365,
-          "line_end": 377
+          "line_start": 295,
+          "line_end": 307
         },
         {
           "name": "loadWorkspaceHistory",
           "kind": "function",
-          "line_start": 381,
-          "line_end": 417
+          "line_start": 311,
+          "line_end": 347
         }
       ]
     },
@@ -91972,7 +91834,7 @@
           "name": "InboxSidebar",
           "kind": "function",
           "line_start": 61,
-          "line_end": 543
+          "line_end": 537
         }
       ],
       "import_sites": [
@@ -94758,46 +94620,46 @@
         {
           "name": "dynamic",
           "kind": "const",
-          "line_start": 13,
-          "line_end": 13
+          "line_start": 11,
+          "line_end": 11
         },
         {
           "name": "runtime",
           "kind": "const",
-          "line_start": 14,
-          "line_end": 14
+          "line_start": 12,
+          "line_end": 12
         },
         {
           "name": "POST",
           "kind": "function",
-          "line_start": 18,
-          "line_end": 177
+          "line_start": 16,
+          "line_end": 175
         }
       ],
       "import_sites": [
         {
           "specifier": "@/core/auth/requireAuth",
-          "line": 4,
+          "line": 2,
           "resolved_target": "core/auth/requireAuth.ts"
         },
         {
           "specifier": "@/services/supabase/queries",
-          "line": 5,
+          "line": 3,
           "resolved_target": "services/supabase/queries.ts"
         },
         {
           "specifier": "@/registry/communication",
-          "line": 6,
+          "line": 4,
           "resolved_target": "registry/communication.ts"
         },
         {
           "specifier": "@/engines/connect/contactState",
-          "line": 7,
+          "line": 5,
           "resolved_target": "engines/connect/contactState.ts"
         },
         {
           "specifier": "../messages/legacyLineArchive",
-          "line": 11,
+          "line": 9,
           "resolved_target": "app/api/workspace/messages/legacyLineArchive.ts"
         }
       ]
@@ -94816,12 +94678,10 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
-        "module:app/api/workspace/messages/gmailInboxAdapter.ts",
         "module:app/api/workspace/messages/legacyLineArchive.ts",
         "module:core/auth/requireAuth.ts",
         "module:core/auth/session.ts",
         "module:engines/connect/platformAccounts.ts",
-        "module:engines/events/message-evidence.ts",
         "module:services/supabase/queries.ts",
         "module:services/usage/accountMeter.ts"
       ],
@@ -94847,62 +94707,52 @@
         {
           "name": "dynamic",
           "kind": "const",
-          "line_start": 13,
-          "line_end": 13
+          "line_start": 9,
+          "line_end": 9
         },
         {
           "name": "runtime",
           "kind": "const",
-          "line_start": 14,
-          "line_end": 14
+          "line_start": 10,
+          "line_end": 10
         },
         {
           "name": "GET",
           "kind": "function",
-          "line_start": 268,
-          "line_end": 472
+          "line_start": 249,
+          "line_end": 449
         }
       ],
       "import_sites": [
         {
           "specifier": "@/core/auth/requireAuth",
-          "line": 4,
+          "line": 2,
           "resolved_target": "core/auth/requireAuth.ts"
         },
         {
-          "specifier": "./gmailInboxAdapter",
-          "line": 5,
-          "resolved_target": "app/api/workspace/messages/gmailInboxAdapter.ts"
-        },
-        {
           "specifier": "@/services/usage/accountMeter",
-          "line": 6,
+          "line": 3,
           "resolved_target": "services/usage/accountMeter.ts"
         },
         {
           "specifier": "@/services/supabase/queries",
-          "line": 7,
+          "line": 4,
           "resolved_target": "services/supabase/queries.ts"
         },
         {
           "specifier": "@/core/auth/session",
-          "line": 8,
+          "line": 5,
           "resolved_target": "core/auth/session.ts"
         },
         {
           "specifier": "@/engines/connect/platformAccounts",
-          "line": 9,
+          "line": 6,
           "resolved_target": "engines/connect/platformAccounts.ts"
         },
         {
           "specifier": "./legacyLineArchive",
-          "line": 10,
+          "line": 7,
           "resolved_target": "app/api/workspace/messages/legacyLineArchive.ts"
-        },
-        {
-          "specifier": "@/engines/events/message-evidence",
-          "line": 11,
-          "resolved_target": "engines/events/message-evidence.ts"
         }
       ]
     },
@@ -97835,7 +97685,6 @@
       "internal_dependencies": [],
       "dependents": [
         "module:app/api/workspace/messages/gmailInboxAdapter.ts",
-        "module:app/api/workspace/messages/route.ts",
         "module:engines/events/message-linkage.ts",
         "module:tests/message-evidence.test.ts"
       ],
@@ -100651,6 +100500,513 @@
           "resolved_target": "app/api/account/_lib/companyLegalIdentity.ts"
         }
       ]
+    },
+    {
+      "id": "module:scripts/register-development-change-set.ts",
+      "type": "Module",
+      "layer": "scripts",
+      "name_en": "scripts/register-development-change-set.ts",
+      "purpose_th": "DNA OS MODULE: Register one capability-sized DNA bundle, its Git-tracked files,",
+      "exports": [],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "scripts",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN"
+    },
+    {
+      "id": "module:scripts/record-development-event.ts",
+      "type": "Module",
+      "layer": "scripts",
+      "name_en": "scripts/record-development-event.ts",
+      "purpose_th": "โมดูล record-development-event.ts — ให้บริการ none.",
+      "exports": [],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "scripts",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN"
+    },
+    {
+      "id": "module:scripts/read-development-history.ts",
+      "type": "Module",
+      "layer": "scripts",
+      "name_en": "scripts/read-development-history.ts",
+      "purpose_th": "โมดูล read-development-history.ts — ให้บริการ none.",
+      "exports": [],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "scripts",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/www-redirect/index.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/www-redirect/index.ts",
+      "purpose_th": "purpose: Canonicalize www requests to the apex host without routing static requests through the homepage Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 2,
+          "line_end": 15
+        }
+      ]
+    },
+    {
+      "id": "module:workers/landing-entry/index.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/landing-entry/index.ts",
+      "purpose_th": "purpose: Serve the public DNA OS landing page and its assets on the root domain route.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 6,
+          "line_end": 10
+        }
+      ]
+    },
+    {
+      "id": "module:workers/auth-entry/vite.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/auth-entry/vite.config.ts",
+      "purpose_th": "Vite and Cloudflare plugin configuration for building the DNA OS Gateway Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 5,
+          "line_end": 5
+        }
+      ]
+    },
+    {
+      "id": "module:workers/auth-entry/index.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/auth-entry/index.ts",
+      "purpose_th": "Public auth-only surface. The business Gateway is never exposed by this Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:workers/business-onboarding/index.ts"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 29,
+          "line_end": 46
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "../business-onboarding/index.ts",
+          "line": 2,
+          "resolved_target": "workers/business-onboarding/index.ts"
+        }
+      ]
+    },
+    {
+      "id": "module:workers/auth-entry/cloudflare.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/auth-entry/cloudflare.config.ts",
+      "purpose_th": "Production configuration for the isolated DNA OS login surface.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 4,
+          "line_end": 35
+        }
+      ]
+    },
+    {
+      "id": "module:app/admin/settings/page.tsx",
+      "type": "Module",
+      "layer": "app",
+      "name_en": "app/admin/settings/page.tsx",
+      "purpose_th": "/admin/settings — Settings tool's real page (Integrated Development",
+      "exports": [
+        "SettingsPage"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:components/admin/ConnectionsCredentialsBoard.tsx",
+        "module:config/system-links.ts",
+        "module:core/auth/requireAuthPage.ts",
+        "module:core/auth/session.ts",
+        "module:registry/permissions.json.ts"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "SettingsPage",
+          "kind": "function",
+          "line_start": 32,
+          "line_end": 110
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "@/core/auth/requireAuthPage",
+          "line": 16,
+          "resolved_target": "core/auth/requireAuthPage.ts"
+        },
+        {
+          "specifier": "@/core/auth/session",
+          "line": 17,
+          "resolved_target": "core/auth/session.ts"
+        },
+        {
+          "specifier": "@/config/system-links",
+          "line": 18,
+          "resolved_target": "config/system-links.ts"
+        },
+        {
+          "specifier": "@/registry/permissions.json",
+          "line": 19,
+          "resolved_target": "registry/permissions.json.ts"
+        },
+        {
+          "specifier": "@/components/admin/ConnectionsCredentialsBoard",
+          "line": 20,
+          "resolved_target": "components/admin/ConnectionsCredentialsBoard.tsx"
+        }
+      ]
+    },
+    {
+      "id": "module:app/admin/ui-gallery/visual-review/page.tsx",
+      "type": "Module",
+      "layer": "app",
+      "name_en": "app/admin/ui-gallery/visual-review/page.tsx",
+      "purpose_th": "VISUAL REVIEW — แสดง icon / logo / image asset ที่มีอยู่จริงทั้งหมดในระบบ",
+      "exports": [
+        "VisualReviewPage"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:app/admin/ui-gallery/_lib/iconRegistry.ts",
+        "module:app/admin/ui-gallery/_lib/visualAssets.ts",
+        "module:presentation/ai/ChatInput.tsx",
+        "module:presentation/ai/ChatMessageList.tsx",
+        "module:presentation/feedback/EmptyState.tsx",
+        "module:presentation/form/FormActions.tsx",
+        "module:presentation/form/FormField.tsx",
+        "module:presentation/panels/Window.tsx",
+        "module:presentation/table/DataTable.tsx",
+        "module:presentation/viewer/Viewer.tsx"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "VisualReviewPage",
+          "kind": "function",
+          "line_start": 61,
+          "line_end": 408
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "../_lib/iconRegistry",
+          "line": 17,
+          "resolved_target": "app/admin/ui-gallery/_lib/iconRegistry.ts"
+        },
+        {
+          "specifier": "../_lib/visualAssets",
+          "line": 18,
+          "resolved_target": "app/admin/ui-gallery/_lib/visualAssets.ts"
+        },
+        {
+          "specifier": "@/presentation/table/DataTable",
+          "line": 26,
+          "resolved_target": "presentation/table/DataTable.tsx"
+        },
+        {
+          "specifier": "@/presentation/form/FormField",
+          "line": 27,
+          "resolved_target": "presentation/form/FormField.tsx"
+        },
+        {
+          "specifier": "@/presentation/form/FormActions",
+          "line": 28,
+          "resolved_target": "presentation/form/FormActions.tsx"
+        },
+        {
+          "specifier": "@/presentation/viewer/Viewer",
+          "line": 29,
+          "resolved_target": "presentation/viewer/Viewer.tsx"
+        },
+        {
+          "specifier": "@/presentation/ai/ChatMessageList",
+          "line": 30,
+          "resolved_target": "presentation/ai/ChatMessageList.tsx"
+        },
+        {
+          "specifier": "@/presentation/ai/ChatInput",
+          "line": 31,
+          "resolved_target": "presentation/ai/ChatInput.tsx"
+        },
+        {
+          "specifier": "@/presentation/panels/Window",
+          "line": 32,
+          "resolved_target": "presentation/panels/Window.tsx"
+        },
+        {
+          "specifier": "@/presentation/feedback/EmptyState",
+          "line": 33,
+          "resolved_target": "presentation/feedback/EmptyState.tsx"
+        }
+      ]
+    },
+    {
+      "id": "module:app/admin/ui-gallery/_lib/visualAssets.ts",
+      "type": "Module",
+      "layer": "app",
+      "name_en": "app/admin/ui-gallery/_lib/visualAssets.ts",
+      "purpose_th": "Visual Asset Inventory — ข้อมูลสำหรับหน้าจอ Review เท่านั้น",
+      "exports": [
+        "AssetState",
+        "BRAND_ASSETS",
+        "BUSINESS_MODULE_ICONS",
+        "BusinessModuleIconEntry",
+        "INTERNAL_CAPABILITY_IDENTITIES",
+        "PROVIDER_BRANDS",
+        "ProviderBrandEntry",
+        "VISUAL_ASSET_SOURCE_NOTES",
+        "VisualAsset"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [],
+      "dependents": [
+        "module:app/admin/ui-gallery/visual-review/page.tsx"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "AssetState",
+          "kind": "type",
+          "line_start": 15,
+          "line_end": 15
+        },
+        {
+          "name": "VisualAsset",
+          "kind": "interface",
+          "line_start": 17,
+          "line_end": 29
+        },
+        {
+          "name": "ProviderBrandEntry",
+          "kind": "interface",
+          "line_start": 31,
+          "line_end": 38
+        },
+        {
+          "name": "BusinessModuleIconEntry",
+          "kind": "interface",
+          "line_start": 40,
+          "line_end": 45
+        },
+        {
+          "name": "BRAND_ASSETS",
+          "kind": "const",
+          "line_start": 49,
+          "line_end": 179
+        },
+        {
+          "name": "PROVIDER_BRANDS",
+          "kind": "const",
+          "line_start": 183,
+          "line_end": 204
+        },
+        {
+          "name": "INTERNAL_CAPABILITY_IDENTITIES",
+          "kind": "const",
+          "line_start": 206,
+          "line_end": 213
+        },
+        {
+          "name": "BUSINESS_MODULE_ICONS",
+          "kind": "const",
+          "line_start": 217,
+          "line_end": 231
+        },
+        {
+          "name": "VISUAL_ASSET_SOURCE_NOTES",
+          "kind": "const",
+          "line_start": 233,
+          "line_end": 239
+        }
+      ]
     }
   ],
   "edges": [
@@ -101206,7 +101562,22 @@
     },
     {
       "source": "layer:app",
+      "target": "module:app/admin/settings/page.tsx",
+      "label": "contains"
+    },
+    {
+      "source": "layer:app",
       "target": "module:app/admin/transactions/page.tsx",
+      "label": "contains"
+    },
+    {
+      "source": "layer:app",
+      "target": "module:app/admin/ui-gallery/_lib/visualAssets.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:app",
+      "target": "module:app/admin/ui-gallery/visual-review/page.tsx",
       "label": "contains"
     },
     {
@@ -103611,21 +103982,6 @@
     },
     {
       "source": "layer:components",
-      "target": "module:components/public/LineContactButton.tsx",
-      "label": "contains"
-    },
-    {
-      "source": "layer:components",
-      "target": "module:components/public/LineContactButtonClient.tsx",
-      "label": "contains"
-    },
-    {
-      "source": "layer:components",
-      "target": "module:components/public/PublicPriceTable.tsx",
-      "label": "contains"
-    },
-    {
-      "source": "layer:components",
       "target": "module:components/pwa/PwaRegistration.tsx",
       "label": "contains"
     },
@@ -103717,11 +104073,6 @@
     {
       "source": "layer:config",
       "target": "module:next.config.ts",
-      "label": "contains"
-    },
-    {
-      "source": "layer:core",
-      "target": "module:core/analytics.ts",
       "label": "contains"
     },
     {
@@ -106781,6 +107132,11 @@
     },
     {
       "source": "layer:scripts",
+      "target": "module:scripts/read-development-history.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:scripts",
       "target": "module:scripts/readiness-test.ts",
       "label": "contains"
     },
@@ -106796,12 +107152,22 @@
     },
     {
       "source": "layer:scripts",
+      "target": "module:scripts/record-development-event.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:scripts",
       "target": "module:scripts/record-validation.ts",
       "label": "contains"
     },
     {
       "source": "layer:scripts",
       "target": "module:scripts/recovery-test.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:scripts",
+      "target": "module:scripts/register-development-change-set.ts",
       "label": "contains"
     },
     {
@@ -107791,6 +108157,21 @@
     },
     {
       "source": "layer:workers",
+      "target": "module:workers/auth-entry/cloudflare.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/auth-entry/index.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/auth-entry/vite.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
       "target": "module:workers/business-onboarding/cloudflare.config.ts",
       "label": "contains"
     },
@@ -107861,6 +108242,11 @@
     },
     {
       "source": "layer:workers",
+      "target": "module:workers/landing-entry/index.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
       "target": "module:workers/line-observe/index.ts",
       "label": "contains"
     },
@@ -107892,6 +108278,11 @@
     {
       "source": "layer:workers",
       "target": "module:workers/stock-ingest/vite.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/www-redirect/index.ts",
       "label": "contains"
     },
     {
@@ -108405,8 +108796,83 @@
       "label": "imports"
     },
     {
+      "source": "module:app/admin/settings/page.tsx",
+      "target": "module:components/admin/ConnectionsCredentialsBoard.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/admin/settings/page.tsx",
+      "target": "module:config/system-links.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/admin/settings/page.tsx",
+      "target": "module:core/auth/requireAuthPage.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/admin/settings/page.tsx",
+      "target": "module:core/auth/session.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/admin/settings/page.tsx",
+      "target": "module:registry/permissions.json.ts",
+      "label": "imports"
+    },
+    {
       "source": "module:app/admin/transactions/page.tsx",
       "target": "module:components/transactions/TransactionPanel.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/admin/ui-gallery/visual-review/page.tsx",
+      "target": "module:app/admin/ui-gallery/_lib/iconRegistry.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/admin/ui-gallery/visual-review/page.tsx",
+      "target": "module:app/admin/ui-gallery/_lib/visualAssets.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/admin/ui-gallery/visual-review/page.tsx",
+      "target": "module:presentation/ai/ChatInput.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/admin/ui-gallery/visual-review/page.tsx",
+      "target": "module:presentation/ai/ChatMessageList.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/admin/ui-gallery/visual-review/page.tsx",
+      "target": "module:presentation/feedback/EmptyState.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/admin/ui-gallery/visual-review/page.tsx",
+      "target": "module:presentation/form/FormActions.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/admin/ui-gallery/visual-review/page.tsx",
+      "target": "module:presentation/form/FormField.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/admin/ui-gallery/visual-review/page.tsx",
+      "target": "module:presentation/panels/Window.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/admin/ui-gallery/visual-review/page.tsx",
+      "target": "module:presentation/table/DataTable.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/admin/ui-gallery/visual-review/page.tsx",
+      "target": "module:presentation/viewer/Viewer.tsx",
       "label": "imports"
     },
     {
@@ -115296,11 +115762,6 @@
     },
     {
       "source": "module:app/api/workspace/messages/route.ts",
-      "target": "module:app/api/workspace/messages/gmailInboxAdapter.ts",
-      "label": "imports"
-    },
-    {
-      "source": "module:app/api/workspace/messages/route.ts",
       "target": "module:app/api/workspace/messages/legacyLineArchive.ts",
       "label": "imports"
     },
@@ -115317,11 +115778,6 @@
     {
       "source": "module:app/api/workspace/messages/route.ts",
       "target": "module:engines/connect/platformAccounts.ts",
-      "label": "imports"
-    },
-    {
-      "source": "module:app/api/workspace/messages/route.ts",
-      "target": "module:engines/events/message-evidence.ts",
       "label": "imports"
     },
     {
@@ -115652,26 +116108,6 @@
     {
       "source": "module:app/oauth/token/route.ts",
       "target": "module:services/ai-connection/oauth.ts",
-      "label": "imports"
-    },
-    {
-      "source": "module:app/page.tsx",
-      "target": "module:components/public/LineContactButton.tsx",
-      "label": "imports"
-    },
-    {
-      "source": "module:app/page.tsx",
-      "target": "module:components/public/PublicPriceTable.tsx",
-      "label": "imports"
-    },
-    {
-      "source": "module:app/page.tsx",
-      "target": "module:core/public-catalog/policy.ts",
-      "label": "imports"
-    },
-    {
-      "source": "module:app/page.tsx",
-      "target": "module:services/public-catalog/reader.ts",
       "label": "imports"
     },
     {
@@ -117060,26 +117496,6 @@
       "label": "imports"
     },
     {
-      "source": "module:components/public/LineContactButton.tsx",
-      "target": "module:components/public/LineContactButtonClient.tsx",
-      "label": "imports"
-    },
-    {
-      "source": "module:components/public/LineContactButtonClient.tsx",
-      "target": "module:core/analytics.ts",
-      "label": "imports"
-    },
-    {
-      "source": "module:components/public/PublicPriceTable.tsx",
-      "target": "module:components/public/LineContactButton.tsx",
-      "label": "imports"
-    },
-    {
-      "source": "module:components/public/PublicPriceTable.tsx",
-      "target": "module:core/public-catalog/policy.ts",
-      "label": "imports"
-    },
-    {
       "source": "module:components/settings/SettingsDrawer.tsx",
       "target": "module:core/config/company-settings.ts",
       "label": "imports"
@@ -118166,402 +118582,402 @@
     },
     {
       "source": "module:dna-os-mcp-server/src/governanceHttp.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/governanceServer.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/governanceServer.ts",
-      "target": "module:dna-os-mcp-server/src/governanceHttp.js.ts",
+      "target": "module:dna-os-mcp-server/src/governanceHttp.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/http.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/http.ts",
-      "target": "module:dna-os-mcp-server/src/httpTransportConfig.js.ts",
+      "target": "module:dna-os-mcp-server/src/httpTransportConfig.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/http.ts",
-      "target": "module:dna-os-mcp-server/src/server.js.ts",
+      "target": "module:dna-os-mcp-server/src/server.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/httpClient.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/httpClient.ts",
-      "target": "module:dna-os-mcp-server/src/errors.js.ts",
+      "target": "module:dna-os-mcp-server/src/errors.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/index-governance-http.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/index-governance-http.ts",
-      "target": "module:dna-os-mcp-server/src/governanceServer.js.ts",
+      "target": "module:dna-os-mcp-server/src/governanceServer.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/index-governance-http.ts",
-      "target": "module:dna-os-mcp-server/src/httpTransportConfig.js.ts",
+      "target": "module:dna-os-mcp-server/src/httpTransportConfig.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/index-http.ts",
-      "target": "module:dna-os-mcp-server/src/http.js.ts",
+      "target": "module:dna-os-mcp-server/src/http.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/index-https.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/index-https.ts",
-      "target": "module:dna-os-mcp-server/src/httpTransportConfig.js.ts",
+      "target": "module:dna-os-mcp-server/src/httpTransportConfig.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/index-https.ts",
-      "target": "module:dna-os-mcp-server/src/server.js.ts",
+      "target": "module:dna-os-mcp-server/src/server.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/index.ts",
-      "target": "module:dna-os-mcp-server/src/stdio.js.ts",
+      "target": "module:dna-os-mcp-server/src/stdio.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/manifestClient.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/manifestClient.ts",
-      "target": "module:dna-os-mcp-server/src/errors.js.ts",
+      "target": "module:dna-os-mcp-server/src/errors.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/manifestClient.ts",
-      "target": "module:dna-os-mcp-server/src/httpClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/httpClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/resources/constitutionGetRules.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/resources/constitutionGetRules.ts",
-      "target": "module:dna-os-mcp-server/src/errors.js.ts",
+      "target": "module:dna-os-mcp-server/src/errors.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/resources/constitutionGetRules.ts",
-      "target": "module:dna-os-mcp-server/src/httpClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/httpClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/resources/constitutionGetRules.ts",
-      "target": "module:dna-os-mcp-server/src/manifestClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/manifestClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/resources/constitutionGetRules.ts",
-      "target": "module:dna-os-mcp-server/src/normalize.js.ts",
+      "target": "module:dna-os-mcp-server/src/normalize.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/server.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/server.ts",
-      "target": "module:dna-os-mcp-server/src/errors.js.ts",
+      "target": "module:dna-os-mcp-server/src/errors.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/server.ts",
-      "target": "module:dna-os-mcp-server/src/normalize.js.ts",
+      "target": "module:dna-os-mcp-server/src/normalize.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/server.ts",
-      "target": "module:dna-os-mcp-server/src/resources/constitutionGetRules.js.ts",
+      "target": "module:dna-os-mcp-server/src/resources/constitutionGetRules.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/server.ts",
-      "target": "module:dna-os-mcp-server/src/tools/architectureDependencyGraph.js.ts",
+      "target": "module:dna-os-mcp-server/src/tools/architectureDependencyGraph.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/server.ts",
-      "target": "module:dna-os-mcp-server/src/tools/architectureSystemSummary.js.ts",
+      "target": "module:dna-os-mcp-server/src/tools/architectureSystemSummary.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/server.ts",
-      "target": "module:dna-os-mcp-server/src/tools/contractorEvidenceSubmit.js.ts",
+      "target": "module:dna-os-mcp-server/src/tools/contractorEvidenceSubmit.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/server.ts",
-      "target": "module:dna-os-mcp-server/src/tools/contractorStatus.js.ts",
+      "target": "module:dna-os-mcp-server/src/tools/contractorStatus.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/server.ts",
-      "target": "module:dna-os-mcp-server/src/tools/contractorTaskClaim.js.ts",
+      "target": "module:dna-os-mcp-server/src/tools/contractorTaskClaim.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/server.ts",
-      "target": "module:dna-os-mcp-server/src/tools/registryListCommands.js.ts",
+      "target": "module:dna-os-mcp-server/src/tools/registryListCommands.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/server.ts",
-      "target": "module:dna-os-mcp-server/src/tools/registryListModules.js.ts",
+      "target": "module:dna-os-mcp-server/src/tools/registryListModules.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/server.ts",
-      "target": "module:dna-os-mcp-server/src/tools/runtimeQuery.js.ts",
+      "target": "module:dna-os-mcp-server/src/tools/runtimeQuery.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/stdio.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/stdio.ts",
-      "target": "module:dna-os-mcp-server/src/server.js.ts",
+      "target": "module:dna-os-mcp-server/src/server.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/test-browser-login.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/test-browser-login.ts",
-      "target": "module:dna-os-mcp-server/src/server.js.ts",
+      "target": "module:dna-os-mcp-server/src/server.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/architectureDependencyGraph.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/architectureDependencyGraph.ts",
-      "target": "module:dna-os-mcp-server/src/errors.js.ts",
+      "target": "module:dna-os-mcp-server/src/errors.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/architectureDependencyGraph.ts",
-      "target": "module:dna-os-mcp-server/src/httpClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/httpClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/architectureDependencyGraph.ts",
-      "target": "module:dna-os-mcp-server/src/manifestClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/manifestClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/architectureDependencyGraph.ts",
-      "target": "module:dna-os-mcp-server/src/normalize.js.ts",
+      "target": "module:dna-os-mcp-server/src/normalize.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/architectureSystemSummary.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/architectureSystemSummary.ts",
-      "target": "module:dna-os-mcp-server/src/errors.js.ts",
+      "target": "module:dna-os-mcp-server/src/errors.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/architectureSystemSummary.ts",
-      "target": "module:dna-os-mcp-server/src/httpClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/httpClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/architectureSystemSummary.ts",
-      "target": "module:dna-os-mcp-server/src/manifestClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/manifestClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/architectureSystemSummary.ts",
-      "target": "module:dna-os-mcp-server/src/normalize.js.ts",
+      "target": "module:dna-os-mcp-server/src/normalize.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/contractorEvidenceSubmit.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/contractorEvidenceSubmit.ts",
-      "target": "module:dna-os-mcp-server/src/errors.js.ts",
+      "target": "module:dna-os-mcp-server/src/errors.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/contractorEvidenceSubmit.ts",
-      "target": "module:dna-os-mcp-server/src/httpClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/httpClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/contractorEvidenceSubmit.ts",
-      "target": "module:dna-os-mcp-server/src/manifestClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/manifestClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/contractorEvidenceSubmit.ts",
-      "target": "module:dna-os-mcp-server/src/normalize.js.ts",
+      "target": "module:dna-os-mcp-server/src/normalize.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/contractorStatus.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/contractorStatus.ts",
-      "target": "module:dna-os-mcp-server/src/errors.js.ts",
+      "target": "module:dna-os-mcp-server/src/errors.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/contractorStatus.ts",
-      "target": "module:dna-os-mcp-server/src/httpClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/httpClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/contractorStatus.ts",
-      "target": "module:dna-os-mcp-server/src/manifestClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/manifestClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/contractorStatus.ts",
-      "target": "module:dna-os-mcp-server/src/normalize.js.ts",
+      "target": "module:dna-os-mcp-server/src/normalize.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/contractorTaskClaim.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/contractorTaskClaim.ts",
-      "target": "module:dna-os-mcp-server/src/errors.js.ts",
+      "target": "module:dna-os-mcp-server/src/errors.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/contractorTaskClaim.ts",
-      "target": "module:dna-os-mcp-server/src/httpClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/httpClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/contractorTaskClaim.ts",
-      "target": "module:dna-os-mcp-server/src/manifestClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/manifestClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/contractorTaskClaim.ts",
-      "target": "module:dna-os-mcp-server/src/normalize.js.ts",
+      "target": "module:dna-os-mcp-server/src/normalize.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/registryListCommands.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/registryListCommands.ts",
-      "target": "module:dna-os-mcp-server/src/errors.js.ts",
+      "target": "module:dna-os-mcp-server/src/errors.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/registryListCommands.ts",
-      "target": "module:dna-os-mcp-server/src/httpClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/httpClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/registryListCommands.ts",
-      "target": "module:dna-os-mcp-server/src/manifestClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/manifestClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/registryListCommands.ts",
-      "target": "module:dna-os-mcp-server/src/normalize.js.ts",
+      "target": "module:dna-os-mcp-server/src/normalize.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/registryListModules.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/registryListModules.ts",
-      "target": "module:dna-os-mcp-server/src/errors.js.ts",
+      "target": "module:dna-os-mcp-server/src/errors.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/registryListModules.ts",
-      "target": "module:dna-os-mcp-server/src/httpClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/httpClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/registryListModules.ts",
-      "target": "module:dna-os-mcp-server/src/manifestClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/manifestClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/registryListModules.ts",
-      "target": "module:dna-os-mcp-server/src/normalize.js.ts",
+      "target": "module:dna-os-mcp-server/src/normalize.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/runtimeQuery.ts",
-      "target": "module:dna-os-mcp-server/src/config.js.ts",
+      "target": "module:dna-os-mcp-server/src/config.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/runtimeQuery.ts",
-      "target": "module:dna-os-mcp-server/src/errors.js.ts",
+      "target": "module:dna-os-mcp-server/src/errors.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/runtimeQuery.ts",
-      "target": "module:dna-os-mcp-server/src/httpClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/httpClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/runtimeQuery.ts",
-      "target": "module:dna-os-mcp-server/src/manifestClient.js.ts",
+      "target": "module:dna-os-mcp-server/src/manifestClient.ts",
       "label": "imports"
     },
     {
       "source": "module:dna-os-mcp-server/src/tools/runtimeQuery.ts",
-      "target": "module:dna-os-mcp-server/src/normalize.js.ts",
+      "target": "module:dna-os-mcp-server/src/normalize.ts",
       "label": "imports"
     },
     {
@@ -120401,27 +120817,27 @@
     },
     {
       "source": "module:external-packages/semantic-preflight/src/index.ts",
-      "target": "module:external-packages/semantic-preflight/src/types.js.ts",
+      "target": "module:external-packages/semantic-preflight/src/types.ts",
       "label": "imports"
     },
     {
       "source": "module:external-packages/semantic-preflight/src/index.ts",
-      "target": "module:external-packages/semantic-preflight/src/types.js.ts",
+      "target": "module:external-packages/semantic-preflight/src/types.ts",
       "label": "imports"
     },
     {
       "source": "module:external-packages/semantic-preflight/src/index.ts",
-      "target": "module:external-packages/semantic-preflight/src/types.js.ts",
+      "target": "module:external-packages/semantic-preflight/src/types.ts",
       "label": "imports"
     },
     {
       "source": "module:external-packages/semantic-preflight/test/semanticPreflightPackage.test.ts",
-      "target": "module:external-packages/semantic-preflight/src/index.js.ts",
+      "target": "module:external-packages/semantic-preflight/src/index.ts",
       "label": "imports"
     },
     {
       "source": "module:external-packages/semantic-preflight/test/semanticPreflightPackage.test.ts",
-      "target": "module:external-packages/semantic-preflight/src/index.js.ts",
+      "target": "module:external-packages/semantic-preflight/src/index.ts",
       "label": "imports"
     },
     {
@@ -125980,6 +126396,11 @@
       "label": "imports"
     },
     {
+      "source": "module:workers/auth-entry/index.ts",
+      "target": "module:workers/business-onboarding/index.ts",
+      "label": "imports"
+    },
+    {
       "source": "module:workers/business-onboarding/cloudflare.config.ts",
       "target": "module:workers/demand-ingest/cloudflare.config.ts",
       "label": "imports"
@@ -126056,8 +126477,8 @@
     }
   ],
   "summary": {
-    "total": 1448,
-    "ok": 1448,
+    "total": 1455,
+    "ok": 1455,
     "broken": 0,
     "unused": 0,
     "unregistered": 0

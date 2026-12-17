@@ -1,14 +1,10 @@
-/** Workspace messages route (Next.js route handler). */
-
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/core/auth/requireAuth";
-import { readOwnerGmailThreads } from "./gmailInboxAdapter";
 import { meteredAccountJson } from "@/services/usage/accountMeter";
 import { supabaseServiceRole } from "@/services/supabase/queries";
 import { resolveActorProfileId } from "@/core/auth/session";
 import { listOwnedPlatformAccounts } from "@/engines/connect/platformAccounts";
 import { readCurrentLineAvatar, readLegacyLineArchive } from "./legacyLineArchive";
-import { classifyChannelMessage } from "@/engines/events/message-evidence";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -102,28 +98,13 @@ async function readConversationDirectory(db: Database, ownerId: string, allowedL
         .filter(person => person.role_in_thread?.toLowerCase() !== "owner")
         .map(person => person.display_name?.trim())
         .filter(Boolean);
-      const latest = row.latest[0] ?? null;
-      // มาตรฐานกลางเดียวกับ Gmail/ช่องทางอื่น: จำแนกข้อความล่าสุดของเธรด
-      // จากเนื้อหาจริง — แสดงผลเหมือนเดิม ไม่เปลี่ยนหน้าจอ
-      const messageClass = latest?.body_text
-        ? classifyChannelMessage({ channel: "line", body: latest.body_text })
-        : null;
       conversations.push({
         id: row.id,
         channel_type: row.channel_type,
         external_account_id: row.external_account_id,
         contact_name: [...new Set(names)].join(", "),
-        last_at: latest?.occurred_at ?? row.last_message_at ?? row.opened_at,
-        latest,
-        messageClass: messageClass
-          ? {
-              kind: messageClass.kind,
-              kindLabel: messageClass.kindLabel,
-              automated: messageClass.automated,
-              requiresAction: messageClass.requiresAction,
-              requiresReply: messageClass.requiresReply,
-            }
-          : null,
+        last_at: row.latest[0]?.occurred_at ?? row.last_message_at ?? row.opened_at,
+        latest: row.latest[0] ?? null,
       });
     }
     if (data.length < pageSize) return conversations;
@@ -289,10 +270,6 @@ export async function GET(req: Request) {
   const ownerId = resolveActorProfileId(auth);
   const db = supabaseServiceRole();
   if (!db) return NextResponse.json({ ok: false, error: "BACKEND_NOT_CONFIGURED" }, { status: 503, headers });
-  if (new URL(req.url).searchParams.get("gmail") === "1") {
-    const gmailThreads = await readOwnerGmailThreads(db, ownerId);
-    return NextResponse.json({ ok: true, gmailThreads }, { headers });
-  }
   const accounts = await listOwnedPlatformAccounts(db, ownerId, "line").catch(() => null);
   if (!accounts) return NextResponse.json({ ok: false, error: "MESSAGE_SCOPE_UNAVAILABLE" }, { status: 503, headers });
   const allowed = new Set(accounts.map(account => account.externalAccountId));

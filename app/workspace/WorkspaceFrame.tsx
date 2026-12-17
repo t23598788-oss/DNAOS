@@ -20,9 +20,9 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Grid2X2, MessageSquare, MessagesSquare, Settings, FileText, MessageCircle,
   Wallet, MapPin, Briefcase, Users, ScanLine, Files, FileOutput, Printer,
-  Download, History, Paperclip, ArrowUp, ArrowLeft, Mic, X, Send,
+  Download, History, Paperclip, ArrowUp, ArrowLeft, Mic, X,
   FileSignature, Banknote, Mountain, Server, Cloud, Search,
-  Plus, Plug, Clock, LockKeyhole, ChevronLeft, ChevronRight, Image as ImageIcon, House,
+  Plus, Plug, Clock, LockKeyhole, ChevronLeft, ChevronRight, Image as ImageIcon, Building2,
 } from "lucide-react";
 import { WORKSPACE_TOOLS, type WorkspaceToolIcon } from "@/app/plugins/workspaceTools";
 import { InboxSidebar } from "./InboxSidebar";
@@ -36,8 +36,6 @@ import {
   lineContactKey,
   type HeldLinePhoto,
   readInboxSeen,
-  readCachedEmailThreads,
-  writeCachedEmailThreads,
   storedInboxMessage,
   storedInboxThread,
   totalUnread,
@@ -68,15 +66,6 @@ type FrameItem = {
   external?: string;
   /** ยังไม่มี backend จริง → disabled (ห้ามทำปุ่มหลอก) */
   disabledNote?: string;
-};
-
-/** คำถาม–คำตอบ DNA OS ที่เกิดในบริบทของข้อความที่เปิดอยู่ (ไม่ปิดหน้าข้อความ) */
-type ThreadChatEntry = {
-  id: string;
-  question: string;
-  answer?: ChatResult;
-  text?: string;
-  pending?: boolean;
 };
 
 type ChatExecutionEvent = {
@@ -430,19 +419,6 @@ flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;
 #dna-frame .thread-msg-row.out .thread-msg{background:#dcf8c6}
 #dna-frame .thread-msg{width:fit-content;white-space:pre-wrap;max-width:min(78%,560px);padding:10px 13px;border-radius:14px;background:#f5f2ec;border:1px solid rgba(31,38,63,.08);font-size:14px;line-height:1.65;overflow-wrap:anywhere}
 #dna-frame .thread-msg-at{display:block;margin-top:5px;font-size:10px;color:#8a8279}
-/* ตอบกลับภายนอก = ไอคอนส่งใต้ข้อความ แยกจากคำถาม DNA OS โดยสิ้นเชิง */
-#dna-frame .thread-reply{width:22px;height:22px;min-height:22px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:#8a8279;box-shadow:none;border-radius:6px}
-#dna-frame .thread-reply svg{width:13px;height:13px}
-#dna-frame .thread-reply:hover:not(:disabled){background:#f0ece5;color:#292724}
-#dna-frame .thread-reply:disabled{opacity:.35}
-/* คำถาม–คำตอบต่อจากข้อความต้นฉบับในบริบทเดิม (ความกว้างเต็มพื้นที่ ไม่บีบข้อความ) */
-#dna-frame .thread-qa{display:flex;flex-direction:column;gap:6px;width:100%;padding:2px 0 6px}
-#dna-frame .thread-qa-q{display:flex;flex-direction:column;gap:2px;width:100%}
-#dna-frame .thread-qa-q .thread-msg--ask{width:fit-content;max-width:min(78%,560px);white-space:pre-wrap}
-#dna-frame .thread-qa-a{display:flex;flex-direction:column;gap:2px;width:100%;min-width:0}
-#dna-frame .thread-qa-a .bubble-dna{font-size:14px}
-#dna-frame .thread-qa-pending{font-size:12px;color:#8a8279}
-#dna-frame .compose-cancel{min-height:0;height:auto;width:auto;padding:0 2px;border:0;background:transparent;box-shadow:none;color:#292724;font-size:11px;text-decoration:underline}
 #dna-frame .thread-view-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--glass-line);border-radius:12px;background:#fff;font-size:12px;color:#6f6a62}
 #dna-frame .thread-view-foot svg{width:14px;height:14px;flex:0 0 14px;color:#8a8279}
 #dna-frame .stage{position:relative;flex:1 1 auto;min-height:0;padding:12px 64px 16px;display:flex;flex-direction:column}
@@ -469,39 +445,27 @@ flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;
 #dna-frame .blank{text-align:center;padding:42px 0}
 /* COMPOSER DOCK — กล่องคำสั่งอยู่ล่างเสมอ ไม่ขยับตอนข้อความ/สถานะเปลี่ยน */
 #dna-frame .compose-dock{position:relative;width:100%;max-width:760px;margin:0 auto;flex:0 0 auto}
+/* กล่องคำสั่งต้องแยกจากพื้นหลังขาว: พื้นอุ่นกว่านิด + ขอบชัด + เงาสองชั้น (มีมิติ) */
 #dna-frame .compose{
-  position:relative;
-  display:flex;
-  align-items:center;
-  gap:6px;
+  border:1px solid rgba(0,0,0,.08);
+  border-radius:18px;
+  padding:8px 10px;
   width:100%;
-  padding:6px 10px;
-  border:1px solid rgba(0,0,0,.16);
-  border-radius:999px;
-  background:#fff;
+  background:transparent;
+  box-shadow:none;
   transition:border-color 180ms ease;
 }
-#dna-frame .compose:hover{border-color:rgba(0,0,0,.28)}
-#dna-frame .compose:focus-within{border-color:#3b82f6}
-#dna-frame .compose.listening{border-color:#f59e0b}
-#dna-frame .compose[aria-busy=true]{border-color:#bfdbfe}
-#dna-frame .compose-progress{
-  position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px);
-  overflow:visible;pointer-events:none;
+#dna-frame .compose:hover{
+  border-color:rgba(0,0,0,.22);
 }
-#dna-frame .compose-progress rect{
-  x:1px;y:1px;width:calc(100% - 2px);height:calc(100% - 2px);
-  rx:auto;ry:calc(50% - 1px);
-  animation:dna-compose-progress 2s linear infinite;
+#dna-frame .compose:focus-within{
+  border-color:rgba(0,0,0,.30);
+  box-shadow:none;
 }
-@keyframes dna-compose-progress{to{stroke-dashoffset:-100}}
-@media(prefers-reduced-motion:reduce){
-  #dna-frame .compose[aria-busy=true]{border-color:#3b82f6}
-  #dna-frame .compose-progress{display:none}
-}
-/* สถานะการเข้าถึงและคำเตือนการส่งออกยังแสดงเหนือช่องพิมพ์ */
+/* สถานะกำลังทำงาน — อยู่นอก msg-list จึงไม่ดันกล่องคำสั่งให้กระโดด */
 #dna-frame .compose-status{display:flex;align-items:center;gap:6px;height:18px;padding:0 4px;font-size:11px;color:#8a8279}
-#dna-frame .compose-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#dna-frame .compose-status .dot{width:5px;height:5px;border-radius:50%;background:#8a8279;animation:dna-pulse 1.2s ease-in-out infinite}
+@keyframes dna-pulse{0%,100%{opacity:.25}50%{opacity:1}}
 /* ATTACH MENU — ปุ่ม + ในกล่องสนทนา = เพิ่มสิ่งที่เกี่ยวกับข้อความนี้ (ไม่ใช่เมนูรวมระบบ) */
 #dna-frame .attach-wrap{position:relative;display:inline-flex}
 #dna-frame .attach-wrap svg{width:16px;height:16px;flex:0 0 16px}
@@ -563,6 +527,23 @@ flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;
   z-index:5;
 }
 
+#dna-frame .compose{
+  background:transparent;
+}
+
+#dna-frame .compose:hover,
+#dna-frame .compose:focus-within{
+  background:rgba(255,255,255,.85);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+}
+
+#dna-frame .compose:not(.listening):hover,
+#dna-frame .compose:not(.listening):focus-within{
+  border-color:#3b82f6;
+  box-shadow:0 0 0 1px rgba(59,130,246,.24),0 0 16px rgba(59,130,246,.28);
+}
+
 #dna-frame .msg-list{
   align-items:center;
 }
@@ -596,39 +577,38 @@ flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;
 
 
 #dna-frame .stage--idle .content{flex:0 1 auto;max-height:calc(100dvh - 280px);overflow:auto;justify-content:center}
-#dna-frame .compose textarea{
-  flex:1 1 0;
-  min-width:0;
-  min-height:32px;
-  max-height:7em;
-  padding:5px 2px;
-  field-sizing:content;
-  resize:none;
-  border:0;
-  outline:none;
-  background:transparent;
-  box-shadow:none;
+#dna-frame textarea{width:100%;resize:none;height:36px;min-height:36px;max-height:36px;background:transparent;border:0;outline:none}
+#dna-frame .compose .compose-tools{display:flex;align-items:center;gap:6px}
+#dna-frame .compose button{min-height:32px;width:32px;height:32px;padding:6px;display:inline-flex;align-items:center;justify-content:center;background:#fff;border:1px solid rgba(31,38,63,.16);border-radius:9px;box-shadow:0 1px 2px rgba(31,38,63,.07);color:#4a463f}
+#dna-frame .compose button:hover{background:#f2eee6;border-color:rgba(31,38,63,.28)}
+#dna-frame .compose button[aria-pressed=true]{background:#ece6db;border-color:rgba(31,38,63,.28);color:#292724}
+#dna-frame .compose button svg{width:16px;height:16px}
+#dna-frame .compose .voice{margin-left:auto}
+
+#dna-frame .compose.listening{
+  animation:dna-voice-glow 1.4s ease-in-out infinite;
 }
-#dna-frame .compose > .attach-wrap{flex:none}
-#dna-frame .compose > button,#dna-frame .compose > .attach-wrap > button{
-  flex:none;
-  min-height:32px;
-  width:32px;
-  height:32px;
-  padding:6px;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  border:0;
-  background:transparent;
-  box-shadow:none;
-  color:#4a463f;
+#dna-frame .compose.listening .voice{
+  color:#f59e0b;
 }
-#dna-frame .compose > button:hover,#dna-frame .compose > .attach-wrap > button:hover{background:#f2eee6}
-#dna-frame .compose > button svg{width:16px;height:16px}
-#dna-frame .compose.listening .voice{color:#b45309}
-#dna-frame .compose .send{background:#292724;color:#fff}
-#dna-frame .compose .send:hover{background:#1f1d1b}
+@keyframes dna-voice-glow{
+  0%,100%{
+    box-shadow:0 0 3px rgba(249,115,22,.25);
+  }
+  50%{
+    box-shadow:0 0 4px #f59e0b,
+               0 0 18px rgba(249,115,22,.55);
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  #dna-frame .compose.listening{
+    animation:none;
+    box-shadow:0 0 5px #f59e0b;
+  }
+}
+
+#dna-frame .compose .send{margin-left:0;background:#292724;border-color:#292724;color:#fff;box-shadow:0 2px 6px rgba(31,38,63,.22)}
+#dna-frame .compose .send:hover{background:#1f1d1b;border-color:#1f1d1b;color:#fff}
 #dna-frame .compose .send:disabled{opacity:.55}
 #dna-frame .compose textarea:disabled{opacity:.55}
 #dna-frame .stage:not(.stage--bleed) .content{padding-inline:0}
@@ -741,15 +721,7 @@ function normalizeContactStatus(value: unknown): ContactLifecycleStatus {
 }
 
 /** บทสนทนาภายนอก (ลูกค้า) — session ของแต่ละคนแยกจากแชทกับ AI อย่างชัดเจน */
-function ThreadConversation({ thread, onBack, onSend, sending, scrollRef, onScroll, onAvatarError, qa, onReplyExternal }: { scrollRef?: React.Ref<HTMLDivElement>; onScroll?: () => void; onAvatarError?: (thread: InboxThread) => void; thread: InboxThread; onBack: () => void; onSend?: (text: string) => Promise<void>; sending?: boolean; qa?: ThreadChatEntry[]; onReplyExternal?: () => void }) {
-  // การตอบกลับภายนอกแยกจากคำถาม DNA OS: ไอคอนส่งใต้ข้อความเท่านั้น
-  // อีเมลยังไม่เปิดส่งในรอบนี้ (อ่านอย่างเดียว) — ปุ่มจึงปิดพร้อมเหตุผล
-  const replyEnabled = thread.channel !== "email" && thread.channel !== "system" && thread.canSend !== false;
-  const replyTitle = thread.channel === "email"
-    ? "ยังไม่เปิดการส่งอีเมลในรอบนี้"
-    : replyEnabled
-      ? "ตอบกลับบทสนทนานี้"
-      : (thread.sendBlockedReason || "บทสนทนานี้ส่งข้อความไม่ได้");
+function ThreadConversation({ thread, onBack, onSend, sending, scrollRef, onScroll, onAvatarError }: { scrollRef?: React.Ref<HTMLDivElement>; onScroll?: () => void; onAvatarError?: (thread: InboxThread) => void; thread: InboxThread; onBack: () => void; onSend?: (text: string) => Promise<void>; sending?: boolean }) {
   const channelLabel =
     thread.channel === "line" ? "LINE"
     : thread.channel === "facebook" ? "Facebook"
@@ -910,38 +882,7 @@ function ThreadConversation({ thread, onBack, onSend, sending, scrollRef, onScro
                         ? "✓" : ""}
                   </span>
                 )}
-                {m.direction !== "out" && (
-                  <button
-                    type="button"
-                    className="thread-reply"
-                    aria-label={replyTitle}
-                    title={replyTitle}
-                    data-tooltip={replyTitle}
-                    disabled={!replyEnabled || sending}
-                    onClick={onReplyExternal}
-                  >
-                    <Send />
-                  </button>
-                )}
               </div>
-            </div>
-          </div>
-        ))}
-        {(qa ?? []).map((entry) => (
-          <div className="thread-qa" key={entry.id}>
-            <div className="thread-qa-q">
-              <span className="msg-sender">คุณ</span>
-              <div className="thread-msg thread-msg--ask">{entry.question}</div>
-            </div>
-            <div className="thread-qa-a">
-              <span className="msg-sender">DNA OS</span>
-              {entry.pending ? (
-                <div className="thread-qa-pending">กำลังตรวจข้อมูลจริง…</div>
-              ) : entry.answer ? (
-                <ChatResultView result={entry.answer} fallbackText={entry.text ?? ""} />
-              ) : entry.text ? (
-                <div className="bubble-dna"><RichText text={entry.text} /></div>
-              ) : null}
             </div>
           </div>
         ))}
@@ -1095,12 +1036,6 @@ export function WorkspaceFrame({
   /** บทสนทนาภายนอกที่เลือก — session แยกจากการคุยกับ AI โดยสิ้นเชิง */
   const [activeThread, setActiveThread] = useState<InboxThread | null>(null);
   const [sendingLine, setSendingLine] = useState(false);
-  /** คำถาม–คำตอบ DNA OS ต่อข้อความ แยกตามเธรด — คงบริบทเมื่อเปิดกลับมา */
-  const [threadChats, setThreadChats] = useState<Record<string, ThreadChatEntry[]>>({});
-  const [askingThread, setAskingThread] = useState(false);
-  /** โหมดตอบกลับภายนอก (จากไอคอนส่งใต้ข้อความ) — แยกจากคำถาม DNA OS เด็ดขาด */
-  const [externalReply, setExternalReply] = useState(false);
-  const draftRef = useRef<HTMLTextAreaElement>(null);
 
   const historyCursor = useRef<string | null>(null);
   const historyRequest = useRef<AbortController | null>(null);
@@ -1193,49 +1128,6 @@ export function WorkspaceFrame({
   const publicPreview = accountProfile === null;
 
   const profileEmail = accountProfile?.email;
-  const [gmailInbox, setGmailInbox] = useState<{ owner?: string; threads: InboxThread[] }>({ threads: [] });
-  const [gmailLoading, setGmailLoading] = useState(false);
-  const gmailRequest = useRef<AbortController | null>(null);
-  // เปิดกล่องซ้ำ: อ่านแคชของบัญชีนี้ก่อน (รายการ + จำนวนค้างอ่าน) โดยไม่เรียก
-  // Gmail API โหลดทั้งหมดใหม่ — กดปุ่ม Gmail เพื่อรีเฟรชได้ตามเดิม
-  useEffect(() => {
-    if (!profileEmail) {
-      setGmailInbox({ threads: [] });
-      return;
-    }
-    setGmailInbox({ owner: profileEmail, threads: readCachedEmailThreads(profileEmail) });
-  }, [profileEmail]);
-  useEffect(() => () => {
-    gmailRequest.current?.abort();
-    gmailRequest.current = null;
-  }, [profileEmail]);
-
-  async function loadGmailInbox() {
-    if (publicPreview || !profileEmail || gmailRequest.current) return;
-    const controller = new AbortController();
-    gmailRequest.current = controller;
-    setGmailLoading(true);
-    try {
-      const response = await fetch("/api/workspace/messages?gmail=1", {
-        credentials: "same-origin", cache: "no-store", signal: controller.signal,
-      });
-      const result = response.ok ? await response.json() : null;
-      if (!controller.signal.aborted) {
-        const threads = Array.isArray(result?.gmailThreads)
-          ? result.gmailThreads.filter((thread: InboxThread) => thread.channel === "email" && thread.id.startsWith("gmail:"))
-          : [];
-        setGmailInbox({ owner: profileEmail, threads });
-        if (response.ok) writeCachedEmailThreads(profileEmail, threads);
-      }
-    } catch {
-      if (!controller.signal.aborted) setGmailInbox({ owner: profileEmail, threads: [] });
-    } finally {
-      if (gmailRequest.current === controller) {
-        gmailRequest.current = null;
-        setGmailLoading(false);
-      }
-    }
-  }
   const profileConfirmed = accountProfile?.emailConfirmed;
   const [accountAvatar, setAccountAvatar] = useState<{
     email: string; url: string;
@@ -1443,7 +1335,7 @@ export function WorkspaceFrame({
         setLineInboxStatus("ready");
 
         setActiveThread(current => {
-          if (!current || current.channel === "system" || current.id.startsWith("gmail:")) return current;
+          if (!current || current.channel === "system") return current;
           const exact = next.find(t => t.id === current.id);
           const contact = lineContactKey(current);
           const updated = exact ?? (contact ? next.find(t => lineContactKey(t) === contact) : undefined);
@@ -1667,8 +1559,7 @@ export function WorkspaceFrame({
   const threads = useMemo(() => [
     ...conversationThreads.map(displayPhoto),
     ...systemThreads,
-    ...(gmailInbox.owner === profileEmail ? gmailInbox.threads : []),
-  ], [conversationThreads, displayPhoto, systemThreads, gmailInbox, profileEmail]);
+  ], [conversationThreads, displayPhoto, systemThreads]);
   const displayedThread = activeThread ? displayPhoto(activeThread) : null;
   // ONE COMPOSER ทุกบทสนทนา: กล่องเดิมตัวเดียวแสดงเสมอ — ถ้าไม่มีสิทธิ์ส่ง ให้ปิดการส่งพร้อมเหตุผล ห้ามซ่อนกล่องและห้ามข้ามการตรวจสิทธิ์เดิม (sendDraft/sendLineFromWorkspace ยังคง guard เดิม)
   // History source and send capability are separate. Legacy-archive history
@@ -1678,10 +1569,6 @@ export function WorkspaceFrame({
   // canSend keep the previous safe behaviour (disabled with the old reason).
   const composerBlockedReason = !activeThread
     ? null
-    // อีเมล: กล่องคำสั่งนี้ไม่ส่งข้อความกลับผู้ให้บริการ — ใช้ถาม DNA OS
-    // ด้วยบริบทของอีเมลที่เปิดอยู่ (อ่านอย่างเดียว) จึงไม่ปิดช่องพิมพ์
-    : activeThread.channel === "email"
-      ? null
     : activeThread.canSend === true
       ? null
       : activeThread.canSend === false
@@ -1700,8 +1587,6 @@ export function WorkspaceFrame({
     historyCursor.current = null;
     historyScrollAnchor.current = null;
     followLatestRef.current = true;
-    // เปิดเธรดใหม่ = กลับสู่โหมดถาม DNA OS (ไม่ค้างโหมดตอบกลับภายนอก)
-    setExternalReply(false);
 
     setActiveThread(thread);
     if (thread.conversationId) void openInboxHistory(thread);
@@ -1785,11 +1670,6 @@ export function WorkspaceFrame({
   const [sending, setSending] = useState(false);
   const [activeExecutionEvents, setActiveExecutionEvents] = useState<ChatExecutionEvent[]>([]);
   const [uploading, setUploading] = useState(false);
-  const processing = sending || askingThread || sendingLine || startingSystemRun || messages.some(m => m.confirm?.busy);
-  const loading = screenStatus === "loading" || gmailLoading || (workspacePath === "/workspace" && !publicPreview && (
-    (Boolean(profileEmail) && lineInboxStatus === "loading") || systemRunStatus === "loading"
-  ));
-  const composerActivity = processing ? "กำลังประมวลผล" : uploading ? "กำลังอัปโหลดไฟล์" : loading ? "กำลังโหลดข้อมูล" : "";
   // เสียงตอบ (ยุบมาจากเลขาส่วนตัวเดิม) — voiceRef ใช้ใน realtime effect ที่ mount ครั้งเดียว
   const [voiceOn, setVoiceOn] = useState(false);
   const voiceRef = useRef(false);
@@ -1965,115 +1845,27 @@ export function WorkspaceFrame({
     fileRef.current.click();
   };
 
-  // body กลางของ /api/chat — ใช้ทั้งกล่องคำสั่งหลักและกล่องในบริบทข้อความ
-  // (ไม่ส่งอะไรกลับ Gmail/LINE ในเส้นทางคำถาม)
-  const chatRequestBody = (text: string, emailThread: InboxThread | null) => {
-    const body: Record<string, unknown> = {
-      message: text,
-      sessionKey: composerContext?.sessionKey || "workspace-shell",
-    };
-    if (composerContext?.knownCustomerId) body.knownCustomerId = composerContext.knownCustomerId;
-    if (composerContext?.knownCustomerName) body.knownCustomerName = composerContext.knownCustomerName;
-    // BATCH 12 — owner runtime context: current relationship + open
-    // document travel as their own fields (UI context, never identity).
-    if (composerContext?.relationshipId) body.relationshipId = composerContext.relationshipId;
-    if (composerContext?.documentContext) body.documentContext = composerContext.documentContext;
-    // บริบทข้อความที่เปิดอยู่ (อ่านอย่างเดียว) → เครื่องยนต์ประมวลผลกลางเดิม
-    if (emailThread) {
-      const fallback = {
-        messageId: emailThread.id,
-        from: emailThread.contactName,
-        to: profileEmail ?? "",
-        cc: "",
-        replyTo: "",
-        date: emailThread.lastAt,
-        subject: emailThread.subject,
-        body: emailThread.messages.map((m) => m.text).join("\n\n").slice(0, 6000),
-        headers: {},
-        truncated: false,
-      };
-      body.emailContext = {
-        ...(emailThread.emailContext ?? fallback),
-        accountEmail: profileEmail ?? null,
-      };
-    }
-    return body;
-  };
-
-  // ถาม DNA OS ในบริบทของข้อความเดิม — คำถาม/คำตอบต่อจากข้อความต้นฉบับ
-  // ไม่ปิดหน้าข้อความ และไม่ส่งอะไรออกไปยังแพลตฟอร์มภายนอก
-  const askInThread = async (thread: InboxThread, text: string) => {
-    if (askingThread) return;
-    const entryId = `qa-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setThreadChats(prev => ({
-      ...prev,
-      [thread.id]: [...(prev[thread.id] ?? []), { id: entryId, question: text, pending: true }],
-    }));
-    setDraft("");
-    setAskingThread(true);
-    try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(chatRequestBody(text, thread.channel === "email" ? thread : null)),
-      });
-      const data = await res.json().catch(() => null);
-      const result = data && typeof data.result === "object" && data.result !== null && "type" in data.result
-        ? (data.result as ChatResult)
-        : undefined;
-      const answerText = typeof data?.text === "string" ? data.text : "";
-      if (!res.ok || (!result && !answerText)) throw new Error("CHAT_FAILED");
-      setThreadChats(prev => ({
-        ...prev,
-        [thread.id]: (prev[thread.id] ?? []).map(entry => entry.id === entryId
-          ? { ...entry, pending: false, answer: result, text: answerText }
-          : entry),
-      }));
-    } catch {
-      setThreadChats(prev => ({
-        ...prev,
-        [thread.id]: (prev[thread.id] ?? []).map(entry => entry.id === entryId
-          ? { ...entry, pending: false, text: "ขออภัยครับ ประมวลผลคำถามนี้ไม่สำเร็จ ลองถามอีกครั้งได้ครับ" }
-          : entry),
-      }));
-    } finally {
-      setAskingThread(false);
-      requestAnimationFrame(() => {
-        const el = resultScrollRef.current;
-        if (el) el.scrollTop = el.scrollHeight;
-      });
-    }
-  };
-
   // textarea → /api/chat จริง (route เดิม = runCognitivePipeline · เดียวกับที่
   // relationships runCommand เรียก). sessionKey คงที่ของ shell ตัวนี้เพื่อให้
   // memory แยกจาก relationship อื่น (อุบัติการณ์ singleton 2026-07-31 ที่
   // cognitive/memory/session.ts) · ไม่มี knownCustomerId — shell ไม่รู้ลูกค้า
   const sendDraft = async () => {
     const text = draft.trim();
-    if (!text || sending || sendingLine || askingThread) return;
+    if (!text || sending || sendingLine) return;
     if (screenStatus === "unauthorized") {
       router.push("/login?next=/workspace");
       return;
     }
-    const thread = activeThread;
-    // 1) ตอบกลับภายนอก — เฉพาะเมื่อเปิดจากไอคอนส่งใต้ข้อความเท่านั้น
-    //    (อีเมลยังไม่เปิดส่งในรอบนี้)
-    if (thread && externalReply) {
-      if (thread.channel !== "line") return;
+    if (activeThread) {
+      if (composerDisabled) return;
+      if (activeThread.channel !== "line") return;
       try {
         await sendLineFromWorkspace(text);
         setDraft(current => current === text ? "" : current);
-        setExternalReply(false);
       } catch (error) {
         window.alert(error instanceof Error
           ? error.message : "LINE_SEND_FAILED");
       }
-      return;
-    }
-    // 2) กำลังอ่านข้อความอยู่: ถาม DNA OS ต่อจากข้อความเดิมในหน้าจอเดิม
-    if (thread) {
-      await askInThread(thread, text);
       return;
     }
     setDraft("");
@@ -2082,7 +1874,18 @@ export function WorkspaceFrame({
     pushMsg("user", text);
     const receivedEvents: ChatExecutionEvent[] = [];
     try {
-      const body = chatRequestBody(text, null);
+      // Workspace commands always use authenticated business chat. Sending a
+      // LINE message remains an explicit action in the Messages surface.
+      const body: Record<string, unknown> = {
+        message: text,
+        sessionKey: composerContext?.sessionKey || "workspace-shell",
+      };
+      if (composerContext?.knownCustomerId) body.knownCustomerId = composerContext.knownCustomerId;
+      if (composerContext?.knownCustomerName) body.knownCustomerName = composerContext.knownCustomerName;
+      // BATCH 12 — owner runtime context: current relationship + open
+      // document travel as their own fields (UI context, never identity).
+      if (composerContext?.relationshipId) body.relationshipId = composerContext.relationshipId;
+      if (composerContext?.documentContext) body.documentContext = composerContext.documentContext;
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
@@ -2347,7 +2150,7 @@ export function WorkspaceFrame({
         data-tooltip="ธุรกิจของฉัน"
         data-tooltip-pos="left"
       >
-        <House />
+        <Building2 />
       </button>
 
       <button
@@ -2414,8 +2217,6 @@ export function WorkspaceFrame({
           activeId={activeThread?.id ?? null}
           onSelect={selectThread}
           onAvatarError={recoverLineAvatar}
-          onOpenGmail={() => void loadGmailInbox()}
-          gmailLoading={gmailLoading}
           onClose={() => setPanelOpen(false)}
           extra={messagePanel}
           systemAction={
@@ -2476,17 +2277,10 @@ export function WorkspaceFrame({
                 historyRequest.current?.abort();
                 historyRequest.current = null;
                 historyScrollAnchor.current = null;
-                setExternalReply(false);
                 setActiveThread(null);
               }}
               onSend={sendLineFromWorkspace}
               sending={sendingLine}
-              qa={threadChats[activeThread.id] ?? []}
-              onReplyExternal={() => {
-                if (activeThread.channel !== "line") return;
-                setExternalReply(true);
-                draftRef.current?.focus();
-              }}
             />
           ) : (
           <>
@@ -2549,7 +2343,11 @@ export function WorkspaceFrame({
                           <FlexPreview flex={m.flexPreview} />
                         </div>
                       )}
-                      {/* tool trace เก็บไว้ใน runtime เท่านั้น — ไม่แสดงบนหน้าจอผู้ใช้ */}
+                      {m.executionEvents && m.executionEvents.length > 0 && (
+                        <div style={{ display: "flex", justifyContent: "flex-start", marginTop: 6 }}>
+                          <ThinkingChip events={m.executionEvents} />
+                        </div>
+                      )}
                       {m.confirm && (
                         <div className="row msg-actions">
                           <button
@@ -2575,13 +2373,20 @@ export function WorkspaceFrame({
                   </div>
                 );
               })}
+              {activeExecutionEvents.length > 0 && (
+                <ExecutionTimeline events={activeExecutionEvents} active />
+              )}
+              {uploading && <div className="note">กำลังอัปโหลดไฟล์...</div>}
             </div>
           )}
           {children ? (
             <div className="canvas">{children}</div>
-          ) : messages.length === 0 && (screenStatus === "forbidden" || screenStatus === "error") ? (
+          ) : messages.length === 0 ? (
             <div className="event-workspace" aria-label="พื้นที่ทำงานตามเหตุการณ์">
-              {screenStatus === "forbidden" ? <PermissionNotice /> : <ScreenState status="error" />}
+              {screenStatus === "loading" && <ScreenState status="loading" />}
+              {screenStatus === "forbidden" && <PermissionNotice />}
+              {screenStatus === "error" && <ScreenState status="error" />}
+
             </div>
           ) : null}
           </>
@@ -2611,22 +2416,19 @@ export function WorkspaceFrame({
           <div className="compose-status" aria-live="polite">
             {composerBlockedReason ? (
               <span>{composerBlockedReason}</span>
-            ) : externalReply ? (
+            ) : sending ? (
               <>
-                <span>กำลังตอบกลับทาง {activeThread?.channel === "line" ? "LINE" : "ภายนอก"} — ข้อความจะถูกส่งออกจาก DNA OS</span>
-                <button
-                  type="button"
-                  className="compose-cancel"
-                  onClick={() => setExternalReply(false)}
-                >
-                  ยกเลิก
-                </button>
+                <span className="dot" aria-hidden="true" />
+                <span>DNA OS กำลังประมวลผล...</span>
+              </>
+            ) : uploading ? (
+              <>
+                <span className="dot" aria-hidden="true" />
+                <span>กำลังอัปโหลดไฟล์...</span>
               </>
             ) : null}
           </div>
-          <span className="compose-announcement" role="status">{composerActivity}</span>
         <form
-          aria-busy={Boolean(composerActivity)}
           className={`compose${listening ? " listening" : ""}`}
           onPointerEnter={(event) => {
             if (event.pointerType !== "mouse") return;
@@ -2640,44 +2442,9 @@ export function WorkspaceFrame({
             void sendDraft();
           }}
         >
-          {composerActivity && (
-            <svg className="compose-progress" aria-hidden="true" focusable="false">
-              <rect pathLength={100} fill="none" stroke="#3b82f6" strokeWidth={2} strokeDasharray="7 93" strokeLinecap="round" />
-            </svg>
-          )}
-          {/* + = เพิ่มสิ่งที่เกี่ยวกับข้อความนี้เท่านั้น (ไฟล์/รูป) — เมนูรวมระบบย้ายไป /plugins */}
-          <div className="attach-wrap">
-            <button
-              type="button"
-              aria-label="เพิ่มสิ่งที่เกี่ยวกับการสนทนานี้"
-              aria-expanded={attachOpen}
-              data-tooltip="แนบไฟล์และรูปภาพ"
-              disabled={composerDisabled}
-              onClick={() => setAttachOpen((v) => !v)}
-            >
-              <Plus />
-            </button>
-            {attachOpen && (
-              <div className="attach-menu" role="menu" aria-label="เพิ่มในข้อความนี้">
-                <p className="note">เพิ่มในข้อความนี้</p>
-                <button type="button" role="menuitem" onClick={() => pickFiles("")}>
-                  <Paperclip /> <span>แนบไฟล์</span>
-                </button>
-                <button type="button" role="menuitem" onClick={() => pickFiles("image/*")}>
-                  <ImageIcon /> <span>แนบรูปภาพ</span>
-                </button>
-              </div>
-            )}
-          </div>
           <textarea
-            ref={draftRef}
             aria-label="คำสั่ง"
-            rows={1}
-            placeholder={externalReply
-              ? "พิมพ์ข้อความตอบกลับ…"
-              : activeThread
-                ? "พิมพ์คำถามถึง DNA OS จากข้อความนี้…"
-                : "พิมพ์คำสั่งกับ DNA OS…"}
+            placeholder={activeThread ? "พิมพ์ข้อความ…" : "พิมพ์คำสั่งกับ DNA OS…"}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -2686,33 +2453,59 @@ export function WorkspaceFrame({
                 if (!sending && !uploading && draft.trim()) e.currentTarget.form?.requestSubmit();
               }
             }}
-            disabled={sending || sendingLine || askingThread || composerDisabled}
+            disabled={sending || sendingLine || composerDisabled}
           />
-          {/* ทางเข้าแนบไฟล์มีทางเดียว = ปุ่ม + (ไม่มีการ์ดไอคอนซ้ำ) — ไมค์/ส่งอยู่ด้านขวา */}
-          <input
-            ref={fileRef}
-            type="file"
-            hidden
-            multiple
-            onChange={(e) => {
-              void uploadFiles(e.target.files);
-            }}
-          />
+          <div className="row compose-tools">
+            {/* + = เพิ่มสิ่งที่เกี่ยวกับข้อความนี้เท่านั้น (ไฟล์/รูป) — เมนูรวมระบบย้ายไป /plugins */}
+            <div className="attach-wrap">
+              <button
+                type="button"
+                aria-label="เพิ่มสิ่งที่เกี่ยวกับการสนทนานี้"
+                aria-expanded={attachOpen}
+                data-tooltip="แนบไฟล์และรูปภาพ"
+                disabled={composerDisabled}
+                onClick={() => setAttachOpen((v) => !v)}
+              >
+                <Plus />
+              </button>
+              {attachOpen && (
+                <div className="attach-menu" role="menu" aria-label="เพิ่มในข้อความนี้">
+                  <p className="note">เพิ่มในข้อความนี้</p>
+                  <button type="button" role="menuitem" onClick={() => pickFiles("")}>
+                    <Paperclip /> <span>แนบไฟล์</span>
+                  </button>
+                  <button type="button" role="menuitem" onClick={() => pickFiles("image/*")}>
+                    <ImageIcon /> <span>แนบรูปภาพ</span>
+                  </button>
+                </div>
+              )}
+            </div>
+            {/* ทางเข้าแนบไฟล์มีทางเดียว = ปุ่ม + (ไม่มีการ์ดไอคอนซ้ำ) — ไมค์/ส่งอยู่ด้านขวา */}
+            <input
+              ref={fileRef}
+              type="file"
+              hidden
+              multiple
+              onChange={(e) => {
+                void uploadFiles(e.target.files);
+              }}
+            />
 
-          <button
-            type="button"
-            className="voice"
-            disabled={composerDisabled}
-            aria-pressed={listening}
-            aria-label={listening ? "หยุดรับเสียง" : "รับเสียงพูด"}
-            data-tooltip={listening ? "หยุดรับเสียง" : "รับเสียงพูด"}
-            onClick={toggleMicrophone}
-          >
-            <Mic />
-          </button>
-          <button className="send" type="submit" aria-label={externalReply ? "ส่งข้อความออก" : "ถาม DNA OS"} data-tooltip={externalReply ? "ส่งข้อความออก" : "ถาม DNA OS"} disabled={sending || sendingLine || askingThread || composerDisabled}>
-            <ArrowUp />
-          </button>
+            <button
+              type="button"
+              className="voice"
+              disabled={composerDisabled}
+              aria-pressed={listening}
+              aria-label={listening ? "หยุดรับเสียง" : "รับเสียงพูด"}
+              data-tooltip={listening ? "หยุดรับเสียง" : "รับเสียงพูด"}
+              onClick={toggleMicrophone}
+            >
+              <Mic />
+            </button>
+            <button className="send" type="submit" aria-label="ส่งคำสั่ง" data-tooltip="ส่งข้อความ" disabled={sending || sendingLine || composerDisabled}>
+              <ArrowUp />
+            </button>
+          </div>
         </form>
         </div>
       </section>
