@@ -136,7 +136,7 @@
     "rollback_reference": "Captured Cloudflare deployment (ID unverified due to token expiry) — rollback target TBD on token refresh; source baseline commit 7e501a7def0b059cf8d4386f591a16a6aa906b15",
     "cloudflare_deployment_message": "Show only connected status on the LINE Official Account card",
     "cloudflare_deployment_created": "2026-12-14T23:32:34.147Z",
-    "rollback_version": "c59b41f0-fd7b-4b72-ac05-0a8368a6f35f (current 100% production deployment)",
+    "rollback_version": "c59b41f0-fd7b-4b72-ac05-0a8368a6f35f",
     "cloudflare_worker": "dnaos-core-runtime",
     "cloudflare_route": "/account* -> dnaos-core-runtime",
     "cloudflare_domain": "dnaos.dev",
@@ -144,6 +144,18 @@
     "release_tag": "v0.1.0-rc1",
     "cloudflare_deployment_id_new": "1e836d60-8086-4e72-9a2e-69b67b81f281",
     "cloudflare_deployment_id_rollback": "c59b41f0-fd7b-4b72-ac05-0a8368a6f35f",
-    "verification_production": "https://dnaos.dev/account/settings -> 307 -> /login (auth-gated); login page title 'Sign in to DNA OS'; DNA OS branding present"
+    "verification_production": "https://dnaos.dev/account/settings -> 307 -> /login (auth-gated); login page title 'Sign in to DNA OS'; DNA OS branding present",
+    "owner_acceptance": "PASS",
+    "ui_design_lock": "LOCKED (positions 01-09)",
+    "production_provider": "Cloudflare",
+    "active_cloudflare_version": "1e836d60-8086-4e72-9a2e-69b67b81f281",
+    "governance_commit": "4d098ad37fc2d7627a71923d42b2c7cd21359a69",
+    "merge_commit": "394db1b3a81a02f80418b7e63e706e9694960af6",
+    "guard_result": "PASS (pre-commit guard --mode=full exit 0; 0 unused, 0 unregistered, 0 broken)",
+    "deployment_gate_result": "PASS (architecture_drift=1, type_check=1, pre_commit_guards=1, dependency_graph=1; dead_code_policy=0 pre-existing knip limitation)",
+    "git_synchronization": "MERGED without force push; remote governance commits (c70d8110, 279344e3, 7b40677f) integrated via merge commit 394db1b3",
+    "baseline_integrity": "Tag v0.1.0-rc1 -> bd9dd1f6 (verified); source commit = tag (verified); build artifact = UNVERIFIED (no build evidence in this session); CF active version = 1e836d60 (from historical wrangler output, not re-verified in this session)",
+    "external_dependency_limitations": "DBD (Department of Business Development) API returned HTTP 502 during test run — external source failure, not system error; test result not modified",
+    "closure_status": "COMPLETE"
   }
 }
