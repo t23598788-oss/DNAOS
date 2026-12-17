@@ -1393,6 +1393,393 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 
 **เอกสารแกนกลาง:** [Owner Context](registry/owner-context.json) · [Constitution](registry/CONSTITUTION.json) · [Execution Contract](registry/EXECUTION_CONTRACT.json) · [Current State](registry/CURRENT_STATE.json) · [Architecture](registry/architecture.json) · [Dependency Graph](registry/dependency-graph.json) · [Existence / Knowledge](registry/existence.json)
 
+
+
+## ทะเบียนเครื่องยนต์สำหรับผู้ก่อตั้ง — Input / Processing / Output
+
+ส่วนเพิ่มเติมนี้จัดเครื่องยนต์ตามหน้าที่เพื่อให้ผู้ก่อตั้งอ่านข้อมูลรับเข้า วิธีประมวลผล และผลส่งออกได้จากจุดเดียว ลูกศรในแต่ละภาพแสดงการรับเข้าและส่งออกของเครื่องยนต์นั้นเท่านั้น ไม่ใช่ความสัมพันธ์ระหว่างเครื่องยนต์ ไม่กำหนด Parent–Child หรือเส้นทางเชื่อมข้ามกลุ่ม เครื่องประมวลผลและบริการภายนอกไม่ใช่ตัวกำหนดหน้าที่ในทะเบียนนี้
+
+### เครื่องยนต์คำนวณ
+
+| เครื่องยนต์ / คำสั่ง | รับเข้า | ประมวลผล | ส่งออก |
+|---|---|---|---|
+| [ระยะทาง — `haversine`](engines/distance.ts#L17-L25) | พิกัดต้นทางและปลายทาง | คำนวณระยะทางบนผิวโลก ไม่ใช่ระยะทางถนน | ระยะทางกิโลเมตร |
+| [ความจุรถ — `calcCapacity`](engines/capacity.ts#L48-L55) | ปริมาณวัสดุ ประเภทรถ (ถ้ามี) | หารปริมาณด้วยความจุแล้วปัดขึ้น | ความจุรถ จำนวนเที่ยว |
+| [น้ำมัน — `calcFuel`](engines/fuel.ts#L59-L75) | ระยะทางขาเดียว จำนวนเที่ยว ประเภทรถ (ถ้ามี) | ระยะทางไปกลับหารอัตราสิ้นเปลือง คูณราคาน้ำมันและจำนวนเที่ยว | ลิตรต่อเที่ยว ต้นทุนต่อเที่ยว ต้นทุนรวม |
+| [ต้นทุน — `calcCost`](engines/cost.ts#L58-L80) | ปริมาณ ระยะทาง จำนวนเที่ยว ประเภทวัสดุ แหล่งผลิต ประเภทรถ | ตรวจราคาวัสดุ คูณปริมาณ แล้วบวกต้นทุนน้ำมัน | ต้นทุนวัสดุ ราคาต่อหน่วย ค่าน้ำมัน ต้นทุนรวม |
+| [ราคาขาย — `calcPricing`](engines/pricing.ts#L38-L47) | ต้นทุนรวม ต้นทุนวัสดุ ค่าน้ำมัน จำนวนเที่ยว ความเร่งด่วน | คิดค่าสึกหรอ ส่วนเพิ่ม ค่าบริการ ค่าด่วน และ VAT ตามสูตรในไฟล์ | ราคาก่อน VAT ราคาขาย กำไร ค่าบริการ ราคาต่อเที่ยว |
+| [เวลา — `calcTime`](engines/time.ts#L20-L30) | ระยะทางขาเดียว จำนวนเที่ยว | หารระยะทางด้วยความเร็ว คูณสอง บวกเวลาขนถ่าย แล้วคูณจำนวนเที่ยว | ชั่วโมงต่อเที่ยว ชั่วโมงรวม |
+| [ภาษี — `calcTax`](engines/tax.ts#L31-L56) | จำนวนเงิน เปิดหรือปิด VAT แบบรวม/ไม่รวม VAT อัตราหัก ณ ที่จ่าย | แยกฐานและ VAT ตามโหมด หัก WHT จากยอดรวม | ฐานภาษี VAT ยอดรวม WHT ยอดสุทธิ |
+| [เลือกประเภทรถ — `selectVehicle`](engines/vehicle-selector.ts#L29-L51) | ระยะทางกิโลเมตร | เลือกประเภทรถตามเกณฑ์ระยะทาง | ประเภทรถ สเปก เหตุผล |
+| [คำนวณใบเสนอราคาเต็มรูปแบบ — `calcFullQuote`](engines/index.ts#L94-L112) | พิกัดหน้างาน วัสดุ ปริมาณ ประเภทรถ ความเร่งด่วน ตัวเลือกภาษี | คืนผลคำนวณรวมตามฟังก์ชันเดิม | แหล่งผลิต ระยะทาง เที่ยว เวลา ต้นทุน ราคาขาย กำไร ภาษี ยอดสุทธิ |
+
+#### ระยะทาง
+
+```mermaid
+flowchart LR
+    I["พิกัดต้นทางและปลายทาง"] --> E["haversine"] --> O["ระยะทางกิโลเมตร"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/distance.ts L17–25](engines/distance.ts#L17-L25)
+
+#### ความจุรถ
+
+```mermaid
+flowchart LR
+    I["ปริมาณวัสดุ ประเภทรถ (ถ้ามี)"] --> E["calcCapacity"] --> O["ความจุรถ จำนวนเที่ยว"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/capacity.ts L48–55](engines/capacity.ts#L48-L55)
+
+#### น้ำมัน
+
+```mermaid
+flowchart LR
+    I["ระยะทางขาเดียว จำนวนเที่ยว ประเภทรถ (ถ้ามี)"] --> E["calcFuel"] --> O["ลิตรต่อเที่ยว ต้นทุนต่อเที่ยว ต้นทุนรวม"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/fuel.ts L59–75](engines/fuel.ts#L59-L75)
+
+#### ต้นทุน
+
+```mermaid
+flowchart LR
+    I["ปริมาณ ระยะทาง จำนวนเที่ยว ประเภทวัสดุ แหล่งผลิต ประเภทรถ"] --> E["calcCost"] --> O["ต้นทุนวัสดุ ราคาต่อหน่วย ค่าน้ำมัน ต้นทุนรวม"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/cost.ts L58–80](engines/cost.ts#L58-L80)
+
+#### ราคาขาย
+
+```mermaid
+flowchart LR
+    I["ต้นทุนรวม ต้นทุนวัสดุ ค่าน้ำมัน จำนวนเที่ยว ความเร่งด่วน"] --> E["calcPricing"] --> O["ราคาก่อน VAT ราคาขาย กำไร ค่าบริการ ราคาต่อเที่ยว"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/pricing.ts L38–47](engines/pricing.ts#L38-L47)
+
+#### เวลา
+
+```mermaid
+flowchart LR
+    I["ระยะทางขาเดียว จำนวนเที่ยว"] --> E["calcTime"] --> O["ชั่วโมงต่อเที่ยว ชั่วโมงรวม"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/time.ts L20–30](engines/time.ts#L20-L30)
+
+#### ภาษี
+
+```mermaid
+flowchart LR
+    I["จำนวนเงิน เปิดหรือปิด VAT แบบรวม/ไม่รวม VAT อัตราหัก ณ ที่จ่าย"] --> E["calcTax"] --> O["ฐานภาษี VAT ยอดรวม WHT ยอดสุทธิ"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/tax.ts L31–56](engines/tax.ts#L31-L56)
+
+#### เลือกประเภทรถ
+
+```mermaid
+flowchart LR
+    I["ระยะทางกิโลเมตร"] --> E["selectVehicle"] --> O["ประเภทรถ สเปก เหตุผล"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/vehicle-selector.ts L29–51](engines/vehicle-selector.ts#L29-L51)
+
+#### คำนวณใบเสนอราคาเต็มรูปแบบ
+
+```mermaid
+flowchart LR
+    I["พิกัดหน้างาน วัสดุ ปริมาณ ประเภทรถ ความเร่งด่วน ตัวเลือกภาษี"] --> E["calcFullQuote"] --> O["แหล่งผลิต ระยะทาง เที่ยว เวลา ต้นทุน ราคาขาย กำไร ภาษี ยอดสุทธิ"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/index.ts L94–112](engines/index.ts#L94-L112)
+
+### ทรัพยากรและเครื่องจักร
+
+| เครื่องยนต์ / คำสั่ง | รับเข้า | ประมวลผล | ส่งออก |
+|---|---|---|---|
+| [จำแนกวัสดุ — `resolveMaterial`](engines/material-resolver.ts#L31-L46) | ชื่อวัสดุ รายการชนิดวัสดุ | ค้นหาชื่อที่ตรงหรือใกล้เคียง ถ้ากำกวมคืนตัวเลือก | วัสดุที่ตรงกันหรือรายการตัวเลือก |
+| [ค้นหาแหล่งวัสดุ — `findNearestPit`](engines/distance.ts#L74-L77) | พิกัดและประเภทวัสดุ | ค้นหาแหล่งที่ใกล้ที่สุดด้วย Haversine | แหล่งวัสดุ ระยะทาง |
+| [เสนอราคาวัสดุ — `tryQuoteMaterialPrice`](engines/quote-price.ts#L89-L98) | ชื่อวัสดุ ปริมาณ พิกัด | ค้นหาวัสดุและราคาจากแหล่ง คูณปริมาณ ไม่รวมขนส่ง | ราคาต่อหน่วย หน่วย แหล่ง ระยะทาง ข้อความผล |
+| [บันทึกราคาวัสดุ — `ApplyPriceAtomicInput / ApplyPriceAtomicResult`](engines/canonical/material-price-write.ts#L99-L114) | แหล่งผลิต วัสดุ ราคา ผู้ดำเนินการ อำนาจ หลักฐาน | บันทึกการเปลี่ยนราคาโดยกลไก atomic ที่กำหนด | สถานะเปลี่ยนราคา เลขรายการ ราคาเดิม |
+| [บันทึกการใช้ทรัพยากร — `recordResourceTransaction`](engines/canonical/resource-transaction-write.ts#L49-L61) | แหล่งเหตุการณ์ ทรัพยากร งาน เวลาเริ่ม ชั่วโมง หลักฐาน ผู้ดำเนินการ | คำนวณราคาตามอัตราทรัพยากร ตรวจรายการซ้ำ | เลขธุรกรรม สถานะซ้ำ ต้นทุนและราคาต่อหน่วย ต้นทุนรวม |
+| [ชั่วโมงเครื่องจักร — `computeEngineHoursDelta`](engines/equipment/engine-hours.ts#L42-L59) | สัญญาณก่อนหน้าและปัจจุบัน พร้อมเวลาและสถานะเครื่องยนต์ | หาผลต่างเวลาเมื่อเข้าเงื่อนไขและจำกัดช่วงห่างสูงสุด | ชั่วโมงที่เพิ่มและค่าก่อนจำกัด |
+
+#### จำแนกวัสดุ
+
+```mermaid
+flowchart LR
+    I["ชื่อวัสดุ รายการชนิดวัสดุ"] --> E["resolveMaterial"] --> O["วัสดุที่ตรงกันหรือรายการตัวเลือก"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/material-resolver.ts L31–46](engines/material-resolver.ts#L31-L46)
+
+#### ค้นหาแหล่งวัสดุ
+
+```mermaid
+flowchart LR
+    I["พิกัดและประเภทวัสดุ"] --> E["findNearestPit"] --> O["แหล่งวัสดุ ระยะทาง"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/distance.ts L74–77](engines/distance.ts#L74-L77)
+
+#### เสนอราคาวัสดุ
+
+```mermaid
+flowchart LR
+    I["ชื่อวัสดุ ปริมาณ พิกัด"] --> E["tryQuoteMaterialPrice"] --> O["ราคาต่อหน่วย หน่วย แหล่ง ระยะทาง ข้อความผล"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/quote-price.ts L89–98](engines/quote-price.ts#L89-L98)
+
+#### บันทึกราคาวัสดุ
+
+```mermaid
+flowchart LR
+    I["แหล่งผลิต วัสดุ ราคา ผู้ดำเนินการ อำนาจ หลักฐาน"] --> E["ApplyPriceAtomicInput / ApplyPriceAtomicResult"] --> O["สถานะเปลี่ยนราคา เลขรายการ ราคาเดิม"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/material-price-write.ts L99–114](engines/canonical/material-price-write.ts#L99-L114)
+
+#### บันทึกการใช้ทรัพยากร
+
+```mermaid
+flowchart LR
+    I["แหล่งเหตุการณ์ ทรัพยากร งาน เวลาเริ่ม ชั่วโมง หลักฐาน ผู้ดำเนินการ"] --> E["recordResourceTransaction"] --> O["เลขธุรกรรม สถานะซ้ำ ต้นทุนและราคาต่อหน่วย ต้นทุนรวม"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/resource-transaction-write.ts L49–61](engines/canonical/resource-transaction-write.ts#L49-L61)
+
+#### ชั่วโมงเครื่องจักร
+
+```mermaid
+flowchart LR
+    I["สัญญาณก่อนหน้าและปัจจุบัน พร้อมเวลาและสถานะเครื่องยนต์"] --> E["computeEngineHoursDelta"] --> O["ชั่วโมงที่เพิ่มและค่าก่อนจำกัด"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/equipment/engine-hours.ts L42–59](engines/equipment/engine-hours.ts#L42-L59)
+
+### หนี้และบัญชี
+
+| เครื่องยนต์ / คำสั่ง | รับเข้า | ประมวลผล | ส่งออก |
+|---|---|---|---|
+| [ดอกเบี้ยทบต้น — `calcCompoundInterest`](engines/debt/interest.ts#L17-L27) | เงินต้น ค่าธรรมเนียม อัตรารายวัน จำนวนวันเกินกำหนด | ฐานเงินคูณ (1 + อัตรารายวัน) ยกกำลังจำนวนวัน | ฐาน มูลค่าปัจจุบัน ดอกเบี้ย สูตร |
+| [ตรวจค้างชำระ — `checkOverdue`](engines/debt/overdue.ts#L15-L27) | วันครบกำหนด ชั่วโมงผ่อนผัน เวลาที่ตรวจ | เปรียบเทียบกับเวลาหมดผ่อนผัน | สถานะค้างชำระ เวลาเกินกำหนด |
+| [คำนวณหนี้เต็มรูปแบบ — `calcDebtFull`](engines/debt/engine.ts#L98-L119) | เงินต้น ค่าธรรมเนียม วันครบกำหนด ยอดจ่าย สถานะ วันที่ตรวจ | คำนวณดอกเบี้ย ค่าติดตาม ค่าธรรมเนียม และยอดเหลือ | เงินต้น ดอกเบี้ย ค่าธรรมเนียม ยอดหนี้ ยอดคงเหลือ |
+| [สรุปการเงิน — `buildFinancialStatements`](engines/accounting/financial-statements.ts#L49-L69) | รายได้ตามเอกสาร เงินรับยืนยัน ค่าน้ำมัน หนี้ สลิปรอตรวจ ค่าใช้จ่าย | คำนวณส่วนต่างรายได้และกระแสเงินสดจากตัวเลขรับเข้า | สรุปกำไรขาดทุน เงินสด ลูกหนี้ ช่องข้อมูลที่ไม่มีค่า (null) |
+| [หลักฐานสินเชื่อภายใน — `createInternalCreditEvidenceDocument`](engines/canonical/internal-credit-evidence.ts#L53-L64) | เลขข้อตกลง เลขเอกสาร ผู้ดำเนินการ เอกสารเดิมถ้ามี | จัดทำหลักฐานเอกสารข้อตกลง | เลขเอกสาร รุ่นเอกสาร อ้างอิงต้นทาง และไฟล์หลักฐาน |
+
+#### ดอกเบี้ยทบต้น
+
+```mermaid
+flowchart LR
+    I["เงินต้น ค่าธรรมเนียม อัตรารายวัน จำนวนวันเกินกำหนด"] --> E["calcCompoundInterest"] --> O["ฐาน มูลค่าปัจจุบัน ดอกเบี้ย สูตร"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/debt/interest.ts L17–27](engines/debt/interest.ts#L17-L27)
+
+#### ตรวจค้างชำระ
+
+```mermaid
+flowchart LR
+    I["วันครบกำหนด ชั่วโมงผ่อนผัน เวลาที่ตรวจ"] --> E["checkOverdue"] --> O["สถานะค้างชำระ เวลาเกินกำหนด"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/debt/overdue.ts L15–27](engines/debt/overdue.ts#L15-L27)
+
+#### คำนวณหนี้เต็มรูปแบบ
+
+```mermaid
+flowchart LR
+    I["เงินต้น ค่าธรรมเนียม วันครบกำหนด ยอดจ่าย สถานะ วันที่ตรวจ"] --> E["calcDebtFull"] --> O["เงินต้น ดอกเบี้ย ค่าธรรมเนียม ยอดหนี้ ยอดคงเหลือ"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/debt/engine.ts L98–119](engines/debt/engine.ts#L98-L119)
+
+#### สรุปการเงิน
+
+```mermaid
+flowchart LR
+    I["รายได้ตามเอกสาร เงินรับยืนยัน ค่าน้ำมัน หนี้ สลิปรอตรวจ ค่าใช้จ่าย"] --> E["buildFinancialStatements"] --> O["สรุปกำไรขาดทุน เงินสด ลูกหนี้ ช่องข้อมูลที่ไม่มีค่า (null)"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/accounting/financial-statements.ts L49–69](engines/accounting/financial-statements.ts#L49-L69)
+
+#### หลักฐานสินเชื่อภายใน
+
+```mermaid
+flowchart LR
+    I["เลขข้อตกลง เลขเอกสาร ผู้ดำเนินการ เอกสารเดิมถ้ามี"] --> E["createInternalCreditEvidenceDocument"] --> O["เลขเอกสาร รุ่นเอกสาร อ้างอิงต้นทาง และไฟล์หลักฐาน"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/internal-credit-evidence.ts L53–64](engines/canonical/internal-credit-evidence.ts#L53-L64)
+
+### การเงินและธุรกรรม
+
+| เครื่องยนต์ / คำสั่ง | รับเข้า | ประมวลผล | ส่งออก |
+|---|---|---|---|
+| [จัดสรรยอดชำระ — `confirmPayment`](engines/canonical/payment-write.ts#L31-L48) | หลักฐานชำระ รายการจัดสรรยอด ผู้ดำเนินการ | ตรวจประเภทหลักฐาน ยอด และการจัดสรรซ้ำก่อนบันทึก | เลขการจัดสรร สถานะใบแจ้งหนี้ ยอดหนี้ |
+| [บันทึกรายจ่าย — `recordCompanyExpense`](engines/canonical/expense-write.ts#L47-L73) | ประเภทเอกสาร ยอด ผู้ขาย วันจ่าย หลักฐาน ภาษี ผู้ดำเนินการ | ตรวจและบันทึกรายจ่าย | เลขรายการค่าใช้จ่าย |
+| [ภาระจ่ายคู่ค้า — `requestPartnerPayable`](engines/canonical/expense-write.ts#L126-L140) | คู่ค้า ยอด รายละเอียด เหตุการณ์ ผู้ดำเนินการ | บันทึกคำขอจ่ายเป็นสถานะ pending | เลขรายการภาระจ่าย |
+| [ธุรกรรม — `createTransaction`](engines/canonical/transaction-write.ts#L237-L245) | บริษัทลูกค้า สถานที่ โครงการ ประเภทธุรกรรม ผู้ดำเนินการ คีย์กันซ้ำ | ตรวจบริบทและบันทึกคำสั่งซื้อ | คำสั่งซื้อ เลขโครงการ กลุ่มเอกสาร สถานะ replay |
+| [เปลี่ยนสถานะธุรกรรม — `resolveTransition`](engines/transactions/state-machine.ts#L13-L25) | ประเภทธุรกรรม สถานะเหตุการณ์ คำสั่ง | ค้นหาการเปลี่ยนสถานะที่อนุญาต | สถานะถัดไป เหตุการณ์ ป้ายชื่อ |
+
+#### จัดสรรยอดชำระ
+
+```mermaid
+flowchart LR
+    I["หลักฐานชำระ รายการจัดสรรยอด ผู้ดำเนินการ"] --> E["confirmPayment"] --> O["เลขการจัดสรร สถานะใบแจ้งหนี้ ยอดหนี้"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/payment-write.ts L31–48](engines/canonical/payment-write.ts#L31-L48)
+
+#### บันทึกรายจ่าย
+
+```mermaid
+flowchart LR
+    I["ประเภทเอกสาร ยอด ผู้ขาย วันจ่าย หลักฐาน ภาษี ผู้ดำเนินการ"] --> E["recordCompanyExpense"] --> O["เลขรายการค่าใช้จ่าย"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/expense-write.ts L47–73](engines/canonical/expense-write.ts#L47-L73)
+
+#### ภาระจ่ายคู่ค้า
+
+```mermaid
+flowchart LR
+    I["คู่ค้า ยอด รายละเอียด เหตุการณ์ ผู้ดำเนินการ"] --> E["requestPartnerPayable"] --> O["เลขรายการภาระจ่าย"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/expense-write.ts L126–140](engines/canonical/expense-write.ts#L126-L140)
+
+#### ธุรกรรม
+
+```mermaid
+flowchart LR
+    I["บริษัทลูกค้า สถานที่ โครงการ ประเภทธุรกรรม ผู้ดำเนินการ คีย์กันซ้ำ"] --> E["createTransaction"] --> O["คำสั่งซื้อ เลขโครงการ กลุ่มเอกสาร สถานะ replay"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/transaction-write.ts L237–245](engines/canonical/transaction-write.ts#L237-L245)
+
+#### เปลี่ยนสถานะธุรกรรม
+
+```mermaid
+flowchart LR
+    I["ประเภทธุรกรรม สถานะเหตุการณ์ คำสั่ง"] --> E["resolveTransition"] --> O["สถานะถัดไป เหตุการณ์ ป้ายชื่อ"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/transactions/state-machine.ts L13–25](engines/transactions/state-machine.ts#L13-L25)
+
+### สต็อกและการขนส่ง
+
+| เครื่องยนต์ / คำสั่ง | รับเข้า | ประมวลผล | ส่งออก |
+|---|---|---|---|
+| [รับการเคลื่อนไหวสต็อก — `stock.movement.recorded`](workers/stock-ingest/index.ts#L89-L101) | รหัสสินค้า คลัง ปริมาณเปลี่ยน หน่วย เวลา เอกสาร คีย์กันซ้ำ | ตรวจข้อมูลและส่งคำสั่งบันทึกการเคลื่อนไหว | ผลตอบกลับการบันทึก |
+| [รับความต้องการจองสินค้า — `demand.stock.requested`](workers/demand-ingest/index.ts#L84-L96) | เลขความต้องการ สินค้า คลัง ปริมาณ หน่วย เวลา คีย์กันซ้ำ | ส่งคำสั่งจับคู่และจอง | ผลตอบกลับการจอง |
+| [เปิดงานรถ — `dispatchOrder`](engines/integration-gateway/workers/order-dispatcher.ts#L98-L133) | เลขคำสั่งซื้อ | ตรวจ PAID และงานที่ยังเปิดอยู่ | ผลเปิดงาน เลขงาน หรือเหตุผล |
+| [ติดตามรถ — `updateJobStatus`](engines/integration-gateway/workers/truck-tracker.ts#L42-L50) | งาน สถานะใหม่ ผู้ดำเนินการ | ตรวจลำดับสถานะที่อนุญาต | สถานะงานที่ปรับและเหตุการณ์ |
+| [ยืนยันส่งมอบ — `fulfillment.delivery.confirmed`](workers/fulfillment-ingest/index.ts#L87-L98) | เลขจอง เอกสาร เวลาสร้างเอกสาร เวลาถึง เวลาเกิดเหตุ คีย์กันซ้ำ | ส่งคำสั่งยืนยันการส่งมอบ | ผลตอบกลับการยืนยัน |
+
+#### รับการเคลื่อนไหวสต็อก
+
+```mermaid
+flowchart LR
+    I["รหัสสินค้า คลัง ปริมาณเปลี่ยน หน่วย เวลา เอกสาร คีย์กันซ้ำ"] --> E["stock.movement.recorded"] --> O["ผลตอบกลับการบันทึก"]
+```
+
+[เปิด Source Code ต้นฉบับ — workers/stock-ingest/index.ts L89–101](workers/stock-ingest/index.ts#L89-L101)
+
+#### รับความต้องการจองสินค้า
+
+```mermaid
+flowchart LR
+    I["เลขความต้องการ สินค้า คลัง ปริมาณ หน่วย เวลา คีย์กันซ้ำ"] --> E["demand.stock.requested"] --> O["ผลตอบกลับการจอง"]
+```
+
+[เปิด Source Code ต้นฉบับ — workers/demand-ingest/index.ts L84–96](workers/demand-ingest/index.ts#L84-L96)
+
+#### เปิดงานรถ
+
+```mermaid
+flowchart LR
+    I["เลขคำสั่งซื้อ"] --> E["dispatchOrder"] --> O["ผลเปิดงาน เลขงาน หรือเหตุผล"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/integration-gateway/workers/order-dispatcher.ts L98–133](engines/integration-gateway/workers/order-dispatcher.ts#L98-L133)
+
+#### ติดตามรถ
+
+```mermaid
+flowchart LR
+    I["งาน สถานะใหม่ ผู้ดำเนินการ"] --> E["updateJobStatus"] --> O["สถานะงานที่ปรับและเหตุการณ์"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/integration-gateway/workers/truck-tracker.ts L42–50](engines/integration-gateway/workers/truck-tracker.ts#L42-L50)
+
+#### ยืนยันส่งมอบ
+
+```mermaid
+flowchart LR
+    I["เลขจอง เอกสาร เวลาสร้างเอกสาร เวลาถึง เวลาเกิดเหตุ คีย์กันซ้ำ"] --> E["fulfillment.delivery.confirmed"] --> O["ผลตอบกลับการยืนยัน"]
+```
+
+[เปิด Source Code ต้นฉบับ — workers/fulfillment-ingest/index.ts L87–98](workers/fulfillment-ingest/index.ts#L87-L98)
+
+### เอกสารและเหตุการณ์
+
+| เครื่องยนต์ / คำสั่ง | รับเข้า | ประมวลผล | ส่งออก |
+|---|---|---|---|
+| [ยอดเอกสาร — `computeCanonicalTotals`](engines/canonical/document-write.ts#L78-L98) | รายการสินค้า จำนวน ราคา ส่วนลด โหมด VAT WHT | คำนวณยอดเอกสารจากรายการรับเข้า | ฐานภาษี ส่วนลด VAT WHT ยอดสุทธิ |
+| [สร้างเอกสาร — `generateDoc`](engines/documents/engine.ts#L23-L31) | ข้อมูลเอกสาร | จัดรูปแบบเอกสาร | ประเภท ป้ายชื่อ เลขเอกสาร HTML สรุปยอด |
+| [สร้างไฟล์เอกสาร — `createDocumentArtifacts`](engines/documents/artifact.ts#L241-L250) | ข้อมูลเอกสาร | สร้างภาพและ PDF | ภาพ PDF ชื่อไฟล์ |
+| [จำแนกเหตุการณ์ — `buildEventFromMessages`](engines/events/event-builder.ts#L44-L55) | ข้อความดิบและบริบท | สกัดข้อมูลเหตุการณ์จากข้อความโดยการจำแนก | ประเภท วัสดุ จำนวน หน่วย สถานที่ เวลา ความมั่นใจ |
+| [บันทึกเหตุการณ์ — `createBusinessEvent`](engines/canonical/event-write.ts#L134-L140) | รหัสเหตุการณ์ ประเภท เวลา ต้นทาง รายละเอียด ผู้ดำเนินการ | ตรวจสถานะและบันทึกข้อมูล | ผลสำเร็จหรือข้อผิดพลาด รหัสและสถานะเหตุการณ์ |
+
+#### ยอดเอกสาร
+
+```mermaid
+flowchart LR
+    I["รายการสินค้า จำนวน ราคา ส่วนลด โหมด VAT WHT"] --> E["computeCanonicalTotals"] --> O["ฐานภาษี ส่วนลด VAT WHT ยอดสุทธิ"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/document-write.ts L78–98](engines/canonical/document-write.ts#L78-L98)
+
+#### สร้างเอกสาร
+
+```mermaid
+flowchart LR
+    I["ข้อมูลเอกสาร"] --> E["generateDoc"] --> O["ประเภท ป้ายชื่อ เลขเอกสาร HTML สรุปยอด"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/documents/engine.ts L23–31](engines/documents/engine.ts#L23-L31)
+
+#### สร้างไฟล์เอกสาร
+
+```mermaid
+flowchart LR
+    I["ข้อมูลเอกสาร"] --> E["createDocumentArtifacts"] --> O["ภาพ PDF ชื่อไฟล์"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/documents/artifact.ts L241–250](engines/documents/artifact.ts#L241-L250)
+
+#### จำแนกเหตุการณ์
+
+```mermaid
+flowchart LR
+    I["ข้อความดิบและบริบท"] --> E["buildEventFromMessages"] --> O["ประเภท วัสดุ จำนวน หน่วย สถานที่ เวลา ความมั่นใจ"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/events/event-builder.ts L44–55](engines/events/event-builder.ts#L44-L55)
+
+#### บันทึกเหตุการณ์
+
+```mermaid
+flowchart LR
+    I["รหัสเหตุการณ์ ประเภท เวลา ต้นทาง รายละเอียด ผู้ดำเนินการ"] --> E["createBusinessEvent"] --> O["ผลสำเร็จหรือข้อผิดพลาด รหัสและสถานะเหตุการณ์"]
+```
+
+[เปิด Source Code ต้นฉบับ — engines/canonical/event-write.ts L134–140](engines/canonical/event-write.ts#L134-L140)
+
+
 ## คู่มือและสารบัญระบบ
 
 - [รายงานตรวจ Cloudflare traffic และ 404](docs/CLOUDFLARE_TRAFFIC_AUDIT_2026-11-23.md) — ตัวเลขคำขอ 24 ชั่วโมง, path/host ที่ล้มเหลว, Worker routes ที่ใช้งานจริง และลำดับแก้โดยไม่เปลี่ยน DNS
