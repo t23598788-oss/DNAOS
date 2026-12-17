@@ -1420,6 +1420,18 @@ flowchart LR
     I["พิกัดต้นทางและปลายทาง"] --> E["haversine"] --> O["ระยะทางกิโลเมตร"]
 ```
 
+```typescript
+export function haversine(lat1: number, lng1: number, lat2: number, lng2: number): number {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+    Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+```
+
 [เปิด Source Code ต้นฉบับ — engines/distance.ts L17–25](engines/distance.ts#L17-L25)
 
 #### ความจุรถ
@@ -1427,6 +1439,17 @@ flowchart LR
 ```mermaid
 flowchart LR
     I["ปริมาณวัสดุ ประเภทรถ (ถ้ามี)"] --> E["calcCapacity"] --> O["ความจุรถ จำนวนเที่ยว"]
+```
+
+```typescript
+  const trips = Math.ceil(input.quantity / capacity);
+
+  const rules = { vehicle_capacity_cubic: capacity, source, formula: "ceil(quantity / capacity)" };
+
+  return {
+    vehicle_capacity: capacity,
+    trips_required: trips,
+    audit: audit("capacity", input, rules, { trips_required: trips }),
 ```
 
 [เปิด Source Code ต้นฉบับ — engines/capacity.ts L48–55](engines/capacity.ts#L48-L55)
@@ -1438,6 +1461,26 @@ flowchart LR
     I["ระยะทางขาเดียว จำนวนเที่ยว ประเภทรถ (ถ้ามี)"] --> E["calcFuel"] --> O["ลิตรต่อเที่ยว ต้นทุนต่อเที่ยว ต้นทุนรวม"]
 ```
 
+```typescript
+  const roundTripKm = input.distance_km * 2;
+  const litersPerTrip = roundTripKm / consumptionRate;
+  const costPerTrip = litersPerTrip * fuelPrice;
+  const totalCost = costPerTrip * input.trips;
+
+  const rules = {
+    fuel_price_per_liter: fuelPrice,
+    fuel_price_refreshed_at: fuelPriceVerified.refreshed_at ?? "unknown",
+    consumption_rate_km_per_liter: consumptionRate,
+    formula: "(distance*2/rate)*price",
+  };
+
+  return {
+    fuel_liters_per_trip: parseFloat(litersPerTrip.toFixed(2)),
+    fuel_cost_per_trip: parseFloat(costPerTrip.toFixed(2)),
+    total_fuel_cost: parseFloat(totalCost.toFixed(2)),
+    audit: audit("fuel", input, rules, { fuel_liters_per_trip: litersPerTrip, fuel_cost_per_trip: costPerTrip, total_fuel_cost: totalCost }),
+```
+
 [เปิด Source Code ต้นฉบับ — engines/fuel.ts L59–75](engines/fuel.ts#L59-L75)
 
 #### ต้นทุน
@@ -1445,6 +1488,32 @@ flowchart LR
 ```mermaid
 flowchart LR
     I["ปริมาณ ระยะทาง จำนวนเที่ยว ประเภทวัสดุ แหล่งผลิต ประเภทรถ"] --> E["calcCost"] --> O["ต้นทุนวัสดุ ราคาต่อหน่วย ค่าน้ำมัน ต้นทุนรวม"]
+```
+
+```typescript
+  assertAllKnown([materialVerified]);
+
+  const materialCost = input.quantity * materialPrice;
+
+  const fuel = await calcFuel({
+    distance_km: input.distance_km,
+    trips: input.trips,
+    vehicle_type_id: input.vehicle_type_id,
+  });
+
+  const totalCost = materialCost + fuel.total_fuel_cost;
+
+  const rules = {
+    material_price_per_unit: materialPrice,
+    formula: "(qty * material_price) + fuel_cost — real GPS distance x real pump fuel price, no fixed driver-wage constant (owner correction, 2026-07-25)",
+  };
+
+  return {
+    material_cost: parseFloat(materialCost.toFixed(2)),
+    material_unit_price: materialPrice,
+    fuel_cost: fuel.total_fuel_cost,
+    total_cost: parseFloat(totalCost.toFixed(2)),
+    audit: audit("cost", input, rules, { material_cost: materialCost, fuel_cost: fuel.total_fuel_cost, total_cost: totalCost }),
 ```
 
 [เปิด Source Code ต้นฉบับ — engines/cost.ts L58–80](engines/cost.ts#L58-L80)
@@ -1456,6 +1525,19 @@ flowchart LR
     I["ต้นทุนรวม ต้นทุนวัสดุ ค่าน้ำมัน จำนวนเที่ยว ความเร่งด่วน"] --> E["calcPricing"] --> O["ราคาก่อน VAT ราคาขาย กำไร ค่าบริการ ราคาต่อเที่ยว"]
 ```
 
+```typescript
+  const totalWithWear = input.total_cost + wearCost;
+  const markup = totalWithWear * (markupPercent / 100);
+  const systemFee = totalWithWear * (systemFeePercent / 100);
+  const urgentFee = input.is_urgent ? totalWithWear * (urgentFeePercent / 100) : 0;
+  const profit = markup - systemFee;
+
+  const sellingExVAT = totalWithWear + markup + urgentFee;
+  const vat = sellingExVAT * 0.07;
+  const sellingPrice = sellingExVAT + vat;
+  const pricePerTrip = input.trips > 0 ? sellingPrice / input.trips : sellingPrice;
+```
+
 [เปิด Source Code ต้นฉบับ — engines/pricing.ts L38–47](engines/pricing.ts#L38-L47)
 
 #### เวลา
@@ -1465,6 +1547,20 @@ flowchart LR
     I["ระยะทางขาเดียว จำนวนเที่ยว"] --> E["calcTime"] --> O["ชั่วโมงต่อเที่ยว ชั่วโมงรวม"]
 ```
 
+```typescript
+  const driveHours = input.distance_km / avgSpeed;
+  const loadHours = loadUnloadMin / 60;
+  const roundTrip = (driveHours * 2) + loadHours;
+  const total = roundTrip * input.trips;
+
+  const rules = { avg_speed_kmh: avgSpeed, load_unload_minutes: loadUnloadMin, formula: "(distance/speed)*2 + load_time" };
+
+  return {
+    hours_per_trip: parseFloat(roundTrip.toFixed(2)),
+    total_hours: parseFloat(total.toFixed(2)),
+    audit: audit("time", input, rules, { hours_per_trip: roundTrip, total_hours: total }),
+```
+
 [เปิด Source Code ต้นฉบับ — engines/time.ts L20–30](engines/time.ts#L20-L30)
 
 #### ภาษี
@@ -1472,6 +1568,35 @@ flowchart LR
 ```mermaid
 flowchart LR
     I["จำนวนเงิน เปิดหรือปิด VAT แบบรวม/ไม่รวม VAT อัตราหัก ณ ที่จ่าย"] --> E["calcTax"] --> O["ฐานภาษี VAT ยอดรวม WHT ยอดสุทธิ"]
+```
+
+```typescript
+  if (!vatEnabled) {
+    baseAmount = input.amount;
+    vatAmount = 0;
+    grossAmount = input.amount;
+  } else if (vatMode === "inclusive") {
+    grossAmount = input.amount;
+    baseAmount = input.amount / (1 + vatRate / 100);
+    vatAmount = grossAmount - baseAmount;
+  } else {
+    baseAmount = input.amount;
+    vatAmount = baseAmount * (vatRate / 100);
+    grossAmount = baseAmount + vatAmount;
+  }
+
+  const withholdingAmount = baseAmount * (whtPercent / 100);
+  const netAmount = grossAmount - withholdingAmount;
+
+  const rules = { vat_rate: vatRate, vat_enabled: vatEnabled, vat_mode: vatMode, withholding_percent: whtPercent };
+
+  return {
+    base_amount: parseFloat(baseAmount.toFixed(2)),
+    vat_amount: parseFloat(vatAmount.toFixed(2)),
+    gross_amount: parseFloat(grossAmount.toFixed(2)),
+    withholding_amount: parseFloat(withholdingAmount.toFixed(2)),
+    net_amount: parseFloat(netAmount.toFixed(2)),
+    audit: audit("tax", input, rules, { base_amount: baseAmount, vat_amount: vatAmount, net_amount: netAmount }),
 ```
 
 [เปิด Source Code ต้นฉบับ — engines/tax.ts L31–56](engines/tax.ts#L31-L56)
@@ -1519,6 +1644,13 @@ flowchart LR
 ```mermaid
 flowchart LR
     I["พิกัดและประเภทวัสดุ"] --> E["findNearestPit"] --> O["แหล่งวัสดุ ระยะทาง"]
+```
+
+```typescript
+  return {
+    distance_km: nearest?.distance_km ?? 0,
+    nearest_pit: nearest,
+    audit: audit("distance.nearest_pit", { lat, lng, materialTypeId }, { formula: "haversine, no minimum floor" }, { nearest, pits_checked: pits?.length ?? 0 }),
 ```
 
 [เปิด Source Code ต้นฉบับ — engines/distance.ts L74–77](engines/distance.ts#L74-L77)
