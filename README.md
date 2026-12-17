@@ -2089,6 +2089,18 @@ flowchart LR
     I["บริษัทลูกค้า สถานที่ โครงการ ประเภทธุรกรรม ผู้ดำเนินการ คีย์กันซ้ำ"] --> E["createTransaction"] --> O["คำสั่งซื้อ เลขโครงการ กลุ่มเอกสาร สถานะ replay"]
 ```
 
+```typescript
+    action: "transaction.created",
+    entity_type: "customer_order",
+    entity_id: String(order.id),
+    actor,
+    company_id: ctx.customer_company_id,
+    new_value: { order_no: orderNo, project_id: projectId, document_group_id: groupId, customer_site_id: ctx.customer_site_id },
+  });
+
+  return { order: order as Record<string, unknown>, project_id: projectId, document_group_id: groupId, idempotent_replay: false };
+```
+
 [เปิด Source Code ต้นฉบับ — engines/canonical/transaction-write.ts L237–245](engines/canonical/transaction-write.ts#L237-L245)
 
 #### เปลี่ยนสถานะธุรกรรม
@@ -2096,6 +2108,22 @@ flowchart LR
 ```mermaid
 flowchart LR
     I["ประเภทธุรกรรม สถานะเหตุการณ์ คำสั่ง"] --> E["resolveTransition"] --> O["สถานะถัดไป เหตุการณ์ ป้ายชื่อ"]
+```
+
+```typescript
+export function getAvailableActions(txType: string, currentEvent: string) {
+  const workflow = getWorkflow(txType);
+  const next = getNextStep(workflow, currentEvent);
+  return next ? [next] : [];
+}
+
+/** ยืนยันว่า action นี้ถูก state และ tx_type นั้น */
+export function resolveTransition(txType: string, currentEvent: string, action: string) {
+  const workflow = getWorkflow(txType);
+  const next = getNextStep(workflow, currentEvent);
+  if (!next || next.action !== action) return undefined;
+  return { to: next.event, biz_event: next.biz_event, label: next.action_label };
+}
 ```
 
 [เปิด Source Code ต้นฉบับ — engines/transactions/state-machine.ts L13–25](engines/transactions/state-machine.ts#L13-L25)
@@ -2117,6 +2145,22 @@ flowchart LR
     I["รหัสสินค้า คลัง ปริมาณเปลี่ยน หน่วย เวลา เอกสาร คีย์กันซ้ำ"] --> E["stock.movement.recorded"] --> O["ผลตอบกลับการบันทึก"]
 ```
 
+```typescript
+    const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "ingest_stock_movement_for_adapter", {
+      p_request_id: principal.requestId,
+      p_adapter_id: principal.adapterId,
+      p_api_token: principal.apiToken,
+      p_idempotency_key: input.idempotency_key,
+      p_external_entry_key: input.external_entry_key,
+      p_external_item_code: input.item_code,
+      p_external_warehouse_key: input.warehouse_key,
+      p_quantity_delta: input.quantity_delta,
+      p_stock_uom: input.stock_uom,
+      p_occurred_at: input.occurred_at,
+      p_source_document_key: input.source_document_key,
+    });
+```
+
 [เปิด Source Code ต้นฉบับ — workers/stock-ingest/index.ts L89–101](workers/stock-ingest/index.ts#L89-L101)
 
 #### รับความต้องการจองสินค้า
@@ -2124,6 +2168,22 @@ flowchart LR
 ```mermaid
 flowchart LR
     I["เลขความต้องการ สินค้า คลัง ปริมาณ หน่วย เวลา คีย์กันซ้ำ"] --> E["demand.stock.requested"] --> O["ผลตอบกลับการจอง"]
+```
+
+```typescript
+    const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "match_and_reserve_stock_demand_for_adapter", {
+      p_request_id: principal.requestId,
+      p_demand_adapter_id: principal.adapterId,
+      p_api_token: principal.apiToken,
+      p_stock_adapter_id: env.STOCK_ADAPTER_ID,
+      p_idempotency_key: input.idempotency_key,
+      p_demand_reference: input.demand_reference,
+      p_external_item_code: input.item_code,
+      p_external_warehouse_key: input.warehouse_key,
+      p_requested_qty: input.quantity,
+      p_stock_uom: input.stock_uom,
+      p_requested_at: input.requested_at,
+    });
 ```
 
 [เปิด Source Code ต้นฉบับ — workers/demand-ingest/index.ts L84–96](workers/demand-ingest/index.ts#L84-L96)
@@ -2135,6 +2195,45 @@ flowchart LR
     I["เลขคำสั่งซื้อ"] --> E["dispatchOrder"] --> O["ผลเปิดงาน เลขงาน หรือเหตุผล"]
 ```
 
+```typescript
+  // 2. Only a paid order has a truck. Not an error: an unpaid order is simply
+  //    not dispatchable yet.
+  const status = typeof order.status === "string" ? order.status : "";
+  if (status !== "PAID") {
+    return { dispatched: false, reason: `order status ${status} is not PAID` };
+  }
+
+  // 3. One dedicated truck per order. A job that has not reached DELIVERED is
+  //    still in flight, so there is nothing to dispatch.
+  const { data: activeJobs, error: jobsError } = await db
+    .from("truck_jobs")
+    .select("id")
+    .eq("order_id", orderId)
+    .neq("current_status", "DELIVERED")
+    .limit(1);
+
+  if (jobsError) {
+    throw new Error(
+      `order-dispatcher: failed to read truck_jobs for order ${orderId}: ${jobsError.message}`,
+    );
+  }
+
+  const existing = (activeJobs ?? [])[0];
+  if (existing) {
+    return {
+      dispatched: false,
+      jobId: String(existing.id),
+      reason: "already dispatched",
+    };
+  }
+
+  // 4. Open the stream. broadcastJob writes the job at BROADCASTED and logs
+  //    JOB_BROADCASTED as actor "system".
+  const job = await broadcastJob(orderId, { db });
+
+  return { dispatched: true, jobId: job.id };
+```
+
 [เปิด Source Code ต้นฉบับ — engines/integration-gateway/workers/order-dispatcher.ts L98–133](engines/integration-gateway/workers/order-dispatcher.ts#L98-L133)
 
 #### ติดตามรถ
@@ -2144,6 +2243,18 @@ flowchart LR
     I["งาน สถานะใหม่ ผู้ดำเนินการ"] --> E["updateJobStatus"] --> O["สถานะงานที่ปรับและเหตุการณ์"]
 ```
 
+```typescript
+const NEXT_STATUS: Record<TruckJobStatus, TruckJobStatus | null> = {
+  BROADCASTED: "ACCEPTED",
+  ACCEPTED: "EN_ROUTE_TO_PICKUP",
+  EN_ROUTE_TO_PICKUP: "PICKED_UP",
+  PICKED_UP: "EN_ROUTE_TO_CUSTOMER",
+  EN_ROUTE_TO_CUSTOMER: "AT_SITE",
+  AT_SITE: "DELIVERED",
+  DELIVERED: null,
+};
+```
+
 [เปิด Source Code ต้นฉบับ — engines/integration-gateway/workers/truck-tracker.ts L42–50](engines/integration-gateway/workers/truck-tracker.ts#L42-L50)
 
 #### ยืนยันส่งมอบ
@@ -2151,6 +2262,21 @@ flowchart LR
 ```mermaid
 flowchart LR
     I["เลขจอง เอกสาร เวลาสร้างเอกสาร เวลาถึง เวลาเกิดเหตุ คีย์กันซ้ำ"] --> E["fulfillment.delivery.confirmed"] --> O["ผลตอบกลับการยืนยัน"]
+```
+
+```typescript
+    const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "confirm_stock_fulfillment_for_adapter", {
+      p_request_id: principal.requestId,
+      p_adapter_id: principal.adapterId,
+      p_api_token: principal.apiToken,
+      p_reservation_id: input.reservation_id,
+      p_idempotency_key: input.idempotency_key,
+      p_document_reference: input.document_reference,
+      p_document_created_at: input.document_created_at,
+      p_arrived_at: input.arrived_at,
+      p_occurred_at: input.occurred_at,
+      p_received_at: receivedAt,
+    });
 ```
 
 [เปิด Source Code ต้นฉบับ — workers/fulfillment-ingest/index.ts L87–98](workers/fulfillment-ingest/index.ts#L87-L98)
