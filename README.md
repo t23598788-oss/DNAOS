@@ -2298,6 +2298,30 @@ flowchart LR
     I["รายการสินค้า จำนวน ราคา ส่วนลด โหมด VAT WHT"] --> E["computeCanonicalTotals"] --> O["ฐานภาษี ส่วนลด VAT WHT ยอดสุทธิ"]
 ```
 
+```typescript
+export function computeCanonicalTotals(input: Pick<WriteDocumentInput, "rows" | "discountAmount" | "vatEnabled" | "vatMode" | "withholdingTaxPercent">) {
+  const draft = {
+    rows: input.rows,
+    discountAmount: input.discountAmount ?? 0,
+    vatEnabled: input.vatEnabled,
+    vatMode: input.vatMode ?? "exclusive",
+    withholdingTaxPercent: input.withholdingTaxPercent ?? 0,
+  } as unknown as DocumentDraftInput;
+  const totals = calculateDocumentTotals(draft);
+  return {
+    subtotal: totals.subtotal,
+    discount_amount: totals.discountAmount,
+    taxable_base: totals.baseAmount,
+    vat_mode: input.vatMode ?? (input.vatEnabled ? "exclusive" : "exclusive"),
+    vat_rate: input.vatEnabled ? 7 : 0,
+    vat_amount: totals.vatAmount,
+    gross_amount: totals.grossAmount,
+    wht_rate: round2((input.withholdingTaxPercent ?? 0) / 100),
+    wht_amount: totals.withholdingAmount,
+    net_payable: totals.netAmount,
+  };
+```
+
 [เปิด Source Code ต้นฉบับ — engines/canonical/document-write.ts L78–98](engines/canonical/document-write.ts#L78-L98)
 
 #### สร้างเอกสาร
@@ -2305,6 +2329,18 @@ flowchart LR
 ```mermaid
 flowchart LR
     I["ข้อมูลเอกสาร"] --> E["generateDoc"] --> O["ประเภท ป้ายชื่อ เลขเอกสาร HTML สรุปยอด"]
+```
+
+```typescript
+export interface DocResult {
+  type: DocType;
+  label: { th: string; en: string };
+  docNumber: string;
+  html: string;
+  summary: { subtotal: number; shipping: number; serviceFee: number; discount: number; beforeVat: number; vat: number; total: number; paid: number; remaining: number };
+}
+
+export function generateDoc(data: DocData): DocResult {
 ```
 
 [เปิด Source Code ต้นฉบับ — engines/documents/engine.ts L23–31](engines/documents/engine.ts#L23-L31)
@@ -2316,6 +2352,19 @@ flowchart LR
     I["ข้อมูลเอกสาร"] --> E["createDocumentArtifacts"] --> O["ภาพ PDF ชื่อไฟล์"]
 ```
 
+```typescript
+export async function createDocumentArtifacts(data: DocData): Promise<DocumentArtifacts> {
+  ensureThaiFontForSvg()
+  const svg = documentSvg(data)
+  const [image, pdf] = await Promise.all([
+    sharp(Buffer.from(svg)).png().toBuffer(),
+    createPdf(data),
+  ])
+  const safeNumber = (data.docNumber ?? "document").replace(/[^a-zA-Z0-9_-]/g, "_")
+  return { image, pdf, fileName: `${safeNumber}.pdf` }
+}
+```
+
 [เปิด Source Code ต้นฉบับ — engines/documents/artifact.ts L241–250](engines/documents/artifact.ts#L241-L250)
 
 #### จำแนกเหตุการณ์
@@ -2325,6 +2374,21 @@ flowchart LR
     I["ข้อความดิบและบริบท"] --> E["buildEventFromMessages"] --> O["ประเภท วัสดุ จำนวน หน่วย สถานที่ เวลา ความมั่นใจ"]
 ```
 
+```typescript
+export interface ExtractedEvent {
+  event_type: string | null
+  material_text: string | null
+  quantity: number | null
+  quantity_unit: string | null
+  destination: string | null
+  schedule_text: string | null
+  contact_name: string | null
+  contact_phone: string | null
+  status: string
+  confidence: number
+  context: Record<string, unknown>
+```
+
 [เปิด Source Code ต้นฉบับ — engines/events/event-builder.ts L44–55](engines/events/event-builder.ts#L44-L55)
 
 #### บันทึกเหตุการณ์
@@ -2332,6 +2396,16 @@ flowchart LR
 ```mermaid
 flowchart LR
     I["รหัสเหตุการณ์ ประเภท เวลา ต้นทาง รายละเอียด ผู้ดำเนินการ"] --> E["createBusinessEvent"] --> O["ผลสำเร็จหรือข้อผิดพลาด รหัสและสถานะเหตุการณ์"]
+```
+
+```typescript
+export async function createBusinessEvent(
+  db: SupabaseClient,
+  input: CreateBusinessEventInput,
+): Promise<WriteResult<{ id: string; event_code: string; status: string }>> {
+  if (!input.eventCode || !input.title) return { ok: false, error: "EVENT_REQUIRED_FIELDS" };
+  const status = input.status ?? "created";
+  if (!BUSINESS_EVENT_STATES.includes(status)) return { ok: false, error: `EVENT_UNKNOWN_STATE:${status}` };
 ```
 
 [เปิด Source Code ต้นฉบับ — engines/canonical/event-write.ts L134–140](engines/canonical/event-write.ts#L134-L140)
