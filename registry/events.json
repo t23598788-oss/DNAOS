@@ -700,6 +700,16 @@
         "timestamp"
       ],
       "status": "declared_not_yet_emitted"
+    },
+    "business.data.changed": {
+      "source": "engines/business-intelligence",
+      "data": [
+        "registration_number",
+        "source_code",
+        "changes",
+        "verification_status"
+      ],
+      "status": "emitted"
     }
   }
 }

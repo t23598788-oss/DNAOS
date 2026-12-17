@@ -7,6 +7,8 @@
  */
 
 import { getDebtTrackings, getJobs } from "@/services/supabase/queries";
+import { currentDataScope } from "@/core/authority/data-scope-context";
+import { NO_DATA_SCOPE, type DataScope } from "@/core/authority/data-scope";
 import { calcDebtTrackingSummary } from "@/engines/debt/tracking";
 import { round } from "@/core/shared/types";
 
@@ -18,8 +20,13 @@ export interface ImpactCard {
   severity: "low" | "medium" | "high";
 }
 
+/** Scope attached at the HTTP boundary, or NO_DATA_SCOPE (fail-closed: reads nothing). Impact has no caller-supplied identity — it inherits the request scope and never widens it; a platform scope exists only when the boundary resolved a verified super_admin session. */
+function impactScope(): DataScope {
+  return currentDataScope() ?? NO_DATA_SCOPE;
+}
+
 export async function getFinancialImpact(): Promise<ImpactCard> {
-  const trackings = await getDebtTrackings();
+  const trackings = await getDebtTrackings(impactScope());
 
   if (trackings.length === 0) {
     return {
@@ -53,7 +60,7 @@ export async function getFinancialImpact(): Promise<ImpactCard> {
 }
 
 export async function getOperationalImpact(): Promise<ImpactCard> {
-  const jobs = await getJobs();
+  const jobs = await getJobs(undefined, impactScope());
 
   if (jobs.length === 0) {
     return {
@@ -89,4 +96,27 @@ export async function getBusinessImpact(): Promise<ImpactCard[]> {
     getOperationalImpact(),
   ]);
   return [financial, operational];
+}
+
+export interface BusinessDataChangeSummary {
+  field_name: string
+  change_type: string
+  severity: string
+}
+
+// Wire Impact Analysis to BI change events without creating a new engine.
+export async function getBusinessDataChangeImpact(
+  registrationNumber: string,
+  changes: BusinessDataChangeSummary[],
+): Promise<ImpactCard[]> {
+  const base = await getBusinessImpact();
+  const high = changes.filter((change) => change.severity === "HIGH").length;
+  const card: ImpactCard = {
+    id: "business-data-change",
+    dimension: "ข้อมูลธุรกิจ",
+    title: `เปลี่ยนแปลงข้อมูลนิติบุคคล ${registrationNumber}`,
+    detail: `${changes.length} ฟิลด์เปลี่ยน (${high} รายการความเสี่ยงสูง)`,
+    severity: high > 0 ? "high" : "medium",
+  };
+  return [card, ...base];
 }

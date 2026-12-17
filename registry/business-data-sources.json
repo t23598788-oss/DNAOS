@@ -1,0 +1,407 @@
+{
+  "version": 1,
+  "checked_at": "2026-12-15T08:34:22Z",
+  "purpose": "Central registry of external business-data sources for DNA OS Business Data Intelligence. Runtime reads the database table public.business_data_sources, seeded from this file. No credentials are stored here.",
+  "sources": [
+    {
+      "source_code": "OPEN_DBD",
+      "name": "Open-DBD (กรมพัฒนาธุรกิจการค้า)",
+      "organization": "กรมพัฒนาธุรกิจการค้า (DBD)",
+      "access_url": "https://opendata.dbd.go.th/",
+      "access_class": "PUBLIC_OPEN",
+      "auth_requirement": "ไม่ต้องยืนยันตัวตนสำหรับข้อมูลสาธารณะ; เรียก API แบบอ่านอย่างเดียว",
+      "license_code": "Open Data Common (G0)",
+      "license_summary": "สัญญาอนุญาต G0 Open Data Common: ใช้ ทำซ้ำ แจกจ่าย ดัดแปลงได้โดยไม่มีข้อจำกัด; dataset metadata ระบุ accessible_condition=ไม่มีการจำกัดการเข้าถึงข้อมูล และ allow_harvest=True",
+      "redistribution_allowed": true,
+      "commercial_use_allowed": true,
+      "cost_summary": "ไม่คิดค่าบริการ",
+      "status": "PARTIAL",
+      "capabilities": {
+        "company_registration_profile": true,
+        "registered_capital": true,
+        "company_status": true,
+        "registered_address": true,
+        "directors": false,
+        "shareholders": false,
+        "financial_statements": false,
+        "stock_market_data": false,
+        "person_identity_evidence": false,
+        "linking_authority_evidence": false
+      },
+      "limitations": [
+        "ไม่พบกรรมการ ผู้มีอำนาจลงนาม ผู้ถือหุ้น งบการเงิน หรือราคาหลักทรัพย์ในชุดข้อมูลสาธารณะนี้",
+        "ไม่มี verified_at และไม่มีหลักฐานตัวตนบุคคล/อำนาจเชื่อมโยงนิติบุคคล จึงต้องเก็บเป็น UNVERIFIED สำหรับ Company Legal Identity",
+        "CKAN datastore_search ของ resource ทะเบียนนิติบุคคลคืน HTTP 404 (datastore_active=false); ต้องใช้ path parameter รายบริษัท",
+        "URL ไฟล์ CSV รายเดือนที่ประกาศใน metadata คืน HTTP 404 ในการทดสอบตัวอย่าง (dataset_11_01/11_02)"
+      ],
+      "datasets": [
+        {
+          "dataset_key": "dataset_11_03",
+          "title": "ข้อมูลทะเบียนนิติบุคคล",
+          "format": "JSON",
+          "resource_url": "https://openapi.dbd.go.th/api/v1/juristic_person/{OrganizationJuristicID}",
+          "resource_id": "bc6ed576-dee1-4b72-b144-e11c8d122e26",
+          "access_method": "GET รายเลขทะเบียนนิติบุคคล 13 หลัก",
+          "update_frequency": "metadata_modified 2026-12-09T04:08:55Z",
+          "status": "VERIFIED_READ_ONLY",
+          "fields": [
+            "OrganizationJuristicID",
+            "OrganizationJuristicNameTH",
+            "OrganizationJuristicNameEN",
+            "OrganizationJuristicType",
+            "OrganizationJuristicRegisterDate",
+            "OrganizationJuristicStatus",
+            "OrganizationJuristicObjective",
+            "OrganizationJuristicRegisterCapital",
+            "OrganizationJuristicPaidUpCapital",
+            "OrganizationJuristicBranchName",
+            "OrganizationJuristicAddress"
+          ],
+          "notes": "ทดสอบกับบริษัท DNA OS เลขทะเบียน 0405569002851 ได้ HTTP 200 status.code=1000; Content-Type เป็น text/html แม้ body เป็น JSON; ไม่มีรหัสไปรษณีย์"
+        },
+        {
+          "dataset_key": "dataset_11_01",
+          "title": "นิติบุคคลจดทะเบียนตั้งใหม่ (รายเดือน)",
+          "format": "CSV",
+          "resource_url": "https://openapi.dbd.go.th/juristic_person/registration/99_202611_1.csv",
+          "access_method": "ดาวน์โหลดรายเดือนผ่าน URL ที่ metadata ประกาศ",
+          "status": "BLOCKED_RESOURCE_URL_404",
+          "fields": ["เลขทะเบียน", "ชื่อ", "สถานะ", "ทุน", "ที่ตั้ง", "วันที่จดทะเบียน"],
+          "notes": "metadata ระบุ resource URL แต่ HTTP GET แบบ Range คืน 404; ไม่ได้ดาวน์โหลดข้อมูลทั้งประเทศ"
+        },
+        {
+          "dataset_key": "dataset_11_02",
+          "title": "นิติบุคคลจดทะเบียนเลิกกิจการ (รายเดือน)",
+          "format": "CSV",
+          "resource_url": "https://openapi.dbd.go.th/juristic_person/dissolution/99_202611_2.csv",
+          "access_method": "ดาวน์โหลดรายเดือนผ่าน URL ที่ metadata ประกาศ",
+          "status": "METADATA_ONLY",
+          "fields": ["เลขทะเบียน", "ชื่อ", "สถานะ", "วันที่เลิก", "ทุน"],
+          "notes": "พบใน package_search; ยังไม่ได้ทดสอบไฟล์จริง"
+        },
+        {
+          "dataset_key": "dataset_12_05",
+          "title": "จำนวนนิติบุคคล",
+          "format": "JSON",
+          "resource_url": "https://openapi.dbd.go.th/api/v1/juristic_person_operating/{CaptureYear}",
+          "access_method": "GET ตามปี",
+          "status": "METADATA_ONLY",
+          "fields": ["จำนวนนิติบุคคลรายปี"],
+          "notes": "ใช้สำหรับสถิติภาพรวม ไม่ใช่ข้อมูลรายบริษัท"
+        },
+        {
+          "dataset_key": "dataset_12_06",
+          "title": "การลงทุนจากต่างชาติในนิติบุคคลไทย",
+          "format": "JSON",
+          "resource_url": "https://openapi.dbd.go.th/api/v1/invest_val_by_nat/{CaptureYear}",
+          "access_method": "GET ตามปี",
+          "status": "METADATA_ONLY",
+          "fields": ["มูลค่าการลงทุนต่างชาติจำแนกประเทศ"],
+          "notes": "ใช้สำหรับสถิติภาพรวม"
+        }
+      ],
+      "terms_evidence": [
+        {
+          "label": "Dataset package_search metadata (23 datasets)",
+          "url": "https://opendata.dbd.go.th/api/3/action/package_search?q=&rows=100",
+          "http_status": 200,
+          "evidence_file": "reports/business-data-intelligence-2026-12-15/raw/dbd-package-search.json"
+        },
+        {
+          "label": "G0 Open Data Common definition (GDCatalog help)",
+          "url": "https://gdhelppage.gdcatalog.go.th/p00_03_new7.html"
+        },
+        {
+          "label": "Open-DBD home",
+          "url": "https://opendata.dbd.go.th/",
+          "http_status": 200,
+          "evidence_file": "reports/business-data-intelligence-2026-12-15/raw/opendata-dbd-home.html"
+        }
+      ],
+      "verified_at": "2026-12-15T08:34:22Z",
+      "last_checked_at": "2026-12-15T08:34:22Z"
+    },
+    {
+      "source_code": "DBD_BDEX",
+      "name": "Business Data Exchange (BDEX)",
+      "organization": "กรมพัฒนาธุรกิจการค้า (DBD)",
+      "access_url": "https://bdex.dbd.go.th/",
+      "access_class": "CONTRACT_REQUIRED",
+      "auth_requirement": "หน่วยงานเอกชนเชื่อมต่อตรงกับ DBD ด้วยชุดรหัสรักษาความปลอดภัยที่ DBD ออกให้และชำระค่าธรรมเนียมตามกฎหมาย; หน่วยงานภาครัฐเชื่อมผ่าน GDX",
+      "license_code": "DBD BDEX conditional disclosure agreement",
+      "license_summary": "ข้อมูลเปิดเผยแบบมีเงื่อนไขตามอำนาจหน้าที่ของ DBD; ต้องมีสัญญา/การอนุมัติและปฏิบัติตามข้อกำหนดความมั่นคงปลอดภัย; ไม่ใช่ข้อมูลเปิดสาธารณะและห้ามเผยแพร่ต่อโดยไม่มีสิทธิ์",
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "cost_summary": "ชำระค่าธรรมเนียมตามที่กฎหมายกำหนด (ยังไม่มีการอนุมัติค่าใช้จ่าย)",
+      "status": "BLOCKED",
+      "capabilities": {
+        "company_registration_profile": true,
+        "directors": true,
+        "authorized_authority": true,
+        "shareholders": true,
+        "financial_statements": true,
+        "digital_identity": true,
+        "stock_market_data": false
+      },
+      "limitations": [
+        "ยังไม่มี DBD-issued security code, สัญญาเชื่อมต่อ หรือ approved adapter contract",
+        "หน้า BDEX เป็น JavaScript shell; root redirect ไป bdex-home ที่แสดง not-found และบางเส้นทางตอบ 403; ไม่มีการเลี่ยง Imperva",
+        "ห้ามนำข้อมูลจาก BDEX ไปเผยแพร่ซ้ำก่อนได้รับสิทธิ์"
+      ],
+      "datasets": [
+        {
+          "dataset_key": "BR01001T",
+          "title": "ข้อมูลทะเบียนนิติบุคคล (ตามหนังสือรับรอง)",
+          "format": "JSON",
+          "resource_url": null,
+          "access_method": "BDEX/GDX authorized API",
+          "status": "REQUIRES_AUTHORIZATION",
+          "fields": ["เลขทะเบียนนิติบุคคล", "ชื่อไทย/อังกฤษ", "สถานะ", "ทุนจดทะเบียน", "ทุนชำระแล้ว", "กรรมการ/ผู้มีอำนาจ", "ที่อยู่"],
+          "notes": "มีรายละเอียดกรรมการและอำนาจกรรมการตามประกาศ metadata ของ DBD"
+        },
+        {
+          "dataset_key": "BR02001T",
+          "title": "ข้อมูลบัญชีรายชื่อผู้ถือหุ้น",
+          "format": "JSON",
+          "resource_url": null,
+          "access_method": "BDEX/GDX authorized API",
+          "status": "REQUIRES_AUTHORIZATION",
+          "fields": ["เลขทะเบียนนิติบุคคล", "จำนวนหุ้นทั้งหมด", "มูลค่าต่อหุ้น", "ผู้ถือหุ้น", "สัญชาติ", "วันที่ประชุม"],
+          "notes": "เป็นข้อมูลแบบมีเงื่อนไข"
+        },
+        {
+          "dataset_key": "BR03001T",
+          "title": "ข้อมูลงบการเงิน",
+          "format": "JSON",
+          "resource_url": null,
+          "access_method": "BDEX/GDX authorized API",
+          "status": "REQUIRES_AUTHORIZATION",
+          "fields": ["เลขทะเบียนนิติบุคคล", "ปีงบการเงิน", "สินทรัพย์", "หนี้สิน", "ส่วนของเจ้าของ", "รายได้", "กำไร"],
+          "notes": "ต้องขอสิทธิ์และชำระค่าธรรมเนียม"
+        },
+        {
+          "dataset_key": "BR01004T",
+          "title": "ข้อมูลสมาคมการค้าและหอการค้า",
+          "format": "JSON",
+          "resource_url": null,
+          "access_method": "BDEX/GDX authorized API",
+          "status": "REQUIRES_AUTHORIZATION",
+          "fields": ["ทะเบียนสมาคมการค้า/หอการค้า"],
+          "notes": "อยู่นอกขอบเขตบริษัทจำกัดในต้นแบบนี้"
+        }
+      ],
+      "terms_evidence": [
+        {
+          "label": "BDEX private landing page (JavaScript shell; direct fetch via search excerpt for terms)",
+          "url": "https://bdex.dbd.go.th/landing/private/landing",
+          "http_status": 200,
+          "evidence_file": "reports/business-data-intelligence-2026-12-15/raw/bdex-landing-private.html"
+        },
+        {
+          "label": "DBD metadata manual (8 shared datasets and fields)",
+          "url": "https://www.dbd.go.th/storage/manual/80af525e-018b-4c99-9e35-4cb23fe17256.pdf"
+        },
+        {
+          "label": "DBD BDEX service process manual",
+          "url": "https://www.dbd.go.th/storage/manual/3b7ecd11-3192-4c30-a86f-beb906ca59ac.pdf"
+        },
+        {
+          "label": "GDX DBD resource catalog",
+          "url": "https://kb.dga.or.th/gdx/7api-dbd"
+        }
+      ],
+      "verified_at": "2026-12-15T08:34:22Z",
+      "last_checked_at": "2026-12-15T08:34:22Z"
+    },
+    {
+      "source_code": "SEC_OPEN_DATA",
+      "name": "SEC Open Data / SEC Open API",
+      "organization": "สำนักงานคณะกรรมการกำกับหลักทรัพย์และตลาดหลักทรัพย์ (ก.ล.ต.)",
+      "access_url": "https://secopendata.sec.or.th/",
+      "access_class": "REGISTERED_API",
+      "auth_requirement": "สมัครบัญชี SEC Open Data ฟรีและ subscribe API เพื่อรับคีย์; ส่ง Ocp-Apim-Subscription-Key ใน header สำหรับ One Report API",
+      "license_code": "SEC Open Data terms + SEC API Agreement",
+      "license_summary": "เว็บไซต์ SEC Open Data ระบุเปิดให้เข้าถึงและใช้งานฟรีทั้งเชิงพาณิชย์และส่วนบุคคล; SEC API Agreement ระบุข้อมูลเผยแพร่ได้และไม่รับประกันความสมบูรณ์/ความถูกต้อง",
+      "redistribution_allowed": true,
+      "commercial_use_allowed": true,
+      "cost_summary": "เข้าถึงและใช้งานฟรี (ต้องลงทะเบียน/subscribe)",
+      "status": "BLOCKED",
+      "capabilities": {
+        "listed_company_profile": true,
+        "listed_company_financial_statements": true,
+        "board_of_directors": true,
+        "executives": true,
+        "shareholders": false,
+        "unlisted_company_financial_statements": false,
+        "stock_prices": false
+      },
+      "limitations": [
+        "ยังไม่มีบัญชี/ subscription key ใน DNA OS (ทดสอบ API ไม่มี key ได้ HTTP 401)",
+        "One Report ครอบคลุมบริษัทที่รายงานแบบ 56-1 One Report ไม่ใช่บริษัทจำกัดทั่วไปทุกราย",
+        "หน้าเว็บ secopendata.sec.or.th ตอบ 403 ต่อ client ในสภาพแวดล้อมนี้; เอกสารและ API endpoint ยืนยันจาก official search excerpt และ API portal agreement"
+      ],
+      "datasets": [
+        {
+          "dataset_key": "ONEREPORT_01",
+          "title": "One Report: 01. ข้อมูลทั่วไปของบริษัท",
+          "format": "JSON API",
+          "resource_url": "https://api.sec.or.th/v1/one-report/sbo/{report_year}/info/{language}",
+          "access_method": "GET + Ocp-Apim-Subscription-Key",
+          "status": "REQUIRES_SUBSCRIPTION_KEY",
+          "fields": ["ข้อมูลทั่วไปของบริษัทจดทะเบียน", "ปีรายงาน", "รหัสหลักทรัพย์"],
+          "notes": "endpoint และ header ยืนยันจากเอกสาร developer ทางการ"
+        },
+        {
+          "dataset_key": "ONEREPORT_16",
+          "title": "One Report: 16. งบการเงินและอัตราส่วนทางการเงิน",
+          "format": "JSON API",
+          "resource_url": "https://api.sec.or.th/v1/one-report/fs/{report_year}/financial_statement/{unique_id}",
+          "access_method": "GET + Ocp-Apim-Subscription-Key",
+          "status": "REQUIRES_SUBSCRIPTION_KEY",
+          "fields": ["งบการเงิน", "อัตราส่วนทางการเงิน", "ปีรายงาน"],
+          "notes": "พาธอ้างอิงจากเอกสารและ community mirror; ต้องตรวจ schema กับ response จริงหลังได้รับ key"
+        },
+        {
+          "dataset_key": "ONEREPORT_17",
+          "title": "One Report: 17. ข้อมูลองค์ประกอบของคณะกรรมการบริษัท",
+          "format": "JSON API",
+          "resource_url": null,
+          "access_method": "GET + Ocp-Apim-Subscription-Key",
+          "status": "REQUIRES_SUBSCRIPTION_KEY",
+          "fields": ["คณะกรรมการบริษัท"],
+          "notes": "endpoint family /v1/one-report/*"
+        },
+        {
+          "dataset_key": "ONEREPORT_21",
+          "title": "One Report: 21. ข้อมูลคณะกรรมการ (Board of directors)",
+          "format": "JSON API",
+          "resource_url": null,
+          "access_method": "GET + Ocp-Apim-Subscription-Key",
+          "status": "REQUIRES_SUBSCRIPTION_KEY",
+          "fields": ["คณะกรรมการ"],
+          "notes": "ไม่ใช่ข้อมูลกรรมการของบริษัทจำกัดทั่วไป"
+        },
+        {
+          "dataset_key": "ONEREPORT_22",
+          "title": "One Report: 22. ข้อมูลผู้บริหาร",
+          "format": "JSON API",
+          "resource_url": null,
+          "access_method": "GET + Ocp-Apim-Subscription-Key",
+          "status": "REQUIRES_SUBSCRIPTION_KEY",
+          "fields": ["ผู้บริหาร"],
+          "notes": "endpoint family /v1/one-report/*"
+        }
+      ],
+      "terms_evidence": [
+        {
+          "label": "SEC Open Data home (free for commercial and personal use)",
+          "url": "https://secopendata.sec.or.th/"
+        },
+        {
+          "label": "SEC Open API overview / developer guide",
+          "url": "https://secopendata.sec.or.th/sec-open-apis?id=sec-api-overview&type=getting-started&user=developer"
+        },
+        {
+          "label": "SEC One Report endpoint documentation",
+          "url": "https://secopendata.sec.or.th/sec-open-apis?id=01-SBO-Info&type=one-report&user=developer"
+        },
+        {
+          "label": "SEC API Agreement",
+          "url": "https://api-portal.sec.or.th/Agreement"
+        },
+        {
+          "label": "Live unauthenticated API check",
+          "url": "https://api.sec.or.th/v1/one-report/sbo/2568/info/T",
+          "http_status": 401,
+          "evidence_file": "reports/business-data-intelligence-2026-12-15/raw/sec-api-unauthenticated.headers.txt"
+        }
+      ],
+      "verified_at": "2026-12-15T08:34:22Z",
+      "last_checked_at": "2026-12-15T08:34:22Z"
+    },
+    {
+      "source_code": "SET_SMART_MARKETPLACE",
+      "name": "SET SMART Marketplace / SET Information Services",
+      "organization": "ตลาดหลักทรัพย์แห่งประเทศไทย (SET)",
+      "access_url": "https://www.set.or.th/app/online-data",
+      "access_class": "LICENSED_COMMERCIAL",
+      "auth_requirement": "ต้องมีบัญชี/สัญญาผู้ใช้บริการกับ SET และ API Key ที่ SET จัดสรร; ต้องซื้อบริการข้อมูลตามประเภท",
+      "license_code": "SET SMART Marketplace Terms and Conditions / Market Data Agreement",
+      "license_summary": "ข้อมูลซื้อขายระหว่างวันมีไว้สำหรับใช้ส่วนตัว/ภายในองค์กรเท่านั้นและห้ามเผยแพร่ต่อหากไม่มีสิทธิ์เป็นลายลักษณ์อักษร; ข้อมูลบางประเภทต้องมี Non-Display Usage permission",
+      "redistribution_allowed": false,
+      "commercial_use_allowed": false,
+      "cost_summary": "มีค่าบริการ (ตัวอย่างหน้าเว็บ Real-time/Delay 15 นาที 15,000 บาท/เดือนสำหรับใช้งานภายใน; ต้องติดต่อ SET และยังไม่ได้รับอนุมัติค่าใช้จ่าย)",
+      "status": "BLOCKED",
+      "capabilities": {
+        "stock_prices_realtime": true,
+        "stock_prices_eod_historical": true,
+        "listed_company_reference_data": true,
+        "corporate_actions": true,
+        "financial_statements": false
+      },
+      "limitations": [
+        "ไม่มีสัญญา/API Key/บัญชี SET และไม่มีงบประมาณที่อนุมัติ",
+        "www.set.or.th ตอบ HTTP 403 (Incapsula) ต่อ client ในสภาพแวดล้อมนี้; ไม่มีการเลี่ยงการป้องกัน",
+        "ห้ามใช้ข้อมูล SET เพื่อเผยแพร่ต่อหรือทำผลิตภัณฑ์เชิงพาณิชย์ก่อนได้รับสิทธิ์"
+      ],
+      "datasets": [
+        {
+          "dataset_key": "SET_REALTIME_DELAYED",
+          "title": "Real-time / Delayed 15 Minutes Market Data API",
+          "format": "JSON API",
+          "resource_url": null,
+          "access_method": "SET-issued API Key",
+          "status": "BLOCKED_NO_CONTRACT",
+          "fields": ["ราคาซื้อขาย", "Bids/Offers", "SET Index"],
+          "notes": "บริการภายใน/ส่วนตัว; เผยแพร่ต่อต้องขออนุญาต"
+        },
+        {
+          "dataset_key": "SET_EOD_HISTORICAL",
+          "title": "End of Day / Historical Data",
+          "format": "API / ไฟล์",
+          "resource_url": null,
+          "access_method": "SET Information Services subscription",
+          "status": "BLOCKED_NO_CONTRACT",
+          "fields": ["ราคาปิด", "สถิติการซื้อขาย", "ข้อมูลย้อนหลัง"],
+          "notes": "มีค่าบริการ/ข้อตกลงเฉพาะ"
+        },
+        {
+          "dataset_key": "SET_SMART_REFERENCE",
+          "title": "Reference Data & Corporate Action / Listed Company Data",
+          "format": "API",
+          "resource_url": null,
+          "access_method": "SET SMART Marketplace API Key",
+          "status": "BLOCKED_NO_CONTRACT",
+          "fields": ["ข้อมูลบริษัทจดทะเบียน", "กิจกรรมบริษัท", " Reference Data"],
+          "notes": "ไม่พบ API สาธารณะฟรีสำหรับดึงข้อมูลจำนวนมาก"
+        }
+      ],
+      "terms_evidence": [
+        {
+          "label": "SET Information Services overview",
+          "url": "https://www.set.or.th/en/services/connectivity-and-data/data/main"
+        },
+        {
+          "label": "SET SMART Marketplace",
+          "url": "https://www.set.or.th/en/services/connectivity-and-data/data/smart-marketplace"
+        },
+        {
+          "label": "SET market data product and fee page",
+          "url": "https://www.set.or.th/app/online-data/market-data"
+        },
+        {
+          "label": "SET Market Data API specification",
+          "url": "https://media.set.or.th/set/Documents/2023/Apr/06_1_Market_Data_API_Service_Specification.pdf"
+        },
+        {
+          "label": "Live robots.txt check",
+          "url": "https://www.set.or.th/robots.txt",
+          "http_status": 403,
+          "evidence_file": "reports/business-data-intelligence-2026-12-15/raw/set-robots.headers.txt"
+        }
+      ],
+      "verified_at": "2026-12-15T08:34:22Z",
+      "last_checked_at": "2026-12-15T08:34:22Z"
+    }
+  ]
+}

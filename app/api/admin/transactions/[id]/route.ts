@@ -4,7 +4,7 @@ import { ADMIN_TIER } from "@/core/auth/session"
 import { supabaseAdmin as supabase, getTransactionById } from "@/services/supabase/queries"
 import { getTransactionDetail } from "@/services/canonical/transaction-detail"
 import { changeTransactionStatus } from "@/engines/canonical/transaction-write"
-import { denyUnscoped, isCompanyVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
+import { denyUnscoped, isOwnerVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -29,7 +29,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
       .select("customer_company_id")
       .eq("id", id)
       .maybeSingle()
-    if (!isCompanyVisible(ctx, owner?.customer_company_id)) return notFound()
+    if (!isOwnerVisible(ctx, owner?.customer_company_id)) return notFound()
   }
 
   try {
@@ -79,7 +79,20 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
 
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
+
   const { id } = await params
+
+  if (ctx.companyIds !== null) {
+    const { data: owner } = await supabase()
+      .from("customer_orders")
+      .select("customer_company_id")
+      .eq("id", id)
+      .maybeSingle()
+    if (!isOwnerVisible(ctx, owner?.customer_company_id)) return notFound()
+  }
   const body = await req.json()
   const { delivery_note, requested_delivery_at } = body
 
@@ -108,7 +121,20 @@ export async function DELETE(_req: NextRequest, { params }: Params) {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
 
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
+
   const { id } = await params
+
+  if (ctx.companyIds !== null) {
+    const { data: owner } = await supabase()
+      .from("customer_orders")
+      .select("customer_company_id")
+      .eq("id", id)
+      .maybeSingle()
+    if (!isOwnerVisible(ctx, owner?.customer_company_id)) return notFound()
+  }
   try {
     await changeTransactionStatus({
       order_id: id,

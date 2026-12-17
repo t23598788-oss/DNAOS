@@ -1,0 +1,313 @@
+/** Account Identity form — strictly personal account identity and contact channels. */
+
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+import { createBrowserSupabase } from '@/services/supabase/browser'
+
+interface Props {
+  hasIdentity?: boolean
+  initialDisplayName?: string | null
+  initialEmail?: string | null
+  initialContactEmail?: string | null
+  initialContactPhone?: string | null
+  initialCompanyId?: string | null
+}
+
+export default function AccountSettingsForm({
+  hasIdentity = false,
+  initialDisplayName = null,
+  initialEmail = null,
+  initialContactEmail = null,
+  initialContactPhone = null,
+  initialCompanyId = null,
+}: Props) {
+  const [initialLoading, setInitialLoading] = useState(true)
+  const [loginEmail, setLoginEmail] = useState(initialEmail ?? '')
+  const [firstName, setFirstName] = useState('')
+  const [lastName, setLastName] = useState('')
+  const [contactEmail, setContactEmail] = useState(initialContactEmail ?? '')
+  const [contactPhone, setContactPhone] = useState(initialContactPhone ?? '')
+  const [avatarPath, setAvatarPath] = useState('')
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [loading, setLoading] = useState(false)
+  const [uploading, setUploading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [success, setSuccess] = useState<string | null>(null)
+
+  async function resolvePreview(path: string) {
+    if (!path) { setAvatarPreview(null); return }
+    try {
+      const res = await fetch(`/api/account/avatar?path=${encodeURIComponent(path)}`)
+      const json = await res.json()
+      if (res.ok && json.url) setAvatarPreview(json.url)
+      else setAvatarPreview(null)
+    } catch {
+      setAvatarPreview(null)
+    }
+  }
+
+  useEffect(() => {
+    let cancelled = false
+    async function load() {
+      try {
+        const sb = createBrowserSupabase()
+        const { data: { user }, error: userError } = await sb.auth.getUser()
+        if (cancelled) return
+        if (userError || !user) {
+          setError(userError?.message ?? 'ไม่พบข้อมูลผู้ใช้')
+          return
+        }
+        setLoginEmail(user.email ?? initialEmail ?? '')
+        const meta = (user.user_metadata ?? {}) as { full_name?: string; avatar_url?: string }
+        const full = initialDisplayName || meta.full_name || ''
+        const parts = full.trim().split(/\s+/)
+        if (parts.length >= 2) {
+          setFirstName(parts[0])
+          setLastName(parts.slice(1).join(' '))
+        } else {
+          setFirstName(full)
+        }
+        const path = meta.avatar_url ?? ''
+        setAvatarPath(path)
+        if (path) await resolvePreview(path)
+      } catch {
+        if (!cancelled) setError('เกิดข้อผิดพลาด กรุณาลองใหม่')
+      } finally {
+        if (!cancelled) setInitialLoading(false)
+      }
+    }
+    load()
+    return () => { cancelled = true }
+  }, [initialDisplayName, initialEmail])
+
+  async function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const displayName = `${firstName} ${lastName}`.trim()
+    if (!displayName) {
+      setError('กรุณากรอกชื่อและนามสกุลก่อนเปลี่ยนรูปโปรไฟล์')
+      if (fileInputRef.current) fileInputRef.current.value = ''
+      return
+    }
+    setError(null)
+    setSuccess(null)
+    setUploading(true)
+    try {
+      const fd = new FormData()
+      fd.append('file', file)
+      const res = await fetch('/api/account/avatar', { method: 'POST', body: fd })
+      const json = await res.json()
+      if (!res.ok) { setError(json.error ?? 'อัปโหลดรูปไม่สำเร็จ'); return }
+      const persist = await fetch('/api/account/identity', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ display_name: displayName, avatar_url: json.path }),
+      })
+      if (!persist.ok) {
+        const persistJson = await persist.json().catch(() => ({}))
+        setError(persistJson.error ?? 'บันทึกข้อมูลรูปโปรไฟล์ไม่สำเร็จ')
+        return
+      }
+      if (avatarPath && avatarPath !== json.path) {
+        await fetch(`/api/account/avatar?path=${encodeURIComponent(avatarPath)}`, { method: 'DELETE' }).catch(() => {})
+      }
+      setAvatarPath(json.path)
+      await resolvePreview(json.path)
+    } catch {
+      setError('เกิดข้อผิดพลาด กรุณาลองใหม่')
+    } finally {
+      setUploading(false)
+      if (fileInputRef.current) fileInputRef.current.value = ''
+    }
+  }
+
+  async function handleRemoveAvatar() {
+    if (!avatarPath) return
+    const displayName = `${firstName} ${lastName}`.trim()
+    if (!displayName) {
+      setError('กรุณากรอกชื่อและนามสกุลก่อนลบรูปโปรไฟล์')
+      return
+    }
+    setError(null)
+    setSuccess(null)
+    setUploading(true)
+    try {
+      const persist = await fetch('/api/account/identity', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ display_name: displayName, avatar_url: '' }),
+      })
+      if (!persist.ok) {
+        const persistJson = await persist.json().catch(() => ({}))
+        setError(persistJson.error ?? 'ลบข้อมูลรูปโปรไฟล์ไม่สำเร็จ')
+        return
+      }
+      const res = await fetch(`/api/account/avatar?path=${encodeURIComponent(avatarPath)}`, { method: 'DELETE' })
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}))
+        setError(json.error ?? 'ลบรูปไม่สำเร็จ')
+        return
+      }
+      setAvatarPath('')
+      setAvatarPreview(null)
+    } catch {
+      setError('เกิดข้อผิดพลาด กรุณาลองใหม่')
+    } finally {
+      setUploading(false)
+    }
+  }
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    setError(null)
+    setSuccess(null)
+    const displayName = `${firstName} ${lastName}`.trim()
+    if (!displayName) { setError('กรุณากรอกชื่อ'); return }
+
+    setLoading(true)
+    try {
+      if (hasIdentity) {
+        const identityRes = await fetch('/api/account/identity', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ display_name: displayName }),
+        })
+        const identityJson = await identityRes.json().catch(() => ({}))
+        if (!identityRes.ok) {
+          setError(identityJson.error ?? 'บันทึกชื่อในบัญชีไม่สำเร็จ')
+          return
+        }
+      }
+      if (initialCompanyId) {
+        const contactRes = await fetch('/api/account/settings', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            company_id: initialCompanyId,
+            contactEmail,
+            contactPhone,
+          }),
+        })
+        const contactJson = await contactRes.json().catch(() => ({}))
+        if (!contactRes.ok) {
+          setError(contactJson.error ?? 'บันทึกช่องทางติดต่อไม่สำเร็จ')
+          return
+        }
+      }
+      setSuccess('บันทึกข้อมูลบัญชีเรียบร้อยแล้ว')
+    } catch {
+      setError('เกิดข้อผิดพลาด กรุณาลองใหม่')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (initialLoading) {
+    return <div className='text-sm text-[#111111] text-center py-6'>กำลังโหลด...</div>
+  }
+
+  const inputCls = 'w-full text-[14px] border border-[#CCCCCC] rounded px-3 py-2 bg-[#FFFFFF] text-[#111111] placeholder-[#757575] focus:outline-none focus:border-[#CCCCCC] disabled:opacity-50'
+  const labelCls = 'block text-xs font-semibold text-[#111111] mb-1.5'
+
+  return (
+    <form onSubmit={handleSubmit} className='space-y-4'>
+      <input
+        ref={fileInputRef}
+        type='file'
+        accept='image/png,image/jpeg,image/webp,image/heic'
+        onChange={handleFileChange}
+        disabled={loading || uploading}
+        className='hidden'
+      />
+
+      <div className='flex items-start gap-4'>
+        <div className='flex flex-col items-center shrink-0'>
+          <button
+            type='button'
+            onClick={() => fileInputRef.current?.click()}
+            disabled={loading || uploading}
+            className='relative w-20 h-20 rounded-full border border-[#CCCCCC] overflow-hidden bg-[#FFFFFF] flex items-center justify-center shrink-0 disabled:opacity-50'
+            aria-label='เปลี่ยนรูปโปรไฟล์'
+          >
+            {avatarPreview ? (
+              <img src={avatarPreview} alt='รูปโปรไฟล์' className='w-full h-full object-cover' />
+            ) : (
+              <svg width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='#757575' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+                <line x1='12' y1='5' x2='12' y2='19' />
+                <line x1='5' y1='12' x2='19' y2='12' />
+              </svg>
+            )}
+          </button>
+          <button
+            type='button'
+            onClick={() => fileInputRef.current?.click()}
+            disabled={loading || uploading}
+            className='mt-2 flex items-center gap-1 text-xs text-[#757575] hover:text-black disabled:opacity-50'
+            aria-label='แก้ไขโปรไฟล์'
+          >
+            <svg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+              <path d='M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z' />
+            </svg>
+            แก้ไขโปรไฟล์
+          </button>
+        </div>
+        <div className='flex-1 min-w-0 space-y-3'>
+          <div>
+            <label className={labelCls}>อีเมลบัญชีหลัก (ห้ามเปลี่ยน)</label>
+            <input type='email' value={loginEmail} disabled className={inputCls} />
+          </div>
+          {avatarPath && (
+            <button type='button' onClick={handleRemoveAvatar} disabled={loading || uploading} className='text-[10px] text-red-600 hover:underline disabled:opacity-50'>
+              ลบรูปโปรไฟล์
+            </button>
+          )}
+          {uploading && <p className='text-xs text-[#757575]'>กำลังอัปโหลด...</p>}
+        </div>
+      </div>
+
+      <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
+        <div>
+          <label className={labelCls}>ชื่อ</label>
+          <input type='text' value={firstName} onChange={(e) => setFirstName(e.target.value)} disabled={loading} className={inputCls} placeholder='ชื่อ' />
+        </div>
+        <div>
+          <label className={labelCls}>นามสกุล</label>
+          <input type='text' value={lastName} onChange={(e) => setLastName(e.target.value)} disabled={loading} className={inputCls} placeholder='นามสกุล' />
+        </div>
+      </div>
+
+      <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
+        <div>
+          <label className={labelCls}>อีเมลติดต่อ</label>
+          <input type='email' value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} disabled={loading || !initialCompanyId} className={inputCls} placeholder='email@example.com' />
+        </div>
+        <div>
+          <label className={labelCls}>หมายเลขโทรศัพท์ติดต่อ</label>
+          <input type='tel' value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} disabled={loading || !initialCompanyId} className={inputCls} placeholder='0xx-xxx-xxxx' />
+        </div>
+      </div>
+      {!initialCompanyId && (
+        <p className='text-[10px] text-[#757575]'>ยังไม่มีบริษัทที่ผูกกับบัญชีนี้สำหรับบันทึกช่องทางติดต่อ</p>
+      )}
+
+      {error && (
+        <div className='text-xs text-red-700 bg-red-50 border border-red-100 rounded-lg px-3 py-2'>{error}</div>
+      )}
+      {success && (
+        <div className='text-xs text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-lg px-3 py-2'>{success}</div>
+      )}
+
+      <div className='flex justify-end'>
+        <button
+          type='submit'
+          disabled={loading || uploading}
+          className='w-[112px] h-[36px] rounded-[6px] bg-[#E8F0FE] text-[#2563EB] text-sm font-semibold hover:bg-[#DCE6FC] transition disabled:opacity-40 disabled:cursor-not-allowed'
+        >
+          {loading ? 'กำลังบันทึก...' : 'บันทึก'}
+        </button>
+      </div>
+    </form>
+  )
+}

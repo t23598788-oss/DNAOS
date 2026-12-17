@@ -1,96 +1,107 @@
-import Link from "next/link"
-import { requireAuthPage } from "@/core/auth/requireAuthPage"
-import { ADMIN_TIER, type AppRole } from "@/core/auth/session"
+/** Account settings page (Next.js page with auth gate). */
 
-/**
- * /account/settings — การตั้งค่าของบัญชีผู้ใช้เอง
- *
- * 2026-12-03 (owner directive): ผู้ใช้ที่ล็อกอินแล้วต้องเปิดการตั้งค่าและ
- * โปรไฟล์ของตัวเองได้ โดยไม่ต้องเป็น admin/employee. หน้านี้ใช้
- * requireAuthPage() แบบ ANY_AUTHENTICATED (ค่าเริ่มต้น) และอ่านข้อมูลจาก
- * session เดิมเท่านั้น (getAuthedUser ผ่าน requireAuthPage) — ไม่มีระบบ
- * auth ที่สอง ไม่มีตารางใหม่ ไม่มีการเพิ่มสิทธิ์
- *
- * หน้านี้เป็น read-only summary ของ session จริง: การแก้ค่าจริงยังอยู่ที่
- * หน้าเดิม (เปลี่ยนรหัสผ่าน, /admin/settings สำหรับผู้ดูแล) ตามสิทธิ์ของ
- * หน้านั้น ๆ
- */
+import Link from 'next/link'
+import { ArrowLeft } from 'lucide-react'
+import { requireAuthPage } from '@/core/auth/requireAuthPage'
+import { supabaseAdmin } from '@/services/supabase/queries'
+import {
+  deriveCompanyLegalIdentity,
+  type BusinessProfileRow,
+  type CompanyRow,
+} from '@/app/api/account/_lib/companyLegalIdentity'
+import AccountSettingsForm from './AccountSettingsForm'
+import BusinessSettingsForm from './BusinessSettingsForm'
 
-const ROLE_LABEL: Record<AppRole, string> = {
-  super_admin: "เจ้าของระบบ (สูงสุด)",
-  admin: "ผู้ดูแลระบบ",
-  employee: "พนักงาน",
-  partner: "พาร์ทเนอร์",
-  customer: "ลูกค้า",
-  ai_service: "บริการ AI",
-}
+export const dynamic = 'force-dynamic'
 
 export default async function AccountSettingsPage() {
-  const user = await requireAuthPage("/account/settings")
-  const isPlatformAdmin = ADMIN_TIER.includes(user.role)
+  const user = await requireAuthPage('/account/settings')
+  const verified = user.resolvedBy === 'id' && user.canonicalProfileId === user.id && user.emailConfirmed === true
+  if (!verified) {
+    return <main className='mx-auto max-w-[794px] px-4 py-6'>ยืนยันอีเมลก่อนเปิดการตั้งค่าบัญชี</main>
+  }
 
-  const rows: Array<{ label: string; value: string }> = [
-    { label: "อีเมล", value: user.email },
-    { label: "บทบาท", value: ROLE_LABEL[user.role] ?? user.role },
-    {
-      label: "ยืนยันอีเมล",
-      value: user.emailConfirmed === false ? "ยังไม่ยืนยัน" : "ยืนยันแล้ว",
-    },
-  ]
+  const db = supabaseAdmin()
+  const [identity, companies] = await Promise.all([
+    db.from('identities')
+      .select('identity_id, display_name, email')
+      .eq('auth_user_id', user.id)
+      .maybeSingle(),
+    db.from('companies')
+      .select('id, name, tax_id, address, phone, email, organization_id')
+      .eq('owner_user_id', user.id)
+      .order('id'),
+  ])
+  const companyRows = (companies.data ?? []) as CompanyRow[]
+  const companyIds = companyRows.map((company) => company.id)
+  const { data: profiles, error: profilesError } = companyIds.length
+    ? await db.from('business_profiles')
+        .select('id, company_name, business_type, verified_status, channel_origin, company_id, commercial_registration_no, legal_status, legal_verified_at, legal_verified_by, registry_source_reference, registry_snapshot, registry_verified_at')
+        .in('company_id', companyIds)
+    : { data: [], error: null }
+
+  const settingsUnavailable = Boolean(companies.error || profilesError)
+
+  const profileRows = (profiles ?? []) as BusinessProfileRow[]
+  const legalProfiles = companyRows.map((company) =>
+    deriveCompanyLegalIdentity(
+      company,
+      profileRows.find((profile) => profile.company_id === company.id) ?? null,
+    ),
+  )
+  const primaryCompany = companyRows[0]
+  const identityRow = identity.data as { identity_id?: string; display_name?: string | null; email?: string | null } | null
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-stone-100 to-stone-200 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="bg-white rounded-2xl shadow-xl px-8 py-10">
-          <div className="mb-6">
-            <div className="text-[10px] font-bold tracking-[0.2em] text-stone-400 uppercase mb-3">
-              DNA OS
-            </div>
-            <h1 className="text-2xl font-bold text-stone-900 leading-tight">
-              การตั้งค่าบัญชี
+    <div className='min-h-screen bg-[#FFFFFF] py-6 px-4'>
+      <div className='max-w-[794px] mx-auto'>
+        <div className='mb-4'>
+          <Link data-dna-account-back="true"
+            href='/workspace'
+            className='inline-flex items-center gap-2 text-[14px] text-[#111111] hover:text-[#757575] transition'
+          >
+            <ArrowLeft className='w-4 h-4' />
+            ย้อนกลับ Workspace
+          </Link>
+        </div>
+
+        <div className='bg-[#FFFFFF] border border-[#CCCCCC] px-8 py-8 space-y-10'>
+          <header className='text-center'>
+            <h1 className='text-2xl font-bold text-[#111111] leading-tight'>
+              Account &amp; Business Registration
             </h1>
-            <p className="mt-2 text-xs text-stone-400">
-              ข้อมูลจาก session ที่กำลังใช้งานอยู่ — ไม่ต้องเข้าสู่ระบบซ้ำ
+          </header>
+
+          <section className='space-y-4'>
+            <div>
+              <h2 className='text-xl font-bold text-[#111111] border-b-2 border-[#CCCCCC] pb-2'>
+                1. ข้อมูลบัญชีและข้อมูลส่วนบุคคล
+              </h2>
+              <p className='text-xs text-[#757575] mt-2'>
+                ตัวตนบัญชีผู้ใช้และช่องทางติดต่อของบัญชี — แยกจาก Company Legal Identity อย่างชัดเจน
+              </p>
+            </div>
+            <AccountSettingsForm
+              hasIdentity={Boolean(identityRow)}
+              initialDisplayName={identityRow?.display_name ?? null}
+              initialEmail={user.email ?? identityRow?.email ?? null}
+              initialContactEmail={primaryCompany?.email ?? null}
+              initialContactPhone={primaryCompany?.phone ?? null}
+              initialCompanyId={primaryCompany?.id ?? null}
+            />
+          </section>
+
+          <section className='space-y-4'>
+            <h2 className='text-xl font-bold text-[#111111] border-b-2 border-[#CCCCCC] pb-2'>
+              2. ข้อมูลการประกอบธุรกิจ
+            </h2>
+            <p className='text-sm text-[#575757]'>
+              ข้อมูลทะเบียนนิติบุคคลอ้างอิงจากกรมพัฒนาธุรกิจการค้า (DBD) กระทรวงพาณิชย์
             </p>
-          </div>
-
-          <dl className="divide-y divide-stone-100 border-y border-stone-100">
-            {rows.map((row) => (
-              <div key={row.label} className="flex items-baseline justify-between gap-4 py-3">
-                <dt className="text-xs text-stone-500">{row.label}</dt>
-                <dd className="text-sm text-stone-900 text-right break-all">{row.value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="mt-6 flex flex-col gap-2">
-            <Link
-              href="/account/change-password"
-              className="rounded-lg bg-stone-900 px-4 py-2.5 text-center text-sm text-white"
-            >
-              เปลี่ยนรหัสผ่าน
-            </Link>
-            <Link
-              href="/workspace/plugins"
-              className="rounded-lg border border-stone-200 px-4 py-2.5 text-center text-sm text-stone-900"
-            >
-              ปลั๊กอินของฉัน
-            </Link>
-            <Link
-              href="/workspace"
-              className="rounded-lg border border-stone-200 px-4 py-2.5 text-center text-sm text-stone-900"
-            >
-              กลับ Workspace
-            </Link>
-            {isPlatformAdmin && (
-              <Link
-                href="/admin/settings"
-                className="rounded-lg border border-stone-200 px-4 py-2.5 text-center text-sm text-stone-600"
-              >
-                การตั้งค่าแพลตฟอร์ม (ผู้ดูแลระบบ)
-              </Link>
-            )}
-          </div>
+            <BusinessSettingsForm
+              initialProfiles={settingsUnavailable ? [] : legalProfiles}
+            />
+          </section>
         </div>
       </div>
     </div>
