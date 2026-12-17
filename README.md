@@ -1844,6 +1844,20 @@ flowchart LR
     I["เงินต้น ค่าธรรมเนียม อัตรารายวัน จำนวนวันเกินกำหนด"] --> E["calcCompoundInterest"] --> O["ฐาน มูลค่าปัจจุบัน ดอกเบี้ย สูตร"]
 ```
 
+```typescript
+export function calcCompoundInterest(input: InterestInput): InterestResult {
+  const base = input.principal + input.fee;
+  const currentValue = base * Math.pow(1 + input.dailyRate, input.daysOverdue);
+  const interestAccrued = currentValue - base;
+
+  return {
+    base,
+    currentValue: round(currentValue),
+    interestAccrued: round(interestAccrued),
+    formula: `(${fmt(input.principal)}+${fmt(input.fee)}) × (1+${input.dailyRate.toFixed(6)})^${input.daysOverdue} = ${fmt(round(currentValue))}`,
+  };
+```
+
 [เปิด Source Code ต้นฉบับ — engines/debt/interest.ts L17–27](engines/debt/interest.ts#L17-L27)
 
 #### ตรวจค้างชำระ
@@ -1851,6 +1865,22 @@ flowchart LR
 ```mermaid
 flowchart LR
     I["วันครบกำหนด ชั่วโมงผ่อนผัน เวลาที่ตรวจ"] --> E["checkOverdue"] --> O["สถานะค้างชำระ เวลาเกินกำหนด"]
+```
+
+```typescript
+export function checkOverdue(
+  dueDate: Date,
+  gracePeriodHours: number,
+  asOf: Date = new Date()
+): OverdueCheck {
+  const graceExpiry = new Date(dueDate.getTime() + gracePeriodHours * 3600_000);
+  const isOverdue = asOf.getTime() > graceExpiry.getTime();
+  const hoursOverdue = isOverdue
+    ? Math.floor((asOf.getTime() - graceExpiry.getTime()) / 3600_000)
+    : 0;
+
+  return { isOverdue, dueDate, graceExpiry, hoursOverdue };
+}
 ```
 
 [เปิด Source Code ต้นฉบับ — engines/debt/overdue.ts L15–27](engines/debt/overdue.ts#L15-L27)
@@ -1862,6 +1892,31 @@ flowchart LR
     I["เงินต้น ค่าธรรมเนียม วันครบกำหนด ยอดจ่าย สถานะ วันที่ตรวจ"] --> E["calcDebtFull"] --> O["เงินต้น ดอกเบี้ย ค่าธรรมเนียม ยอดหนี้ ยอดคงเหลือ"]
 ```
 
+```typescript
+  const totalOutstanding = input.principal + input.feeAmount + interestAccrued + collectionFee + transactionFee;
+  const remaining = Math.max(0, totalOutstanding - paid);
+
+  const rules = {
+    interest_rate: interestRate,
+    grace_period_hours: gracePeriodHours,
+    collection_fee_rate: collectionFeeRate,
+    collection_fee_limit: collectionFeeLimit,
+    transaction_fee_rate: transactionFeeRate,
+  };
+
+  return {
+    principal: input.principal,
+    fee: input.feeAmount,
+    transactionFee: round(transactionFee),
+    status: input.status,
+    daysOverdue: days,
+    isOverdue: overdueCheck.isOverdue,
+    interestAccrued: round(interestAccrued),
+    collectionFee: round(collectionFee),
+    collectionCapped,
+    totalOutstanding: round(totalOutstanding),
+```
+
 [เปิด Source Code ต้นฉบับ — engines/debt/engine.ts L98–119](engines/debt/engine.ts#L98-L119)
 
 #### สรุปการเงิน
@@ -1871,6 +1926,30 @@ flowchart LR
     I["รายได้ตามเอกสาร เงินรับยืนยัน ค่าน้ำมัน หนี้ สลิปรอตรวจ ค่าใช้จ่าย"] --> E["buildFinancialStatements"] --> O["สรุปกำไรขาดทุน เงินสด ลูกหนี้ ช่องข้อมูลที่ไม่มีค่า (null)"]
 ```
 
+```typescript
+  return {
+    profit_and_loss: {
+      revenue_documented: revenueDocumented,
+      expenses_recorded: money(expensesRecorded),
+      gross_cash_margin: money(paymentsReceivedVerified - expensesRecorded),
+      net_document_margin: money(revenueDocumented - expensesRecorded),
+    },
+    statement_of_financial_position: {
+      cash_verified: paymentsReceivedVerified,
+      receivables_known: money(receivablesKnown),
+      pending_verification_assets: unverifiedTransferSlips,
+      liabilities_known: null,
+      equity_known: null,
+      data_gap_note:
+        "งบฐานะการเงินนี้แสดงเฉพาะเงินสดที่ยืนยันแล้ว ลูกหนี้/ยอดค้างรับที่ระบบมี และสลิปที่รอตรวจสอบ ระบบยังไม่มีบัญชีทุน สินทรัพย์ถาวร และหนี้สินโครงสร้างจริง จึงไม่เติมตัวเลขฝั่ง liabilities/equity",
+    },
+    cash_basis: {
+      cash_in_verified: paymentsReceivedVerified,
+      cash_out_recorded: money(expensesRecorded),
+      net_cash_movement: money(paymentsReceivedVerified - expensesRecorded),
+    },
+```
+
 [เปิด Source Code ต้นฉบับ — engines/accounting/financial-statements.ts L49–69](engines/accounting/financial-statements.ts#L49-L69)
 
 #### หลักฐานสินเชื่อภายใน
@@ -1878,6 +1957,21 @@ flowchart LR
 ```mermaid
 flowchart LR
     I["เลขข้อตกลง เลขเอกสาร ผู้ดำเนินการ เอกสารเดิมถ้ามี"] --> E["createInternalCreditEvidenceDocument"] --> O["เลขเอกสาร รุ่นเอกสาร อ้างอิงต้นทาง และไฟล์หลักฐาน"]
+```
+
+```typescript
+export async function createInternalCreditEvidenceDocument(input: { agreement_id: string; document_no: string; actor: string; existing_document_id?: string }, deps: Pick<InternalCreditEvidenceDeps, "getAgreement" | "getReceiptBindings" | "getAcceptance" | "getDebtSnapshot" | "createDocument" | "createVersion" | "linkInboundSource" | "storeDocumentArtifacts" | "insertBinding" | "getArtifactIds">): Promise<CreditEvidenceDocumentResult> {
+  const agreement = await deps.getAgreement(input.agreement_id); if (!agreement) throw new Error("CREDIT_AGREEMENT_NOT_FOUND: ไม่พบสัญญา");
+  const [receipts, acceptance] = await Promise.all([deps.getReceiptBindings(agreement.id), deps.getAcceptance(agreement.id)]);
+  const active = receipts.filter((r) => r.review_status === "accepted" && disbursement.has(r.classification));
+  if (agreement.status !== "accepted" || acceptance?.status !== "accepted" || !active.length || !equalMoney(active.reduce((sum, r) => sum + Number(r.credited_amount ?? 0), 0), agreement.principal_amount)) throw new Error("CREDIT_EVIDENCE_PENDING_REVIEW: สัญญา สลิป หรือ LINE acceptance ยังไม่ครบถ้วน");
+  const document = input.existing_document_id ? { document_id: input.existing_document_id, document_no: input.document_no, version: await deps.createVersion({ document_kind: "standalone_document", document_id: input.existing_document_id, actor: input.actor, status: "active", note: `credit agreement ${agreement.agreement_no} v${agreement.agreement_version}` }) } : await deps.createDocument({ kind: "standalone_document", document_no: text(input.document_no, "CREDIT_DOCUMENT_NO_REQUIRED"), document_type: "credit_agreement", customer_company_id: agreement.borrower_company_id, issue_date: agreement.agreed_at, reference_no: agreement.evidence_ref, notes: `Internal evidence only. Agreement ${agreement.agreement_no} v${agreement.agreement_version}; LINE acceptance ${acceptance.agreement_reference}.`, rows: [{ qty: 1, unitPrice: agreement.principal_amount }], vatEnabled: false, items: [{ description: `Principal evidence — ${agreement.agreement_no}`, qty: 1, unit: "agreement", unit_price: agreement.principal_amount }], actor: input.actor, status: "active" });
+  await Promise.all(active.map((r) => deps.linkInboundSource({ receipt_document_id: r.receipt_document_id, document_kind: "standalone_document", document_id: document.document_id, actor: input.actor, evidence_ref: agreement.evidence_ref })));
+  const preview = await deps.storeDocumentArtifacts(document.document_id, { type: "credit_agreement", docNumber: document.document_no, date: agreement.agreed_at, company: { name: agreement.lender_name }, customer: { name: agreement.borrower_name }, reference: agreement.evidence_ref, items: [{ description: `Principal evidence (${active.length} reviewed disbursement slip${active.length === 1 ? "" : "s"})`, qty: 1, unit: "agreement", unitPrice: agreement.principal_amount }], serviceFee: agreement.service_fee_amount, notes: `Agreement ${agreement.agreement_no} v${agreement.agreement_version}; LINE acceptance ${acceptance.agreement_reference}; immutable review evidence.`, status: "INTERNAL EVIDENCE" }, { document_version_id: document.version.id, actor: input.actor, produced_by: "canonical/internal-credit-evidence" });
+  const artifactIds = await deps.getArtifactIds(document.version.id); const snapshot = await deps.getDebtSnapshot(agreement.borrower_company_id);
+  await deps.insertBinding({ credit_agreement_id: agreement.id, credit_acceptance_id: acceptance.id, standalone_document_id: document.document_id, document_version_id: document.version.id, source_reference: agreement.evidence_ref, financial_snapshot: snapshot ?? {}, artifact_pdf_id: artifactIds.pdf, artifact_image_id: artifactIds.image, created_by: input.actor });
+  return { agreement_id: agreement.id, document_id: document.document_id, document_version_id: document.version.id, source_reference: agreement.evidence_ref, artifact_pdf_id: artifactIds.pdf, artifact_image_id: artifactIds.image, preview: { pdfUrl: preview.pdfUrl, imageUrl: preview.imageUrl } };
+}
 ```
 
 [เปิด Source Code ต้นฉบับ — engines/canonical/internal-credit-evidence.ts L53–64](engines/canonical/internal-credit-evidence.ts#L53-L64)
@@ -1899,6 +1993,27 @@ flowchart LR
     I["หลักฐานชำระ รายการจัดสรรยอด ผู้ดำเนินการ"] --> E["confirmPayment"] --> O["เลขการจัดสรร สถานะใบแจ้งหนี้ ยอดหนี้"]
 ```
 
+```typescript
+export interface ConfirmPaymentInput {
+  receipt_document_id: string;
+  allocations: PaymentAllocationInput[];
+  actor: string;
+  /** when the evidence side has no debt_event yet, the caller can anchor it on a real ledger row */
+  debt_event_anchor?: { event_type: "receipt_received" | "interest_penalty_received"; amount: number; note?: string | null } | null;
+}
+
+export interface ConfirmPaymentResult {
+  receipt_document_id: string;
+  allocations_written: number;
+  allocation_ids: string[];
+  debt_event_id: string | null;
+  refreshed: {
+    receipt_allocation_state: "unallocated" | "partial" | "allocated";
+    invoices: { invoice_id: string; paid_amount: number; invoice_status: string }[];
+    debt_snapshot: Record<string, unknown> | null;
+  };
+```
+
 [เปิด Source Code ต้นฉบับ — engines/canonical/payment-write.ts L31–48](engines/canonical/payment-write.ts#L31-L48)
 
 #### บันทึกรายจ่าย
@@ -1908,6 +2023,36 @@ flowchart LR
     I["ประเภทเอกสาร ยอด ผู้ขาย วันจ่าย หลักฐาน ภาษี ผู้ดำเนินการ"] --> E["recordCompanyExpense"] --> O["เลขรายการค่าใช้จ่าย"]
 ```
 
+```typescript
+export interface RecordCompanyExpenseInput {
+  /** evidence document kind — exactly what the source flow classified (no default) */
+  document_type: string;
+  amount: number;
+  vendor_name?: string | null;
+  /** YYYY-MM-DD as read from the evidence — null stays null, never invented */
+  expense_date?: string | null;
+  /** set only when the expense row is anchored to a real inbound receipt */
+  receipt_document_id?: string | null;
+  submitted_by_line_user_id?: string | null;
+  submitted_by_name?: string | null;
+  submitted_by_role?: string | null;
+  /** channel provenance — writer-owned allow-list (DB default 'line_chat' เมื่อไม่ส่ง):
+   * admin_manual = หน้าจอ Admin กรอกเอง · line_chat = ทีมส่งในแชต · subscription_email_sync = ระบบตรวจเมล */
+  source?: string | null;
+  /** evidence breakdown (มี column จริงตั้งแต่ 2026-07-31) — เก็บ as-is ไม่คำนวณเอง ไม่บวกเพิ่ม */
+  amount_pre_vat?: number | null;
+  vat_amount?: number | null;
+  tax_invoice_no?: string | null;
+  notes?: string | null;
+  actor: string;
+  provenance?: Record<string, unknown> | null;
+}
+
+export interface CompanyExpenseResult {
+  expense_id: string;
+}
+```
+
 [เปิด Source Code ต้นฉบับ — engines/canonical/expense-write.ts L47–73](engines/canonical/expense-write.ts#L47-L73)
 
 #### ภาระจ่ายคู่ค้า
@@ -1915,6 +2060,24 @@ flowchart LR
 ```mermaid
 flowchart LR
     I["คู่ค้า ยอด รายละเอียด เหตุการณ์ ผู้ดำเนินการ"] --> E["requestPartnerPayable"] --> O["เลขรายการภาระจ่าย"]
+```
+
+```typescript
+export interface RequestPartnerPayableInput {
+  partner_company_id?: string | null;
+  /** evidence: ชื่อพาร์ตเนอร์ตามที่ระบบมี — ห้ามว่าง */
+  partner_name: string;
+  partner_line_user_id?: string | null;
+  amount: number;
+  description?: string | null;
+  business_event_id?: string | null;
+  actor: string;
+  provenance?: Record<string, unknown> | null;
+}
+
+export interface PartnerPayableResult {
+  payable_id: string;
+}
 ```
 
 [เปิด Source Code ต้นฉบับ — engines/canonical/expense-write.ts L126–140](engines/canonical/expense-write.ts#L126-L140)
