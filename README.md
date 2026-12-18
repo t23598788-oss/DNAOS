@@ -30,7 +30,6 @@
   - [เส้นทางการทำงาน](#nav-protocol-1)
   - [หลักการตรวจสอบก่อนดำเนินงาน](#nav-protocol-2)
   - [ขอบเขตสำหรับ Development Agent และ Stop Conditions](#nav-protocol-3)
-  - [บทเรียนจากการตรวจสอบ 17 ธันวาคม 2026](#nav-protocol-4)
 - **[คู่มือและสารบัญระบบ](#nav-manuals)**
 - **[คำสั่งที่สำคัญสำหรับนักพัฒนา](#nav-commands)**
 
@@ -43,7 +42,7 @@
 
 
 
-> **วิธีอ่านส่วนเพิ่มเติม (ผู้ก่อตั้งยืนยัน 17 ธันวาคม 2026):** V1–V6 คือองค์ประกอบที่ออกแบบร่วมกันตั้งแต่วันแรก ไม่ใช่เวอร์ชันที่แทนกันตามเวลา. แผนภาพอธิบาย source path หรือความสัมพันธ์เชิงหน้าที่ที่ระบุไว้; เส้นประไม่ใช่การเรียกฟังก์ชันที่ยืนยันแล้ว. โค้ดเป็น excerpt จากสาขานี้ ไม่ใช่โค้ดใหม่สำหรับรัน; หลักฐานย้อนหลังต้องอ่านคู่วันที่ สภาพแวดล้อม และ commit/deployment เดิม. ไม่ยก Local/build เป็น Production และไม่ใช้ประวัติ Deployment เป็นอำนาจอนุมัติปัจจุบัน.
+> **วิธีอ่านแผนภาพและ Source Code:** V1–V6 คือองค์ประกอบที่ออกแบบร่วมกันตั้งแต่วันแรก ไม่ใช่เวอร์ชันที่แทนกันตามเวลา แผนภาพอธิบายเส้นทางและความสัมพันธ์เชิงหน้าที่ เส้นประระบุจุดเชื่อมตามการออกแบบ ส่วนตัวอย่างโค้ดเป็นข้อความอ้างอิงจากต้นฉบับ ไม่ใช่คำสั่งให้ดำเนินการโดยอัตโนมัติ.
 
 <a id="nav-concept"></a>
 ## [SELF-OBSERVATION](core/runtime/self-awareness.ts#L375-L496)
@@ -102,7 +101,6 @@ export function runDiagnosis() {
 
 ที่มา: [core/runtime/self-awareness.ts L375–385](core/runtime/self-awareness.ts#L375-L385)
 
-**ขอบเขตหลักฐาน:** [DNA-000234](registry/CHANGELOG.json#L3879) (2026-12-12) มีบันทึกผลตรวจ architecture book และ TypeScript ที่ยังไม่ผ่าน; SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่.
 
 ---
 
@@ -163,7 +161,6 @@ export function emitExecutionEvent(event: ExecutionEventInput): void {
 
 ที่มา: [core/runtime/trace.ts L122–138](core/runtime/trace.ts#L122-L138)
 
-**ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) MCP → Dispatcher → Reader และการปฏิเสธคำสั่งนอกทะเบียนบน Mac; เป็น entry path ต่างจากตัวอย่าง runtime.
 
 
 **การประมวลผลในหัวข้อนี้ — ข้อมูลรับเข้า วิธีทำงาน และผลส่งออก**
@@ -274,7 +271,6 @@ export function resolveAuthority(input: ResolveAuthorityInput): AuthorityDecisio
 
 ที่มา: [core/authority/resolve.ts L107–112](core/authority/resolve.ts#L107-L112)
 
-**ขอบเขตหลักฐาน:** [DNA-000212](registry/CHANGELOG.json#L3424) (2026-10-11) บันทึกการป้องกันการยืนยันการเงินซ้ำ ไม่ใช่การทดสอบทุกสาขา authority.
 
 
 **การประมวลผลในหัวข้อนี้ — ข้อมูลรับเข้า วิธีทำงาน และผลส่งออก**
@@ -886,7 +882,7 @@ export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming
 
 <a id="nav-equipment-install"></a>
 
-**จุดอ้างอิงสำหรับงานติดตั้งและคู่มือพัฒนาภายหลัง:** [หน้าจัดการอุปกรณ์](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/admin/equipment/page.tsx#L197-L258) · [ตัวอย่างการตั้งค่าการเชื่อมต่อ](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/.env.local.example#L90-L109) · [ตัวแปลงคำสั่งและช่องทางสื่อสาร](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/engines/equipment/relay-command.ts) · [สัญญาข้อมูลรับเข้า](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/equipment/telemetry/route.ts). อุปกรณ์ที่ระบุในโค้ดคือ GPSDD GDD070 การกำหนดโปรโตคอลจริงและการติดตั้งอ้างคู่มือผู้ผลิตและการปฏิบัติงานของผู้ชำนาญด้านเครื่องจักร ไม่ใช้คำสั่งตัวอย่างแทนคู่มือฮาร์ดแวร์จริง เอกสารเดิมชื่อ `docs/equipment-maintenance-lock-module.md` ถูกอ้างถึงในคอมเมนต์ของโค้ด แต่ไม่พบไฟล์ในสองสาขาที่ตรวจ จึงไม่ได้สร้างลิงก์เสียหรือแต่งเนื้อหาคู่มือขึ้นแทน
+**จุดอ้างอิงสำหรับงานติดตั้งและคู่มือพัฒนาภายหลัง:** [หน้าจัดการอุปกรณ์](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/admin/equipment/page.tsx#L197-L258) · [ตัวอย่างการตั้งค่าการเชื่อมต่อ](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/.env.local.example#L90-L109) · [ตัวแปลงคำสั่งและช่องทางสื่อสาร](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/engines/equipment/relay-command.ts) · [สัญญาข้อมูลรับเข้า](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/equipment/telemetry/route.ts). อุปกรณ์ที่ระบุในโค้ดคือ GPSDD GDD070 การกำหนดโปรโตคอลจริงและการติดตั้งอ้างคู่มือผู้ผลิตและการปฏิบัติงานของผู้ชำนาญด้านเครื่องจักร ไม่ใช้คำสั่งตัวอย่างแทนคู่มือฮาร์ดแวร์จริง
 
 **ตำแหน่งสัมพันธ์กับแนวคิดเดิม:** หัวข้อ 1 การสร้างเหตุและบันทึกเหตุการณ์ — สัญญาณที่เข้ามาและผลการกระทำ; หัวข้อ 3 มวล พลังงาน และทรัพยากร — เครื่องจักรเป็นทรัพยากร; หัวข้อ 4 เวลาและการไหล — ชั่วโมงเครื่องยนต์และรอบซ่อมบำรุง; หัวข้อ 5 การเฝ้ามอง — การรับสัญญาณกลับ; หัวข้อ 6 กฎและอำนาจ — สิทธิ์ของคนขับและผู้ควบคุม; หัวข้อ 8.2 — คำสั่งและการกระทำ; หัวข้อ 8.5 — เอกสารที่อ้างเหตุการณ์จริง เมื่อผู้ก่อตั้งกำหนดความหมายของเหตุการณ์ สามารถนำหลักฐานจากกลไกเหล่านี้มาเชื่อมกับ [Event Bus เดิม](engines/integration-gateway/event-bus/bus.ts#L31-L49) โดยแยกคำขอ ผลส่งคำสั่ง และสัญญาณตอบกลับ ไม่ถือว่าทุกเส้นทางเรียก Event Bus อยู่แล้ว
 
@@ -1057,7 +1053,6 @@ export function addStep(traceId: string, step: Omit<TraceStep, "seq" | "timestam
 
 ที่มา: [core/runtime/trace.ts L141–150](core/runtime/trace.ts#L141-L150)
 
-**ขอบเขตหลักฐาน:** [existence.json](registry/existence.json); [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) ตัวอย่าง handler ขาด declaration จึงถูกปฏิเสธ.
 
 
 **การประมวลผลในหัวข้อนี้ — ข้อมูลรับเข้า วิธีทำงาน และผลส่งออก**
@@ -1211,7 +1206,6 @@ Gateway ตรวจ preview token ก่อน execute; ใช้ payload ท�
 
 ที่มา: [gateway/actions.ts L840–853](gateway/actions.ts#L840-L853)
 
-**ขอบเขตหลักฐาน:** [DNA-000212](registry/CHANGELOG.json#L3424) (2026-10-11) บันทึก token ใช้ครั้งเดียวข้าม instance และผลตรวจการเงินย้อนหลัง.
 
 
 **การประมวลผลในหัวข้อนี้ — ข้อมูลรับเข้า วิธีทำงาน และผลส่งออก**
@@ -1385,7 +1379,6 @@ V1–V6 เป็นองค์ประกอบออกแบบร่วม
 
 ที่มา: [core/runtime/engine.ts L78–88](core/runtime/engine.ts#L78-L88)
 
-**ขอบเขตหลักฐาน:** [Architecture](registry/architecture.json) · [Dependency Graph](registry/dependency-graph.json) · [DNA-000234](registry/CHANGELOG.json#L3879) (2026-12-12) ผลตรวจ commit 7b40677f; mapping ตั้งต้นรายองค์ประกอบยังต้องตรวจต้นฉบับเพิ่มเติม.
 
 ---
 
@@ -1449,7 +1442,6 @@ function assertSafeRequest(request: AiGatewayRequest): void {
 
 ที่มา: [services/ai/gateway.ts L67–72](services/ai/gateway.ts#L67-L72)
 
-**ขอบเขตหลักฐาน:** SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่.
 
 <a id="nav-concept-9-2"></a>
 #### [8.2 จากความคิดสู่คำสั่ง และจากคำสั่งสู่การกระทำ](services/ai/translator.ts#L143-L160)
@@ -1517,7 +1509,6 @@ translate ใช้ intent patterns และ entity extraction; API query เ�
 
 ที่มา: [app/api/v1/query/route.ts L177–178](app/api/v1/query/route.ts#L177-L178)
 
-**ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) เส้นทาง MCP → Dispatcher → Reader ผ่านในสภาพแวดล้อมเดิม.
 
 
 
@@ -1756,7 +1747,6 @@ AI จึงไม่ใช่ผู้ที่ถือครองเคร�
 
 ที่มา: [engines/validation/dispatcher.ts L437–451](engines/validation/dispatcher.ts#L437-L451)
 
-**ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) partner.delete ถูกปฏิเสธ; ไม่ยืนยันทุกกรณีสิทธิ์.
 
 <a id="nav-concept-9-5"></a>
 #### [8.4 ความสัมพันธ์ระหว่าง AI กับ Business Logic](engines/validation/dispatcher.ts#L107-L181)
@@ -2276,7 +2266,6 @@ AI สามารถสร้างข้อความและคำสั�
 
 ที่มา: [engines/validation/dispatcher.ts L437–451](engines/validation/dispatcher.ts#L437-L451)
 
-**ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) ปฏิเสธคำสั่งนอกทะเบียน; [DNA-000234](registry/CHANGELOG.json#L3879) (2026-12-12) TypeScript 64 errors ณ 7b40677f.
 
 
 <a id="nav-concept-9-7"></a>
@@ -2383,7 +2372,6 @@ Runtime resolve handler จาก commandHandlers; unknown command ถูกป�
 
 ที่มา: [core/runtime/engine.ts L78–88](core/runtime/engine.ts#L78-L88)
 
-**ขอบเขตหลักฐาน:** SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่.
 
 <a id="nav-architecture-2"></a>
 ### [2. Gateway](registry/architecture.json#L24)
@@ -2430,7 +2418,6 @@ issueToken เก็บ action/payload/expiry; consumeToken ตรวจแล�
 
 ที่มา: [gateway/actions.ts L840–853](gateway/actions.ts#L840-L853)
 
-**ขอบเขตหลักฐาน:** [DNA-000212](registry/CHANGELOG.json#L3424) (2026-10-11) บันทึกการตรวจและปรับ token ใน Production เดิม.
 
 <a id="nav-architecture-3"></a>
 ### [3. Registry](registry/architecture.json#L30)
@@ -2473,7 +2460,6 @@ issueToken เก็บ action/payload/expiry; consumeToken ตรวจแล�
 
 ที่มา: [engines/validation/dispatcher.ts L399–409](engines/validation/dispatcher.ts#L399-L409)
 
-**ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) พบ partner.timeline มี handler แต่ไม่มี declaration.
 
 <a id="nav-architecture-4"></a>
 ### [4. Engines](registry/architecture.json#L25)
@@ -2526,7 +2512,6 @@ issueToken เก็บ action/payload/expiry; consumeToken ตรวจแล�
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Base Driver](plugins/drivers/base.ts#L16-L58) · [LINE Driver](plugins/drivers/line.ts) · [Shell / macOS operations](plugins/runtime/shell.ts#L8-L50) · [Plugin dependencies](registry/dependency-graph.json#L45-L50)
 
-ชื่อ `platform/mac` ในข้อความเดิมไม่พบไฟล์ `.ts` ตามตำแหน่งที่ตรวจ จึงเชื่อมไปยังฟังก์ชัน macOS ที่พบจริงโดยไม่เปลี่ยนชื่อเดิมในเอกสาร
 
 
 <a id="nav-plugin-flow"></a>
@@ -2566,7 +2551,6 @@ macOS เป็นเครื่องที่ผู้พัฒนาใช�
 
 [Messaging API reply / push](supabase/functions/line-webhook-v2/engines/response.ts#L153-L200)
 
-**ขอบเขตหลักฐาน:** [DNA-000183](registry/CHANGELOG.json#L2902) (2026-09-23) 53/53 และ negative controls 5/5 แต่ additive/no deploy; [DNA-000205](registry/CHANGELOG.json#L3286) (2026-10-10) signed webhook tests; [DNA-000207](registry/CHANGELOG.json#L3326) (2026-10-10) Railway production 8b6a0a33 ส่ง LINE สำเร็จ ไม่ใช่ Desktop Driver.
 
 <a id="nav-architecture-6"></a>
 ### [6. Services](registry/architecture.json#L28)
@@ -2584,7 +2568,6 @@ macOS เป็นเครื่องที่ผู้พัฒนาใช�
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Supabase queries](services/supabase/queries.ts#L7-L24) · [Translator](services/ai/translator.ts#L143-L160) · [AI Gateway](services/ai/gateway.ts#L67-L205) · [Require Auth](core/auth/requireAuth.ts#L12-L32) · [Service dependencies](registry/dependency-graph.json#L55-L57)
 
-ชื่อ `services/ai/bridge-openai` และ `services/middleware/auth` ในคำอธิบายเดิมไม่พบไฟล์ `.ts` ณ ตำแหน่งที่ระบุ จึงใช้ลิงก์ไปยังกลไกปัจจุบันที่อ่านได้ ไม่อ้างว่าไฟล์เก่ายังคงอยู่
 
 
 <a id="nav-services-flow"></a>
@@ -2611,7 +2594,6 @@ macOS เป็นเครื่องที่ผู้พัฒนาใช�
 
 ที่มา: [core/connector-loader.ts L150–160](core/connector-loader.ts#L150-L160)
 
-**ขอบเขตหลักฐาน:** [DNA-000205](registry/CHANGELOG.json#L3286) (2026-10-10) บันทึก Connect กับ LINE เดิม; ไม่ยืนยันทุก branch ของ Run Gate.
 
 
 <a id="nav-architecture-7"></a>
@@ -2660,7 +2642,6 @@ export async function executePlan(plan: ExecutionPlan, worldState: WorldState): 
 
 ที่มา: [cognitive/executor/index.ts L34–44](cognitive/executor/index.ts#L34-L44)
 
-**ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) หลักฐาน MCP/Reader ไม่ใช่ทุก Cognitive workflow.
 
 <a id="nav-architecture-8"></a>
 ### [8. Presenter](registry/architecture.json#L27)
@@ -2699,13 +2680,12 @@ export function formatDocumentCreateResult(record: Record<string, unknown>): For
 
 ที่มา: [presenter/formatter.ts L75–79](presenter/formatter.ts#L75-L79)
 
-**ขอบเขตหลักฐาน:** [DNA-000210](registry/CHANGELOG.json#L3377) (2026-10-10) กู้คืนไฟล์เอกสารบน Railway production f05b903e; ไม่ใช่ผลทดสอบ formatter โดยตรง.
 
 <a id="nav-architecture-9"></a>
 ### [9. Browser](registry/architecture.json#L31)
 [สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-architecture)
 
-**นำทางในหัวข้อนี้:** [ขอบเขต Browser](#nav-browser-flow) · [ประวัติ Deployment และหลักฐาน](#nav-deployment-history)
+**นำทางในหัวข้อนี้:** [ขอบเขต Browser](#nav-browser-flow)
 
 
 *   **หน้าที่**: เป็นขอบเขตสถาปัตยกรรมสำหรับการทำงานที่เหมาะสมกับเบราว์เซอร์ (Browser Safe).
@@ -2717,7 +2697,6 @@ export function formatDocumentCreateResult(record: Record<string, unknown>): For
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Browser declaration](registry/architecture.json#L31) · [Existing status / Existence](registry/existence.json#L687)
 
-ไม่มีลิงก์ไปยัง `observatory/index.html` เพราะตำแหน่งที่ตรวจไม่พบไฟล์ และทะเบียนระบุว่า declared, not yet built
 
 
 
@@ -2727,29 +2706,16 @@ export function formatDocumentCreateResult(record: Record<string, unknown>): For
 
 <p align="center"><img src="docs/assets/diagrams/dnaos-57.svg" alt="Architecture Registry · Browser Safe - declared · Observatory - not yet built" width="520"></p>
 
-ทะเบียนระบุ Browser Safe (declared, not yet built) ([architecture.json](registry/architecture.json#L31)); ไม่พบ observatory/index.html จากการตรวจเดิม จึงไม่แทรกโค้ดสมมติ. [DNA-000220](registry/CHANGELOG.json#L3582) (2026-12-11) Workspace ที่เคย Deploy ไม่ใช่หลักฐานว่าชั้น Observatory ถูกสร้างแล้ว.
+สถานะ Browser Safe และ Observatory อ้างอิงตาม [Architecture Registry](registry/architecture.json#L31).
 แหล่งอ้างอิงของชั้นที่ 7–9: [Architecture Registry](registry/architecture.json), [Dependency Graph](registry/dependency-graph.json).
 
 
-
-<a id="nav-deployment-history"></a>
-
-**ประวัติ Deployment และสถานะของหลักฐาน — ไม่ใช่คำสั่ง Deploy**
-
-| ประเภทหลักฐาน | บันทึกเดิม | ขอบเขต |
-|---|---|---|
-| Historical Production: Railway | [DNA-000207](registry/CHANGELOG.json#L3326) (2026-10-10); [DNA-000210](registry/CHANGELOG.json#L3377) (2026-10-10) | ส่ง LINE และกู้เอกสาร ณ deployment ที่บันทึก |
-| Historical Production: Cloudflare | [DNA-000229](registry/CHANGELOG.json#L3775) (2026-11-24); [DNA-000220](registry/CHANGELOG.json#L3582) (2026-12-11); [DNA-000221](registry/CHANGELOG.json#L3619) (2026-12-11) | auth entry และ Workspace slices; ไม่ยืนยันทุก API/session |
-| Local/test | [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11); [DNA-000183](registry/CHANGELOG.json#L2902) (2026-09-23) | MCP/Dispatcher และ LINE Connect tests; ไม่ใช่ Production PASS |
-| Known gaps | [DNA-000232](registry/CHANGELOG.json#L3839) (2026-11-24); [DNA-000234](registry/CHANGELOG.json#L3879) (2026-12-12) | stale routes และ TypeScript 64 errors ณ 7b40677f |
-
-[VALIDATION_RESULTS](registry/VALIDATION_RESULTS.json) และ [CHANGELOG](registry/CHANGELOG.json) เป็นทะเบียนเดิม; จำนวนรายการไม่ใช่จำนวน Production PASS. ก่อน Deploy ตรวจ route และ deployment contract ปัจจุบันจากหลักฐานที่ได้รับอนุญาต. Railway, Vercel, Cloudflare หรือ Local ในบันทึกเก่าไม่ใช่คำสั่งเลือกปลายทาง. ไม่คัดข้อมูลลูกค้า token หรือ provider message ID มาใส่ README.
 
 <a id="nav-protocol"></a>
 ## AI Execution Protocol (อ่านก่อนเริ่มงานทุกครั้ง)
 [สารบัญหลัก](#guide-navigation)
 
-**นำทางในหัวข้อนี้:** [เส้นทางการทำงาน](#nav-protocol-1) · [หลักการตรวจสอบก่อนดำเนินงาน](#nav-protocol-2) · [ขอบเขตสำหรับ Development Agent และ Stop Conditions](#nav-protocol-3) · [บทเรียนจากการตรวจสอบ 17 ธันวาคม 2026](#nav-protocol-4)
+**นำทางในหัวข้อนี้:** [เส้นทางการทำงาน](#nav-protocol-1) · [หลักการตรวจสอบก่อนดำเนินงาน](#nav-protocol-2) · [ขอบเขตสำหรับ Development Agent และ Stop Conditions](#nav-protocol-3)
 
 
 
@@ -2823,14 +2789,6 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 - หากพบความเสี่ยงต่อข้อมูลธุรกิจ เงิน ธุรกรรม ตัวตน สิทธิ์ ความสัมพันธ์ หรือ Production ให้หยุดก่อนลงมือ รายงานหลักฐาน จุดติดขัด ผลกระทบ และประเด็นที่ต้องให้ผู้ก่อตั้งตัดสินใจ ห้ามแก้ไขเองเพียงเพราะตรวจพบปัญหา
 - การตรวจหน้าจอธุรกิจให้ใช้ Browser/UI ตามขอบเขตที่ได้รับอนุญาต ไม่ใช้ Terminal หรือ API response เป็นตัวแทนผลการตรวจหน้าจอ และไม่แสดงรายละเอียดหลังบ้านบน Workspace ของผู้ใช้งาน
 
-<a id="nav-protocol-4"></a>
-### บทเรียนจากการตรวจสอบ 17 ธันวาคม 2026
-[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-protocol)
-
-
-
-กรณี Account Settings และ Business Registration แสดงให้เห็นว่าการดึงข้อมูลบริษัทที่มีอยู่เดิมและการสมัครยืนยันตัวตนผู้ประกอบการมีความหมายต่างกัน การเชื่อมโยงข้อมูลต้องอาศัยเหตุการณ์ เจตนา และอำนาจที่ถูกต้อง ไม่ใช่ความสอดคล้องของข้อมูลเพียงอย่างเดียว การตรวจ Source Code ยังพบเส้นทางบันทึก Account Settings ที่ไม่ผ่านวงจร Gateway หลักตามรายงานการตรวจสอบ Local จึงต้องรายงานให้ผู้ก่อตั้งพิจารณาก่อนกำหนดแนวทาง ไม่ถือเป็นการอนุญาตให้แก้ไขระบบ
-
 เมื่อได้รับอนุญาตให้บันทึกผล ให้ใช้ `registry/CHANGELOG.json`, `registry/CURRENT_STATE.json`, `registry/HANDOFF.json` และ `registry/existence.json` ตามหน้าที่และ Execution Contract เดิม (Rule 100) โดยระบุหลักฐาน ขอบเขต ผลกระทบ สถานะจริง และงานถัดไป ห้ามสร้างทะเบียนบทเรียนหรือไฟล์สถานะซ้ำ
 
 เอกสารส่วนนี้เป็นแนวทางปฏิบัติงานและข้อกำหนดจากผู้ก่อตั้ง ไม่ใช่การประกาศกฎหมายเลขใหม่หรือการเปลี่ยน Constitution, Execution Contract หรือสถาปัตยกรรม
@@ -2843,30 +2801,21 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 ## คู่มือและสารบัญระบบ
 [สารบัญหลัก](#guide-navigation)
 
-**ดัชนีหัวข้อในคู่มือเดิมที่ตรวจพบ:**
+**คู่มือการพัฒนาและเชื่อมต่อระบบ**
 
-- [เอกสาร Cloudflare — traffic และ 404](docs/CLOUDFLARE_TRAFFIC_AUDIT_2026-11-23.md#traffic-summary)
-- [แผนที่ Auth — Route map](docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md#route-map)
-- [แผนที่ Auth — Services and connections](docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md#services-and-connections)
-- [แผนที่ Auth — Build and release order](docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md#build-and-release-order)
-- [ประวัติการพัฒนา — Event timeline](docs/DEVELOPMENT_PROVENANCE_LEDGER.md#event-timeline)
-- [ประวัติการพัฒนา — Recording a bundle](docs/DEVELOPMENT_PROVENANCE_LEDGER.md#recording-a-bundle)
-- [อีเมลยืนยันตัวตน — Delivery route](docs/AUTH_EMAIL_TEMPLATES_2026-11-23.md#delivery-route)
-- [อีเมลยืนยันตัวตน — Release boundary](docs/AUTH_EMAIL_TEMPLATES_2026-11-23.md#release-boundary)
-- [ไฟล์เทมเพลต Auth](supabase/templates/dna-os-auth-v1/README.md#files)
-- [ดัชนีเทมเพลต](supabase/templates/dna-os-auth-v1/template-index.json)
+| หมวด | คู่มือและกลไก |
+|---|---|
+| สถาปัตยกรรมและ Source Code | [โครงสร้าง 9 ชั้น](#nav-architecture) · [ดัชนีเครื่องยนต์](#nav-engine-index) |
+| การยืนยันตัวตนและเข้าสู่ระบบ | [แผนที่เส้นทาง Auth](docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md#route-map) · [เส้นทางเชื่อมบริการ](docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md#services-and-connections) |
+| ลงทะเบียนผู้ประกอบการ | [การลงทะเบียนและยืนยันตัวตน DBD](#nav-concept-7-1) |
+| การส่งอีเมลยืนยันตัวตน | [เส้นทางส่งอีเมล](docs/AUTH_EMAIL_TEMPLATES_2026-11-23.md#delivery-route) · [ชุดเทมเพลต Auth](supabase/templates/dna-os-auth-v1/README.md#files) · [ดัชนีเทมเพลต](supabase/templates/dna-os-auth-v1/template-index.json) |
+| การเชื่อมต่อ LINE OA | [Webhook และการประมวลผลข้อความ](#nav-concept-9-3) |
+| เครื่องจักรและฮาร์ดแวร์ | [กลไก GPS / SIM / Relay / Telemetry](#equipment-gps-relay) · [ตำแหน่งอ้างอิงการติดตั้ง](#nav-equipment-install) |
+| AI และการประมวลผลธุรกิจ | [AI Gateway](#nav-concept-9-1) · [Business Logic](#nav-concept-9-5) · [การรับรองผลจากเหตุการณ์](#nav-concept-9-7) |
+| การพัฒนาและบันทึกเวอร์ชัน | [มาตรฐานคำสั่งนักพัฒนา](#nav-commands) · [วิธีบันทึกชุดการเปลี่ยนแปลง](docs/DEVELOPMENT_PROVENANCE_LEDGER.md#recording-a-bundle) |
+| การเตรียม Build และ Release | [คำสั่ง Build และ Release](#nav-commands) |
 
-**คู่มือและกลไกที่อยู่ใน README:** [ลงทะเบียน DBD](#nav-concept-7-1) · [เครื่องจักรและตำแหน่งติดตั้ง](#nav-equipment-install) · [LINE OA](#nav-concept-9-3) · [การรับรอง AI](#nav-ai-cert-event) · [คำสั่งนักพัฒนา](#nav-commands)
-
-
-
-
-- [รายงานตรวจ Cloudflare traffic และ 404](docs/CLOUDFLARE_TRAFFIC_AUDIT_2026-11-23.md) — ตัวเลขคำขอ 24 ชั่วโมง, path/host ที่ล้มเหลว, Worker routes ที่ใช้งานจริง และลำดับแก้โดยไม่เปลี่ยน DNS
-- [แผนที่เส้นทางล็อกอินและจุดเชื่อมบริการ](docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md) — จุดเริ่มต้นอ้างอิงของตัวตนงาน: หน้า `/login`, Worker, Supabase Auth, อีเมล, ซอร์สโค้ด และประวัติปล่อย Production ในฐานข้อมูล
-- [คู่มือประวัติการพัฒนาและบันทึกฐานข้อมูล](docs/DEVELOPMENT_PROVENANCE_LEDGER.md) — วิธีจัดชุดการเปลี่ยนแปลง ผูก hash ของไฟล์กับ commit และบันทึกเวลาเหตุการณ์ลง Supabase
-- [คู่มือระบบและแผนผังการส่งอีเมลยืนยันตัวตน](docs/AUTH_EMAIL_TEMPLATES_2026-11-23.md) — รวมเส้นทาง Supabase Auth → Resend, จุดตั้งค่า Production, และข้อกำหนดเรื่องรหัสลับ
-- [ชุดเทมเพลตอีเมล Auth ทั้ง 13 แบบ](supabase/templates/dna-os-auth-v1/README.md) — ไฟล์ต้นฉบับและสารบัญจับคู่เหตุการณ์กับเทมเพลต
-- [ดัชนีเครื่องอ่านได้ของเทมเพลตและเส้นทางส่ง](supabase/templates/dna-os-auth-v1/template-index.json)
+คู่มืออธิบายสัญญาข้อมูล กลไกและตำแหน่ง Source Code โดยแยกออกจากบันทึกปฏิบัติงาน รายงานตรวจสอบ และประวัติการเปลี่ยนแปลงของระบบ การเผยแพร่คู่มือ Production ใช้เฉพาะเนื้อหาและไฟล์ประกอบที่ได้รับอนุญาต ไม่รวมเอกสารภายในหรือรหัสลับ การเรียกใช้ API ยังคงอยู่ภายใต้สิทธิ์และเงื่อนไขของแต่ละเส้นทาง
 
 <a id="nav-commands"></a>
 ## คำสั่งที่สำคัญสำหรับนักพัฒนา
