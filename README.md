@@ -4245,6 +4245,31 @@ Baseline: 202 capabilities (frozen) + 106 commands (registry). ไม่บั�
 
 บันทึกใน README หมวด 06 รายการ API Query เท่านั้น. ห้ามเรียกคำสั่งที่เปลี่ยนแปลงข้อมูลหรือเปิดโปรแกรมจริง ห้ามสร้าง API ใหม่ ห้ามสร้างระบบคิดค่าบริการ ห้ามแก้ Authentication ห้าม Deploy.
 
+**/developers/api/query — 62 no-handler commands classification (Mission 11, 2026-12-18)**: ใช้ Command Registry เดิม 106 รายการ + ผลตรวจ API Query ล่าสุด. ตรวจสอบว่าคำสั่งแต่ละรายการมีเครื่องยนต์และช่องทางประมวลผลเดิมอยู่ที่ใด. จำนวน Query Handler ยืนยันอีกครั้ง = **28** (QUERY_MAP keys ใน engines/validation/dispatcher.ts; รายชื่อครบ 28: debt.current, debt.list, debt.all, debt.trackings, invoice.list, invoice.latest, document.list, document.boq, document.po, document.do, document.receipt, draft.list, job.list, job.active, partner.list, partner.find, material.quote, partner.timeline, material.list, invoice.payments, expense.list, receipt.list, receipt.latest, receipt.get, bank.statement, partner.profile, invoice.items, business.calculate_tax). รายงานก่อนหน้าแจกแจง 27 ชื่อ (ตก business.calculate_tax) — แก้ไขเป็น 28.
+
+62 คำสั่งที่ไม่มี QUERY_MAP handler จำแนกตามช่องทางประมวลผลเดิม:
+
+(A) ประมวลผลผ่าน Desktop/Device (10) — client-side macOS ผ่าน Tauri (src-tauri/src/lib.rs) + workflow steps (registry/commands/workflows.json): computer.app.launch (workflow app.launch: OPEN_APP/WAIT/FOCUS_WINDOW), computer.calc.distance (calc.distance: QUERY_MAP), computer.calc.price (calc.price: CALCULATE), computer.chat.read (chat.read: FOCUS_WINDOW/CAPTURE_WINDOW/OCR_WINDOW), computer.chat.summarize (chat.summarize), computer.db.load_invoice (db.load_invoice: SEARCH_DATABASE), computer.db.search_debt (db.search_debt), computer.db.search_partner (db.search_partner), computer.doc.preview (doc.preview: PREVIEW), computer.system.status (system.status: GET_WINDOW_LIST). หลักฐาน: workflows.json + cognitive/pipeline.ts (OPEN_APP_PATTERN, classifyClientCommand → open_app directive). ไม่มี server handler → calling via /api/v1/query คืน "no handler".
+
+(B) ประมวลผลผ่าน Workspace (14) — runtime engine (core/runtime/engine.ts commandHandlers, registerCommand side-effect) แต่ engines/index.ts ถูก import เฉพาะ local-runtime test files จึงไม่ register ใน production: file.compare, file.delete.preview, file.delete.execute, file.find_duplicates, file.find_owner, file.inspect, file.reconstruct, file.restore, file.snapshot (8, registerFileCommands.ts) + workspace.acquire_lock, workspace.analyze_impact, workspace.create_migration_plan, workspace.get_dependents, workspace.release_lock, workspace.verify_root (6, registerCommands.ts). หลักฐาน: engines/workspace/registerFileCommands.ts, engines/workspace/registerCommands.ts, engines/index.ts (imported only by local-runtime tests). ไม่อยู่ใน /api/v1/query dispatch.
+
+(C) ประมวลผลผ่าน Server — engine/service exists แต่ไม่ wired ใน QUERY_MAP (37):
+  - core/runtime/engine built-in (11): events.by_trace, events.recent, registry.get_driver, registry.get_module, registry.get_schema, registry.get_service, registry.list_drivers, registry.list_events, registry.list_modules, registry.load, registry.resolve (handlers defined in commandHandlers object ของ core/runtime/engine.ts; ใช้ได้ผ่าน runtime engine ไม่ผ่าน /api/v1/query).
+  - engines/business (3): business.calculate_debt, business.calculate_price, business.load_rules (registerBusinessCommands ใน engines/business.ts; ไม่ถูกเรียกที่ใด → ไม่ register จริง).
+  - engines/validation/resolver (3): debt.find, invoice.find, pit.find (engines/validation/resolver).
+  - engines/governance/hardcode-decision-engine.ts (7): hardcode.classify, hardcode.explain, hardcode.generate_migration_plan, hardcode.scan, hardcode.validate_file, hardcode.validate_repository, hardcode.verify_external_constraint (engine exists; ไม่ registerCommand).
+  - engines/storage/engine.ts (6): storage.check_threshold, storage.classify, storage.inspect_docker, storage.report, storage.scan, storage.verify_supabase (registerCommands.ts แต่ side-effect ไม่รันใน production).
+  - services/ai/bridge-local (6): doc.get, doc.list, job.track, pay.list, pay.preview, quote.calc (service exists; ไม่ register).
+  - services/ai/translator (1): ai.translate (services/ai/translator, cognitive/pipeline.ts imports translate; ไม่ register เป็น command).
+
+(D) มีเพียงรายการในทะเบียน แต่ไม่พบกลไกประมวลผล (1): drive.open (owner cognitive/documents; พบเฉพาะใน app/playground/_lib/commandCorpus.ts aliases "เปิดโฟลเดอร์เอกสาร"; ไม่มี handler, workflow, หรือ engine).
+
+สรุปจำนวน: Desktop/Device 10 + Workspace 14 + Server 37 + Registry-only 1 = 62. รวมกับ 28 ที่มี handler = 90 public commands. บวก 16 write commands (requires_confirmation=true, ไม่มี handler ใดๆ) = 106 ทั้งหมด.
+
+หลักฐานการทดสอบ: (1) grep registerCommand callers (engines/index.ts imported only by local-runtime tests); (2) workflows.json (computer.* workflows); (3) QUERY_MAP count (28) via dispatcher source; (4) owner field ใน command-registry.json. ไม่สร้าง Handler เพิ่ม ไม่ลบคำสั่ง ไม่สร้างเครื่องยนต์ใหม่ ไม่สร้างระบบคิดค่าบริการ ไม่แก้ Authentication ไม่ Deploy.
+
+บันทึกใน README หมวด 06 รายการ API Query เท่านั้น. ห้ามเรียกคำสั่งที่เปลี่ยนแปลงข้อมูลหรือเปิดโปรแกรมจริง.
+
 ### หมวด 07 — API Reference — ช่องทางเรียกใช้
 - **Main URL**: https://dnaos.dev/developers/api/spec
 - **Sub URLs**: https://dnaos.dev/api/v1/spec · https://dnaos.dev/api/v1/discovery · https://dnaos.dev/api/v1/route-map · https://dnaos.dev/api/v1/query · https://dnaos.dev/api/spec (404) · https://dnaos.dev/llms.txt
