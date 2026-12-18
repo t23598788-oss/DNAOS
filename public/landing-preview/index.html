@@ -127,7 +127,7 @@
 <body>
   <header class="wrap nav">
     <a class="brand" href="#top" aria-label="DNA OS home"><img class="brand-logo" src="assets/dna-os-logo-transparent.png" alt="DNA OS multicolor logo"></a>
-    <nav class="navlinks" aria-label="Main navigation"><a href="#domains">Business domains</a><a href="#system-map">Systems</a><a href="#services">Services</a><a href="#rules">How it works</a><a class="integration-guide" href="/developers/integrations">Integration Guide</a></nav>
+    <nav class="navlinks" aria-label="Main navigation"><a href="#domains">Business domains</a><a href="#system-map">Systems</a><a href="#rules">How it works</a><a class="integration-guide" href="/developers/integrations">Integration Guide</a></nav>
     <div class="nav-actions"><a class="btn primary" href="/login" target="_top">Sign in</a></div>
   </header>
   <main id="top">
@@ -202,29 +202,6 @@
       <article class="system-card"><div class="system-card-head"><span class="system-icon">CORE</span><h3>Identity &amp; platform services</h3></div><div class="system-tags"><span>Supabase</span><span>Cloudflare</span><span>GitHub</span><span>Authentication</span><span>Data services</span></div></article>
     </div></div></section>
     <section class="section platform-section" id="position"><div class="wrap platform-grid"><div class="platform-visual" aria-label="Illustration of the DNA OS connection model"><div class="orbit-chip chip1"><i>PEOPLE</i>Buyers &amp; sellers</div><div class="orbit-chip chip2"><i>ERP</i>Company systems</div><div class="orbit-chip chip3"><i>PARTNER</i>External services</div><div class="orbit-chip chip4"><i>RULES</i>Business permissions</div><div class="center-tile"><img src="assets/dna-os-logo-transparent.png" alt="DNA OS logo"><strong>Shared operating rules</strong><small>Connect · Authorize · Trace</small></div></div><div class="platform-copy"><div class="section-heading"><div class="section-kicker">The DNA OS operating model</div><h2>One connection framework<br>across many business roles.</h2><p>DNA OS coordinates how business events move among people, organizations, systems, and service providers.</p></div><div class="benefit-list"><article class="benefit"><span class="benefit-check">✓</span><div><h3>Separate roles and responsibilities</h3><p>Buyers, sellers, companies, workers, and providers follow their own defined permissions.</p></div></article><article class="benefit"><span class="benefit-check">✓</span><div><h3>Open connections with scoped access</h3><p>Systems and AI can participate only within the access and business rules granted to them.</p></div></article><article class="benefit"><span class="benefit-check">✓</span><div><h3>Trace each handoff</h3><p>Keep the event source, responsible party, and returned evidence connected.</p></div></article></div></div></div></section>
-    <section class="section" id="services"><div class="wrap"><div class="section-heading center"><div class="section-kicker">Service categories · A–O (15)</div><h2>Start from the service you need.</h2><p>Each card is a service group sourced from the central registry (registry/service-catalog.json). Main entry points only; sub-pages stay inside the service.</p></div><div id="service-catalog" class="category-grid"></div></div></section>
-    <script>
-    (function(){
-      var root=document.getElementById('service-catalog');
-      if(!root) return;
-      fetch('/data/service-catalog.json').then(function(r){return r.json();}).then(function(data){
-        var services=data.services||[];
-        root.innerHTML=services.map(function(s){
-          var subs=(s.sub_services||[]).map(function(x){return '<li>'+x+'</li>';}).join('');
-          var ch=(s.access_channel||[]).join(' · ');
-          return '<article class="category" style="text-align:left">'+
-            '<div class="cat-top"><span class="cat-icon"><svg viewBox="0 0 24 24"><path d="M12 2v20M2 12h20"/></svg></span><strong style="margin-left:8px">'+s.id+' · '+s.name+'</strong></div>'+
-            '<p style="margin:6px 0 4px"><b>ให้บริการ:</b> '+s.description+'</p>'+
-            '<p style="margin:4px 0"><b>บริการย่อย:</b></p><ul style="margin:0 0 4px 16px;padding:0">'+subs+'</ul>'+
-            '<p style="margin:4px 0"><b>ความสามารถ:</b> '+s.capability_count+' รายการ</p>'+
-            '<p style="margin:4px 0"><b>ช่องทาง:</b> '+ch+'</p>'+
-            '<p style="margin:4px 0"><b>สถานะ:</b> '+s.readiness+'</p>'+
-            '<p style="margin:4px 0"><b>รูปแบบค่าบริการ:</b> '+s.pricing_format+'</p>'+
-            '</article>';
-        }).join('');
-      }).catch(function(e){ root.textContent='Failed to load service catalog.'; });
-    })();
-    </script>
     <section class="final-cta"><div class="wrap"><div class="cta-box"><div><h2>Connect the work across your business network.</h2><p>DNA OS brings people, business systems, and service providers into one governed operating model.</p></div></div></div></section>
   </main>
 </body>

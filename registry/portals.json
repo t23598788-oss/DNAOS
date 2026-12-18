@@ -107,22 +107,7 @@
     { "label": "Integration Guide", "href": "/developers/integrations", "type": "route", "status": "current" },
     { "label": "Sign in", "href": "/login", "type": "route", "status": "current" }
   ],
-  "landing_services": [
-    { "label": "Solutions", "href": "/solutions", "type": "route", "status": "current" },
-    { "label": "Products & Portals", "href": "/products", "type": "route", "status": "current" },
-    { "label": "Marketplace", "href": "/marketplace", "type": "route", "status": "current" },
-    { "label": "AI Services", "href": "/ai-services", "type": "route", "status": "current" },
-    { "label": "Install (PWA)", "href": "/install", "type": "route", "status": "current" },
-    { "label": "Engineering Workspace", "href": "/start", "type": "route", "status": "current" },
-    { "label": "Developers", "href": "/developers", "type": "route", "status": "current" },
-    { "label": "Integration Guide", "href": "/developers/integrations", "type": "route", "status": "current" },
-    { "label": "Report", "href": "/report", "type": "route", "status": "current" },
-    { "label": "Terms", "href": "/terms", "type": "route", "status": "current" },
-    { "label": "Privacy", "href": "/privacy", "type": "route", "status": "current" },
-    { "label": "Sign in", "href": "/login", "type": "route", "status": "current" }
-  ],
-  "_landing_services_note": "Mission 11 (2026-12-18): ทะเบียนกลางของ Service categories hub บน Landing Page (public/landing-preview/index.html #services) — main URLs เท่านั้น ไม่แสดง sub-URLs; อ้างอิง portals/main/permissions เดิม ไม่สร้าง capabilities ใหม่.",
-  "_landing_nav_note": "Mission 11 Finalize (2026-12-18): ทะเบียนกลางสำหรับเมนูนำทางของ Landing Page (public/landing-preview/index.html) — ชุดเดียว อ้างอิงหมวดหมู่หลักเดิม. ทุก href ตรงกับปุ่ม/ลิงก์จริงบน Landing; ห้ามเพิ่มบริการที่ยังไม่พร้อม (BROKEN/PLACEHOLDER) ลงที่นี่. BROKEN/PLACEHOLDER services เก็บไว้ในทะเบียนเดิม (sitemap/permissions/portals) แต่ไม่ promote บน Landing. Service categories hub ดู landing_services.",
+  "_landing_nav_note": "Mission 11 Finalize (2026-12-18): ทะเบียนกลางสำหรับเมนูนำทางของ Landing Page (public/landing-preview/index.html) — ชุดเดียว อ้างอิงหมวดหมู่หลักเดิม. ทุก href ตรงกับปุ่ม/ลิงก์จริงบน Landing; ห้ามเพิ่มบริการที่ยังไม่พร้อม (BROKEN/PLACEHOLDER) ลงที่นี่. BROKEN/PLACEHOLDER services เก็บไว้ในทะเบียนเดิม (sitemap/permissions/portals) แต่ไม่ promote บน Landing.",
   "_main_nav_note": "Mission 11 Finalize (2026-12-18): `main` (5 items) = workspace main nav ที่ OperationalWorkspace.tsx ใช้จริง. `nav` (12 items, หลังลบ Observer ที่ BROKEN) = portal-level nav (ไม่ใช้โดย Landing). `landing_nav` (5 items) = nav ของ Landing Page. ทะเบียนกลางเพียงชุดเดียวต่อหน้าที่; ไม่สร้างทะเบียนซ้ำ. Login ชี้ /login (single entry point).",
   "docs": [
     { "label": "Overview", "href": "/admin", "icon": "LayoutGrid", "group": "business", "workspace_category": "control-center" },
@@ -245,7 +230,7 @@
       "route": "/download",
       "implementation": "app/download/page.tsx",
       "status": "shell",
-      "note": "Shell เท่านั้น ยังไม่กำหนดว่าเครื่องมือใดดาวน์โหลดได้บ้าง — รอรายละเอียดภายหลัง. Mission 11 (2026-12-18) 提议: ย้ายชุดคำสั่ง CLI/เครื่องมือที่มีอยู่ไปอยู่ภายใต้เอกสารนักพัฒนา (/developers/cli หรือ /developers#cli) โดยไม่ลบชุดคำสั่งหรือเครื่องยนต์เดิม; /download คงเป็น shell หรือ redirect ไปยังเอกสารนักพัฒนา (รออนุมัติ).",
+      "note": "Shell เท่านั้น ยังไม่กำหนดว่าเครื่องมือใดดาวน์โหลดได้บ้าง — รอรายละเอียดภายหลัง",
       "access": {
         "auth_required": null,
         "note": "ยังไม่กำหนดกลไกสิทธิ์การเข้าถึง"
