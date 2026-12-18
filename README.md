@@ -4331,11 +4331,14 @@ Browser test (Production, Read Only): GET https://dnaos.dev/developers/errors �
   - line: 3 codePaths ขาดใน main app (LineConnectionDetail.tsx, app/api/account/connections/line/route.ts, migration) แต่ engines/connectors/providers/line.ts และ engines/connect/accounts.ts มีอยู่ → partial.
   - digitalocean-runtime: app/api/admin/digitalocean ขาด แต่มี workerAdapter + scripts → partial.
   - facebook-messenger: public/docs/integrations/facebook-messenger.md ขาด แต่มี adapter + webhook route → partial.
+  - Refined classification (หลักฐาน codePath ที่ตรวจแล้ว, ไม่สร้างทะเบียนใหม่):
+    - มีเครื่องยนต์/Adapter รองรับ แต่ไม่มีการตั้งค่ารายบัญชี (engine/adapter code exists, userConnection=not_implemented): digitalocean-runtime (2/3 codePaths exist, app/api/admin/digitalocean ขาด), google-maps, gmail, supabase, vercel, runpod, openclaw, facebook-messenger (3/4), railway, mcp-protocol = 10 services.
+    - ไม่มีเครื่องยนต์รองรับจริง (no engine/adapter code; เฉพาะ registry metadata หรือไม่มีเลย): cloudflare-workers-bindings-mcp (codePaths=[]), kodchat (codePaths ทั้ง 2 MISSING), sip (เฉพาะ registry/PROVIDER_DIRECTORY.json), hardware fleet-gps + equipment-gps (ไม่มี runtime page ยืนยัน) = 5 services.
 
 6. รายการซ้ำ รายการรุ่นเก่า และรายการที่มีเพียงเอกสาร:
   - ไม่มีรายการซ้ำ (18 services + 6 categories = 24 entries, ไม่มี duplicate id).
   - ไม่มีรายการรุ่นเก่า (status field ไม่มีใน catalog; ทุก entry มี sourceUrl + sourceLabel).
-  - Docs-only (14): ตามข้อ 5.
+  - Docs-only (15): ตามข้อ 5 (10 มี engine แต่ไม่มี per-account setup + 5 ไม่มี engine).
   - kodchat + cloudflare-workers-bindings-mcp: ไม่มี code ใดๆ → DOCUMENTATION ONLY.
 
 7. เปรียบเทียบกับ Capability Registry 202 รายการ: Capability Registry (version 5, frozen, 202 capabilities, 4 categories: business 117, gateway 41, presentation 17, workspace 27) ไม่รวม external service connections. Integrations เป็นคนละ concern (external service connections อยู่ใน external-service-catalog 18 services). ไม่สร้างทะเบียนใหม่. 202 capabilities ยังคงเป็น baseline เดิม.
@@ -4345,6 +4348,28 @@ Browser test (Production, Read Only): GET https://dnaos.dev/developers/integrati
 สถานะ: SOURCE VERIFIED = openai-api, anthropic-api, google-gemini-api, github, line (5 services with api_key/oauth + code exists) + connectors github/line/railway (3 providers with connector implementations). RUNTIME VERIFIED = connector lifecycle routes exist (discover, prepare, test, enable, oauth authorize/callback). BLOCKED = per-account connection not verified on production (doc states "ยังไม่มีจุดตั้งค่าหรือทดสอบรายบัญชีที่ยืนยันว่าเปิดบน Workspace Production"). DOCUMENTATION ONLY = 15 services (hardware 2 + 13 external services with not_implemented).
 
 บันทึกใน README หมวด 06 รายการ Integrations เท่านั้น. ห้ามเชื่อมต่อบริการจริง ห้ามเปิดเผย Credentials ห้ามสร้าง Adapter ใหม่ ห้ามแก้เครื่องยนต์ ห้าม Deploy.
+
+**/start & Engineering Workspace tail verification (Mission 11, 2026-12-18)**: ใช้ผล deep-verify /start จาก Commit 4633edb0 (ไม่สำรวจหน้าจอซ้ำ) + ตรวจ source/deployment ของ URL ที่ยังไม่ได้ข้อสรุป.
+
+URLs ที่ตรวจ (Production curl, Read Only):
+  - /start → 200 (Engineering Workspace, source app/start/page.tsx) — dev/engineering hub (Inspect/Build/Test). ไม่ซ้ำกับ /install, /register, /login, /workspace; ไม่ใช่ auth entry. ลิงก์ไปหน้า BROKEN 3 หน้า (ดูด้านล่าง).
+  - /observer → 404 (Production) แม้ source app/observer/page.tsx + layout.tsx มีอยู่ และอยู่ใน public_routes (sitemap). ความสามารถเฉพาะตัว: READ ONLY architecture snapshot สำหรับ AI ภายนอก (static registry files เท่านั้น, ไม่มี DB query, ไม่มีข้อมูลธุรกิจจริง). ไม่ซ้ำกับ Developer Portal (docs) — Observer เป็น read-only snapshot สำหรับ AI consultation, ไม่ใช่คู่มือเชื่อมต่อ. สถานะ: SOURCE VERIFIED / PRODUCTION 404 (BROKEN — deployed artifact ไม่มี/ไม่ตรงกับ source). ข้อเสนอ: คงไว้ใน source + deploy หรือ archive ตาม owner (ยังไม่ deploy).
+  - /observer.json → 404 (Production) แม้ source app/observer.json/route.ts มีอยู่ (HAL-style JSON, CORS *, cache 300s). เป็น machine-readable counterpart ของ /observer. สถานะ: SOURCE VERIFIED / PRODUCTION 404 (BROKEN). ข้อเสนอ: คงไว้คู่กับ /observer (deploy พร้อมกัน) หรือ archive.
+  - /examples → 404 (Production) แม้ source app/examples/page.tsx มีอยู่ (Screen-to-Command mapping, static, no DB). ความสามารถเฉพาะตัว: แสดง command ที่แต่ละหน้าจอใช้ + data shape + token requirement. ไม่ซ้ำกับ /developers (docs) — เป็นตัวอย่างการใช้ command สำหรับ UI designer. สถานะ: SOURCE VERIFIED / PRODUCTION 404 (BROKEN). ข้อเสนอ: คงไว้ + deploy หรือ archive.
+  - /playground → 404 (Production) แม้ source app/playground/page.tsx (+ _lib, layout) มีอยู่ (Conversational Command Surface + Developer Mode, client-side, เรียก /api/v1/query ด้วย token). ความสามารถเฉพาะตัว: ทดลอง command ด้วย token จริง (human mode + developer mode). ไม่ซ้ำกับ /developers/api/query (docs) — เป็น interactive tool ไม่ใช่เอกสาร. สถานะ: SOURCE VERIFIED / PRODUCTION 404 (BROKEN). ข้อเสนอ: คงไว้ + deploy หรือ archive (ต้องใช้ token จริง, ไม่เปลี่ยนข้อมูล).
+  - /admin/api-tokens → 307 (Production, redirect → /login) — auth-gated (admin prefix, require login). source app/admin/api-tokens/page.tsx. ความสามารถ: สร้าง/revoke token ผูกกับ email; scopes read/governance:read/governance:propose. RUNTIME VERIFIED (auth gate ทำงาน, redirect ถูกต้อง). ไม่ใช่ public route (ไม่อยู่ใน public_routes). สถานะ: SOURCE VERIFIED + RUNTIME VERIFIED (auth gate). ข้อเสนอ: คงไว้ (เป็นเครื่องมือภายใน admin ที่ /start และ /observer อ้างถึง).
+
+Local vs Production: source มีทุกหน้า (/observer, /observer.json, /examples, /playground, /admin/api-tokens) และ public_routes ลิสต์ /observer, /examples, /playground เป็น public; แต่ Production คืน 404 สำหรับ 4 หน้าแรก → deployment gap (ไม่ใช่ source หาย). ห้ามใช้ Local 404 สรุปแทน Production — ใช้ production curl ยืนยันแล้ว.
+
+ข้อเสนอ (ยังไม่แก้ Source Code, รอ owner): (a) คงไว้ + deploy ให้ตรง source (observer/observer.json/examples/playground), (b) archive/yield หน้า BROKEN ตาม Mission 10, (c) คง /admin/api-tokens ไว้ (auth-gated). /download ปิดการเผยแพร่แล้ว (ยุติหน้าจอ). ไม่สร้างระบบใหม่ ไม่แก้ Authentication ไม่แก้เครื่องยนต์ ไม่ Deploy.
+
+**README category 06 — ภาพรวมทั้งหมวด (Mission 11, Frozen 2026-12-18)**:
+  - /developers (Main): OPERATIONAL via Cloudflare Worker dnaos-developer-portal (static export commit a5b690da). Local Next.js ไม่มี /developers route. 7 portal pages ใน sitemap: /developers, /quickstart, /authentication, /errors, /api/spec, /api/query, /integrations. /start เป็นหน้าแยก (Engineering Workspace) ไม่ใช่ replacement.
+  - Deep-verified sub pages: /developers/quickstart (SOURCE/RUNTIME: GET /api/v1/spec + POST /api/v1/query debt.list; no copy button), /developers/authentication (token flow, scopes read/governance:read/governance:propose, no expiry, revoke by owner, external callers read-only; BLOCKED live token creation), /developers/api/spec (registry-derived dynamic; 90 local / 89 production worker snapshot; drift: missing computer.app.launch; 202 capabilities baseline), /developers/api/query (dispatch flow; 28 handlers; 62 no-handler public commands return ok:true misleading; data scope fail-closed; no persistent per-account usage logging), /developers/errors (204/400/401/403/503/200; no-handler ok:true misleading; request_id correlation-only), /developers/integrations (21 pages; 5 implemented userConnection; 13 not_implemented → refined: 10 มี engine แต่ไม่มี per-account setup + 5 ไม่มี engine; connectors github/line/railway; kodchat + cloudflare-mcp ไม่มี code).
+  - /start: Engineering Workspace (Inspect/Build/Test hub); ลิงก์ 3 BROKEN pages (/observer, /examples, /playground) + /observer.json + /admin/api-tokens. ไม่ซ้ำกับ /install /register /login /workspace. BLOCKED: 3 หน้า BROKEN รอ owner ตัดสินใจ.
+  - Capability Registry = 202 (frozen). Command Registry = 106 (90 public, 16 write). Integration catalog = 18 services + 6 categories. Connectors = 3 providers (github, line, railway).
+  - BLOCKED รวม: Gateway proposal full-cycle live test, Device Connector full-cycle server test, Local env 3 จุด, GitHub DNA-OS-INFRASTRUCTURE (404), live token creation, per-account connection verification บน production, /observer /observer.json /examples /playground deployment (production 404).
+  - ห้ามสร้างหมวดใหม่ ห้ามสร้างหน้าจอใหม่ ห้ามแก้ Authentication ห้ามเปลี่ยน URL ห้าม Deploy. บันทึกผลใน README หมวด 06 เท่านั้น.
 
 ### หมวด 07 — API Reference — ช่องทางเรียกใช้
 - **Main URL**: https://dnaos.dev/developers/api/spec
