@@ -4144,10 +4144,11 @@ Baseline: capabilities 202, service packages 15 (A–O), commands 106, public UR
 
 ### หมวด 03 — เริ่มใช้งานแอปพลิเคชันและบัญชี
 - **Main URL**: https://dnaos.dev/install
-- **Sub URLs**: https://dnaos.dev/install · https://dnaos.dev/register · https://dnaos.dev/login · https://dnaos.dev/start
-- **ใน Sitemap**: 4/4
-- **Status**: OPERATIONAL (download ปิดการเผยแพร่แล้ว — ไม่มีไฟล์จริง; คำสั่ง CLI อยู่ในหมวดนักพัฒนา)
-- **Links**: [install](https://dnaos.dev/install) · [register](https://dnaos.dev/register) · [login](https://dnaos.dev/login) · [start](https://dnaos.dev/start)
+- **Sub URLs**: https://dnaos.dev/install · https://dnaos.dev/register · https://dnaos.dev/login
+- **ใน Sitemap**: 3/3
+- **Status**: OPERATIONAL (download ปิดการเผยแพร่แล้ว — ไม่มีไฟล์จริง; คำสั่ง CLI อยู่ในหมวดนักพัฒนา); /register = AUTH FLOW CONFLICT (label only, no Auth change)
+- **Links**: [install](https://dnaos.dev/install) · [register](https://dnaos.dev/register) · [login](https://dnaos.dev/login)
+- **ย้ายออก**: /start → หมวด 06 (Developer Portal) โดยคง URL และ Source Code ทั้งหมด; รายการ /observer, /examples, /playground และ API ที่เกี่ยวข้องเก็บไว้ตรวจต่อเมื่อเข้าสู่หมวด Developer Portal
 
 **/install deep verification (Mission 11, 2026-12-18)**: Source `app/install/page.tsx` = PWA install help page (server component). ไม่มีปุ่มติดตั้งที่ดาวน์โหลดไฟล์ — ใช้ browser PWA install (manifest `/manifest.json`, start_url `/workspace`, display standalone; PwaRegistration registers `/sw.js`). ปุ่ม/ลิงก์ในหน้า: `/login` (กลับไปเข้าสู่ระบบ), `/admin/devices` (target=_blank) สำหรับ Device Connector pairing code. ไฟล์ติดตั้ง: ไม่มี installer package (.exe/.dmg); Device Connector file `dnaos-device.mjs` มีใน repo (`device-connector/dnaos-device.mjs`) แต่ไม่ถูก serve ผ่าน public route (ไม่มี download endpoint; ไม่อยู่ใน public/) — ผู้ใช้ต้องดาวน์โหลดด้วยตนเองจาก repo. Manifest: `public/manifest.json` (icons /icons/icon-192.png, icon-512.png). หลังติดตั้ง (PWA) เชื่อมต่อกับ DNA OS ผ่าน browser (เปิด /workspace); Device Connector เชื่อมผ่าน `/api/internal/device/*` (health, commands, pair) และ `/api/admin/devices/*` (grants, commands, probe, revoke). ความสัมพันธ์กับ /register, /login, /start: /install ลิงก์เฉพาะ /login; ไม่มีลิงก์ไป /register หรือ /start. Browser test (Local, dummy env): GET /install → 200, render title "ติดตั้ง DNAOS ลงเครื่อง", links /admin/devices + /login; GET /admin/devices → 307 (auth-gated) ไม่มี session. Source vs Production: ตรงกัน (หน้า static help). สถานะ: OPERATIONAL (PWA install help) + Device Connector section (macOS selftest ผ่าน; Windows/Linux มีโค้ดแต่ยัง UNVERIFIED). ห้ามสร้างหน้าจอ/ระบบติดตั้งใหม่, ห้ามแก้ Auth, ห้ามจัดหมวดหมู่ใหม่, ห้าม Deploy. รายละเอียดอยู่ใน `registry/portals.json` (download_center.note).
 
@@ -4177,10 +4178,10 @@ Baseline: capabilities 202, service packages 15 (A–O), commands 106, public UR
 
 ### หมวด 06 — นักพัฒนา — สถาปัตยกรรมและการพัฒนา
 - **Main URL**: https://dnaos.dev/developers
-- **Sub URLs**: https://dnaos.dev/developers · https://dnaos.dev/developers/quickstart · https://dnaos.dev/developers/authentication · https://dnaos.dev/developers/errors · https://dnaos.dev/developers/api/spec · https://dnaos.dev/developers/api/query
-- **ใน Sitemap**: 6/6
-- **Status**: OPERATIONAL
-- **Links**: [developers](https://dnaos.dev/developers) · [quickstart](https://dnaos.dev/developers/quickstart) · [authentication](https://dnaos.dev/developers/authentication) · [errors](https://dnaos.dev/developers/errors) · [api/spec](https://dnaos.dev/developers/api/spec) · [api/query](https://dnaos.dev/developers/api/query)
+- **Sub URLs**: https://dnaos.dev/developers · https://dnaos.dev/developers/quickstart · https://dnaos.dev/developers/authentication · https://dnaos.dev/developers/errors · https://dnaos.dev/developers/api/spec · https://dnaos.dev/developers/api/query · https://dnaos.dev/start
+- **ใน Sitemap**: 7/7
+- **Status**: OPERATIONAL; /start (Engineering Workspace) ย้ายเข้ามาจากหมวด 03 โดยคง URL และ Source Code ทั้งหมด — รวม /observer, /examples, /playground และ API ที่เกี่ยวข้อง (/api/v1/spec, /modules, /workflows, /constitution, /capabilities, /drivers) เก็บไว้ตรวจต่อ
+- **Links**: [developers](https://dnaos.dev/developers) · [quickstart](https://dnaos.dev/developers/quickstart) · [authentication](https://dnaos.dev/developers/authentication) · [errors](https://dnaos.dev/developers/errors) · [api/spec](https://dnaos.dev/developers/api/spec) · [api/query](https://dnaos.dev/developers/api/query) · [start](https://dnaos.dev/start)
 
 ### หมวด 07 — API Reference — ช่องทางเรียกใช้
 - **Main URL**: https://dnaos.dev/developers/api/spec
