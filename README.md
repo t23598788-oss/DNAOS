@@ -1007,6 +1007,76 @@ flowchart LR
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [กฎสูงสุด / Iron Rules](registry/CONSTITUTION.json#L213-L230) · [สิทธิ์จากตัวตน](engines/authority/session-scope.ts#L24-L66) · [Data Scope](core/authority/data-scope.ts#L85-L125) · [Gateway / Rule 72](gateway/actions.ts#L836-L873) · [Command Registry](registry/command-registry.json) · [Dependency Policy](registry/dependency-graph.json#L3-L61)
 
 
+#### การลงทะเบียนครั้งแรกและการยืนยันตัวตนทางธุรกิจ
+
+การเข้ามามีส่วนร่วมในสภาพแวดล้อมที่มีกฎ เริ่มจากการระบุว่าใครเป็นผู้กระทำ ใครเป็นเจ้าของบัญชี และบุคคลนั้นมีสิทธิ์ผูกข้อมูลกิจการใดกับบัญชีของตน การพบชื่อบริษัทในทะเบียนสาธารณะเป็นการรับรู้ข้อมูลจากโลกจริง ไม่ใช่การมอบอำนาจให้ผู้ค้นหาเป็นเจ้าของบริษัทนั้น
+
+ในหน้าตั้งค่าบัญชีเดิม ระบบแยกข้อมูลบุคคลออกจากข้อมูลกิจการ ผู้ใช้ที่ผ่านการยืนยันอีเมลและมีตัวตนบัญชีตรงกันสามารถค้นเลขทะเบียนนิติบุคคลจาก DBD เพื่ออ่านข้อมูลทางการประกอบการลงทะเบียน
+
+```mermaid
+flowchart TD
+    A["ผู้ใช้เข้าสู่บัญชี"] --> B["ตรวจตัวตนบัญชีและอีเมล"]
+    B --> C["Account & Business Registration"]
+    C --> D["กรอกเลขทะเบียนนิติบุคคล 13 หลัก"]
+    D --> E["Open DBD: ค้นทะเบียนสาธารณะ"]
+    E --> F["ชื่อกิจการ / ที่อยู่ / สถานะ / วัตถุประสงค์ / ทุน"]
+    F --> G["ผู้ใช้ตรวจและยืนยันข้อมูลบนหน้าจอ"]
+    C --> H["บันทึกข้อมูลที่ผู้ใช้แจ้ง: PENDING ตามเงื่อนไข"]
+    C -.-> I["ขอเชื่อมทะเบียนทางการ: consent + บริษัทของบัญชี"]
+    I --> J["ตรวจหลักฐานตัวบุคคลและสิทธิ์ผูกกิจการ"]
+    J -.-> K["บันทึก VERIFIED และหลักฐานต้นทางเมื่อผ่านเงื่อนไข"]
+```
+
+เส้นทางค้นทะเบียนและการยืนยันบนหน้าจอเป็นกลไกที่แยกจากการบันทึกสิทธิ์ทางกฎหมาย เส้นประหมายถึงจุดที่การเชื่อมต้องอาศัยการเชื่อมต่อหรือผลตรวจหลักฐานที่กำหนดไว้ ไม่ใช่ลำดับการเรียกที่เกิดขึ้นครบแล้ว
+
+**รับเข้า:** บัญชีที่ยืนยันแล้ว เลขทะเบียน 13 หลัก และคำขอของผู้ใช้
+
+```typescript
+  const auth = await requireVerifiedAccount()
+  if (!auth || auth instanceof Response) return auth
+  const { registrationNumber: raw } = await params
+  const registrationNumber = normalizeRegistrationNumber(raw)
+  if (!registrationNumber) return errorResponse("INVALID_REGISTRATION_NUMBER", 400)
+```
+
+ที่มา: [API ค้นทะเบียน L13–17](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/business-intelligence/entities/[registrationNumber]/route.ts#L13-L17) · [ตรวจบัญชี L20–27](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/business-intelligence/_lib/routeAuth.ts#L20-L27)
+
+**ประมวลผล:** ตัวเชื่อม Open DBD เรียกข้อมูลตามเลขทะเบียน แปลงข้อมูลต้นทางให้อยู่ในรูปแบบกลาง และส่งคืนชื่อภาษาไทย/อังกฤษ ที่อยู่ สถานะกิจการ ประเภทนิติบุคคล วัตถุประสงค์หรือรหัสประเภทธุรกิจ ทุน วันที่จดทะเบียน และแหล่งอ้างอิง โดยสามารถขอพิกัดจากที่อยู่เพิ่มเติมได้
+
+```typescript
+      const normalized = normalizeOpenDbdPayload(raw, {
+        requestedRegistrationNumber: registrationNumber,
+        sourceReference: url,
+      })
+```
+
+ที่มา: [Open DBD Adapter L115–135](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/engines/business-intelligence/adapters/openDbd.ts#L115-L135) · [ข้อมูลส่งออก L26–60](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/business-intelligence/entities/[registrationNumber]/route.ts#L26-L60)
+
+**ส่งออก:** หน้าจอแสดงข้อมูลทะเบียนและเวลาที่เรียกข้อมูลให้ผู้ใช้ตรวจสอบ กลไกยืนยันบนหน้าจอตรวจสถานะกิจการ ACTIVE และให้ผู้ใช้กดยืนยัน แต่การกดยืนยันดังกล่าวยังไม่บันทึกข้อมูลเข้าบัญชี ส่วนเส้นทางบันทึกข้อมูลที่ผู้ใช้แจ้งแยกต่างหากจะกำหนดสถานะ PENDING โดยไม่สร้างหลักฐานทางการขึ้นเอง
+
+ที่มา: [ค้นและแสดงข้อมูลทะเบียน](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/account/settings/BusinessSettingsForm.tsx#L112-L181) · [ยืนยันข้อมูลบนหน้าจอ L414–435](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/account/settings/BusinessSettingsForm.tsx#L414-L435) · [บันทึก PENDING L248–291](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/settings/route.ts#L248-L291)
+
+**อำนาจในการผูกกิจการ:** การยืนยันตัวบุคคลกับการมีสิทธิ์ผูกนิติบุคคลเป็นคนละเรื่อง โค้ดเชื่อมทะเบียนทางการรับ company_id และ consent ตรวจว่าบริษัทอยู่ในขอบเขตเจ้าของบัญชี และตรวจหลักฐานทั้งสองประเภทก่อนบันทึก VERIFIED
+
+```typescript
+  const person = isRecord(snapshot.person_identity) ? snapshot.person_identity : null
+  if (!person || person.verified !== true || !nonEmpty(person.evidence_ref)) {
+    reasons.push("PERSON_IDENTITY_EVIDENCE_REQUIRED")
+  }
+  const authority = isRecord(snapshot.linking_authority) ? snapshot.linking_authority : null
+  if (!authority || authority.verified !== true || !nonEmpty(authority.evidence_ref)) {
+    reasons.push("LINKING_AUTHORITY_EVIDENCE_REQUIRED")
+  }
+```
+
+ที่มา: [ตรวจหลักฐาน L234–241](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/_lib/companyLegalIdentity.ts#L234-L241) · [ตรวจเจ้าของบัญชีและ consent](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/company-registry/connect/route.ts#L26-L69) · [ข้อมูลที่บันทึกหลังผ่านการตรวจ](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/company-registry/connect/route.ts#L79-L140)
+
+**ตำแหน่งเชื่อมกับแนวคิดและระบบเหตุการณ์เดิม:** ข้อมูลบัญชีและสิทธิ์เป็นบริบทของผู้กระทำในหัวข้อ 6 นี้ ส่วนการค้นทะเบียน การยืนยันของผู้ใช้ และการบันทึกผลทางการเป็นการกระทำคนละเหตุการณ์ตามหลักหัวข้อ 1 (ประสบการณ์ การสร้างเหตุ และความสัมพันธ์) หากนำไปประกอบเอกสารรับรองตามหัวข้อ 8.5 ต้องอ้างผลที่เกิดขึ้นของแต่ละการกระทำ ไม่ใช้ผลค้นทะเบียนหรือการกดตรวจหน้าจอแทนหลักฐานอำนาจทางกฎหมาย และไม่สร้างใบรับรองก่อนเกิดเหตุการณ์ที่เอกสารนั้นจะบันทึก
+
+ตำแหน่งต่อยอดที่เสนอคือผลตอบกลับของการค้นทะเบียนหรือการบันทึกยืนยันที่สำเร็จตามประเภทเหตุการณ์ แล้วอ้างอิงหลักฐานผ่าน [Event Bus เดิม](engines/integration-gateway/event-bus/bus.ts#L31-L49) และกลไกเอกสารตามหัวข้อ 8.5 เมื่อผู้ก่อตั้งกำหนดความหมายของเหตุการณ์แล้ว โค้ดเส้นทางบัญชีที่อ่านในครั้งนี้ไม่ได้เรียก publish() ของ Event Bus โดยตรง และตัวรับการยืนยัน DBD/BDEX ใน [requestOfficialRegistryVerification L259–277](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/_lib/companyLegalIdentity.ts#L259-L277) คืนสถานะยังไม่กำหนดค่าหรือยังไม่อนุมัติ adapter จึงแยกไว้จากการค้น Open DBD ที่มีการเรียก HTTP จริง
+
+Source Code ส่วนการลงทะเบียนนี้อ่านจากสาขา release/reconciliation-20261211; ลิงก์จึงชี้สาขาต้นฉบับโดยตรง ไม่ได้ย้ายหรือสร้างโมดูลในสาขาเอกสาร และไม่แก้กลไกการยืนยันตัวตนเดิม
+
 **อำนาจ → Preview → Execute — เส้นทางปฏิบัติและหลักฐาน**
 
 Gateway ตรวจ preview token ก่อน execute; ใช้ payload ที่อนุมัติจริง. ไม่รับรองว่าทุก caller เดินผ่านเส้นทางนี้.
