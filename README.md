@@ -2500,29 +2500,25 @@ issueToken เก็บ action/payload/expiry; consumeToken ตรวจแล�
 ### [5. Plugins](registry/architecture.json#L29)
 [สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-architecture)
 
-**นำทางในหัวข้อนี้:** [Developer Accessories และ LINE OA](#nav-plugin-flow)
+**นำทางในหัวข้อนี้:** [Developer Accessories](#nav-plugin-flow) · [การเชื่อมต่อ LINE OA](#nav-concept-9-3)
 
+**หน้าที่:** ส่วนขยายและเครื่องมือสำหรับการพัฒนา เช่น App Drivers, Computer Use และ macOS Automation.
 
-*   **หน้าที่**: พื้นที่ส่วนขยายและเครื่องมือเสริม (Developer Accessories) เช่น local App Drivers, Computer Use และ macOS Automation; ไม่ใช่แกนหลักของธุรกิจหรือเส้นทาง LINE OA. [2]
-*   **หลักการสำคัญ**: Plugin ห้ามเรียกใช้ Core หรือ Plugin อื่นโดยตรง แต่ต้องสื่อสารผ่าน Gateway ด้วย Event เท่านั้น (Law 2 & 3). [16]
-*   **โมดูลตัวอย่าง**:
-    *   [`plugins/drivers/base`](plugins/drivers/base.ts#L16-L58): Driver พื้นฐานสำหรับเปิด/โฟกัส/ปิดแอปและตรวจสถานะบนเครื่องพัฒนา macOS. [4]
-    *   [`plugins/drivers/line`](plugins/drivers/line.ts): เครื่องมือเสริมจำลองการโต้ตอบ UI ของ LINE Desktop ผ่าน AppleScript; ไม่ใช่ LINE OA API และไม่ยืนยันว่าคำสั่ง UI ใช้งานสำเร็จจริง. [4]
-    *   `platform/mac`: ชื่อในทะเบียนเดิมสำหรับ local computer-use operations; ไม่ใช่ข้อกำหนดของ Production. [4]
+**หลักการ:** Plugin สื่อสารผ่าน Gateway ด้วย Event ตาม Law 2 & 3 ของสถาปัตยกรรม.
 
-**เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Base Driver](plugins/drivers/base.ts#L16-L58) · [LINE Driver](plugins/drivers/line.ts) · [Shell / macOS operations](plugins/runtime/shell.ts#L8-L50) · [Plugin dependencies](registry/dependency-graph.json#L45-L50)
+| เครื่องมือ | วิธีทำงาน | Source Code |
+|---|---|---|
+| Base Driver | เปิดแอป รอแอปเริ่มทำงาน โฟกัส ปิด และอ่านสถานะ | [Base Driver](plugins/drivers/base.ts#L16-L58) |
+| LINE Desktop Driver | ค้นหา กดปุ่ม พิมพ์ และอ่านชื่อหน้าต่างผ่าน AppleScript | [LINE Driver](plugins/drivers/line.ts) |
+| macOS Runtime | กลไกเรียกคำสั่งระบบและควบคุมแอปบนเครื่อง macOS | [Shell / macOS operations](plugins/runtime/shell.ts#L8-L50) |
 
-
+**ความสัมพันธ์ของโมดูล:** [Plugin dependencies](registry/dependency-graph.json#L45-L50)
 
 <a id="nav-plugin-flow"></a>
 
-**Plugins — Developer Accessories กับ LINE OA — เส้นทางปฏิบัติและหลักฐาน**
+**Developer Accessories — การเรียกใช้งาน App Driver**
 
-macOS เป็นเครื่องที่ผู้พัฒนาใช้ทดสอบ; desktop driver เป็นเครื่องมือ local computer use ไม่ใช่ LINE OA API. LINE OA ใช้ Webhook และ Messaging API; legacy handlers ใน webhook เดิมยังมีอยู่ ไม่อ้างว่าทุก handler ย้ายเสร็จแล้ว.
-
-รายละเอียดเส้นทางลูกค้า LINE OA และ Webhook อธิบายไว้ใน [หัวข้อ 8.2](#82-จากความคิดสู่คำสั่ง-และจากคำสั่งสู่การกระทำ) เพื่อไม่ให้เกิดคำอธิบายเส้นทางธุรกิจซ้ำในชั้น Plugins.
-
-
+รับคำขอเปิดแอป → เรียก openApp → รอ waitUntilRunning → ส่งคืน StepResult พร้อมสถานะและระยะเวลาดำเนินการ
 
 ```typescript
   async launch(): Promise<StepResult> {
@@ -2537,20 +2533,7 @@ macOS เป็นเครื่องที่ผู้พัฒนาใช�
 
 ที่มา: [plugins/drivers/base.ts L23–30](plugins/drivers/base.ts#L23-L30)
 
-```typescript
-  const gate = await signatureGate(rawBody, signature, channelSecret)
-```
-
-ที่มา: [supabase/functions/line-webhook-v2/index.ts L69–69](supabase/functions/line-webhook-v2/index.ts#L69-L69)
-
-```typescript
-  const forward = forwardLineInbound(rawBody, signature)
-```
-
-ที่มา: [supabase/functions/line-webhook-v2/index.ts L134–134](supabase/functions/line-webhook-v2/index.ts#L134-L134)
-
-[Messaging API reply / push](supabase/functions/line-webhook-v2/engines/response.ts#L153-L200)
-
+**การเชื่อมต่อ LINE OA สำหรับธุรกิจ:** ใช้ HTTPS Webhook รับเหตุการณ์ ตรวจลายเซ็น ระบุบัญชี OA ประมวลผลข้อความ และส่งคำตอบผ่าน LINE Messaging API โดยแยกจากเครื่องมือควบคุม LINE Desktop บน macOS. อ่านสัญญาข้อมูลและเส้นทาง Source Code ทั้งหมดที่ [หัวข้อ 8.2 — LINE OA](#nav-concept-9-3).
 
 <a id="nav-architecture-6"></a>
 ### [6. Services](registry/architecture.json#L28)
