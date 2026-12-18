@@ -1,0 +1,149 @@
+# ภารกิจที่ 11 — Landing Page & Service Directory (หมวด 01)
+
+**READ ONLY (หมวด 01 เท่านั้น)**: ไม่แก้ Production, URL, auth, Source Code; ไม่สร้างหน้าจอ/API/ความสามารถใหม่; ไม่ทดสอบธุรกรรม; ไม่ deploy; ไม่กำหนดราคา. ใช้ Baseline Mission 7–10 + Commit `6526a515` เป็นหลักฐานอ้างอิง. ตรวจสอบประวัติ Source (git) + หน้าจอ Production ประกอบกัน ไม่ตัดสินจากรูปลักษณ์/HTTP status เพียงอย่างเดียว.
+
+Production base: https://dnaos.dev/. หลักฐาน: `/tmp/dnaos-m4/mission8_ui_production_verification.md`, `/tmp/dnaos-m4/mission9_capability_ui_alignment.md`, `/tmp/dnaos-m4/mission10_freeze_baseline_url_hierarchy.md`, `registry/permissions.json`, `registry/portals.json`, source files.
+
+---
+
+## 1. สรุปผล
+
+### 1.1 หน้าจอ Landing ที่เกี่ยวข้อง (หมวด 01)
+
+| URL | ประเภทหน้าที่ | สถานะ Mission 11 | หมายเหตุ |
+|---|---|---|---|
+| https://dnaos.dev/ (landing-preview) | Landing Page | **CURRENT** | หน้า Landing จริง (iframe `/landing-preview/index.html`); HTTP 200; CTA Sign in → /login |
+| https://dnaos.dev/solutions | Service Directory (business coverage) | **CURRENT** | แสดง business-coverage registry; OPERATIONAL |
+| https://dnaos.dev/report | Service Directory (status) | **CURRENT** | Monitoring & Status; OPERATIONAL |
+| https://dnaos.dev/products | Portal Directory | **CURRENT** (PARTIAL) | แสดง portals registry; user/partner/business = SHELL |
+| https://dnaos.dev/products/catalog | Public Catalog | **CURRENT** (PARTIAL) | empty state ได้; publication gate จริง |
+| https://dnaos.dev/marketplace | Integration Surface | **CURRENT** | connector lifecycle; OPERATIONAL |
+| https://dnaos.dev/ai-services | Service Directory (AI) | **CURRENT** | OPERATIONAL |
+| https://dnaos.dev/install | Onboarding | **CURRENT** | OPERATIONAL |
+| https://dnaos.dev/start | Engineering Workspace | **CURRENT** | OPERATIONAL |
+| https://dnaos.dev/developers/integrations | Integration Guide | **CURRENT** | OPERATIONAL |
+| https://dnaos.dev/login | Auth Surface | **CURRENT** | Supabase Auth OTP (single auth system) |
+| https://dnaos.dev/register | Auth Surface | **CURRENT** | Supabase signUp → /auth/confirm |
+| https://dnaos.dev/terms, /privacy | Governance | **CURRENT** | OPERATIONAL |
+| https://dnaos.dev/legal/* | Governance (Meta) | **CURRENT** | OPERATIONAL |
+| https://dnaos.dev/download | Download Center | **PLACEHOLDER** | ไม่มีไฟล์ดาวน์โหลดจริง; แสดง CLI commands เท่านั้น (portals status = shell) |
+| https://dnaos.dev/admin/login | Auth Surface (redirect) | **LEGACY** | redirect shim → /login?next=... (TASK-001 SSO) |
+| https://dnaos.dev/business-workspace-template/login | Auth Surface (prototype) | **PLACEHOLDER** | static prototype; ไม่ผูก Supabase Auth; ปุ่ม LINE/Google ไม่ทำงาน |
+| https://dnaos.dev/api/auth/auto-login | Auth API | **LEGACY** | retired (410, AUTH_PATH_RETIRED) |
+| https://dnaos.dev/quickstart | Documentation | **BROKEN** | 404 (ควร redirect → /developers/quickstart) |
+| https://dnaos.dev/examples | Documentation | **BROKEN** | 404 |
+| https://dnaos.dev/playground | Documentation | **BROKEN** | 404 |
+| https://dnaos.dev/observer | Documentation | **BROKEN** | 404 |
+| https://dnaos.dev/integrations | Integration Surface | **BROKEN** | 404 (ควร redirect → /marketplace) |
+| https://dnaos.dev/api/spec | Machine Interface | **BROKEN** | 404 (ควร redirect → /api/v1/spec) |
+| https://dnaos.dev/developers/integrations/desktop-* (11) | Documentation | **BROKEN** | 404 (HIDE/ARCHIVE) |
+| https://dnaos.dev/developers/integrations/meta-mcp | Documentation | **BROKEN** | 404 (HIDE/ARCHIVE) |
+| https://dnaos.dev/workspace | Authenticated App | **UNVERIFIED** | auth-gated (email OTP) — ไม่มีหลักฐานเพียงพอ (Mission 8) |
+
+### 1.2 DUPLICATE ที่พบ
+
+| รายการ | หลักฐาน | สถานะ |
+|---|---|---|
+| `registry/portals.json` → `main`/`nav` (13 รายการ) vs Landing จริง (`landing-preview/index.html`) | `portals.json` `_main_nav_note` ระบุว่าเป็น "convenience view สำหรับหน้า Landing Page" แต่ Landing จริงใช้ nav ของตัวเอง (5 รายการ: Business domains, Systems, How it works, Integration Guide, Sign in) | **DUPLICATE** — สอง navigation definition; portals.json nav ไม่ถูกใช้โดย landing จริง |
+| `/admin/login` (redirect shim) vs `/login` | `/admin/login` redirect ไป `/login` — หน้าจอเดียวกัน | **DUPLICATE** (redirect shim, ควรเก็บเพื่อ backward compat) |
+| `/integrations` (404) vs `/marketplace` | ชื่อ/หน้าที่ซ้ำ; /integrations 404 | **DUPLICATE/BROKEN** |
+
+### 1.3 Login หลายรุ่น — ตรวจสอบระบบ Authentication
+
+| Route | รุ่น | ระบบ Auth | สถานะ Mission 11 |
+|---|---|---|---|
+| `/login` | CURRENT | Supabase Auth (email OTP, `signInWithOtp`, `shouldCreateUser: false`) + session cookie; provider callbacks ผ่าน `/auth/confirm` | **CURRENT** |
+| `/admin/login` | LEGACY (shim) | redirect ไป `/login?next=...` — ใช้ระบบ Auth เดียวกัน (Supabase) | **LEGACY** (เก็บเป็น backward-compat redirect) |
+| `/business-workspace-template/login` | PLACEHOLDER | static prototype; input ไม่ผูก Supabase; ปุ่ม LINE/Google ไม่ทำงาน; ลิงก์เข้า `/business-workspace-template/overview` โดยไม่ auth | **PLACEHOLDER** (ไม่ใช้ระบบ Auth เดียวกัน — ไม่ได้เชื่อม вообще) |
+| `/api/auth/auto-login` | LEGACY (retired) | 410 `AUTH_PATH_RETIRED`; เคยใช้ password-grant (env ADMIN_PASSWORD) เป็นระบบ Auth ที่สอง | **LEGACY** (ยกเลิกแล้ว; เก็บไฟล์เพื่อ registry) |
+
+**สรุป**: ระบบ Authentication จริงมีเพียงหนึ่งระบบ (Supabase Auth OTP ที่ `/login`). `/admin/login` เป็น shim ของระบบเดียวกัน. `/business-workspace-template/login` ไม่ใช้ระบบเดียวกัน (placeholder). `/api/auth/auto-login` ถูกยกเลิกแล้ว (ไม่ใช้ระบบเดียวกัน — password-grant ถูกถอดออก).
+
+**ห้ามแก้เครื่องยนต์ Authentication**: ไม่มีการแก้ไข auth engine ในภารกิจนี้.
+
+---
+
+## 2. ประวัติเวอร์ชัน (Source + Production)
+
+- `app/page.tsx` เปลี่ยนจากการเป็น marketing page (commit 62ca2dc0 Initial) → Workspace Console (6c84102b) → iframe ไป `/landing-preview/index.html` (d35fc341 "publish DNA OS landing as home page").
+- `public/landing-preview/index.html` ถูกอัปเดต sign-in link จาก `/login?next=%2Fworkspace` → `/login` (d980b4cc "Point landing sign-in links to OTP form", 2026-11-23) — หลักฐานว่า landing ปัจจุบันชี้ไป OTP form แล้ว (CURRENT).
+- `/login` page.tsx ระบุ "The ONE login page for the whole system (TASK-001 SSO)" — หลักฐานว่า /login เป็นรุ่นปัจจุบัน.
+- `/admin/login` page.tsx ระบุ "TASK-001 (SSO): one real login page ... This route is kept only so old bookmarks/links ... still land somewhere real" — หลักฐาน LEGACY shim.
+- `/business-workspace-template/login` page.tsx ระบุ "static prototype — ไม่ผูก Supabase Auth; ... ต้นแบบหน้าจอเท่านั้น ยังไม่เชื่อมระบบยืนยันตัวตนจริง" — หลักฐาน PLACEHOLDER.
+- `/api/auth/auto-login` route.ts ระบุ "RETIRED — single authentication flow ... permanently refuses every request (410)" — หลักฐาน LEGACY retired.
+- Production: `/` = 200 (landing), `/login` = 200, `/register` = 200, `/admin/login` = 307/redirect (shim), `/business-workspace-template/login` = 200 (placeholder).
+
+---
+
+## 3. ข้อเสนอ: Landing Page ควรชี้ไปยัง URL หลักของแต่ละบริการ
+
+ไม่จำเป็นต้องแสดงลิงก์ย่อยทั้งหมดบนหน้าแรก. แนะนำให้ Landing ชี้ไป "main URL" ต่อ service:
+
+| บริการ / หมวด | Main URL ที่เสนอ | ไม่ต้องแสดงบนหน้าแรก (sub-links) |
+|---|---|---|
+| ภาพรวม / Home | `/` | — |
+| ความครอบคลุมธุรกิจ (Solutions) | `/solutions` | — |
+| สถานะระบบ (Report) | `/report` | — |
+| Portal Directory (Products) | `/products` | `/products/catalog`, `/products/{slug}` |
+| แคตตาล็อกสาธารณะ | `/products/catalog` | `/products/{slug}` |
+| Marketplace (integration lifecycle) | `/marketplace` | — |
+| AI Services | `/ai-services` | — |
+| ติดตั้ง (PWA) | `/install` | — |
+| Download Center (CLI) | `/download` | (PLACEHOLDER — แก้ก่อน) |
+| Engineering Workspace | `/start` | `/api/v1/*`, `/observer` |
+| Integration Guide (Docs) | `/developers/integrations` | `/developers/integrations/{slug}` (20 รายการ) |
+| เข้าสู่ระบบ | `/login` | `/admin/login` (legacy shim), `/register` |
+| ข้อกำหนด/ความเป็นส่วนตัว | `/terms`, `/privacy` | `/legal/*` (Meta) |
+| สารบัญเว็บ | `/sitemap.xml` | `/robots.txt` |
+
+**ข้อเสนอเพิ่ม**: Landing nav ปัจจุบัน (`landing-preview/index.html`) มี "Integration Guide → /developers/integrations" แต่ไม่มีลิงก์ไป `/products`, `/marketplace`, `/ai-services`, `/install`, `/start`, `/solutions`, `/report`. แนะนำเพิ่มลิงก์หลัก (ไม่ใช่ sub-links) สำหรับบริการหลักด้านบน (รอผู้ก่อตั้งอนุมัติ). ไม่แก้ Production ก่อนอนุมัติ.
+
+---
+
+## 4. รายการที่ผู้ก่อตั้งต้องตัดสินใจ
+
+### 4.1 ควรเก็บ (KEEP)
+- `/` (landing-preview) — CURRENT, OPERATIONAL
+- `/solutions`, `/report`, `/products`, `/products/catalog`, `/marketplace`, `/ai-services`, `/install`, `/start`, `/developers/integrations` — CURRENT
+- `/login`, `/register` — CURRENT (single auth system)
+- `/terms`, `/privacy`, `/legal/*` — CURRENT
+- `/admin/login` — LEGACY shim (เก็บเพื่อ backward compat; redirect ไป /login)
+- `/api/auth/auto-login` — LEGACY retired (เก็บไฟล์เพื่อ registry; 410)
+
+### 4.2 ควรเปลี่ยนปลายทาง (REDIRECT)
+- `/integrations` (404) → 301 → `/marketplace`
+- `/api/spec` (404) → 301 → `/api/v1/spec`
+- `/quickstart` (404) → 301 → `/developers/quickstart`
+
+### 4.3 ควรแก้ไข (FIX)
+- `/download` (PLACEHOLDER) — เพิ่มไฟล์ดาวน์โหลดจริง หรือเปลี่ยนเป็น "CLI commands only" อย่างชัดเจน (ปัจจุบัน portals status = shell)
+- `/products` (PARTIAL/SHELL portals) — user/partner/business portals ยังเป็น shell; label "Shell" แล้ว แต่ควรทำให้ชัดเจนบน Landing
+- `/products/catalog` (PARTIAL) — empty state ได้; ต้องมี published records
+
+### 4.4 ควรนำรุ่นเก่าออก (REMOVE/ARCHIVE)
+- `/business-workspace-template/login` (PLACEHOLDER) — static prototype; ไม่เชื่อม auth; ควร archive หรือ label "prototype only" (ไม่ลบ source ก่อนอนุมัติ)
+- `/examples`, `/playground`, `/observer` (BROKEN 404) — HIDE/ARCHIVE (Mission 8 ข้อเสนอ)
+- desktop-* (11) + meta-mcp (BROKEN 404) — HIDE/ARCHIVE
+
+### 4.5 DUPLICATE ที่ต้องตัดสินใจ
+- `portals.json` `main`/`nav` (13 items, รวม `/admin/login`) vs Landing จริง (5 items) — ควร sync ให้ Landing จริงใช้ registry เดียว หรือลบ nav ที่ไม่ใช้ (registry cleanup)
+- `/admin/login` shim vs `/login` — เก็บ shim หรือ redirect 301 ถาวร
+
+### 4.6 UNVERIFIED
+- `/workspace` (auth-gated) — ยังไม่มีหลักฐานเพียงพอ (email OTP); รอผู้ก่อตั้งให้ credentials ทดสอบ
+
+---
+
+## 5. การอัปเดตทะเบียน/README (Mission 11)
+
+- `registry/portals.json`: อัปเดต `main` และ `nav` รายการ "Login" จาก `/admin/login` → `/login` (แก้ stale link ให้ชี้ไป CURRENT login). ไม่สร้างทะเบียนใหม่.
+- README หมวด 01: เพิ่มอ้างอิง Mission 11 report + สรุป classification + proposed main URLs.
+- ไม่สร้างความสามารถใหม่; ไม่แก้ Production.
+
+---
+
+## 6. ขอบเขตที่ปิด (STOP)
+
+ปิดงานเฉพาะหมวดที่ 01 (Landing Page & Service Directory) เท่านั้น. ไม่ดำเนินการหมวดอื่น. รอคำสั่งผู้ก่อตั้งสำหรับ: อนุมัติ redirect 301, archive BROKEN pages, แก้ PLACEHOLDER (/download, prototype login), sync portals.json nav, ทดสอบ authenticated routes.
+
+รายงานฉบับเต็ม: ไฟล์นี้. Baseline: capabilities 202, service packages 15, commands 106, sitemap 44, version v0.2.0, freeze 2026-12-18. Commit อ้างอิง: 6526a515.

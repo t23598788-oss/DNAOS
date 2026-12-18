@@ -642,6 +642,28 @@ AI สามารถสร้างข้อความและคำสั�
 
 
 <a id="nav-pub-02"></a>
+<a id="mission-11-landing-service-directory"></a>
+### Mission 11 — Landing Page & Service Directory (หมวด 01, Frozen 2026-12-18)
+
+Baseline: commit 6526a515, capabilities 202, service packages 15 (A–O), sitemap 44. รายงานฉบับเต็ม: [MISSION_11](docs/internal/MISSION_11_LANDING_SERVICE_DIRECTORY_2026-12-18.md).
+
+**สรุป Mission 11 (หมวด 01):**
+- Landing Page จริง = `/` (landing-preview/index.html) → CTA Sign in → `/login` (CURRENT, Supabase OTP single auth).
+- หน้าจอ CURRENT: /, /solutions, /report, /products, /products/catalog, /marketplace, /ai-services, /install, /start, /developers/integrations, /login, /register, /terms, /privacy, /legal/*
+- LEGACY: /admin/login (shim → /login), /api/auth/auto-login (retired 410)
+- PLACEHOLDER: /download (ไม่มีไฟล์จริง), /business-workspace-template/login (static prototype, ไม่ผูก Supabase Auth)
+- BROKEN: /quickstart, /examples, /playground, /observer, /integrations, /api/spec, desktop-* (11), meta-mcp (404)
+- DUPLICATE: portals.json main/nav (13 items รวม /admin/login) vs Landing จริง (5 items); /integrations vs /marketplace
+- UNVERIFIED: /workspace (auth-gated)
+
+**Login หลายรุ่น**: ระบบ Auth จริงมีเพียง Supabase Auth OTP ที่ /login. /admin/login เป็น shim ของระบบเดียวกัน. /business-workspace-template/login ไม่ใช้ระบบเดียวกัน (placeholder). /api/auth/auto-login ถูกยกเลิก (password-grant ถอดออก). ไม่แก้เครื่องยนต์ Authentication.
+
+**ข้อเสนอ Main URL ต่อบริการ (ไม่แสดง sub-links ทั้งหมดบนหน้าแรก)**: / (home) · /solutions · /report · /products · /products/catalog · /marketplace · /ai-services · /install · /download (FIX ก่อน) · /start · /developers/integrations · /login · /register · /terms · /privacy · /sitemap.xml.
+
+**รายการที่ต้องตัดสินใจ**: redirect 301 (/integrations→/marketplace, /api/spec→/api/v1/spec, /quickstart→/developers/quickstart); HIDE/ARCHIVE BROKEN pages; FIX /download + SHELL portals; archive prototype login; sync portals.json nav; ทดสอบ /workspace (UNVERIFIED).
+
+---
+
 ## 02. [https://dnaos.dev/products](https://dnaos.dev/products) — แอปพลิเคชันและความสามารถธุรกิจ
 [กลับสารบัญ](#guide-navigation)
 

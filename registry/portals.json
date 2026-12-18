@@ -37,7 +37,7 @@
     },
     {
       "label": "Login",
-      "href": "/admin/login",
+      "href": "/login",
       "icon": "LogIn"
     },
     {
@@ -101,7 +101,7 @@
     },
     {
       "label": "Login",
-      "href": "/admin/login"
+      "href": "/login"
     }
   ],
   "_main_nav_note": "main/nav เป็น convenience view สำหรับหน้า Landing Page (app/page.tsx) เท่านั้น — ข้อมูลจริง (name/route/status/access) อยู่ที่ object `portals` ด้านล่าง ห้ามเพิ่ม Portal ใหม่ที่นี่โดยไม่เพิ่มใน `portals` ด้วย. ข้อยกเว้น: 'Documentation' (/admin) และ 'Login' (/admin/login) ถูกเพิ่มที่นี่ 2026-07-07 เป็น nav link ไปยังของจริงที่มีอยู่แล้ว (app/admin ถูกเปลี่ยนเป็น Documentation Portal โดย session อื่นก่อนหน้านี้ — ยังเป็นคำถามค้างใน CURRENT_STATE.json open_questions[0] ว่าตั้งใจหรือไม่ — ไม่ใช่ Portal ลำดับที่ 7 ใน object `portals` ด้านล่าง เพราะ 6 Portal ถูก lock ไว้แล้วตามคำสั่งก่อนหน้า). 2026-08-04: label 'Developer Portal' เปลี่ยนเป็น 'Engineering Workspace' ตาม Workspace Transformation Directive — route/implementation เดิมทั้งหมด ไม่มีการย้าย/สร้างหน้าใหม่",
