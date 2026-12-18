@@ -72,7 +72,7 @@
 
 กลไกวินิจฉัยเรียก generateDigitalDNA และแสดงข้อมูลที่รวบรวม ไม่ใช่การอ้างว่าระบบมีจิตสำนึกหรือวัดความคิดมนุษย์.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-01.svg" alt="runDiagnosis() · generateDigitalDNA() · สถานะกฎ / คำสั่ง / โมดูล" width="450"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-01.svg" alt="runDiagnosis() · generateDigitalDNA() · สถานะกฎ / คำสั่ง / โมดูล" width="800"></p>
 
 ```typescript
 export function runDiagnosis() {
@@ -128,7 +128,7 @@ export function runDiagnosis() {
 
 Runtime มี command.received, command.completed, command.failed; emitExecutionEvent ใช้ context และไม่บันทึกเมื่อไม่มี context. ไม่อ้างว่าทุก API เรียก executeCommand.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-02.svg" alt="Runtime command · startTrace / handler · Execution event · Trace / callback" width="450"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-02.svg" alt="Runtime command · startTrace / handler · Execution event · Trace / callback" width="841"></p>
 
 ```typescript
 export function emitExecutionEvent(event: ExecutionEventInput): void {
@@ -193,7 +193,7 @@ export function emitExecutionEvent(event: ExecutionEventInput): void {
 
 ความโลภไม่ใช่ค่าที่ระบบวัด. การกระทำต้องผ่าน actor, action, resource และกฎ.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-05.svg" alt="actor / action / resource · resolveAuthority() · deny · เงื่อนไขอนุญาต" width="708"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-05.svg" alt="actor / action / resource · resolveAuthority() · deny · เงื่อนไขอนุญาต" width="841"></p>
 
 ```typescript
 export function resolveAuthority(input: ResolveAuthorityInput): AuthorityDecision {
@@ -341,7 +341,7 @@ Time Engine คำนวณเวลาจากระยะทาง ควา�
 
 การสังเกตสถานะและเก็บ trace ช่วยตรวจเหตุ; ทะเบียนบทเรียนแยกการตรวจด้วยกลไกจริงจาก manual detection. ไม่อนุญาต AI แก้กฎเอง.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-25.svg" alt="Execution event · Trace · ตรวจสาเหตุ · บทเรียนในทะเบียนเดิม" width="450"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-25.svg" alt="Execution event · Trace · ตรวจสาเหตุ · บทเรียนในทะเบียนเดิม" width="841"></p>
 
 ```typescript
 export function addStep(traceId: string, step: Omit<TraceStep, "seq" | "timestamp">): void {
@@ -397,7 +397,7 @@ export function addStep(traceId: string, step: Omit<TraceStep, "seq" | "timestam
 
 Gateway ตรวจ preview token ก่อน execute; ใช้ payload ที่อนุมัติจริง. ไม่รับรองว่าทุก caller เดินผ่านเส้นทางนี้.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-28.svg" alt="dispatchAction · preview / issueToken · มนุษย์ยืนยัน · consumeToken · execute action · reject" width="708"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-28.svg" alt="dispatchAction · preview / issueToken · มนุษย์ยืนยัน · consumeToken · execute action · reject" width="841"></p>
 
 ```typescript
   if (mode === "execute") {
@@ -461,7 +461,7 @@ Impact Analysis ทางธุรกิจที่ลิงก์ไว้เ�
 
 V1–V6 เป็นองค์ประกอบออกแบบร่วมกันตั้งแต่วันแรกตามคำยืนยันของผู้ก่อตั้ง ไม่ใช่ลำดับเวอร์ชัน. โครงสร้าง 9 ชั้นเป็นการจัดกลุ่มหน้าที่ในทะเบียนปัจจุบัน; ไม่จับคู่ V1–V6 กับ 9 ชั้นแบบหนึ่งต่อหนึ่งโดยเดา. เส้นประคือความสัมพันธ์เชิงหน้าที่ ไม่ใช่ call graph.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-32.svg" alt="Registry / Constitution · Core · Gateway · Engines · Cognitive · Services · Presenter · Plugins - optional · Browser - declared" width="953"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-32.svg" alt="Registry / Constitution · Core · Gateway · Engines · Cognitive · Services · Presenter · Plugins - optional · Browser - declared" width="841"></p>
 
 ```typescript
   // Resolve handler
@@ -536,7 +536,7 @@ AI ไม่ใช่ผู้คำนวณราคาขายสุดท�
 
 getMaterialTypes → resolveMaterial → getCustomerGps → tryQuoteMaterialPrice; ถ้าข้อมูลไม่ครบส่ง error/candidates. เมื่อมี pit และ distance เรียก calcCapacity แล้ว calcCost (ซึ่งเรียก calcFuel); อ่าน commission และคืนผลคำนวณ. ไม่ได้สร้างเอกสารหรือยืนยันเงินจริงด้วยคำสั่งนี้.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-37.svg" alt="material.quote · resolveMaterial · getCustomerGps · tryQuoteMaterialPrice · calcCapacity · calcCost / calcFuel · readCommissionRate · total_price · error / candidates" width="780"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-37.svg" alt="material.quote · resolveMaterial · getCustomerGps · tryQuoteMaterialPrice · calcCapacity · calcCost / calcFuel · readCommissionRate · total_price · error / candidates" width="841"></p>
 
 ```typescript
     if (quote.pitProfileId != null && quote.distanceKm != null) {
@@ -617,7 +617,7 @@ AI สามารถสร้างข้อความและคำสั�
 
 ผลผิดพลาดต้องคงเป็นหลักฐาน ไม่เปลี่ยน FAIL เป็น PASS และไม่ใช้ความต้องการแทนสิทธิ์.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-49.svg" alt="command · registry / scope / confirmation · reject · ตรวจหลักฐาน" width="450"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-49.svg" alt="command · registry / scope / confirmation · reject · ตรวจหลักฐาน" width="841"></p>
 
 ```typescript
   if (def.requires_confirmation && !confirmed) {
@@ -666,7 +666,7 @@ AI สามารถสร้างข้อความและคำสั�
 - **ส่งออก:** ประเภท วัสดุ จำนวน หน่วย สถานที่ เวลา ความมั่นใจ
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-03.svg" alt="ข้อความดิบและบริบท · buildEventFromMessages · ประเภท วัสดุ จำนวน หน่วย สถานที่ เวลา ความมั่นใจ" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-03.svg" alt="ข้อความดิบและบริบท · buildEventFromMessages · ประเภท วัสดุ จำนวน หน่วย สถานที่ เวลา ความมั่นใจ" width="800"></p>
 
 ```typescript
 export interface ExtractedEvent {
@@ -697,7 +697,7 @@ export interface ExtractedEvent {
 - **ส่งออก:** ผลสำเร็จหรือข้อผิดพลาด รหัสและสถานะเหตุการณ์
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-04.svg" alt="รหัสเหตุการณ์ ประเภท เวลา ต้นทาง รายละเอียด ผู้ดำเนินการ · createBusinessEvent · ผลสำเร็จหรือข้อผิดพลาด รหัสและสถานะเหตุการณ์" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-04.svg" alt="รหัสเหตุการณ์ ประเภท เวลา ต้นทาง รายละเอียด ผู้ดำเนินการ · createBusinessEvent · ผลสำเร็จหรือข้อผิดพลาด รหัสและสถานะเหตุการณ์" width="800"></p>
 
 ```typescript
 export async function createBusinessEvent(
@@ -726,7 +726,7 @@ export async function createBusinessEvent(
 - **ส่งออก:** ผลตอบกลับการจอง
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-06.svg" alt="เลขความต้องการ สินค้า คลัง ปริมาณ หน่วย เวลา คีย์กันซ้ำ · demand.stock.requested · ผลตอบกลับการจอง" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-06.svg" alt="เลขความต้องการ สินค้า คลัง ปริมาณ หน่วย เวลา คีย์กันซ้ำ · demand.stock.requested · ผลตอบกลับการจอง" width="800"></p>
 
 ```typescript
     const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "match_and_reserve_stock_demand_for_adapter", {
@@ -758,7 +758,7 @@ export async function createBusinessEvent(
 - **ส่งออก:** คำสั่งซื้อ เลขโครงการ กลุ่มเอกสาร สถานะ replay
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-07.svg" alt="บริษัทลูกค้า สถานที่ โครงการ ประเภทธุรกรรม ผู้ดำเนินการ คีย์กันซ้ำ · createTransaction · คำสั่งซื้อ เลขโครงการ กลุ่มเอกสาร สถานะ replay" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-07.svg" alt="บริษัทลูกค้า สถานที่ โครงการ ประเภทธุรกรรม ผู้ดำเนินการ คีย์กันซ้ำ · createTransaction · คำสั่งซื้อ เลขโครงการ กลุ่มเอกสาร สถานะ replay" width="800"></p>
 
 ```typescript
     action: "transaction.created",
@@ -789,7 +789,7 @@ export async function createBusinessEvent(
 - **ส่งออก:** วัสดุที่ตรงกันหรือรายการตัวเลือก
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-08.svg" alt="ชื่อวัสดุ รายการชนิดวัสดุ · resolveMaterial · วัสดุที่ตรงกันหรือรายการตัวเลือก" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-08.svg" alt="ชื่อวัสดุ รายการชนิดวัสดุ · resolveMaterial · วัสดุที่ตรงกันหรือรายการตัวเลือก" width="800"></p>
 
 ```typescript
 export function resolveMaterial(input: string, materialTypes: MaterialTypeRow[]): MaterialMatch {
@@ -824,7 +824,7 @@ export function resolveMaterial(input: string, materialTypes: MaterialTypeRow[])
 - **ส่งออก:** แหล่งวัสดุ ระยะทาง
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-09.svg" alt="พิกัดและประเภทวัสดุ · findNearestPit · แหล่งวัสดุ ระยะทาง" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-09.svg" alt="พิกัดและประเภทวัสดุ · findNearestPit · แหล่งวัสดุ ระยะทาง" width="800"></p>
 
 ```typescript
   return {
@@ -847,7 +847,7 @@ export function resolveMaterial(input: string, materialTypes: MaterialTypeRow[])
 - **ส่งออก:** ระยะทางกิโลเมตร
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-10.svg" alt="พิกัดต้นทางและปลายทาง · haversine · ระยะทางกิโลเมตร" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-10.svg" alt="พิกัดต้นทางและปลายทาง · haversine · ระยะทางกิโลเมตร" width="800"></p>
 
 ```typescript
 export function haversine(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -875,7 +875,7 @@ export function haversine(lat1: number, lng1: number, lat2: number, lng2: number
 - **ส่งออก:** ประเภทรถ สเปก เหตุผล
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-11.svg" alt="ระยะทางกิโลเมตร · selectVehicle · ประเภทรถ สเปก เหตุผล" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-11.svg" alt="ระยะทางกิโลเมตร · selectVehicle · ประเภทรถ สเปก เหตุผล" width="800"></p>
 
 ```typescript
 export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResult {
@@ -917,7 +917,7 @@ export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResul
 - **ส่งออก:** ความจุรถ จำนวนเที่ยว
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-12.svg" alt="ปริมาณวัสดุ ประเภทรถ (ถ้ามี) · calcCapacity · ความจุรถ จำนวนเที่ยว" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-12.svg" alt="ปริมาณวัสดุ ประเภทรถ (ถ้ามี) · calcCapacity · ความจุรถ จำนวนเที่ยว" width="800"></p>
 
 ```typescript
   const trips = Math.ceil(input.quantity / capacity);
@@ -946,7 +946,7 @@ export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResul
 ตรวจความสดของราคาน้ำมันก่อนคำนวณ: `assertNotStale([fuelPriceVerified]);` ([Source](engines/fuel.ts#L21-L34))
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-13.svg" alt="ระยะทางขาเดียว จำนวนเที่ยว ประเภทรถ (ถ้ามี) · calcFuel · ลิตรต่อเที่ยว ต้นทุนต่อเที่ยว ต้นทุนรวม" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-13.svg" alt="ระยะทางขาเดียว จำนวนเที่ยว ประเภทรถ (ถ้ามี) · calcFuel · ลิตรต่อเที่ยว ต้นทุนต่อเที่ยว ต้นทุนรวม" width="800"></p>
 
 ```typescript
   const roundTripKm = input.distance_km * 2;
@@ -982,7 +982,7 @@ export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResul
 - **ส่งออก:** ต้นทุนวัสดุ ราคาต่อหน่วย ค่าน้ำมัน ต้นทุนรวม
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-14.svg" alt="ปริมาณ ระยะทาง จำนวนเที่ยว ประเภทวัสดุ แหล่งผลิต ประเภทรถ · calcCost · ต้นทุนวัสดุ ราคาต่อหน่วย ค่าน้ำมัน ต้นทุนรวม" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-14.svg" alt="ปริมาณ ระยะทาง จำนวนเที่ยว ประเภทวัสดุ แหล่งผลิต ประเภทรถ · calcCost · ต้นทุนวัสดุ ราคาต่อหน่วย ค่าน้ำมัน ต้นทุนรวม" width="800"></p>
 
 ```typescript
   assertAllKnown([materialVerified]);
@@ -1024,7 +1024,7 @@ export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResul
 - **ส่งออก:** ราคาต่อหน่วย หน่วย แหล่ง ระยะทาง ข้อความผล
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-15.svg" alt="ชื่อวัสดุ ปริมาณ พิกัด · tryQuoteMaterialPrice · ราคาต่อหน่วย หน่วย แหล่ง ระยะทาง ข้อความผล" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-15.svg" alt="ชื่อวัสดุ ปริมาณ พิกัด · tryQuoteMaterialPrice · ราคาต่อหน่วย หน่วย แหล่ง ระยะทาง ข้อความผล" width="800"></p>
 
 ```typescript
   const total = unitPrice * quantity;
@@ -1053,7 +1053,7 @@ export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResul
 - **ส่งออก:** สถานะเปลี่ยนราคา เลขรายการ ราคาเดิม
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-16.svg" alt="แหล่งผลิต วัสดุ ราคา ผู้ดำเนินการ อำนาจ หลักฐาน · ApplyPriceAtomicInput / ApplyPriceAtomicResult · สถานะเปลี่ยนราคา เลขรายการ ราคาเดิม" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-16.svg" alt="แหล่งผลิต วัสดุ ราคา ผู้ดำเนินการ อำนาจ หลักฐาน · ApplyPriceAtomicInput / ApplyPriceAtomicResult · สถานะเปลี่ยนราคา เลขรายการ ราคาเดิม" width="800"></p>
 
 ```typescript
 export interface ApplyPriceAtomicInput {
@@ -1088,7 +1088,7 @@ export interface ApplyPriceAtomicResult {
 - **ส่งออก:** ราคาก่อน VAT ราคาขาย กำไร ค่าบริการ ราคาต่อเที่ยว
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-17.svg" alt="ต้นทุนรวม ต้นทุนวัสดุ ค่าน้ำมัน จำนวนเที่ยว ความเร่งด่วน · calcPricing · ราคาก่อน VAT ราคาขาย กำไร ค่าบริการ ราคาต่อเที่ยว" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-17.svg" alt="ต้นทุนรวม ต้นทุนวัสดุ ค่าน้ำมัน จำนวนเที่ยว ความเร่งด่วน · calcPricing · ราคาก่อน VAT ราคาขาย กำไร ค่าบริการ ราคาต่อเที่ยว" width="800"></p>
 
 ```typescript
   const totalWithWear = input.total_cost + wearCost;
@@ -1117,7 +1117,7 @@ export interface ApplyPriceAtomicResult {
 - **ส่งออก:** เลขธุรกรรม สถานะซ้ำ ต้นทุนและราคาต่อหน่วย ต้นทุนรวม
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-18.svg" alt="แหล่งเหตุการณ์ ทรัพยากร งาน เวลาเริ่ม ชั่วโมง หลักฐาน ผู้ดำเนินการ · recordResourceTransaction · เลขธุรกรรม สถานะซ้ำ ต้นทุนและราคาต่อหน่วย ต้นทุนรวม" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-18.svg" alt="แหล่งเหตุการณ์ ทรัพยากร งาน เวลาเริ่ม ชั่วโมง หลักฐาน ผู้ดำเนินการ · recordResourceTransaction · เลขธุรกรรม สถานะซ้ำ ต้นทุนและราคาต่อหน่วย ต้นทุนรวม" width="800"></p>
 
 ```typescript
 export interface ResourceTransactionResult {
@@ -1152,7 +1152,7 @@ export interface MachineryRatesConfig {
 - **ส่งออก:** ชั่วโมงต่อเที่ยว ชั่วโมงรวม
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-19.svg" alt="ระยะทางขาเดียว จำนวนเที่ยว · calcTime · ชั่วโมงต่อเที่ยว ชั่วโมงรวม" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-19.svg" alt="ระยะทางขาเดียว จำนวนเที่ยว · calcTime · ชั่วโมงต่อเที่ยว ชั่วโมงรวม" width="800"></p>
 
 ```typescript
   const driveHours = input.distance_km / avgSpeed;
@@ -1184,7 +1184,7 @@ export interface MachineryRatesConfig {
 - **ส่งออก:** ชั่วโมงที่เพิ่มและค่าก่อนจำกัด
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-20.svg" alt="สัญญาณก่อนหน้าและปัจจุบัน พร้อมเวลาและสถานะเครื่องยนต์ · computeEngineHoursDelta · ชั่วโมงที่เพิ่มและค่าก่อนจำกัด" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-20.svg" alt="สัญญาณก่อนหน้าและปัจจุบัน พร้อมเวลาและสถานะเครื่องยนต์ · computeEngineHoursDelta · ชั่วโมงที่เพิ่มและค่าก่อนจำกัด" width="800"></p>
 
 ```typescript
 export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming: TelemetryPing): EngineHoursDelta {
@@ -1221,7 +1221,7 @@ export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming
 - **ส่งออก:** ผลตอบกลับการบันทึก
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-22.svg" alt="รหัสสินค้า คลัง ปริมาณเปลี่ยน หน่วย เวลา เอกสาร คีย์กันซ้ำ · stock.movement.recorded · ผลตอบกลับการบันทึก" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-22.svg" alt="รหัสสินค้า คลัง ปริมาณเปลี่ยน หน่วย เวลา เอกสาร คีย์กันซ้ำ · stock.movement.recorded · ผลตอบกลับการบันทึก" width="800"></p>
 
 ```typescript
     const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "ingest_stock_movement_for_adapter", {
@@ -1253,7 +1253,7 @@ export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming
 - **ส่งออก:** ผลเปิดงาน เลขงาน หรือเหตุผล
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-23.svg" alt="เลขคำสั่งซื้อ · dispatchOrder · ผลเปิดงาน เลขงาน หรือเหตุผล" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-23.svg" alt="เลขคำสั่งซื้อ · dispatchOrder · ผลเปิดงาน เลขงาน หรือเหตุผล" width="800"></p>
 
 ```typescript
   // 2. Only a paid order has a truck. Not an error: an unpaid order is simply
@@ -1308,7 +1308,7 @@ export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming
 - **ส่งออก:** สถานะงานที่ปรับและเหตุการณ์
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-24.svg" alt="งาน สถานะใหม่ ผู้ดำเนินการ · updateJobStatus · สถานะงานที่ปรับและเหตุการณ์" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-24.svg" alt="งาน สถานะใหม่ ผู้ดำเนินการ · updateJobStatus · สถานะงานที่ปรับและเหตุการณ์" width="800"></p>
 
 ```typescript
 const NEXT_STATUS: Record<TruckJobStatus, TruckJobStatus | null> = {
@@ -1339,7 +1339,7 @@ const NEXT_STATUS: Record<TruckJobStatus, TruckJobStatus | null> = {
 - **ส่งออก:** ผลตอบกลับการยืนยัน
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-26.svg" alt="เลขจอง เอกสาร เวลาสร้างเอกสาร เวลาถึง เวลาเกิดเหตุ คีย์กันซ้ำ · fulfillment.delivery.confirmed · ผลตอบกลับการยืนยัน" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-26.svg" alt="เลขจอง เอกสาร เวลาสร้างเอกสาร เวลาถึง เวลาเกิดเหตุ คีย์กันซ้ำ · fulfillment.delivery.confirmed · ผลตอบกลับการยืนยัน" width="800"></p>
 
 ```typescript
     const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "confirm_stock_fulfillment_for_adapter", {
@@ -1373,7 +1373,7 @@ const NEXT_STATUS: Record<TruckJobStatus, TruckJobStatus | null> = {
 - **ส่งออก:** ฐานภาษี VAT ยอดรวม WHT ยอดสุทธิ
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-29.svg" alt="จำนวนเงิน เปิดหรือปิด VAT แบบรวม/ไม่รวม VAT อัตราหัก ณ ที่จ่าย · calcTax · ฐานภาษี VAT ยอดรวม WHT ยอดสุทธิ" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-29.svg" alt="จำนวนเงิน เปิดหรือปิด VAT แบบรวม/ไม่รวม VAT อัตราหัก ณ ที่จ่าย · calcTax · ฐานภาษี VAT ยอดรวม WHT ยอดสุทธิ" width="800"></p>
 
 ```typescript
   if (!vatEnabled) {
@@ -1418,7 +1418,7 @@ const NEXT_STATUS: Record<TruckJobStatus, TruckJobStatus | null> = {
 - **ส่งออก:** เลขการจัดสรร สถานะใบแจ้งหนี้ ยอดหนี้
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-30.svg" alt="หลักฐานชำระ รายการจัดสรรยอด ผู้ดำเนินการ · confirmPayment · เลขการจัดสรร สถานะใบแจ้งหนี้ ยอดหนี้" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-30.svg" alt="หลักฐานชำระ รายการจัดสรรยอด ผู้ดำเนินการ · confirmPayment · เลขการจัดสรร สถานะใบแจ้งหนี้ ยอดหนี้" width="800"></p>
 
 ```typescript
 export interface ConfirmPaymentInput {
@@ -1455,7 +1455,7 @@ export interface ConfirmPaymentResult {
 - **ส่งออก:** สถานะถัดไป เหตุการณ์ ป้ายชื่อ
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-31.svg" alt="ประเภทธุรกรรม สถานะเหตุการณ์ คำสั่ง · resolveTransition · สถานะถัดไป เหตุการณ์ ป้ายชื่อ" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-31.svg" alt="ประเภทธุรกรรม สถานะเหตุการณ์ คำสั่ง · resolveTransition · สถานะถัดไป เหตุการณ์ ป้ายชื่อ" width="800"></p>
 
 ```typescript
 export function getAvailableActions(txType: string, currentEvent: string) {
@@ -1490,7 +1490,7 @@ export function resolveTransition(txType: string, currentEvent: string, action: 
 - **ส่งออก:** แหล่งผลิต ระยะทาง เที่ยว เวลา ต้นทุน ราคาขาย กำไร ภาษี ยอดสุทธิ
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-38.svg" alt="พิกัดหน้างาน วัสดุ ปริมาณ ประเภทรถ ความเร่งด่วน ตัวเลือกภาษี · calcFullQuote · แหล่งผลิต ระยะทาง เที่ยว เวลา ต้นทุน ราคาขาย กำไร ภาษี ยอดสุทธิ" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-38.svg" alt="พิกัดหน้างาน วัสดุ ปริมาณ ประเภทรถ ความเร่งด่วน ตัวเลือกภาษี · calcFullQuote · แหล่งผลิต ระยะทาง เที่ยว เวลา ต้นทุน ราคาขาย กำไร ภาษี ยอดสุทธิ" width="800"></p>
 
 ```typescript
   return {
@@ -1528,7 +1528,7 @@ export function resolveTransition(txType: string, currentEvent: string, action: 
 - **ส่งออก:** ฐาน มูลค่าปัจจุบัน ดอกเบี้ย สูตร
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-39.svg" alt="เงินต้น ค่าธรรมเนียม อัตรารายวัน จำนวนวันเกินกำหนด · calcCompoundInterest · ฐาน มูลค่าปัจจุบัน ดอกเบี้ย สูตร" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-39.svg" alt="เงินต้น ค่าธรรมเนียม อัตรารายวัน จำนวนวันเกินกำหนด · calcCompoundInterest · ฐาน มูลค่าปัจจุบัน ดอกเบี้ย สูตร" width="800"></p>
 
 ```typescript
 export function calcCompoundInterest(input: InterestInput): InterestResult {
@@ -1558,7 +1558,7 @@ export function calcCompoundInterest(input: InterestInput): InterestResult {
 - **ส่งออก:** สถานะค้างชำระ เวลาเกินกำหนด
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-40.svg" alt="วันครบกำหนด ชั่วโมงผ่อนผัน เวลาที่ตรวจ · checkOverdue · สถานะค้างชำระ เวลาเกินกำหนด" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-40.svg" alt="วันครบกำหนด ชั่วโมงผ่อนผัน เวลาที่ตรวจ · checkOverdue · สถานะค้างชำระ เวลาเกินกำหนด" width="800"></p>
 
 ```typescript
 export function checkOverdue(
@@ -1590,7 +1590,7 @@ export function checkOverdue(
 - **ส่งออก:** เงินต้น ดอกเบี้ย ค่าธรรมเนียม ยอดหนี้ ยอดคงเหลือ
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-41.svg" alt="เงินต้น ค่าธรรมเนียม วันครบกำหนด ยอดจ่าย สถานะ วันที่ตรวจ · calcDebtFull · เงินต้น ดอกเบี้ย ค่าธรรมเนียม ยอดหนี้ ยอดคงเหลือ" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-41.svg" alt="เงินต้น ค่าธรรมเนียม วันครบกำหนด ยอดจ่าย สถานะ วันที่ตรวจ · calcDebtFull · เงินต้น ดอกเบี้ย ค่าธรรมเนียม ยอดหนี้ ยอดคงเหลือ" width="800"></p>
 
 ```typescript
   const totalOutstanding = input.principal + input.feeAmount + interestAccrued + collectionFee + transactionFee;
@@ -1631,7 +1631,7 @@ export function checkOverdue(
 - **ส่งออก:** สรุปกำไรขาดทุน เงินสด ลูกหนี้ ช่องข้อมูลที่ไม่มีค่า (null)
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-42.svg" alt="รายได้ตามเอกสาร เงินรับยืนยัน ค่าน้ำมัน หนี้ สลิปรอตรวจ ค่าใช้จ่าย · buildFinancialStatements · สรุปกำไรขาดทุน เงินสด ลูกหนี้ ช่องข้อมูลที่ไม่มีค่า (null)" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-42.svg" alt="รายได้ตามเอกสาร เงินรับยืนยัน ค่าน้ำมัน หนี้ สลิปรอตรวจ ค่าใช้จ่าย · buildFinancialStatements · สรุปกำไรขาดทุน เงินสด ลูกหนี้ ช่องข้อมูลที่ไม่มีค่า (null)" width="800"></p>
 
 ```typescript
   return {
@@ -1671,7 +1671,7 @@ export function checkOverdue(
 - **ส่งออก:** เลขเอกสาร รุ่นเอกสาร อ้างอิงต้นทาง และไฟล์หลักฐาน
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-43.svg" alt="เลขข้อตกลง เลขเอกสาร ผู้ดำเนินการ เอกสารเดิมถ้ามี · createInternalCreditEvidenceDocument · เลขเอกสาร รุ่นเอกสาร อ้างอิงต้นทาง และไฟล์หลักฐาน" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-43.svg" alt="เลขข้อตกลง เลขเอกสาร ผู้ดำเนินการ เอกสารเดิมถ้ามี · createInternalCreditEvidenceDocument · เลขเอกสาร รุ่นเอกสาร อ้างอิงต้นทาง และไฟล์หลักฐาน" width="800"></p>
 
 ```typescript
 export async function createInternalCreditEvidenceDocument(input: { agreement_id: string; document_no: string; actor: string; existing_document_id?: string }, deps: Pick<InternalCreditEvidenceDeps, "getAgreement" | "getReceiptBindings" | "getAcceptance" | "getDebtSnapshot" | "createDocument" | "createVersion" | "linkInboundSource" | "storeDocumentArtifacts" | "insertBinding" | "getArtifactIds">): Promise<CreditEvidenceDocumentResult> {
@@ -1702,7 +1702,7 @@ export async function createInternalCreditEvidenceDocument(input: { agreement_id
 - **ส่งออก:** เลขรายการค่าใช้จ่าย
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-44.svg" alt="ประเภทเอกสาร ยอด ผู้ขาย วันจ่าย หลักฐาน ภาษี ผู้ดำเนินการ · recordCompanyExpense · เลขรายการค่าใช้จ่าย" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-44.svg" alt="ประเภทเอกสาร ยอด ผู้ขาย วันจ่าย หลักฐาน ภาษี ผู้ดำเนินการ · recordCompanyExpense · เลขรายการค่าใช้จ่าย" width="800"></p>
 
 ```typescript
 export interface RecordCompanyExpenseInput {
@@ -1748,7 +1748,7 @@ export interface CompanyExpenseResult {
 - **ส่งออก:** เลขรายการภาระจ่าย
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-45.svg" alt="คู่ค้า ยอด รายละเอียด เหตุการณ์ ผู้ดำเนินการ · requestPartnerPayable · เลขรายการภาระจ่าย" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-45.svg" alt="คู่ค้า ยอด รายละเอียด เหตุการณ์ ผู้ดำเนินการ · requestPartnerPayable · เลขรายการภาระจ่าย" width="800"></p>
 
 ```typescript
 export interface RequestPartnerPayableInput {
@@ -1782,7 +1782,7 @@ export interface PartnerPayableResult {
 - **ส่งออก:** ฐานภาษี ส่วนลด VAT WHT ยอดสุทธิ
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-46.svg" alt="รายการสินค้า จำนวน ราคา ส่วนลด โหมด VAT WHT · computeCanonicalTotals · ฐานภาษี ส่วนลด VAT WHT ยอดสุทธิ" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-46.svg" alt="รายการสินค้า จำนวน ราคา ส่วนลด โหมด VAT WHT · computeCanonicalTotals · ฐานภาษี ส่วนลด VAT WHT ยอดสุทธิ" width="800"></p>
 
 ```typescript
 export function computeCanonicalTotals(input: Pick<WriteDocumentInput, "rows" | "discountAmount" | "vatEnabled" | "vatMode" | "withholdingTaxPercent">) {
@@ -1822,7 +1822,7 @@ export function computeCanonicalTotals(input: Pick<WriteDocumentInput, "rows" | 
 - **ส่งออก:** ประเภท ป้ายชื่อ เลขเอกสาร HTML สรุปยอด
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-47.svg" alt="ข้อมูลเอกสาร · generateDoc · ประเภท ป้ายชื่อ เลขเอกสาร HTML สรุปยอด" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-47.svg" alt="ข้อมูลเอกสาร · generateDoc · ประเภท ป้ายชื่อ เลขเอกสาร HTML สรุปยอด" width="800"></p>
 
 ```typescript
 export interface DocResult {
@@ -1850,7 +1850,7 @@ export function generateDoc(data: DocData): DocResult {
 - **ส่งออก:** ภาพ PDF ชื่อไฟล์
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-48.svg" alt="ข้อมูลเอกสาร · createDocumentArtifacts · ภาพ PDF ชื่อไฟล์" width="930"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-48.svg" alt="ข้อมูลเอกสาร · createDocumentArtifacts · ภาพ PDF ชื่อไฟล์" width="800"></p>
 
 ```typescript
 export async function createDocumentArtifacts(data: DocData): Promise<DocumentArtifacts> {
@@ -1870,9 +1870,9 @@ export async function createDocumentArtifacts(data: DocData): Promise<DocumentAr
 <a id="nav-doc-storage"></a>
 ### การเก็บข้อมูล เอกสารรับเข้า และไฟล์ที่ระบบสร้าง — แยกตามหน้าที่จริง
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-58.svg" alt="เอกสารรับเข้า ข้อมูลธุรกิจ การคำนวณและบันทึก รุ่นเอกสาร การสร้าง PNG PDF การเก็บไฟล์ metadata และผลตอบกลับ" width="732"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-58.svg" alt="เอกสารรับเข้า ข้อมูลธุรกิจ การคำนวณและบันทึก รุ่นเอกสาร การสร้าง PNG PDF การเก็บไฟล์ metadata และผลตอบกลับ" width="841"></p>
 
-**รูปสัญลักษณ์:** กล่องมีสัญลักษณ์ชิป = ประมวลผล, ทรงกระบอก = เก็บข้อมูลหรือไฟล์, กล่องเอียง = รับเข้า/ส่งออก. ลูกศรทึบ = การทำงานที่พบในฟังก์ชันต้นฉบับ; เส้นประ = ความสัมพันธ์ระหว่างหน้าที่หรือเส้นทางที่ยังต้องตรวจ caller จริง. แผนภาพนี้ไม่ประกาศว่าเป็นเส้นทางเดียวที่ทุกเอกสารต้องผ่าน.
+**รูปสัญลักษณ์:** ไอคอนชิป = ประมวลผล, ไอคอนฐานข้อมูล = เก็บข้อมูลหรือไฟล์, ไอคอนโล่ = ตรวจความปลอดภัยหรือสิทธิ์, ไอคอนบุคคล/อุปกรณ์/เครือข่าย = ช่องทางใช้งาน, ไอคอนเอกสาร = ข้อมูลหรือไฟล์. กล่องใช้รูปสี่เหลี่ยมธรรมดา. ลูกศรทึบ = การทำงานที่พบในฟังก์ชันต้นฉบับ; เส้นประ = ความสัมพันธ์ระหว่างหน้าที่หรือเส้นทางที่ยังต้องตรวจ caller จริง. แผนภาพนี้ไม่ประกาศว่าเป็นเส้นทางเดียวที่ทุกเอกสารต้องผ่าน.
 
 | หน้าที่ | รูปแบบข้อมูล / ผลลัพธ์ | ต้นฉบับสำหรับผู้พัฒนาตรวจ |
 |---|---|---|
@@ -1908,7 +1908,7 @@ export async function createDocumentArtifacts(data: DocData): Promise<DocumentAr
 
 ในหน้าตั้งค่าบัญชีเดิม ระบบแยกข้อมูลบุคคลออกจากข้อมูลกิจการ ผู้ใช้ที่ผ่านการยืนยันอีเมลและมีตัวตนบัญชีตรงกันสามารถค้นเลขทะเบียนนิติบุคคลจาก DBD เพื่ออ่านข้อมูลทางการประกอบการลงทะเบียน
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-27.svg" alt="ผู้ใช้เข้าสู่บัญชี · ตรวจตัวตนบัญชีและอีเมล · Account &amp; Business Registration · กรอกเลขทะเบียนนิติบุคคล 13 หลัก · Open DBD: ค้นทะเบียนสาธารณะ · ชื่อกิจการ / ที่อยู่ / สถานะ / วัตถุประสงค์ / ทุน · ผู้ใช้ตรวจและยืนยันข้อมูลบนหน้าจอ · บันทึกข้อมูลที่ผู้ใช้แจ้ง: PENDING ตามเงื่อนไข · ขอเชื่อมทะเบียนทางการ: consent + บริษัทของบัญชี · ตรวจหลักฐานตัวบุคคลและสิทธิ์ผูกกิจการ · บันทึก VERIFIED และหลักฐานต้นทางเมื่อผ่านเงื่อนไข" width="905"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-27.svg" alt="ผู้ใช้เข้าสู่บัญชี · ตรวจตัวตนบัญชีและอีเมล · Account &amp; Business Registration · กรอกเลขทะเบียนนิติบุคคล 13 หลัก · Open DBD: ค้นทะเบียนสาธารณะ · ชื่อกิจการ / ที่อยู่ / สถานะ / วัตถุประสงค์ / ทุน · ผู้ใช้ตรวจและยืนยันข้อมูลบนหน้าจอ · บันทึกข้อมูลที่ผู้ใช้แจ้ง: PENDING ตามเงื่อนไข · ขอเชื่อมทะเบียนทางการ: consent + บริษัทของบัญชี · ตรวจหลักฐานตัวบุคคลและสิทธิ์ผูกกิจการ · บันทึก VERIFIED และหลักฐานต้นทางเมื่อผ่านเงื่อนไข" width="841"></p>
 
 เส้นทางค้นทะเบียนและการยืนยันบนหน้าจอเป็นกลไกที่แยกจากการบันทึกสิทธิ์ทางกฎหมาย เส้นประหมายถึงจุดที่การเชื่อมต้องอาศัยการเชื่อมต่อหรือผลตรวจหลักฐานที่กำหนดไว้ ไม่ใช่ลำดับการเรียกที่เกิดขึ้นครบแล้ว
 
@@ -2024,7 +2024,7 @@ DNA OS จัดการทรัพยากรประมวลผลส่�
 
 AI ต้องมี context, capability และ effect ที่อนุญาต; analysis/classification/draft ไม่ใช่สิทธิ์เปลี่ยนยอดเงินหรือเขียนธุรกรรม.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-33.svg" alt="AI request · assertSafeRequest · analysis / classification / draft · deny" width="708"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-33.svg" alt="AI request · assertSafeRequest · analysis / classification / draft · deny" width="841"></p>
 
 ```typescript
 function assertSafeRequest(request: AiGatewayRequest): void {
@@ -2079,7 +2079,7 @@ Translator ที่พบเป็นการจับ intent/entity และ
 
 translate ใช้ intent patterns และ entity extraction; API query เป็นอีกจุดรับ command โดยตรง ไม่อ้างว่า API นี้เรียก translate เอง.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-34.svg" alt="ข้อความ · translate() · command / args · API query · resolveTokenDataScope · dispatch()" width="450"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-34.svg" alt="ข้อความ · translate() · command / args · API query · resolveTokenDataScope · dispatch()" width="800"></p>
 
 ```typescript
   for (const pattern of intentPatterns) {
@@ -2148,7 +2148,7 @@ AI จึงไม่ใช่ผู้ที่ถือครองเคร�
 
 ปฏิเสธคำสั่งนอก registry, tenant read ที่ไม่ผ่าน scope และคำสั่งที่ต้องยืนยันแต่ยังไม่ยืนยัน.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-36.svg" alt="dispatch · registered? · scope verified? · confirmation / inputs · handler · deny" width="756"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-36.svg" alt="dispatch · registered? · scope verified? · confirmation / inputs · handler · deny" width="841"></p>
 
 ```typescript
   const def = commands[command];
@@ -2241,7 +2241,7 @@ DNA OS ไม่ได้สร้างขึ้นเพื่อขอให�
 
 ตำแหน่งอ้างอิงสำหรับนำเหตุการณ์ไปประกอบเอกสารคือหลังการบันทึกหลักฐานสำเร็จ ไม่ใช่ก่อนการกระทำหรือเพียงจุดที่ Runtime ส่งเหตุการณ์เข้าหน่วยความจำ เพราะ L39 เกิดก่อนการบันทึกที่ L41–42 สำหรับประเภท propose ยังมีขั้นตอนบันทึกข้อเสนอที่ L44–47 ซึ่งไม่ใช่ผลการดำเนินงานจริง
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-50.svg" alt="AI Gateway: provider / model / requestId / evidenceId · Runtime: command / traceId / ผลการทำงาน · เหตุการณ์และหลักฐานผลที่เกิดขึ้นจริง · Event Bus เดิม: publish · บันทึกหลักฐานสำเร็จ: recordGatewayEvent · ข้อมูลประกอบเอกสารรับรองผลการปฏิบัติงาน · เอกสารและไฟล์อ้างอิงเหตุการณ์" width="732"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-50.svg" alt="AI Gateway: provider / model / requestId / evidenceId · Runtime: command / traceId / ผลการทำงาน · เหตุการณ์และหลักฐานผลที่เกิดขึ้นจริง · Event Bus เดิม: publish · บันทึกหลักฐานสำเร็จ: recordGatewayEvent · ข้อมูลประกอบเอกสารรับรองผลการปฏิบัติงาน · เอกสารและไฟล์อ้างอิงเหตุการณ์" width="841"></p>
 
 ลูกศรทึบคือการเรียกบันทึกที่ปรากฏใน Event Bus เดิม ลูกศรประคือจุดเชื่อมตามแนวคิดที่บันทึกไว้ ไม่ใช่การอ้างว่ามีการเรียกใช้ครบแล้ว หรือการกำหนดให้สร้างโมดูลใหม่
 
@@ -2299,7 +2299,7 @@ DNA OS ใช้สถาปัตยกรรมแบบ Layered ซึ่ง�
 
 Runtime resolve handler จาก commandHandlers; unknown command ถูกปฏิเสธก่อนเรียก handler.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-51.svg" alt="RuntimeCommand · commandHandlers · handler · completeTrace · unknown / failed" width="708"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-51.svg" alt="RuntimeCommand · commandHandlers · handler · completeTrace · unknown / failed" width="800"></p>
 
 ```typescript
   // Resolve handler
@@ -2344,7 +2344,7 @@ Gateway Actions ที่ตรวจพบควบคุม payment, document.
 
 issueToken เก็บ action/payload/expiry; consumeToken ตรวจและ claim ครั้งเดียว; dispatchAction ใช้ payload ที่อนุมัติ.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-52.svg" alt="preview · issueToken · consumeToken · execute · reject" width="708"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-52.svg" alt="preview · issueToken · consumeToken · execute · reject" width="800"></p>
 
 ```typescript
   if (mode === "execute") {
@@ -2391,7 +2391,7 @@ issueToken เก็บ action/payload/expiry; consumeToken ตรวจแล�
 
 การมี handler จริงไม่เพียงพอหากไม่มี declaration ใน command registry.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-53.svg" alt="command · registry · validateInput / dispatch · reject" width="708"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-53.svg" alt="command · registry · validateInput / dispatch · reject" width="841"></p>
 
 ```typescript
   const def = commands[command];
@@ -2514,7 +2514,7 @@ issueToken เก็บ action/payload/expiry; consumeToken ตรวจแล�
 
 ก่อน Run ต้องพบ Connector ผ่าน Test และ Enable; ไม่ใช่การเปิดแอปบน macOS.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-54.svg" alt="service caller · requireConnector · connected and enabled · run · reject" width="708"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-54.svg" alt="service caller · requireConnector · connected and enabled · run · reject" width="800"></p>
 
 ```typescript
   if (c.status !== "connected") {
@@ -2564,7 +2564,7 @@ issueToken เก็บ action/payload/expiry; consumeToken ตรวจแล�
 
 executePlan หยุดเมื่อถามผู้ใช้หรือไม่มี step; เรียงกลุ่มและ step; แยก registry command กับ direct reader. ไม่อ้างว่าทุก step ไป dispatcher โดยตรง.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-55.svg" alt="ExecutionPlan · ask_user / empty? · sort steps · registry command / direct reader · runStep · no execution" width="708"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-55.svg" alt="ExecutionPlan · ask_user / empty? · sort steps · registry command / direct reader · runStep · no execution" width="800"></p>
 
 ```typescript
 export async function executePlan(plan: ExecutionPlan, worldState: WorldState): Promise<StepResult[]> {
@@ -2610,7 +2610,7 @@ export async function executePlan(plan: ExecutionPlan, worldState: WorldState): 
 
 formatDocumentCreateResult อ่านยอดจาก summary และจัดรูปแบบ; fallback 0 ไม่ใช่สิทธิ์สร้างยอดใหม่ หากผลไม่ครบต้องตรวจต้นทาง.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-56.svg" alt="document result · formatDocumentCreateResult · formatted total" width="450"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-56.svg" alt="document result · formatDocumentCreateResult · formatted total" width="800"></p>
 
 ```typescript
 export function formatDocumentCreateResult(record: Record<string, unknown>): FormattedResult {
@@ -2648,7 +2648,7 @@ export function formatDocumentCreateResult(record: Record<string, unknown>): For
 
 **Browser — ขอบเขตที่ประกาศไว้**
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-57.svg" alt="Architecture Registry · Browser Safe - declared · Observatory - not yet built" width="450"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-57.svg" alt="Architecture Registry · Browser Safe - declared · Observatory - not yet built" width="800"></p>
 
 สถานะ Browser Safe และ Observatory อ้างอิงตาม [Architecture Registry](registry/architecture.json#L31).
 แหล่งอ้างอิงของชั้นที่ 7–9: [Architecture Registry](registry/architecture.json), [Dependency Graph](registry/dependency-graph.json).
@@ -3576,7 +3576,7 @@ LINE ที่ลูกค้าใช้คือแอปพลิเคชั
 
 ตัวอย่างข้อความเพื่ออธิบายรูปแบบ: ลูกค้าพิมพ์ “ขอทราบราคาสินค้า 10 ชิ้น และเวลาจัดส่ง” หรือ “ขอจองบริการวันศุกร์” ข้อความเป็นภาษามนุษย์ ไม่ใช่โค้ดคอมพิวเตอร์ และไม่จำกัดเฉพาะธุรกิจวัสดุก่อสร้าง ตัวอย่างเหล่านี้อธิบายเจตนา ไม่ใช่การประกาศว่ามีคำสั่งสำหรับสินค้าหรือบริการทุกประเภทแล้ว
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-35.svg" alt="ลูกค้า: LINE บนโทรศัพท์ · LINE OA ของร้านค้า / ผู้ให้บริการ · LINE Platform ส่ง HTTPS POST / JSON Webhook · DNA OS: ระบุ OA จาก destination และตรวจลายเซ็น · ตัวรับเหตุการณ์ · บันทึกข้อความและ OA ต้นทาง · ส่งข้อมูลไป Observe / Event Bus · ประมวลผลข้อความตามประเภทและเงื่อนไข · เครื่องมือที่มีอยู่ / คำตอบตามกฎ · AI task: จำแนกหรือสกัดข้อมูลเพิ่มเติม · ข้อความหรือ Flex JSON · ผลการสกัดข้อมูล / Callback · LINE Messaging API" width="756"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-35.svg" alt="ลูกค้า: LINE บนโทรศัพท์ · LINE OA ของร้านค้า / ผู้ให้บริการ · LINE Platform ส่ง HTTPS POST / JSON Webhook · DNA OS: ระบุ OA จาก destination และตรวจลายเซ็น · ตัวรับเหตุการณ์ · บันทึกข้อความและ OA ต้นทาง · ส่งข้อมูลไป Observe / Event Bus · ประมวลผลข้อความตามประเภทและเงื่อนไข · เครื่องมือที่มีอยู่ / คำตอบตามกฎ · AI task: จำแนกหรือสกัดข้อมูลเพิ่มเติม · ข้อความหรือ Flex JSON · ผลการสกัดข้อมูล / Callback · LINE Messaging API" width="900"></p>
 
 ภาพนี้แสดงเส้นทาง LINE ที่พบในโค้ด ไม่ได้บังคับว่าเหตุการณ์ Observe ต้องเรียกเครื่องยนต์ทุกตัว หรือว่าข้อความทุกข้อความต้องเรียก AI
 
@@ -3837,7 +3837,7 @@ Text Handler มีทางเลือกตามข้อความ เช
 
 แนวคิดผู้ก่อตั้ง: การสร้างเครื่องยนต์ประมวลผลเป็นคนละชั้นกับการประดิษฐ์และติดตั้งฮาร์ดแวร์จริง ระบบรับสัญญาณจากเครื่องจักรทางกายภาพผ่านอุปกรณ์ GPS/Relay และเครือข่ายโทรศัพท์มือถือ แล้วแปลงเป็นข้อมูล เวลา สถานะ และเหตุการณ์สำหรับการประมวลผล ในทิศทางกลับกัน ระบบกำหนดสิทธิ์และส่งคำสั่งผ่านช่องทางสื่อสารของอุปกรณ์ ไม่ใช่ให้ AI ควบคุมวงจรไฟฟ้าโดยตรง งานต่อจากการออกแบบเครื่องยนต์คือการติดตั้งอุปกรณ์จริง กำหนดรหัสและรูปแบบสัญญาณให้ตรงกับอุปกรณ์ตามคู่มือผู้ผลิต และรับข้อมูลจากการใช้งานจริง
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-21.svg" alt="เครื่องจักรจริง + GPS/Relay + SIM · ผู้ให้บริการสื่อสาร / ตัวแปลงสัญญาณ · Telemetry API · บันทึกสัญญาณตาม IMEI · Engine Hours · ชั่วโมงสะสม · Maintenance Engine · ใบงานและผลการควบคุม · ผู้มีสิทธิ์ / LINE · กำหนดสิทธิ์ต่อเครื่องจักร · Relay Command" width="780"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-21.svg" alt="เครื่องจักรจริง + GPS/Relay + SIM · ผู้ให้บริการสื่อสาร / ตัวแปลงสัญญาณ · Telemetry API · บันทึกสัญญาณตาม IMEI · Engine Hours · ชั่วโมงสะสม · Maintenance Engine · ใบงานและผลการควบคุม · ผู้มีสิทธิ์ / LINE · กำหนดสิทธิ์ต่อเครื่องจักร · Relay Command" width="841"></p>
 
 เส้นทึบแสดงการเรียกหรือการใช้ข้อมูลที่ปรากฏในโค้ด เส้นประแสดงจุดประสานระหว่างช่องทางสื่อสาร ฮาร์ดแวร์ และคำสั่งตามแนวคิดเดิม การตอบรับจากผู้ให้บริการส่งข้อความและการเกิดผลที่เครื่องจักรเป็นข้อมูลคนละประเภท
 
