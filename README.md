@@ -2870,32 +2870,52 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 
 <a id="nav-commands"></a>
 ## คำสั่งที่สำคัญสำหรับนักพัฒนา
-[สารบัญหลัก](#guide-navigation)
+[สารบัญหลัก](#guide-navigation) · [แนวทางปฏิบัติงาน AI](#nav-protocol) · [ทะเบียนระบบ](#nav-architecture-3)
 
-**รายการคำสั่งต้นฉบับ:** [package.json](package.json) — ตรวจพบ precommit, lint, type-check, dead-code, duplicates, guard และ sync ตามรายการเดิม
+มาตรฐานการบันทึกเวอร์ชันตาม DNA-000234/235 วันที่ 12 ธันวาคม 2026: **DNA OS Governance Gate เป็นกลไกหลักในการตรวจสอบก่อนบันทึกเวอร์ชัน ส่วน GitHub Actions เป็นเครื่องมือประกอบ** ตาม [CURRENT_STATE](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/registry/CURRENT_STATE.json) และ [Execution Contract](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/registry/EXECUTION_CONTRACT.json). คำสั่งทั้งหมดด้านล่างอ้างอิง [package.json ของสาขาพัฒนา](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/package.json).
 
+**1. ตรวจสอบและอ่านสถานะ**
 
+| คำสั่ง | หน้าที่ | Source Code |
+|---|---|---|
+| `npm run verify-env` | ตรวจสอบเครื่องมือและสภาพแวดล้อมก่อน audit | [verify-environment.sh](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/verify-environment.sh) |
+| `npm run status` | แสดง Dashboard, Intelligence และ Existence | [dashboard](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/dashboard.sh) · [intelligence](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/intelligence.sh) · [existence](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/existence.sh) |
+| `npm run diagnosis` | วินิจฉัยระบบจากทะเบียนและกลไกเดิม | [self-awareness.ts](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/core/runtime/self-awareness.ts) |
+| `npm run history:read` | อ่านประวัติการพัฒนาตามสัญญาของเครื่องมือ | [read-development-history.ts](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/read-development-history.ts) |
+| `npm run architecture:check` | ตรวจไฟล์กราฟและสรุปสถาปัตยกรรม | [check-system-control-graph.ts](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/check-system-control-graph.ts) |
+| `npm run lint` | ตรวจมาตรฐานโค้ดด้วย ESLint | [package.json](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/package.json) |
+| `npm run type-check` | ตรวจ TypeScript ด้วย tsc --noEmit | [package.json](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/package.json) |
+| `npm run dead-code` | ตรวจหาโค้ดที่ไม่ได้ใช้งานด้วย Knip | [package.json](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/package.json) |
+| `npm run duplicates` | ตรวจหาโค้ดซ้ำด้วย jscpd | [package.json](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/package.json) |
 
+**2. ตรวจสอบก่อนบันทึกเวอร์ชัน**
 
-โปรเจกต์มีชุดคำสั่งสำหรับตรวจสอบคุณภาพและสถานะของระบบ:
+| คำสั่ง | หน้าที่ | Source Code |
+|---|---|---|
+| `npm run precommit` | เรียกชุดตรวจสอบแบบ full ตามค่าเริ่มต้น รวมการซิงค์ทะเบียนและสร้าง Architecture Book | [pre-commit-check.sh](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/pre-commit-check.sh) |
+| Git pre-commit hook | เรียกชุดตรวจสอบเดียวกันในโหมด commit ซึ่งตรวจ staged/worktree และขอบเขตการเปลี่ยนแปลง | [.githooks/pre-commit](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/.githooks/pre-commit) |
+| `npm run guard` | เรียก Governance checks รวม pre-commit แบบ full | [governance.sh](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/governance.sh) |
 
-```bash
-# ตรวจสอบทุกอย่างก่อน commit
-npm run precommit
+ทั้ง precommit และ guard มีขั้นตอนสร้างหรืออัปเดตไฟล์ทะเบียน/รายงาน จึงไม่ใช่คำสั่ง READ ONLY. การติดตั้ง hook อ้างอิง prepare ใน package.json ซึ่งกำหนด core.hooksPath เป็น .githooks. ไม่ข้าม hook หรือถือว่าการผ่าน Governance เท่ากับผ่าน TypeScript, Build หรือผลการปฏิบัติงานจริงทุกประเภท.
 
-# ตรวจสอบความสอดคล้องของ Layer และ Type
-npm run lint
-npm run type-check
+**3. สร้างและประสานทะเบียนเดิม (ดำเนินการเมื่อได้รับอนุญาต)**
 
-# หาโค้ดที่ไม่ได้ใช้งาน หรือโค้ดที่ซ้ำซ้อน
-npm run dead-code
-npm run duplicates
+| คำสั่ง | หน้าที่ | Source Code |
+|---|---|---|
+| `npm run sync` | ซิงค์ Module Registry แล้วสร้าง Architecture Book, System Control Graph และ Governance Summary | [sync-registry](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/sync-registry.ts) · [build-arch-book](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/build-arch-book.ts) · [build-system-control-graph](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/build-system-control-graph.ts) · [build-governance-summary](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/build-governance-summary.ts) |
+| `npm run arch-health` | สร้าง Architecture Book, รายงานสุขภาพ และ System Control Graph | [arch-health-report](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/arch-health-report.ts) |
+| `npm run state:reconcile -- --dry-run` | ตรวจการประสานสถานะโดยไม่บันทึกผลลงไฟล์สถานะตามโหมด dry-run | [state-reconcile.ts](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/state-reconcile.ts) |
+| `npm run state:reconcile` | ประสานและบันทึก MASTER_EXECUTION_STATE, CURRENT_STATE และ HANDOFF ตามเงื่อนไขของเครื่องมือ | [state-reconcile.ts](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/state-reconcile.ts) |
 
-# รัน Script สำหรับตรวจสอบ Governance ของสถาปัตยกรรม
-npm run guard
+**4. ตรวจเงื่อนไข Build และ Release**
 
-# ซิงค์ Registry และสร้างเอกสารสถาปัตยกรรม
-npm run sync
-```
+| คำสั่ง | หน้าที่ | Source Code |
+|---|---|---|
+| `npm run deploy-gate` | ตรวจ Governance, Release Baseline และ Dev Loop; อาจบันทึกรายงานปัญหาหรือหลักฐานตามสภาพแวดล้อมที่ตั้งค่า | [deploy-gate.ts](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/deploy-gate.ts) |
+| `npm run build` | npm เรียก prebuild ซึ่งใช้ deploy-gate ก่อน next build | [package.json](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/package.json) |
 
-สำหรับรายการคำสั่งทั้งหมด สามารถดูได้ที่ไฟล์ `package.json`. [3]
+Build และ Deploy เป็นคนละขั้นตอนกับการบันทึกเวอร์ชัน และต้องได้รับอนุญาตตามขอบเขตงาน ไม่ใช่คำสั่งที่ต้องรันทุกครั้งเมื่อเปิดคู่มือหรืออ่านทะเบียน.
+
+**ข้อกำหนดการใช้งาน:** เริ่มจากอ่านขอบเขตงานและทะเบียนเดิม ตรวจสภาพแวดล้อม เลือกคำสั่งตามวัตถุประสงค์ บันทึกผลตามหลักฐานจริง ไม่เผยแพร่ Credentials และไม่ใช้คำสั่งที่เปลี่ยนแปลงทะเบียนหรือ Production นอกขอบเขตที่ได้รับอนุญาต.
+
+รายการนี้เป็นสารบัญคำสั่งหลัก ไม่ใช่ทะเบียนคำสั่งใหม่; คำสั่งทั้งหมดและคำสั่งทดสอบเฉพาะกลไกอยู่ใน [package.json](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/package.json) โดยตรง. อัปเดตเอกสารจากการอ่าน Source Code วันที่ 18 ธันวาคม 2026 ไม่ใช่รายงานผลการรันคำสั่ง.
