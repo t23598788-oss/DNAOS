@@ -222,3 +222,53 @@ Production base: https://dnaos.dev/. หลักฐาน: `/tmp/dnaos-m4/missi
 **Production:** ไม่แก้ (รออนุมัติ). ไม่ deploy. ไม่สร้างหน้าจอ/API/ความสามารถใหม่. ไม่แก้ Authentication. ไม่แก้ระบบหลังบ้าน. ไม่เปลี่ยนหมวดอื่น. ไม่ลบ capabilities.
 
 **Commit อ้างอิง:** `f07528ee` (Mission 11 รอบก่อน) + commit รอบ Finalize นี้ (portals.json + report). Branch: `docs/readme-nine-layers-20261217` (ไม่ push main).
+
+---
+
+## 8. Mission 11 รอบต่อ — Landing เป็นศูนย์รวมหมวดหมู่บริการ (ก่อน/หลัง)
+
+### 8.1 Landing Page เป็นศูนย์รวมบริการทั้งหมด
+
+| รายการ | ก่อน | หลัง |
+|---|---|---|
+| เมนูนำทาง (nav) | 5 รายการ (Business domains, Systems, How it works, Integration Guide, Sign in) | 6 รายการ (+ Services → #services) |
+| Service categories hub | ไม่มี (Landing เป็นหน้าแนะนำเท่านั้น) | เพิ่ม section `#services` 12 การ์ด (main URLs เท่านั้น) |
+| ทะเบียนกลาง | `landing_nav` 5 items | + `landing_services` 12 items (single source) + `_landing_services_note` |
+| รายการซ้ำ | ไม่มี (คงไว้) | ไม่สร้างทะเบียนซ้ำ; landing_services อ้างอิง main URLs เดิม |
+| URL ย่อยบนหน้าแรก | ไม่แสดง | ไม่แสดง (เฉพาะ main URLs) |
+
+### 8.2 หน้าจอ Login รุ่นปัจจุบันเพียงรุ่นเดียว
+
+- `/login` = entry point เดียว (Supabase Auth OTP) — ไม่แก้ Auth engine
+- `/admin/login` = LEGACY shim (คงไว้ backward compat)
+- `/business-workspace-template/login` = PLACEHOLDER (ไม่ promote)
+- `/api/auth/auto-login` = LEGACY retired (410) (คงไว้)
+
+### 8.3 /download — ไม่มีไฟล์ดาวน์โหลด
+
+| รายการ | สถานะ | ข้อเสนอ |
+|---|---|---|
+| `/download` | SHELL (ไม่มีไฟล์ดาวน์โหลดจริง) | ย้ายชุดคำสั่ง CLI/เครื่องมือที่มีอยู่ไปอยู่ภายใต้เอกสารนักพัฒนา (`/developers/cli` หรือ `/developers#cli`) — ไม่ลบชุดคำสั่งหรือเครื่องยนต์เดิม; `/download` คงเป็น shell หรือ redirect ไปยังเอกสารนักพัฒนา (รออนุมัติ) |
+
+### 8.4 แยกหน้าจอรุ่นเก่า / ต้นแบบ / เสีย / ปัจจุบัน
+
+| กลุ่ม | Route | สถานะ |
+|---|---|---|
+| CURRENT | `/`, `/landing-preview/index.html`, `/login`, `/solutions`, `/products`, `/marketplace`, `/ai-services`, `/install`, `/start`, `/developers`, `/developers/integrations`, `/report`, `/terms`, `/privacy` | เปิดใช้งาน |
+| LEGACY | `/admin/login` (shim), `/api/auth/auto-login` (410) | backward compat / retired |
+| PLACEHOLDER | `/business-workspace-template/login`, `/download` | ไม่ promote |
+| BROKEN | `/quickstart`, `/examples`, `/playground`, `/observer`, `/integrations`, `/api/spec`, `desktop-*` (11), `meta-mcp` | 404 — ไม่ link |
+| UNVERIFIED | `/workspace` | auth-gated รอ credentials |
+
+### 8.5 ทดสอบผ่าน Browser บน Local
+
+- รัน `next dev --webpack` (port 3000) — HTTP 200 สำหรับ `/landing-preview/index.html`
+- ตรวจสอบ `#services` section + 12 การ์ด + nav `#services` ใน HTML ที่ render แล้ว
+- Screenshot เก็บไว้ที่ `/tmp/landing_after.png` (hero + nav แสดง "Services")
+- ไม่แก้ Authentication หรือระบบหลังบ้าน (landing เป็น static HTML + registry เท่านั้น)
+
+### 8.6 ขออนุมัติก่อน Deploy
+
+- รายการเปลี่ยนแปลงทั้งหมด (รอบ finalize + รอบนี้) อยู่ใน MISSION_11 report §7–§8
+- ไม่ deploy, ไม่ push main, ไม่แก้ Production/auth/backend
+- รออนุมัติจากผู้ก่อตั้ง: redirect 301, archive BROKEN, FIX placeholder, ทดสอบ /workspace, ย้าย CLI ไป dev docs
