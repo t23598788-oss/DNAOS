@@ -6,6 +6,8 @@
 
 **สารบัญนำทางหลัก — DNA OS Developer Guide**
 
+- **[หมวดเอกสารตาม URL เผยแพร่](#nav-publication-map)**
+
 - **[SELF-OBSERVATION](#nav-concept)**
   - [การมองเห็นความคิดของตนเอง และการเฝ้าระวังความคิดและการกระทำ](#nav-concept-1)
   - [1. ประสบการณ์ การสร้างเหตุ และความสัมพันธ์](#nav-concept-2)
@@ -51,9 +53,31 @@
 
 > **วิธีอ่านแผนภาพและ Source Code:** V1–V6 คือองค์ประกอบที่ออกแบบร่วมกันตั้งแต่วันแรก ไม่ใช่เวอร์ชันที่แทนกันตามเวลา แผนภาพอธิบายเส้นทางและความสัมพันธ์เชิงหน้าที่ เส้นประระบุจุดเชื่อมตามการออกแบบ ส่วนตัวอย่างโค้ดเป็นข้อความอ้างอิงจากต้นฉบับ ไม่ใช่คำสั่งให้ดำเนินการโดยอัตโนมัติ.
 
+<a id="nav-publication-map"></a>
+## หมวดหมู่เอกสารตาม URL เผยแพร่สาธารณะ
+[สารบัญหลัก](#guide-navigation)
+
+ดัชนีนี้กำกับปลายทางเผยแพร่ของเนื้อหาคู่มือชุดเดิมตาม URL ที่ผู้ก่อตั้งระบุ ไม่ใช่การเพิ่ม API endpoint หรือเปลี่ยนเส้นทาง Runtime
+
+| URL หน้าเผยแพร่ | หมวดเอกสาร | เนื้อหาต้นฉบับในคู่มือนี้ |
+|---|---|---|
+| [https://dnaos.dev/developers](https://dnaos.dev/developers) | เอกสารนักพัฒนา | [แนวคิด](#nav-concept) · [สถาปัตยกรรม 9 ชั้น](#nav-architecture) · [ดัชนีเครื่องยนต์](#nav-engine-index) · [มาตรฐานพัฒนา](#nav-protocol) · [คำสั่งนักพัฒนา](#nav-commands) |
+| [https://dnaos.dev/quickstart](https://dnaos.dev/quickstart) | เริ่มใช้งาน API | [การติดตั้งและตั้งค่า](#nav-installation) · [Base URL](#nav-primary-url) · [วิธีเรียก API](#nav-api-call) |
+| [https://dnaos.dev/api/spec](https://dnaos.dev/api/spec) | รายการคำสั่ง API | [สัญญาคำสั่งและ Source Code](#nav-primary-url) · [Command Registry](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/registry/command-registry.json) |
+| [https://dnaos.dev/integrations](https://dnaos.dev/integrations) | คู่มือเชื่อมต่อ | [LINE OA](#nav-concept-9-3) · [DBD](#nav-concept-7-1) · [ฮาร์ดแวร์](#equipment-gps-relay) · [บริการและตัวเชื่อม](#nav-architecture-6) |
+| [https://dnaos.dev/terms](https://dnaos.dev/terms) | ข้อกำหนดการใช้บริการ | หน้าเงื่อนไขเดิม แยกจากคู่มือเทคนิค |
+| [https://dnaos.dev/legal/terms](https://dnaos.dev/legal/terms) | ข้อกำหนดการใช้บริการ | หน้าเงื่อนไขเดิม แยกจากคู่มือเทคนิค |
+| [https://dnaos.dev/legal/privacy](https://dnaos.dev/legal/privacy) | นโยบายความเป็นส่วนตัว | หน้านโยบายเดิม แยกจากคู่มือเทคนิค |
+
+หน้าคู่มือเฉพาะผู้ให้บริการภายใต้ /integrations ให้ใช้ URL เต็มจากทะเบียนหรือหน้าเดิมของบริการนั้นเท่านั้น เช่น DigitalOcean ตามหมวดที่ผู้ก่อตั้งระบุ ไม่สร้าง slug จากผลค้นหาที่แสดงไม่ครบ
+
+**ขอบเขตเผยแพร่:** ดัชนี Source Code และรายละเอียดภายในใช้สำหรับตรวจประกอบเครื่องยนต์ในงานพัฒนา ไม่ใช่รายการ API สาธารณะที่เปิดให้เรียกทั้งหมด. เผยแพร่เฉพาะสัญญา API และตัวอย่างที่เจ้าของอนุญาตหลังตรวจเส้นทางการทำงานจริง
+
 <a id="nav-concept"></a>
 ## [SELF-OBSERVATION](core/runtime/self-awareness.ts#L375-L496)
 [สารบัญหลัก](#guide-navigation)
+
+**หมวดเผยแพร่:** [https://dnaos.dev/developers](https://dnaos.dev/developers)
 
 **นำทางในหัวข้อนี้:** [การมองเห็นความคิดของตนเอง และการเฝ้าระวังความคิดและการกระทำ](#nav-concept-1) · [1. ประสบการณ์ การสร้างเหตุ และความสัมพันธ์](#nav-concept-2) · [2. ความโลภ ความต้องการ และธรรมชาติของมนุษย์](#nav-concept-3) · [3. มวล พลังงาน แรง และความเร่ง](#nav-concept-4) · [4. เวลา การไหล และการสะท้อนกลับ](#nav-concept-5) · [5. ผู้สังเกตการณ์ และการเฝ้าระวังผู้สังเกตการณ์](#nav-concept-6) · [6. กฎ กติกา อำนาจ และสภาพแวดล้อม](#nav-concept-7) · [7. การถ่ายทอดความคิดเป็นสถาปัตยกรรมคอมพิวเตอร์](#nav-concept-8) · [8. ปัญญา วิธีคิด วิสัยทัศน์ และการออกแบบ DNA OS](#nav-concept-9)
 
@@ -856,6 +880,8 @@ export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming
 
 <a id="equipment-gps-relay"></a>
 
+
+**หมวดเผยแพร่:** [https://dnaos.dev/integrations](https://dnaos.dev/integrations)
 ##### เครื่องจักรจริง: GPS / SIM / Relay / Telemetry และการซ่อมบำรุง
 [สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#engine-17)
 
@@ -1127,6 +1153,8 @@ export function addStep(traceId: string, step: Omit<TraceStep, "seq" | "timestam
 <a id="nav-concept-7-1"></a>
 #### การลงทะเบียนครั้งแรกและการยืนยันตัวตนทางธุรกิจ
 [สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-7)
+
+**หมวดเผยแพร่:** [https://dnaos.dev/integrations](https://dnaos.dev/integrations)
 
 
 
@@ -1522,6 +1550,8 @@ translate ใช้ intent patterns และ entity extraction; API query เ�
 <a id="nav-concept-9-3"></a>
 ##### ตัวอย่างเหตุการณ์จากภาษามนุษย์: ลูกค้า LINE → LINE OA ของธุรกิจ → DNA OS
 [สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9-2)
+
+**หมวดเผยแพร่:** [https://dnaos.dev/integrations](https://dnaos.dev/integrations)
 
 **นำทางในหัวข้อนี้:** [HTTPS และ JSON](#nav-line-1) · [ระบุ OA และตรวจผู้ส่ง](#nav-line-2) · [บันทึกข้อมูลเหตุการณ์](#nav-line-3) · [ประมวลผลภาษาและ AI](#nav-line-4) · [ตอบกลับโทรศัพท์ลูกค้า](#nav-line-5)
 
@@ -2331,6 +2361,8 @@ DNA OS ไม่ได้สร้างขึ้นเพื่อขอให�
 ## โครงสร้างสถาปัตยกรรม (Layered Architecture)
 [สารบัญหลัก](#guide-navigation)
 
+**หมวดเผยแพร่:** [https://dnaos.dev/developers](https://dnaos.dev/developers)
+
 **นำทางในหัวข้อนี้:** [1. Core](#nav-architecture-1) · [2. Gateway](#nav-architecture-2) · [3. Registry](#nav-architecture-3) · [4. Engines](#nav-architecture-4) · [5. Plugins](#nav-architecture-5) · [6. Services](#nav-architecture-6) · [7. Cognitive](#nav-architecture-7) · [8. Presenter](#nav-architecture-8) · [9. Browser](#nav-architecture-9)
 
 
@@ -2705,6 +2737,8 @@ export function formatDocumentCreateResult(record: Record<string, unknown>): For
 ## AI Execution Protocol (อ่านก่อนเริ่มงานทุกครั้ง)
 [สารบัญหลัก](#guide-navigation)
 
+**หมวดเผยแพร่:** [https://dnaos.dev/developers](https://dnaos.dev/developers)
+
 **นำทางในหัวข้อนี้:** [เส้นทางการทำงาน](#nav-protocol-1) · [หลักการตรวจสอบก่อนดำเนินงาน](#nav-protocol-2) · [ขอบเขตสำหรับ Development Agent และ Stop Conditions](#nav-protocol-3)
 
 
@@ -2791,6 +2825,8 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 ## คู่มือและสารบัญระบบ
 [สารบัญหลัก](#guide-navigation)
 
+**หมวดเผยแพร่:** [https://dnaos.dev/developers](https://dnaos.dev/developers)
+
 **คู่มือการพัฒนาและเชื่อมต่อระบบ**
 
 | หมวด | คู่มือและกลไก |
@@ -2810,6 +2846,8 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 <a id="nav-installation"></a>
 ## การติดตั้งและตั้งค่าสำหรับนักพัฒนา
 [สารบัญหลัก](#guide-navigation) · [คำสั่งนักพัฒนา](#nav-commands) · [API Reference](#nav-api-reference)
+
+**หมวดเผยแพร่:** [https://dnaos.dev/quickstart](https://dnaos.dev/quickstart)
 
 | ขั้นตอน | วิธีดำเนินการ | อ้างอิงต้นทาง |
 |---|---|---|
@@ -2832,60 +2870,26 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 ดัชนีนี้นำทางจาก HTTP method และ path ไปยัง handler ที่ลงทะเบียนใน [Architecture Book](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/registry/architecture-book.json) และ [Module Registry](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/registry/module-registry.json) ของสาขา development ที่ใช้อ้างอิง ไม่ใช่ทะเบียนใหม่ ไม่ใช่การประกาศว่า endpoint ทุกตัวเปิดสาธารณะ. กลุ่ม admin, internal, cron และการควบคุมเครื่องจักรเป็นข้อมูลอ้างอิงสำหรับผู้พัฒนาที่ได้รับสิทธิ์ ไม่ใช่คำแนะนำให้เรียกจากภายนอกหรือข้ามกลไกอนุญาต. ในชุดเผยแพร่สาธารณะให้แสดงเฉพาะ API contract ที่ได้รับอนุญาต. ตัวแปร path แบบ `[id]` ต้องแทนด้วยค่าที่ตรงกับสัญญาของ handler.
 
 <a id="nav-primary-url"></a>
-### โดเมนหลักและช่องทางรับ–ส่งคำสั่ง DNA OS
-[สารบัญหลัก](#guide-navigation) · [API Reference](#nav-api-reference) · [วิธีเรียก API](#nav-api-call)
+### โดเมนหลักและสัญญาการเชื่อมต่อ
+[สารบัญหลัก](#guide-navigation) · [หมวดเผยแพร่ตาม URL](#nav-publication-map)
 
-**Canonical Base URL: `https://dnaos.dev`**
+**DNA_BASE_URL: `https://dnaos.dev`** — โดเมนหลักตามหน้า Quickstart ที่ผู้ก่อตั้งระบุ
 
-DNA OS ใช้โดเมนหลักเดียวเป็นจุดอ้างอิงสำหรับการเชื่อมต่อภายนอกและการส่งคำสั่งเข้าสู่ระบบประมวลผล โดยแยกหน้าที่ด้วย path และ HTTP method ไม่สร้าง URL สาธารณะแยกตามเครื่องยนต์แต่ละตัว ผู้ให้บริการภายนอก เช่น LINE มี API ของตนเอง ส่วน DNA OS มีช่องทางรับเหตุการณ์และคำสั่งของตนเอง การเชื่อมต่อระหว่างสองระบบใช้สัญญาข้อมูลและสิทธิ์ของแต่ละช่องทาง
-
-| หมวด | เส้นทางภายใต้ Base URL | หน้าที่ / Source Code |
+| ประเภท | เส้นทางอ้างอิง | หน้าที่ |
 |---|---|---|
-| จุดส่งคำสั่งหลัก | `POST /api/gateway` | รับ capability_id และ input แล้วส่งไปยัง handler ที่กำหนดในระบบ — [Gateway handler](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L503-L523) |
-| อ่านรายการความสามารถ | `GET /v1/tools` | อ่าน tool manifest ของ Worker — [Tool manifest](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L35-L78) |
-| สัญญาเครื่องมือสำหรับ AI | `GET /api/v1/spec` | อ่าน tool specification จาก Command Registry — [Spec handler](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/spec/route.ts#L38-L84) |
-| ประมวลผลคำสั่งแบบ Query | `POST /api/v1/query` | รับ command และ args ตรวจ token และขอบเขตบัญชี ก่อน dispatch — [Query handler](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/query/route.ts#L74-L226) |
-| รับเหตุการณ์ LINE | `POST /api/gateway/observe/line` | รับ webhook ตามลายเซ็นและส่งเหตุการณ์เข้าสู่ Event Bus — [LINE ingress](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/gateway/observe/line/route.ts#L31-L67) |
-| รับข้อมูลการเชื่อมต่ออื่น | `/api/gateway/observe/*` | แยกตามผู้ให้บริการและสัญญาของ handler — [กลุ่ม Gateway API](#api-group-gateway) |
-| ยืนยันตัวตน | `/v1/auth/*` | OTP, session และการจัดการตัวตน — [Auth routes](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/auth-entry/cloudflare.config.ts#L17-L26) |
-| คู่มือ API | `/api-reference.md` | เอกสารอ้างอิงสำหรับนักพัฒนา — [เส้นทางเอกสาร](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/landing-entry/wrangler.jsonc#L8-L22) |
+| คู่มือเริ่มต้น | [https://dnaos.dev/quickstart](https://dnaos.dev/quickstart) | ตั้งค่า Base URL และ API Token ของบัญชี |
+| หน้ารายการคำสั่ง | [https://dnaos.dev/api/spec](https://dnaos.dev/api/spec) | หน้าคู่มือสำหรับอ่านรายการคำสั่งและพารามิเตอร์ |
+| API สำหรับอ่านสัญญาคำสั่ง | `GET /api/v1/spec` | อ่านรายการคำสั่งจาก Command Registry ตาม [Source Code](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/spec/route.ts) |
+| API รับคำสั่ง Query | `POST /api/v1/query` | ตัวรับคำสั่งและคืนผลจาก Dispatcher ตาม [Source Code](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/query/route.ts) |
+| คู่มือเชื่อมต่อบริการ | [https://dnaos.dev/integrations](https://dnaos.dev/integrations) | เลือกบริการและอ่านวิธีเชื่อมต่อ |
 
-ตารางนี้จัดหมวด URL ตามโครงสร้างที่กำหนดและ handler ต้นฉบับ การผูก path เข้ากับ runtime ใช้ deployment configuration ของบริการนั้น ไม่ถือว่าการมีชื่อ URL ในคู่มือเป็นการเปิดสิทธิ์เรียกใช้ ทุกคำสั่งต้องผ่านสัญญาและการตรวจสิทธิ์ของ handler ที่เกี่ยวข้อง
-
-**รูปแบบคำสั่งของ Gateway หลัก**
-
-```javascript
-const response = await fetch("https://dnaos.dev/api/gateway", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    Authorization: `Bearer ${accessToken}`
-  },
-  body: JSON.stringify({
-    capability_id: capabilityId,
-    input: input
-  })
-});
-const result = await response.json();
-```
-
-ตัวอย่างแสดงรูปแบบ envelope ตาม Source Code; capabilityId และ input ต้องเลือกจาก manifest และ contract ของความสามารถนั้น ส่วน accessToken เป็นตัวแปรของบัญชีที่ได้รับอนุญาต ไม่ใส่ค่าจริงในเอกสาร การเชื่อมต่อบางประเภทใช้ adapter identity หรือ session ตามสัญญาของตนเอง ไม่ใช้ Bearer token แทนหลักฐานประเภทอื่น
-
-**ช่องทาง LINE → DNA OS**
-
-ตัวรับ LINE เดิมตรวจลายเซ็นและส่งข้อมูลต้นฉบับต่อไปยัง `DNA_OS_APP_URL + /api/gateway/observe/line` ตาม [forwardLineInbound](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/_shared/connect-forward.ts#L18-L35). เมื่อกำหนด base URL เป็นโดเมนหลัก ช่องทางอ้างอิงคือ `https://dnaos.dev/api/gateway/observe/line`. ส่วนการตอบกลับลูกค้าใช้ LINE Messaging API ตาม [คู่มือ LINE OA](#nav-concept-9-3) ไม่ใช้ URL ของ DNA OS แทน API ของ LINE.
-
-**การกำหนดปลายทางและการส่งต่อ**
-
-- [System Links](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/config/system-links.ts#L9-L17): อ่าน origin จาก NEXT_PUBLIC_APP_URL
-- [API Gateway Worker](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/api-gateway/index.ts#L49-L98): ส่งต่อ method, path และ request ไปยัง CORE_RUNTIME ที่กำหนด และปฏิเสธเส้นทาง internal จากด้านหน้า
-- [Runtime Router](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/engines/integration-gateway/runtime-router.ts): เลือก runtime ตาม capability ของ provider
-
-โดเมนและ URL สาธารณะเป็นสัญญาการเชื่อมต่อของ DNA OS; runtime binding และค่ารหัสลับอยู่ในการตั้งค่าที่ได้รับอนุญาต ไม่ฝังในตัวอย่างโค้ดหรือคู่มือสาธารณะ
+หน้าเอกสารเป็นตัวนำทาง ส่วน API handler เป็นตัวประมวลผลหรือส่งต่อคำสั่งตาม contract. การนำ Source Code มาจัดหมวดไม่ใช่การยืนยันว่า Runtime ของแต่ละ API เปิดรับคำสั่งบนโดเมนหลักแล้ว. ไม่กำหนด URL ประมวลผลเพิ่มเติมจากชื่อไฟล์หรือจากชื่อเครื่องยนต์
 
 <a id="nav-api-call"></a>
 ### วิธีเรียก API และสัญญาข้อมูล
 [สารบัญหลัก](#guide-navigation) · [API Reference](#nav-api-reference)
+
+**หมวดเผยแพร่:** [https://dnaos.dev/quickstart](https://dnaos.dev/quickstart)
 
 **รูปแบบคำขอ:** `METHOD /path` ระบุ method และเส้นทาง; รายการด้านล่างเชื่อมไปยังโค้ดของ method แต่ละตัวโดยตรง. Header, body, query, สิทธิ์และผลตอบกลับของแต่ละตัวต้องอ่านจาก handler ที่อ้างอิง ไม่ถือว่าทุก API รับ JSON หรือใช้ token ชนิดเดียวกัน. ตัวอย่าง JavaScript ต่อไปนี้เป็นรูปแบบเรียก HTTP สำหรับเส้นทางที่ตรวจ contract จาก Source Code แล้ว. BASE_URL คือ origin ที่ได้รับอนุญาต และ token เป็นตัวแปรจากช่องทางจัดเก็บที่ปลอดภัย ไม่ใช่ค่าจริงในเอกสาร.
 
@@ -3461,6 +3465,8 @@ Business Onboarding Worker แยก Auth, Command Gateway, Tools และ Inte
 <a id="nav-commands"></a>
 ## คำสั่งที่สำคัญสำหรับนักพัฒนา
 [สารบัญหลัก](#guide-navigation) · [แนวทางปฏิบัติงาน AI](#nav-protocol) · [ทะเบียนระบบ](#nav-architecture-3)
+
+**หมวดเผยแพร่:** [https://dnaos.dev/developers](https://dnaos.dev/developers)
 
 มาตรฐานการบันทึกเวอร์ชันตาม DNA-000234/235 วันที่ 12 ธันวาคม 2026: **DNA OS Governance Gate เป็นกลไกหลักในการตรวจสอบก่อนบันทึกเวอร์ชัน ส่วน GitHub Actions เป็นเครื่องมือประกอบ** ตาม [CURRENT_STATE](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/registry/CURRENT_STATE.json) และ [Execution Contract](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/registry/EXECUTION_CONTRACT.json). คำสั่งทั้งหมดด้านล่างอ้างอิง [package.json ของสาขาพัฒนา](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/package.json).
 
