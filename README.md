@@ -651,16 +651,17 @@ Baseline: commit 6526a515, capabilities 202, service packages 15 (A–O), sitema
 - Landing Page จริง = `/` (landing-preview/index.html) → CTA Sign in → `/login` (CURRENT, Supabase OTP single auth).
 - หน้าจอ CURRENT: /, /solutions, /report, /products, /products/catalog, /marketplace, /ai-services, /install, /start, /developers/integrations, /login, /register, /terms, /privacy, /legal/*
 - LEGACY: /admin/login (shim → /login), /api/auth/auto-login (retired 410)
-- PLACEHOLDER: /download (ไม่มีไฟล์จริง), /business-workspace-template/login (static prototype, ไม่ผูก Supabase Auth)
+- PLACEHOLDER: /business-workspace-template/login (static prototype, ไม่ผูก Supabase Auth)
+- UNPUBLISHED: /download (ปิดการเผยแพร่จากเมนูสาธารณะและ Sitemap; คำสั่ง CLI และเครื่องยนต์คงอยู่ในหมวดนักพัฒนา; ยังไม่มีไฟล์ดาวน์โหลดจริง)
 - BROKEN: /quickstart, /examples, /playground, /observer, /integrations, /api/spec, desktop-* (11), meta-mcp (404)
 - DUPLICATE: portals.json main/nav (13 items รวม /admin/login) vs Landing จริง (5 items); /integrations vs /marketplace
 - UNVERIFIED: /workspace (auth-gated)
 
 **Login หลายรุ่น**: ระบบ Auth จริงมีเพียง Supabase Auth OTP ที่ /login. /admin/login เป็น shim ของระบบเดียวกัน. /business-workspace-template/login ไม่ใช้ระบบเดียวกัน (placeholder). /api/auth/auto-login ถูกยกเลิก (password-grant ถอดออก). ไม่แก้เครื่องยนต์ Authentication.
 
-**ข้อเสนอ Main URL ต่อบริการ (ไม่แสดง sub-links ทั้งหมดบนหน้าแรก)**: / (home) · /solutions · /report · /products · /products/catalog · /marketplace · /ai-services · /install · /download (FIX ก่อน) · /start · /developers/integrations · /login · /register · /terms · /privacy · /sitemap.xml.
+**ข้อเสนอ Main URL ต่อบริการ (ไม่แสดง sub-links ทั้งหมดบนหน้าแรก)**: / (home) · /solutions · /report · /products · /products/catalog · /marketplace · /ai-services · /install · /start · /developers/integrations · /login · /register · /terms · /privacy · /sitemap.xml.
 
-**รายการที่ต้องตัดสินใจ**: redirect 301 (/integrations→/marketplace, /api/spec→/api/v1/spec, /quickstart→/developers/quickstart); HIDE/ARCHIVE BROKEN pages; FIX /download + SHELL portals; archive prototype login; sync portals.json nav; ทดสอบ /workspace (UNVERIFIED).
+**รายการที่ต้องตัดสินใจ**: redirect 301 (/integrations→/marketplace, /api/spec→/api/v1/spec, /quickstart→/developers/quickstart); HIDE/ARCHIVE BROKEN pages; SHELL portals; archive prototype login; sync portals.json nav; ทดสอบ /workspace (UNVERIFIED). /download ปิดการเผยแพร่แล้ว (คำสั่ง CLI อยู่ในหมวดนักพัฒนา).
 
 **Finalize Category 01 (2026-12-18)**: ตรึง Landing (`/landing-preview/index.html`) เป็นหน้าหลัก; `landing_nav` 5 items (ทะเบียนกลางชุดเดียว); `/login` single entry point; ลบ Observer (BROKEN) จาก nav; แก้ `_main_nav_note`. รายการเปลี่ยนแปลงก่อน/หลังครบใน [MISSION_11](docs/internal/MISSION_11_LANDING_SERVICE_DIRECTORY_2026-12-18.md) §7. รออนุมัติก่อน Deploy.
 
@@ -2872,6 +2873,9 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 |---|---|---|
 | `npm run verify-env` | ตรวจสอบเครื่องมือและสภาพแวดล้อมก่อน audit | [verify-environment.sh](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/verify-environment.sh) |
 | `npm run status` | แสดง Dashboard, Intelligence และ Existence | [dashboard](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/dashboard.sh) · [intelligence](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/intelligence.sh) · [existence](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/existence.sh) |
+| `npm run dashboard` | Health + Risk Score (Dashboard หลัก) | [dashboard.sh](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/dashboard.sh) |
+| `npm run intelligence` | Decision + Knowledge Coverage | [intelligence.sh](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/intelligence.sh) |
+| `npm run existence-intelligence` | Existence Intelligence 16 ชั้น | [existence-intelligence.ts](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/core/runtime/existence-intelligence.ts) |
 | `npm run diagnosis` | วินิจฉัยระบบจากทะเบียนและกลไกเดิม | [self-awareness.ts](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/core/runtime/self-awareness.ts) |
 | `npm run history:read` | อ่านประวัติการพัฒนาตามสัญญาของเครื่องมือ | [read-development-history.ts](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/read-development-history.ts) |
 | `npm run architecture:check` | ตรวจไฟล์กราฟและสรุปสถาปัตยกรรม | [check-system-control-graph.ts](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/check-system-control-graph.ts) |
@@ -2898,6 +2902,8 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 | `npm run arch-health` | สร้าง Architecture Book, รายงานสุขภาพ และ System Control Graph | [arch-health-report](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/arch-health-report.ts) |
 | `npm run state:reconcile -- --dry-run` | ตรวจการประสานสถานะโดยไม่บันทึกผลลงไฟล์สถานะตามโหมด dry-run | [state-reconcile.ts](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/state-reconcile.ts) |
 | `npm run state:reconcile` | ประสานและบันทึก MASTER_EXECUTION_STATE, CURRENT_STATE และ HANDOFF ตามเงื่อนไขของเครื่องมือ | [state-reconcile.ts](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/state-reconcile.ts) |
+| `npm run backup` | Backup ทุกตาราง → backups/ (เครื่องมือสำหรับนักพัฒนา) | [backup.ts](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/backup.ts) |
+| `npm run restore -- backups/DIR` | Restore จาก backup (เครื่องมือสำหรับนักพัฒนา) | [backup.ts](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/backup.ts) |
 
 **4. ตรวจเงื่อนไข Build และ Release**
 
@@ -4098,9 +4104,9 @@ Text Handler มีทางเลือกตามข้อความ เช
 
 Baseline: capabilities 202, service packages 15 (A–O), commands 106, public URLs surveyed 71 (70 unique), **Sitemap Production จริง 44 URLs**, version v0.2.0, freeze date 2026-12-18. ไม่เปลี่ยน Production routing. รายงานฉบับเต็ม: [MISSION_10](docs/internal/MISSION_10_FREEZE_BASELINE_URL_HIERARCHY_2026-12-18.md).
 
-### Sitemap (44) — รายการที่อยู่ใน Sitemap Production
-44 URLs ทั้งหมดอยู่ใน surveyed 70 (ไม่มี URL ที่อยู่ใน sitemap แต่ไม่ถูก survey). ประกอบด้วย:
-- Marketing/Auth: /, /login, /register, /products, /products/catalog, /solutions, /marketplace, /ai-services, /report, /start, /examples, /playground, /observer, /download, /install
+### Sitemap (43) — รายการที่อยู่ใน Sitemap Production
+43 URLs ทั้งหมดอยู่ใน surveyed 70 (ไม่มี URL ที่อยู่ใน sitemap แต่ไม่ถูก survey). ประกอบด้วย:
+- Marketing/Auth: /, /login, /register, /products, /products/catalog, /solutions, /marketplace, /ai-services, /report, /start, /examples, /playground, /observer, /install
 - Developers: /developers, /developers/quickstart, /developers/authentication, /developers/api/spec, /developers/api/query, /developers/errors, /developers/integrations, /developers/integrations/{20 integrations}
 - API/Machine: /api/v1/spec, /llms.txt
 
@@ -4126,10 +4132,10 @@ Baseline: capabilities 202, service packages 15 (A–O), commands 106, public UR
 
 ### หมวด 03 — เริ่มใช้งานแอปพลิเคชันและบัญชี
 - **Main URL**: https://dnaos.dev/install
-- **Sub URLs**: https://dnaos.dev/install · https://dnaos.dev/download · https://dnaos.dev/register · https://dnaos.dev/login · https://dnaos.dev/start
-- **ใน Sitemap**: 5/5
-- **Status**: OPERATIONAL (download PARTIAL — ไม่มีไฟล์จริง)
-- **Links**: [install](https://dnaos.dev/install) · [download](https://dnaos.dev/download) · [register](https://dnaos.dev/register) · [login](https://dnaos.dev/login) · [start](https://dnaos.dev/start)
+- **Sub URLs**: https://dnaos.dev/install · https://dnaos.dev/register · https://dnaos.dev/login · https://dnaos.dev/start
+- **ใน Sitemap**: 4/4
+- **Status**: OPERATIONAL (download ปิดการเผยแพร่แล้ว — ไม่มีไฟล์จริง; คำสั่ง CLI อยู่ในหมวดนักพัฒนา)
+- **Links**: [install](https://dnaos.dev/install) · [register](https://dnaos.dev/register) · [login](https://dnaos.dev/login) · [start](https://dnaos.dev/start)
 
 ### หมวด 04 — แอปพลิเคชันภายในบัญชี — คู่มือธุรกิจ
 - **Main URL**: https://dnaos.dev/workspace
@@ -4189,4 +4195,4 @@ Baseline: capabilities 202, service packages 15 (A–O), commands 106, public UR
 
 ### รายการปัจจุบัน vs ที่เสนอจัดระเบียบใหม่
 - **ปัจจุบัน**: โครงสร้างตาม README 11 หมวด + sitemap 44 (Production จริง) + docs/integrations/api/legal.
-- **ที่เสนอ (รออนุมัติ)**: redirect 301 (/api/spec→/api/v1/spec, /integrations→/marketplace, /quickstart→/developers/quickstart); HIDE/ARCHIVE 404 pages; label SHELL portals; เพิ่มไฟล์ใน /download.
+- **ที่เสนอ (รออนุมัติ)**: redirect 301 (/api/spec→/api/v1/spec, /integrations→/marketplace, /quickstart→/developers/quickstart); HIDE/ARCHIVE 404 pages; label SHELL portals. /download ปิดการเผยแพร่แล้ว (คำสั่ง CLI อยู่ในหมวดนักพัฒนา).
