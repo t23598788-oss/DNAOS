@@ -3695,27 +3695,6 @@
       ],
       "status": "active"
     },
-    "app/download/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Download Center portal page — honestly shows there's no downloadable package yet, lists real CLI commands from CONSTITUTION.json instead.",
-      "purpose_th": "หน้า Download Center — บอกตรงๆ ว่ายังไม่มีไฟล์ดาวน์โหลด โชว์ชุดคำสั่ง CLI จริงแทน",
-      "exports": [
-        "DownloadCenterPage",
-        "metadata"
-      ],
-      "status": "active"
-    },
-    "app/download/loading.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Loading skeleton for the Download Center page.",
-      "purpose_th": "skeleton ระหว่างโหลดหน้า Download Center",
-      "exports": [
-        "Loading"
-      ],
-      "status": "active"
-    },
     "app/liff/add-friend/page.tsx": {
       "owner": "app",
       "layer": "app",
@@ -18978,6 +18957,20 @@
       "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
       "last_status": "active",
       "purpose_th": "Client-side analytics helper."
+    },
+    {
+      "path": "app/download/page.tsx",
+      "retired_at": "2026-12-18T09:38:28.165Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "หน้า Download Center — บอกตรงๆ ว่ายังไม่มีไฟล์ดาวน์โหลด โชว์ชุดคำสั่ง CLI จริงแทน"
+    },
+    {
+      "path": "app/download/loading.tsx",
+      "retired_at": "2026-12-18T09:38:28.165Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "skeleton ระหว่างโหลดหน้า Download Center"
     }
   ]
 }

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T16:36:52.299Z",
+  "generated_at": "2026-12-18T09:38:29.689Z",
   "version": 1,
   "nodes": [
     {
@@ -20966,111 +20966,6 @@
           "kind": "function",
           "line_start": 5,
           "line_end": 21
-        }
-      ]
-    },
-    {
-      "id": "module:app/download/page.tsx",
-      "type": "Module",
-      "layer": "app",
-      "name_en": "app/download/page.tsx",
-      "purpose_th": "หน้า Download Center — บอกตรงๆ ว่ายังไม่มีไฟล์ดาวน์โหลด โชว์ชุดคำสั่ง CLI จริงแทน",
-      "exports": [
-        "DownloadCenterPage",
-        "metadata"
-      ],
-      "status": "OK",
-      "runtime_entry_point": true,
-      "internal_dependencies": [
-        "module:presentation/feedback/CopyButton.tsx",
-        "module:presentation/shell/PortalShell.tsx",
-        "module:registry/CONSTITUTION.json.ts"
-      ],
-      "dependents": [],
-      "data_tables": "UNKNOWN",
-      "business_capabilities": "UNKNOWN",
-      "domain_owner": "app",
-      "lifecycle_status": "active",
-      "deprecated": false,
-      "event_producer": "UNKNOWN",
-      "event_consumer": "UNKNOWN",
-      "related_workflows": "UNKNOWN",
-      "related_business_events": "UNKNOWN",
-      "related_documents": "UNKNOWN",
-      "related_commands": "UNKNOWN",
-      "related_services": "UNKNOWN",
-      "symbols": [
-        {
-          "name": "metadata",
-          "kind": "const",
-          "line_start": 8,
-          "line_end": 23
-        },
-        {
-          "name": "DownloadCenterPage",
-          "kind": "function",
-          "line_start": 25,
-          "line_end": 51
-        }
-      ],
-      "import_sites": [
-        {
-          "specifier": "@/presentation/shell/PortalShell",
-          "line": 2,
-          "resolved_target": "presentation/shell/PortalShell.tsx"
-        },
-        {
-          "specifier": "@/registry/CONSTITUTION.json",
-          "line": 3,
-          "resolved_target": "registry/CONSTITUTION.json.ts"
-        },
-        {
-          "specifier": "@/presentation/feedback/CopyButton",
-          "line": 4,
-          "resolved_target": "presentation/feedback/CopyButton.tsx"
-        }
-      ]
-    },
-    {
-      "id": "module:app/download/loading.tsx",
-      "type": "Module",
-      "layer": "app",
-      "name_en": "app/download/loading.tsx",
-      "purpose_th": "skeleton ระหว่างโหลดหน้า Download Center",
-      "exports": [
-        "Loading"
-      ],
-      "status": "OK",
-      "runtime_entry_point": true,
-      "internal_dependencies": [
-        "module:presentation/feedback/CapabilitySkeleton.tsx"
-      ],
-      "dependents": [],
-      "data_tables": "UNKNOWN",
-      "business_capabilities": "UNKNOWN",
-      "domain_owner": "app",
-      "lifecycle_status": "active",
-      "deprecated": false,
-      "event_producer": "UNKNOWN",
-      "event_consumer": "UNKNOWN",
-      "related_workflows": "UNKNOWN",
-      "related_business_events": "UNKNOWN",
-      "related_documents": "UNKNOWN",
-      "related_commands": "UNKNOWN",
-      "related_services": "UNKNOWN",
-      "symbols": [
-        {
-          "name": "Loading",
-          "kind": "function",
-          "line_start": 3,
-          "line_end": 5
-        }
-      ],
-      "import_sites": [
-        {
-          "specifier": "@/presentation/feedback/CapabilitySkeleton",
-          "line": 1,
-          "resolved_target": "presentation/feedback/CapabilitySkeleton.tsx"
         }
       ]
     },
@@ -81278,7 +81173,6 @@
         "module:app/admin/ui-gallery/_lib/assemblyHost.tsx",
         "module:app/admin/ui-gallery/_lib/componentHost.tsx",
         "module:app/ai-services/page.tsx",
-        "module:app/download/page.tsx",
         "module:app/marketplace/page.tsx",
         "module:app/products/page.tsx",
         "module:app/report/page.tsx",
@@ -81680,8 +81574,7 @@
       "dependents": [
         "module:app/admin/ui-gallery/_lib/assemblyHost.tsx",
         "module:app/admin/ui-gallery/_lib/componentHost.tsx",
-        "module:app/business/page.tsx",
-        "module:app/download/page.tsx"
+        "module:app/business/page.tsx"
       ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
@@ -81720,7 +81613,6 @@
         "module:app/admin/ui-gallery/_lib/assemblyHost.tsx",
         "module:app/admin/ui-gallery/_lib/componentHost.tsx",
         "module:app/ai-services/loading.tsx",
-        "module:app/download/loading.tsx",
         "module:app/marketplace/loading.tsx",
         "module:app/partner/loading.tsx",
         "module:app/products/catalog/loading.tsx",
@@ -106683,16 +106575,6 @@
     },
     {
       "source": "layer:app",
-      "target": "module:app/download/loading.tsx",
-      "label": "contains"
-    },
-    {
-      "source": "layer:app",
-      "target": "module:app/download/page.tsx",
-      "label": "contains"
-    },
-    {
-      "source": "layer:app",
       "target": "module:app/forbidden.tsx",
       "label": "contains"
     },
@@ -121172,26 +121054,6 @@
       "label": "imports"
     },
     {
-      "source": "module:app/download/loading.tsx",
-      "target": "module:presentation/feedback/CapabilitySkeleton.tsx",
-      "label": "imports"
-    },
-    {
-      "source": "module:app/download/page.tsx",
-      "target": "module:presentation/feedback/CopyButton.tsx",
-      "label": "imports"
-    },
-    {
-      "source": "module:app/download/page.tsx",
-      "target": "module:presentation/shell/PortalShell.tsx",
-      "label": "imports"
-    },
-    {
-      "source": "module:app/download/page.tsx",
-      "target": "module:registry/CONSTITUTION.json.ts",
-      "label": "imports"
-    },
-    {
       "source": "module:app/layout.tsx",
       "target": "module:app/developers/dna-typography.css.ts",
       "label": "imports"
@@ -131168,8 +131030,8 @@
     }
   ],
   "summary": {
-    "total": 1524,
-    "ok": 1524,
+    "total": 1522,
+    "ok": 1522,
     "broken": 0,
     "unused": 0,
     "unregistered": 0
