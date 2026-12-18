@@ -31,6 +31,12 @@
   - [หลักการตรวจสอบก่อนดำเนินงาน](#nav-protocol-2)
   - [ขอบเขตสำหรับ Development Agent และ Stop Conditions](#nav-protocol-3)
 - **[คู่มือและสารบัญระบบ](#nav-manuals)**
+- **[การติดตั้งและตั้งค่า](#nav-installation)**
+- **[API Reference และวิธีเรียกใช้งาน](#nav-api-reference)**
+  - [วิธีเรียก API และสัญญาข้อมูล](#nav-api-call)
+  - [App API — 222 เส้นทาง](#nav-app-api)
+  - [Worker API และการเชื่อมต่อ](#nav-worker-api)
+  - [Edge Functions](#nav-edge-functions)
 - **[คำสั่งที่สำคัญสำหรับนักพัฒนา](#nav-commands)**
 
 **เข้าถึงงานโดยตรง:** [ลงทะเบียนและยืนยันตัวตน DBD](#nav-concept-7-1) · [ควบคุมเครื่องจักร GPS/SIM/Relay](#equipment-gps-relay) · [LINE OA และเส้นทางข้อความ](#nav-concept-9-3) · [เครื่องยนต์คำนวณและเอกสาร](#nav-concept-9-5) · [รับรอง AI จากเหตุการณ์](#nav-concept-9-7) · [ดัชนี Engines](#nav-architecture-4) · [คู่มือพัฒนา](#nav-manuals)
@@ -2799,6 +2805,605 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 | การเตรียม Build และ Release | [คำสั่ง Build และ Release](#nav-commands) |
 
 คู่มืออธิบายสัญญาข้อมูล กลไกและตำแหน่ง Source Code โดยแยกออกจากบันทึกปฏิบัติงาน รายงานตรวจสอบ และประวัติการเปลี่ยนแปลงของระบบ การเผยแพร่คู่มือ Production ใช้เฉพาะเนื้อหาและไฟล์ประกอบที่ได้รับอนุญาต ไม่รวมเอกสารภายในหรือรหัสลับ การเรียกใช้ API ยังคงอยู่ภายใต้สิทธิ์และเงื่อนไขของแต่ละเส้นทาง
+
+<a id="nav-installation"></a>
+## การติดตั้งและตั้งค่าสำหรับนักพัฒนา
+[สารบัญหลัก](#guide-navigation) · [คำสั่งนักพัฒนา](#nav-commands) · [API Reference](#nav-api-reference)
+
+| ขั้นตอน | วิธีดำเนินการ | อ้างอิงต้นทาง |
+|---|---|---|
+| เตรียม Source Code | ใช้ revision ที่ตรงกับคู่มือและทำงานใน development environment ที่ได้รับอนุญาต | [package.json](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/package.json) |
+| ติดตั้ง dependencies | ใช้ npm ตาม dependencies และ lockfile ของ revision ที่เลือก; prepare ตั้งค่า Git hook ของระบบ | [package.json](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/package.json) · [pre-commit hook](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/.githooks/pre-commit) |
+| ตั้งค่าการเชื่อมต่อ | ใช้ค่าจากสภาพแวดล้อมของตนตามไฟล์ตัวอย่าง ห้ามคัดลอกค่าจริงลงคู่มือหรือ client | [ชื่อและรูปแบบการตั้งค่า](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/.env.local.example) |
+| ตรวจสภาพแวดล้อม | `npm run verify-env` | [verify-environment.sh](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/scripts/verify-environment.sh) |
+| เปิด Development Server | `npm run dev` (Next.js) | [package.json](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/package.json) |
+| เข้าสู่ระบบและลงทะเบียน | ใช้หน้า Login และบัญชีที่ได้รับอนุญาต | [การลงทะเบียน DBD](#nav-concept-7-1) · [Auth Worker](#nav-worker-api) |
+| เรียกความสามารถ | เลือกเส้นทางและ HTTP method ที่ตรงกับสัญญาข้อมูลและสิทธิ์ | [API Reference](#nav-api-reference) |
+| เชื่อมต่อบริการ | LINE OA, คลัง, ERP และฮาร์ดแวร์ ใช้ adapter และ Gateway ตามสัญญาของแต่ละบริการ | [LINE OA](#nav-concept-9-3) · [เครื่องจักร](#equipment-gps-relay) · [Worker API](#nav-worker-api) |
+| Build / Release | ใช้คำสั่งและ Governance Gate ตามขอบเขตการเผยแพร่ที่ได้รับอนุญาต | [คำสั่งนักพัฒนา](#nav-commands) |
+
+การติดตั้งและเปิดบริการเป็นงานคนละชั้นกับการออกแบบ API. Base URL ต้องมาจาก deployment binding ของบริการที่ผู้พัฒนาได้รับอนุญาต ไม่ใช้โดเมนเดียวแทนทุก runtime โดยอัตโนมัติ. การเผยแพร่คู่มือใช้เฉพาะไฟล์เอกสารและ Static SVG ที่อนุญาต ไม่รวมข้อมูลตั้งค่าจริงหรือบันทึกภายใน.
+
+<a id="nav-api-reference"></a>
+## API Reference — เส้นทางและ Source Code
+[สารบัญหลัก](#guide-navigation) · [การติดตั้ง](#nav-installation) · [วิธีเรียก API](#nav-api-call) · [App API](#nav-app-api) · [Worker API](#nav-worker-api) · [Edge Functions](#nav-edge-functions)
+
+ดัชนีนี้นำทางจาก HTTP method และ path ไปยัง handler ที่ลงทะเบียนใน [Architecture Book](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/registry/architecture-book.json) และ [Module Registry](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/registry/module-registry.json) ของสาขา development ที่ใช้อ้างอิง ไม่ใช่ทะเบียนใหม่ ไม่ใช่การประกาศว่า endpoint ทุกตัวเปิดสาธารณะ. กลุ่ม admin, internal, cron และการควบคุมเครื่องจักรเป็นข้อมูลอ้างอิงสำหรับผู้พัฒนาที่ได้รับสิทธิ์ ไม่ใช่คำแนะนำให้เรียกจากภายนอกหรือข้ามกลไกอนุญาต. ในชุดเผยแพร่สาธารณะให้แสดงเฉพาะ API contract ที่ได้รับอนุญาต. ตัวแปร path แบบ `[id]` ต้องแทนด้วยค่าที่ตรงกับสัญญาของ handler.
+
+<a id="nav-api-call"></a>
+### วิธีเรียก API และสัญญาข้อมูล
+[สารบัญหลัก](#guide-navigation) · [API Reference](#nav-api-reference)
+
+**รูปแบบคำขอ:** `METHOD /path` ระบุ method และเส้นทาง; รายการด้านล่างเชื่อมไปยังโค้ดของ method แต่ละตัวโดยตรง. Header, body, query, สิทธิ์และผลตอบกลับของแต่ละตัวต้องอ่านจาก handler ที่อ้างอิง ไม่ถือว่าทุก API รับ JSON หรือใช้ token ชนิดเดียวกัน. ตัวอย่าง JavaScript ต่อไปนี้เป็นรูปแบบเรียก HTTP สำหรับเส้นทางที่ตรวจ contract จาก Source Code แล้ว. BASE_URL คือ origin ที่ได้รับอนุญาต และ token เป็นตัวแปรจากช่องทางจัดเก็บที่ปลอดภัย ไม่ใช่ค่าจริงในเอกสาร.
+
+**1. อ่าน Tool Spec — GET /api/v1/spec**
+
+```javascript
+const response = await fetch(new URL("/api/v1/spec", BASE_URL));
+const spec = await response.json();
+```
+
+ผลตอบกลับมี schema_version, query_endpoint, auth และ tools. Spec คัดคำสั่ง computer, deprecated และคำสั่งที่ต้องยืนยันออกตาม handler. ที่มา: [GET /api/v1/spec](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/spec/route.ts#L38-L84) · [Command Registry](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/registry/command-registry.json).
+
+**2. เรียกคำสั่งผ่าน Query API — POST /api/v1/query**
+
+```javascript
+const response = await fetch(new URL("/api/v1/query", BASE_URL), {
+  method: "POST",
+  headers: { "Content-Type": "application/json", "X-DNA-Token": token },
+  body: JSON.stringify({ command: "debt.list", args: {} })
+});
+const result = await response.json();
+```
+
+token ต้องมี scope ที่ตรงกับคำสั่งและบัญชีของผู้ใช้. ผลสำเร็จประกอบด้วย ok, command, data, capability และ request_id; การปฏิเสธใช้ HTTP status และ error ตาม handler. ที่มา: [POST /api/v1/query](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/query/route.ts#L74-L226) · [Command Registry](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/registry/command-registry.json).
+
+**3. อ่านข้อมูลบัญชี — GET /api/account/identity**
+
+```javascript
+const response = await fetch("/api/account/identity", {
+  method: "GET", credentials: "same-origin"
+});
+const identity = await response.json();
+```
+
+ใช้จาก origin ของแอปที่เข้าสู่ระบบแล้ว; ผลตอบกลับมี hasIdentity. ที่มา: [GET account identity](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/identity/route.ts#L8-L17).
+
+**4. ค้นทะเบียน DBD — GET /api/business-intelligence/entities/[registrationNumber]**
+
+```javascript
+const response = await fetch(
+  "/api/business-intelligence/entities/" +
+  encodeURIComponent(registrationNumber) + "?source=open-dbd",
+  { credentials: "same-origin" }
+);
+const entity = await response.json();
+```
+
+ต้องผ่านการตรวจบัญชีและใช้เลขทะเบียนที่ถูกต้อง. ที่มา: [DBD entity handler](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/business-intelligence/entities/[registrationNumber]/route.ts#L12-L69) · [การลงทะเบียนผู้ประกอบการ](#nav-concept-7-1).
+
+**5. อ่าน session — GET /v1/auth/session**
+
+```javascript
+const response = await fetch("/v1/auth/session", {
+  credentials: "same-origin"
+});
+const session = await response.json();
+```
+
+เรียกจาก origin ของ Auth Worker ที่ได้รับอนุญาต. การขอ OTP และ verify ใช้กลไก CSRF ของ worker และ body ตาม source; ไม่ส่งรหัสผ่านหรือ session ใน URL. ที่มา: [Auth Worker](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/dnaos-auth-entry/index.ts#L18-L61) · [Auth contract](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L191-L319).
+
+<a id="nav-app-api"></a>
+### App API — ดัชนี HTTP handlers
+[สารบัญหลัก](#guide-navigation) · [API Reference](#nav-api-reference)
+
+**นำทางตามกลุ่ม:** [ยืนยันตัวตน (2)](#api-group-auth) · [ตัวตน (1)](#api-group-identity) · [บัญชีผู้ใช้และข้อมูลกิจการ (10)](#api-group-account) · [OAuth (1)](#api-group-oauth) · [API เวอร์ชัน 1 / External AI (21)](#api-group-v1) · [ข้อมูลสาธารณะ (2)](#api-group-public) · [ข้อมูลธุรกิจและทะเบียน (8)](#api-group-business-intelligence) · [Gateway และ Event (8)](#api-group-gateway) · [ตัวเชื่อมบริการ (4)](#api-group-connectors) · [คำสั่ง (1)](#api-group-command) · [สนทนา (2)](#api-group-chat) · [Workspace (12)](#api-group-workspace) · [เอกสาร (1)](#api-group-document) · [เอกสารที่จัดทำเอง (1)](#api-group-manual-doc) · [ผู้ขับรถ (2)](#api-group-driver) · [AI Shop (1)](#api-group-ai-shop) · [อ่านข้อมูล (1)](#api-group-reader) · [อธิบายผล (1)](#api-group-explain) · [ร่องรอย (1)](#api-group-traces) · [คำอธิบายระบบ (1)](#api-group-self-description) · [เส้นทาง (1)](#api-group-routes) · [Governance (1)](#api-group-governance) · [การจัดการระบบและธุรกิจ (113)](#api-group-admin) · [บริการภายใน (20)](#api-group-internal) · [งานตามเวลา (3)](#api-group-cron) · [DBD (1)](#api-group-dbd) · [Build (1)](#api-group-build) · [Release / Deploy (1)](#api-group-deploy)
+
+แต่ละแถวเป็นเส้นทางของ Next.js route file และ method ที่มี symbol ใน Architecture Book. ลิงก์ Method → Source Code เป็นตำแหน่งต้นฉบับสำหรับอ่าน contract และตัวเรียกใช้. ไม่สร้าง body หรือผลตอบกลับที่ไม่ได้ตรวจจาก source.
+
+<a id="api-group-auth"></a>
+#### ยืนยันตัวตน — /api/auth
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/auth/auto-login` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/auth/auto-login/route.ts#L13-L21) |
+| `/api/auth/logout` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/auth/logout/route.ts#L17-L29) |
+
+<a id="api-group-identity"></a>
+#### ตัวตน — /api/identity
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/identity/link` | [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/identity/link/route.ts#L10-L32) |
+
+<a id="api-group-account"></a>
+#### บัญชีผู้ใช้และข้อมูลกิจการ — /api/account
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/account/avatar` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/avatar/route.ts#L31-L58) · [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/avatar/route.ts#L60-L76) · [DELETE](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/avatar/route.ts#L78-L92) |
+| `/api/account/company-registry/connect` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/company-registry/connect/route.ts#L26-L141) |
+| `/api/account/finance/bank-account` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/finance/bank-account/route.ts#L33-L49) · [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/finance/bank-account/route.ts#L51-L100) |
+| `/api/account/finance` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/finance/route.ts#L29-L74) |
+| `/api/account/identity` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/identity/route.ts#L8-L18) · [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/identity/route.ts#L26-L122) |
+| `/api/account/line` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/line/route.ts#L14-L88) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/line/route.ts#L90-L216) |
+| `/api/account/operations` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/operations/route.ts#L31-L55) · [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/operations/route.ts#L57-L108) |
+| `/api/account/settings` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/settings/route.ts#L88-L140) · [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/settings/route.ts#L142-L331) |
+| `/api/account/sites` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/sites/route.ts#L32-L68) · [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/sites/route.ts#L70-L182) |
+| `/api/account/tool-selection` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/tool-selection/route.ts#L31-L44) · [PUT](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/account/tool-selection/route.ts#L46-L96) |
+
+<a id="api-group-oauth"></a>
+#### OAuth — /api/oauth
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/oauth/authorize` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/oauth/authorize/route.ts#L21-L62) |
+
+<a id="api-group-v1"></a>
+#### API เวอร์ชัน 1 / External AI — /api/v1
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/v1/capabilities` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/capabilities/route.ts#L22-L53) |
+| `/api/v1/constitution` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/constitution/route.ts#L25-L35) |
+| `/api/v1/discovery` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/discovery/route.ts#L15-L22) |
+| `/api/v1/mcp/architecture/dependency-graph` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/mcp/architecture/dependency-graph/route.ts#L11-L26) |
+| `/api/v1/mcp/architecture/summary` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/mcp/architecture/summary/route.ts#L15-L37) |
+| `/api/v1/mcp/business/dispatch` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/mcp/business/dispatch/route.ts#L39-L112) |
+| `/api/v1/mcp/contractor/evidence-submit` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/mcp/contractor/evidence-submit/route.ts#L39-L86) |
+| `/api/v1/mcp/contractor/status` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/mcp/contractor/status/route.ts#L12-L32) |
+| `/api/v1/mcp/contractor/task-claim` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/mcp/contractor/task-claim/route.ts#L42-L112) |
+| `/api/v1/mcp/governance/deploy-approval-status` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/mcp/governance/deploy-approval-status/route.ts#L5-L20) |
+| `/api/v1/mcp/governance/impact/[evidenceEventId]` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/mcp/governance/impact/[evidenceEventId]/route.ts#L5-L17) |
+| `/api/v1/mcp/governance/registry-proposals` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/mcp/governance/registry-proposals/route.ts#L4-L29) |
+| `/api/v1/mcp/governance/session-proposals` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/mcp/governance/session-proposals/route.ts#L5-L29) |
+| `/api/v1/mcp/governance/status` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/mcp/governance/status/route.ts#L5-L25) |
+| `/api/v1/mcp/manifest` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/mcp/manifest/route.ts#L15-L37) |
+| `/api/v1/mcp/registry/commands` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/mcp/registry/commands/route.ts#L30-L57) |
+| `/api/v1/modules` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/modules/route.ts#L8-L30) |
+| `/api/v1/query` | [OPTIONS](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/query/route.ts#L70-L72) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/query/route.ts#L74-L226) |
+| `/api/v1/route-map` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/route-map/route.ts#L12-L19) |
+| `/api/v1/spec` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/spec/route.ts#L38-L83) |
+| `/api/v1/workflows` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/workflows/route.ts#L18-L29) |
+
+<a id="api-group-public"></a>
+#### ข้อมูลสาธารณะ — /api/public
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/public/products/[slug]` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/public/products/[slug]/route.ts#L22-L48) · [OPTIONS](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/public/products/[slug]/route.ts#L50-L59) |
+| `/api/public/products` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/public/products/route.ts#L39-L93) · [OPTIONS](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/public/products/route.ts#L95-L104) |
+
+<a id="api-group-business-intelligence"></a>
+#### ข้อมูลธุรกิจและทะเบียน — /api/business-intelligence
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/business-intelligence/alerts` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/business-intelligence/alerts/route.ts#L8-L17) · [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/business-intelligence/alerts/route.ts#L19-L45) |
+| `/api/business-intelligence/company-links` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/business-intelligence/company-links/route.ts#L9-L19) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/business-intelligence/company-links/route.ts#L21-L58) |
+| `/api/business-intelligence/entities/[registrationNumber]` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/business-intelligence/entities/[registrationNumber]/route.ts#L12-L68) |
+| `/api/business-intelligence/entities` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/business-intelligence/entities/route.ts#L8-L18) |
+| `/api/business-intelligence/ingest` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/business-intelligence/ingest/route.ts#L10-L60) |
+| `/api/business-intelligence/sources` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/business-intelligence/sources/route.ts#L8-L22) |
+| `/api/business-intelligence/watches/[id]` | [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/business-intelligence/watches/[id]/route.ts#L14-L76) · [DELETE](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/business-intelligence/watches/[id]/route.ts#L78-L89) |
+| `/api/business-intelligence/watches` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/business-intelligence/watches/route.ts#L13-L22) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/business-intelligence/watches/route.ts#L24-L80) |
+
+<a id="api-group-gateway"></a>
+#### Gateway และ Event — /api/gateway
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/gateway/observe/github` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/gateway/observe/github/route.ts#L15-L40) |
+| `/api/gateway/observe/kodchat` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/gateway/observe/kodchat/route.ts#L23-L102) |
+| `/api/gateway/observe/line` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/gateway/observe/line/route.ts#L31-L68) |
+| `/api/gateway/observe/meta` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/gateway/observe/meta/route.ts#L31-L50) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/gateway/observe/meta/route.ts#L52-L79) |
+| `/api/gateway/observe/railway` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/gateway/observe/railway/route.ts#L3-L8) |
+| `/api/gateway/observe/vercel` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/gateway/observe/vercel/route.ts#L12-L34) |
+| `/api/gateway/proposals/[id]/decide` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/gateway/proposals/[id]/decide/route.ts#L36-L172) |
+| `/api/gateway/proposals` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/gateway/proposals/route.ts#L22-L28) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/gateway/proposals/route.ts#L30-L60) |
+
+<a id="api-group-connectors"></a>
+#### ตัวเชื่อมบริการ — /api/connectors
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/connectors/oauth/authorize/[slug]` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/connectors/oauth/authorize/[slug]/route.ts#L31-L125) |
+| `/api/connectors/oauth/callback/[slug]` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/connectors/oauth/callback/[slug]/route.ts#L53-L352) |
+| `/api/connectors/webhook/[slug]` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/connectors/webhook/[slug]/route.ts#L30-L68) |
+| `/api/connectors/webhook/kbank` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/connectors/webhook/kbank/route.ts#L46-L132) |
+
+<a id="api-group-command"></a>
+#### คำสั่ง — /api/command
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/command` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/command/route.ts#L20-L49) · [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/command/route.ts#L51-L57) |
+
+<a id="api-group-chat"></a>
+#### สนทนา — /api/chat
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/chat/confirm` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/chat/confirm/route.ts#L30-L146) |
+| `/api/chat` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/chat/route.ts#L458-L509) |
+
+<a id="api-group-workspace"></a>
+#### Workspace — /api/workspace
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/workspace/account-data` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/account-data/route.ts#L63-L428) |
+| `/api/workspace/account-file` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/account-file/route.ts#L20-L126) |
+| `/api/workspace/connections/[provider]` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/connections/[provider]/route.ts#L111-L153) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/connections/[provider]/route.ts#L157-L323) |
+| `/api/workspace/connections/gmail` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/connections/gmail/route.ts#L93-L96) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/connections/gmail/route.ts#L98-L145) |
+| `/api/workspace/connectors/kodchat` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/connectors/kodchat/route.ts#L106-L148) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/connectors/kodchat/route.ts#L150-L366) |
+| `/api/workspace/document-library` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/document-library/route.ts#L87-L610) |
+| `/api/workspace/media` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/media/route.ts#L10-L83) |
+| `/api/workspace/messages` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/messages/route.ts#L249-L449) |
+| `/api/workspace/org-context` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/org-context/route.ts#L60-L87) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/org-context/route.ts#L89-L132) |
+| `/api/workspace/recent` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/recent/route.ts#L10-L32) |
+| `/api/workspace/send` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/send/route.ts#L16-L175) |
+| `/api/workspace/system-runs` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/system-runs/route.ts#L16-L25) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/workspace/system-runs/route.ts#L27-L76) |
+
+<a id="api-group-document"></a>
+#### เอกสาร — /api/document
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/document` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/document/route.ts#L6-L16) |
+
+<a id="api-group-manual-doc"></a>
+#### เอกสารที่จัดทำเอง — /api/manual-doc
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/manual-doc` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/manual-doc/route.ts#L5-L7) |
+
+<a id="api-group-driver"></a>
+#### ผู้ขับรถ — /api/driver
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/driver/available-jobs` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/driver/available-jobs/route.ts#L24-L45) |
+| `/api/driver/tracking` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/driver/tracking/route.ts#L43-L101) |
+
+<a id="api-group-ai-shop"></a>
+#### AI Shop — /api/ai-shop
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/ai-shop` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/ai-shop/route.ts#L90-L90) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/ai-shop/route.ts#L91-L91) |
+
+<a id="api-group-reader"></a>
+#### อ่านข้อมูล — /api/reader
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/reader` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/reader/route.ts#L53-L115) |
+
+<a id="api-group-explain"></a>
+#### อธิบายผล — /api/explain
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/explain` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/explain/route.ts#L9-L58) |
+
+<a id="api-group-traces"></a>
+#### ร่องรอย — /api/traces
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/traces` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/traces/route.ts#L10-L40) |
+
+<a id="api-group-self-description"></a>
+#### คำอธิบายระบบ — /api/self-description
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/self-description` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/self-description/route.ts#L10-L16) |
+
+<a id="api-group-routes"></a>
+#### เส้นทาง — /api/routes
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/routes` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/routes/route.ts#L64-L85) |
+
+<a id="api-group-governance"></a>
+#### Governance — /api/governance
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/governance` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/governance/route.ts#L42-L100) |
+
+<a id="api-group-admin"></a>
+#### การจัดการระบบและธุรกิจ — /api/admin
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/admin/ai-connection` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/ai-connection/route.ts#L21-L37) · [PUT](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/ai-connection/route.ts#L39-L95) |
+| `/api/admin/api-tokens/[id]` | [DELETE](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/api-tokens/[id]/route.ts#L12-L88) |
+| `/api/admin/api-tokens` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/api-tokens/route.ts#L25-L37) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/api-tokens/route.ts#L39-L67) |
+| `/api/admin/architecture/control-graph` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/architecture/control-graph/route.ts#L17-L32) |
+| `/api/admin/capability-boxes` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/capability-boxes/route.ts#L21-L27) |
+| `/api/admin/capability-boxes/run` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/capability-boxes/run/route.ts#L50-L129) |
+| `/api/admin/company-expenses` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/company-expenses/route.ts#L32-L89) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/company-expenses/route.ts#L91-L137) |
+| `/api/admin/connectors/[id]/enable` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/connectors/[id]/enable/route.ts#L16-L39) |
+| `/api/admin/connectors/[id]/kodchat-webhook` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/connectors/[id]/kodchat-webhook/route.ts#L14-L76) |
+| `/api/admin/connectors/[id]` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/connectors/[id]/route.ts#L18-L37) · [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/connectors/[id]/route.ts#L39-L62) · [DELETE](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/connectors/[id]/route.ts#L64-L118) |
+| `/api/admin/connectors/[id]/test` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/connectors/[id]/test/route.ts#L13-L34) |
+| `/api/admin/connectors/catalog` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/connectors/catalog/route.ts#L17-L23) |
+| `/api/admin/connectors/discover/[slug]` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/connectors/discover/[slug]/route.ts#L32-L75) |
+| `/api/admin/connectors/providers/[providerId]/approval-request` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/connectors/providers/[providerId]/approval-request/route.ts#L33-L91) |
+| `/api/admin/connectors/providers/[providerId]/prepare` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/connectors/providers/[providerId]/prepare/route.ts#L31-L86) |
+| `/api/admin/connectors/providers` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/connectors/providers/route.ts#L81-L172) |
+| `/api/admin/connectors` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/connectors/route.ts#L21-L33) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/connectors/route.ts#L35-L124) |
+| `/api/admin/debt-trackings/[id]/draft` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/debt-trackings/[id]/draft/route.ts#L9-L25) |
+| `/api/admin/debt-trackings/[id]/events` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/debt-trackings/[id]/events/route.ts#L21-L83) |
+| `/api/admin/debt-trackings/[id]` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/debt-trackings/[id]/route.ts#L11-L41) · [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/debt-trackings/[id]/route.ts#L53-L89) · [DELETE](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/debt-trackings/[id]/route.ts#L91-L111) |
+| `/api/admin/debt-trackings` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/debt-trackings/route.ts#L9-L58) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/debt-trackings/route.ts#L60-L91) |
+| `/api/admin/devices/[id]/probe` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/devices/[id]/probe/route.ts#L17-L55) |
+| `/api/admin/devices/[id]` | [DELETE](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/devices/[id]/route.ts#L15-L43) |
+| `/api/admin/devices/commands/[cmdId]` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/devices/commands/[cmdId]/route.ts#L18-L71) |
+| `/api/admin/devices/commands` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/devices/commands/route.ts#L27-L50) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/devices/commands/route.ts#L52-L91) |
+| `/api/admin/devices/grants` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/devices/grants/route.ts#L23-L43) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/devices/grants/route.ts#L45-L119) |
+| `/api/admin/devices` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/devices/route.ts#L23-L41) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/devices/route.ts#L43-L75) |
+| `/api/admin/documents/[id]/artifact-recover` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/documents/[id]/artifact-recover/route.ts#L77-L179) |
+| `/api/admin/documents/[id]/confirm` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/documents/[id]/confirm/route.ts#L14-L56) |
+| `/api/admin/documents/[id]/file` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/documents/[id]/file/route.ts#L16-L101) |
+| `/api/admin/documents/[id]` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/documents/[id]/route.ts#L134-L200) · [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/documents/[id]/route.ts#L202-L275) · [DELETE](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/documents/[id]/route.ts#L279-L300) |
+| `/api/admin/documents` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/documents/route.ts#L32-L43) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/documents/route.ts#L45-L204) |
+| `/api/admin/domains/availability` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/domains/availability/route.ts#L12-L22) |
+| `/api/admin/domains/register` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/domains/register/route.ts#L14-L31) |
+| `/api/admin/domains/suggestions` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/domains/suggestions/route.ts#L12-L23) |
+| `/api/admin/domains/whois` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/domains/whois/route.ts#L12-L22) |
+| `/api/admin/equipment/maintenance-tickets/[id]/close` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/equipment/maintenance-tickets/[id]/close/route.ts#L20-L81) |
+| `/api/admin/equipment/maintenance-tickets` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/equipment/maintenance-tickets/route.ts#L17-L30) |
+| `/api/admin/equipment` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/equipment/route.ts#L19-L49) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/equipment/route.ts#L51-L80) |
+| `/api/admin/equipment/toggle-permission` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/equipment/toggle-permission/route.ts#L61-L111) |
+| `/api/admin/equipment/trigger-start` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/equipment/trigger-start/route.ts#L25-L62) |
+| `/api/admin/event-inbox` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/event-inbox/route.ts#L12-L38) |
+| `/api/admin/finance-alerts` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/finance-alerts/route.ts#L16-L33) |
+| `/api/admin/finance-summary` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/finance-summary/route.ts#L45-L191) |
+| `/api/admin/finance/audit` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/finance/audit/route.ts#L26-L51) |
+| `/api/admin/finance/transactions` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/finance/transactions/route.ts#L20-L206) |
+| `/api/admin/invoices/[invoiceId]/send` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/invoices/[invoiceId]/send/route.ts#L20-L52) |
+| `/api/admin/line-customers/[lineUserId]/ask` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/line-customers/[lineUserId]/ask/route.ts#L27-L123) |
+| `/api/admin/line-customers/[lineUserId]/build-event` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/line-customers/[lineUserId]/build-event/route.ts#L44-L241) |
+| `/api/admin/line-customers/[lineUserId]/document-preview` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/line-customers/[lineUserId]/document-preview/route.ts#L59-L234) |
+| `/api/admin/line-customers/[lineUserId]/reply` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/line-customers/[lineUserId]/reply/route.ts#L20-L71) |
+| `/api/admin/line-customers/[lineUserId]` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/line-customers/[lineUserId]/route.ts#L13-L127) |
+| `/api/admin/line-customers/[lineUserId]/send-debt` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/line-customers/[lineUserId]/send-debt/route.ts#L28-L208) |
+| `/api/admin/line-customers/[lineUserId]/send-document` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/line-customers/[lineUserId]/send-document/route.ts#L30-L158) |
+| `/api/admin/line-customers` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/line-customers/route.ts#L13-L144) |
+| `/api/admin/line-profiles/[lineUserId]` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/line-profiles/[lineUserId]/route.ts#L23-L65) · [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/line-profiles/[lineUserId]/route.ts#L72-L135) |
+| `/api/admin/line-profiles` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/line-profiles/route.ts#L15-L78) |
+| `/api/admin/notifications/send` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/notifications/send/route.ts#L38-L87) |
+| `/api/admin/orders/[orderId]/dispatch` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/orders/[orderId]/dispatch/route.ts#L24-L55) |
+| `/api/admin/outbound-drafts/[id]/reject` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/outbound-drafts/[id]/reject/route.ts#L9-L32) |
+| `/api/admin/outbound-drafts/[id]/send` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/outbound-drafts/[id]/send/route.ts#L15-L86) |
+| `/api/admin/outbound-drafts` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/outbound-drafts/route.ts#L12-L35) |
+| `/api/admin/partners/[id]/chain` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/partners/[id]/chain/route.ts#L11-L167) |
+| `/api/admin/partners/[id]/credit` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/partners/[id]/credit/route.ts#L14-L136) |
+| `/api/admin/partners/[id]/line-messages` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/partners/[id]/line-messages/route.ts#L13-L59) |
+| `/api/admin/partners/[id]/timeline` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/partners/[id]/timeline/route.ts#L15-L65) |
+| `/api/admin/partners` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/partners/route.ts#L7-L56) |
+| `/api/admin/payables` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/payables/route.ts#L26-L51) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/payables/route.ts#L53-L95) · [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/payables/route.ts#L97-L150) |
+| `/api/admin/payouts/[orderId]/approve` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/payouts/[orderId]/approve/route.ts#L26-L212) |
+| `/api/admin/payouts/[orderId]/reject` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/payouts/[orderId]/reject/route.ts#L21-L147) |
+| `/api/admin/pits/[pitId]/materials` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/pits/[pitId]/materials/route.ts#L43-L108) |
+| `/api/admin/pits/[pitId]/request-quote` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/pits/[pitId]/request-quote/route.ts#L17-L77) |
+| `/api/admin/pits/[pitId]` | [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/pits/[pitId]/route.ts#L13-L42) |
+| `/api/admin/pits` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/pits/route.ts#L15-L135) |
+| `/api/admin/plugins/permissions` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/plugins/permissions/route.ts#L38-L64) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/plugins/permissions/route.ts#L67-L75) |
+| `/api/admin/provider-settings/[providerId]/request-approval` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/provider-settings/[providerId]/request-approval/route.ts#L27-L91) |
+| `/api/admin/provider-settings/[providerId]/rotate` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/provider-settings/[providerId]/rotate/route.ts#L39-L178) |
+| `/api/admin/provider-settings/[providerId]` | [PUT](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/provider-settings/[providerId]/route.ts#L33-L159) |
+| `/api/admin/provider-settings` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/provider-settings/route.ts#L35-L80) |
+| `/api/admin/publications` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/publications/route.ts#L126-L165) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/publications/route.ts#L167-L385) |
+| `/api/admin/pulse` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/pulse/route.ts#L14-L143) |
+| `/api/admin/quotation-queue` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/quotation-queue/route.ts#L18-L91) |
+| `/api/admin/receipt-documents/[id]/acknowledge` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/receipt-documents/[id]/acknowledge/route.ts#L16-L47) |
+| `/api/admin/receipt-documents/[id]/company` | [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/receipt-documents/[id]/company/route.ts#L24-L90) |
+| `/api/admin/receipt-documents/[id]/confirm` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/receipt-documents/[id]/confirm/route.ts#L31-L133) |
+| `/api/admin/receipt-documents/[id]/reject` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/receipt-documents/[id]/reject/route.ts#L14-L57) |
+| `/api/admin/receipt-documents` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/receipt-documents/route.ts#L16-L110) · [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/receipt-documents/route.ts#L121-L205) |
+| `/api/admin/relationships/[relationshipId]/match` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/relationships/[relationshipId]/match/route.ts#L22-L77) |
+| `/api/admin/relationships/[relationshipId]` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/relationships/[relationshipId]/route.ts#L19-L359) |
+| `/api/admin/relationships` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/relationships/route.ts#L14-L163) |
+| `/api/admin/roles` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/roles/route.ts#L32-L79) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/roles/route.ts#L81-L149) · [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/roles/route.ts#L151-L182) · [DELETE](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/roles/route.ts#L184-L200) |
+| `/api/admin/rules` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/rules/route.ts#L43-L64) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/rules/route.ts#L66-L120) · [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/rules/route.ts#L122-L162) |
+| `/api/admin/rules/run` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/rules/run/route.ts#L25-L58) |
+| `/api/admin/runtime/document-engine` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/runtime/document-engine/route.ts#L23-L51) |
+| `/api/admin/screen-vision` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/screen-vision/route.ts#L36-L98) |
+| `/api/admin/settings` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/settings/route.ts#L7-L18) · [PUT](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/settings/route.ts#L20-L46) |
+| `/api/admin/sites` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/sites/route.ts#L11-L36) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/sites/route.ts#L38-L70) |
+| `/api/admin/storage-intelligence` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/storage-intelligence/route.ts#L36-L104) |
+| `/api/admin/subscriptions` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/subscriptions/route.ts#L11-L24) |
+| `/api/admin/system-reality` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/system-reality/route.ts#L28-L34) |
+| `/api/admin/transactions/[id]/advance` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/transactions/[id]/advance/route.ts#L23-L108) |
+| `/api/admin/transactions/[id]` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/transactions/[id]/route.ts#L15-L71) · [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/transactions/[id]/route.ts#L78-L112) · [DELETE](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/transactions/[id]/route.ts#L120-L150) |
+| `/api/admin/transactions` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/transactions/route.ts#L10-L76) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/transactions/route.ts#L78-L147) |
+| `/api/admin/upload` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/upload/route.ts#L47-L82) · [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/upload/route.ts#L84-L122) · [DELETE](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/upload/route.ts#L124-L139) |
+| `/api/admin/users/[id]/role` | [PATCH](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/users/[id]/role/route.ts#L21-L117) |
+| `/api/admin/users` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/users/route.ts#L20-L53) |
+| `/api/admin/workspace/ai-agents` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/workspace/ai-agents/route.ts#L28-L51) |
+| `/api/admin/workspace/automation` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/workspace/automation/route.ts#L25-L33) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/workspace/automation/route.ts#L35-L50) |
+| `/api/admin/workspace/database` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/workspace/database/route.ts#L27-L47) |
+| `/api/admin/workspace/file` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/workspace/file/route.ts#L36-L68) |
+| `/api/admin/workspace` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/workspace/route.ts#L29-L98) |
+| `/api/admin/workspace/status` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/workspace/status/route.ts#L48-L100) |
+| `/api/admin/workspace/tree` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/workspace/tree/route.ts#L19-L42) |
+
+<a id="api-group-internal"></a>
+#### บริการภายใน — /api/internal
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/internal/ai/gateway` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/ai/gateway/route.ts#L11-L39) |
+| `/api/internal/canonical/jobs` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/canonical/jobs/route.ts#L9-L26) |
+| `/api/internal/connect/event` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/connect/event/route.ts#L56-L161) |
+| `/api/internal/connect/expense` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/connect/expense/route.ts#L41-L130) |
+| `/api/internal/connect/inbound-source` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/connect/inbound-source/route.ts#L70-L136) |
+| `/api/internal/connect/material-price` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/connect/material-price/route.ts#L42-L94) |
+| `/api/internal/connect/payment-confirm` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/connect/payment-confirm/route.ts#L38-L89) |
+| `/api/internal/connect/resource-transaction` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/connect/resource-transaction/route.ts#L43-L92) |
+| `/api/internal/device/commands/[cmdId]` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/device/commands/[cmdId]/route.ts#L23-L63) |
+| `/api/internal/device/commands` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/device/commands/route.ts#L14-L40) |
+| `/api/internal/device/health` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/device/health/route.ts#L16-L49) |
+| `/api/internal/device/pair` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/device/pair/route.ts#L26-L61) |
+| `/api/internal/equipment/lock-command` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/equipment/lock-command/route.ts#L26-L67) |
+| `/api/internal/equipment/telemetry` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/equipment/telemetry/route.ts#L27-L90) |
+| `/api/internal/gmail/token` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/gmail/token/route.ts#L64-L216) |
+| `/api/internal/kbank/token` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/kbank/token/route.ts#L69-L128) |
+| `/api/internal/line/command` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/line/command/route.ts#L36-L83) |
+| `/api/internal/line/document-artifact` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/line/document-artifact/route.ts#L12-L47) |
+| `/api/internal/line/token` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/line/token/route.ts#L50-L103) |
+| `/api/internal/openclaw/command` | [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/openclaw/command/route.ts#L32-L62) |
+
+<a id="api-group-cron"></a>
+#### งานตามเวลา — /api/cron
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/cron/gateway-workers` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/cron/gateway-workers/route.ts#L52-L117) |
+| `/api/cron/operations-loop` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/cron/operations-loop/route.ts#L22-L31) |
+| `/api/cron/supabase-project-status` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/cron/supabase-project-status/route.ts#L23-L77) |
+
+<a id="api-group-dbd"></a>
+#### DBD — /api/dbd
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/dbd` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/dbd/route.ts#L937-L978) |
+
+<a id="api-group-build"></a>
+#### Build — /api/build
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/build` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/build/route.ts#L19-L46) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/build/route.ts#L49-L81) |
+
+<a id="api-group-deploy"></a>
+#### Release / Deploy — /api/deploy
+[สารบัญ API](#nav-app-api) · [สารบัญหลัก](#guide-navigation)
+
+| HTTP path | Method → Handler Source Code |
+|---|---|
+| `/api/deploy` | [GET](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/deploy/route.ts#L45-L69) · [POST](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/deploy/route.ts#L72-L80) |
+
+<a id="nav-worker-api"></a>
+### Worker API และการเชื่อมต่อ
+[สารบัญหลัก](#guide-navigation) · [API Reference](#nav-api-reference)
+
+Business Onboarding Worker แยก Auth, Command Gateway, Tools และ Integration routes. เส้นทางของ Worker ใช้ origin/binding ของ Worker นั้น ไม่ใช่ Next.js route โดยอัตโนมัติ.
+
+| HTTP request | Handler Source Code |
+|---|---|
+| `GET /auth/google` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L159) |
+| `GET /auth/confirm` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L171) |
+| `GET /v1/auth/csrf` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L191) |
+| `POST /v1/auth/otp` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L199) |
+| `POST /v1/auth/verify` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L228) |
+| `POST /v1/auth/refresh` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L258) |
+| `POST /v1/auth/logout` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L279) |
+| `GET /v1/auth/session` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L297) |
+| `POST /api/gateway` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L503) |
+| `GET /health` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L533) |
+| `GET /v1/tools` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L534) |
+| `POST /v1/integrations/stock-update` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L538) |
+| `POST /v1/integrations/demand` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L539) |
+| `POST /v1/integrations/fulfillment` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L540) |
+| `POST /v1/secure/business/identity` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L616) |
+| `POST /v1/secure/platform/connect` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L638) |
+| `POST /v1/secure/erp/connect` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L658) |
+| `POST /v1/integrations/[integrationId]/sync` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L684) |
+| `POST /v1/tools/onboarding.read` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L719) |
+| `POST /v1/tools/onboarding.save` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L729) |
+| `POST /v1/tools/onboard_business` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L760) |
+| `POST /v1/tools/request_business_document` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L768) |
+| `POST /v1/tools/submit_business_document` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L774) |
+| `POST /v1/tools/consume_ai_interview_turn` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L782) |
+| `POST /v1/tools/report_business_quotas` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L785) |
+| `POST /v1/tools/submit_identity_documents` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L788) |
+| `POST /v1/tools/check_product_listing` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L795) |
+| `POST /v1/tools/connect_platform` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L803) |
+| `POST /v1/tools/connect_erp` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L809) |
+| `POST /v1/tools/sync_erp_snapshot` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L816) |
+| `POST /v1/tools/create_order` | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L829) |
+
+**Worker entrypoints ตามทะเบียน**
+
+| Runtime | Source Code |
+|---|---|
+| stock-ingest | [Entrypoint](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/stock-ingest/index.ts) |
+| line-observe | [Entrypoint](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/line-observe/index.ts) |
+| dnaos-auth-entry | [Entrypoint](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/dnaos-auth-entry/index.ts) |
+| demand-ingest | [Entrypoint](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/demand-ingest/index.ts) |
+| api-gateway | [Entrypoint](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/api-gateway/index.ts) |
+| business-onboarding | [Entrypoint](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts) |
+| fulfillment-ingest | [Entrypoint](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/fulfillment-ingest/index.ts) |
+| www-redirect | [Entrypoint](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/www-redirect/index.ts) |
+| landing-entry | [Entrypoint](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/landing-entry/index.ts) |
+| auth-entry | [Entrypoint](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/auth-entry/index.ts) |
+
+เส้นทาง Auth ที่ public auth-only worker อนุญาต: [allowedMethods](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/dnaos-auth-entry/index.ts#L18-L27). การเรียก Stock, Demand, Fulfillment ผ่าน Gateway ใช้ service bindings ตาม [Integration route map](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/business-onboarding/index.ts#L537-L541). ตัวรับ LINE Observe ใช้ [POST /api/gateway/observe/line](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/line-observe/index.ts#L27-L40). ตัวรับ stock/demand/fulfillment ใช้ [Stock](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/stock-ingest/index.ts#L119-L127) · [Demand](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/demand-ingest/index.ts#L118-L126) · [Fulfillment](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/workers/fulfillment-ingest/index.ts#L116-L124). การเข้าถึงบริการภายในต้องผ่านกลไกสิทธิ์เดิม.
+
+<a id="nav-edge-functions"></a>
+### Edge Functions — ดัชนี Source Code
+[สารบัญหลัก](#guide-navigation) · [API Reference](#nav-api-reference)
+
+รายการนี้เป็นชื่อ entrypoint ในทะเบียน ไม่กำหนด URL สาธารณะหรือ HTTP method จากชื่อไฟล์. การเรียกใช้ต้องผ่านช่องทางที่ระบบกำหนดตาม contract ของแต่ละ function.
+
+| Function | Entrypoint Source Code |
+|---|---|
+| line-profile-reconcile | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/line-profile-reconcile/index.ts) |
+| trigger-auto-build | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/trigger-auto-build/index.ts) |
+| trigger-complete | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/trigger-complete/index.ts) |
+| debt-reminder-cron | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/debt-reminder-cron/index.ts) |
+| equipment-maintenance-cron | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/equipment-maintenance-cron/index.ts) |
+| receipt-reconcile-sweep | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/receipt-reconcile-sweep/index.ts) |
+| fuel-price-sync | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/fuel-price-sync/index.ts) |
+| architecture-drift-alert | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/architecture-drift-alert/index.ts) |
+| system-health-check | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/system-health-check/index.ts) |
+| supabase-billing-sync | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/supabase-billing-sync/index.ts) |
+| scout-map | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/scout-map/index.ts) |
+| subscription-email-sync | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/subscription-email-sync/index.ts) |
+| storage-threshold-alert | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/storage-threshold-alert/index.ts) |
+| quotation-queue-nudge | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/quotation-queue-nudge/index.ts) |
+| openclaw-webhook | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/openclaw-webhook/index.ts) |
+| line-webhook-v2 | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/line-webhook-v2/index.ts) |
+| bank-email-sync | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/bank-email-sync/index.ts) |
+| back-to-back | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/back-to-back/index.ts) |
+| ai-callback | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/ai-callback/index.ts) |
+| bank-statement-reconcile | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/bank-statement-reconcile/index.ts) |
 
 <a id="nav-commands"></a>
 ## คำสั่งที่สำคัญสำหรับนักพัฒนา
