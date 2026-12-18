@@ -2914,6 +2914,8 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 
 Build และ Deploy เป็นคนละขั้นตอนกับการบันทึกเวอร์ชัน และต้องได้รับอนุญาตตามขอบเขตงาน ไม่ใช่คำสั่งที่ต้องรันทุกครั้งเมื่อเปิดคู่มือหรืออ่านทะเบียน.
 
+**เส้นทางประมวลผลเครื่องมือนักพัฒนา (Mission 11, 2026-12-18)**: ตรวจสอบ 6 เครื่องมือ (guard, dashboard, intelligence, existence-intelligence, diagnosis, pre-commit-check) จาก Source Code แล้ว; ผล VERIFIED: guard, diagnosis; PARTIAL: dashboard, intelligence, existence-intelligence, pre-commit-check. ไม่มี Connect/API Gateway/MCP สำหรับ dashboard/intelligence/existence-intelligence/pre-commit-check (CLI เท่านั้น); guard ผ่าน /api/admin/workspace/automation; diagnosis ผ่าน /api/self-description. ไม่รองรับโครงการภายนอกหรือการแยกสิทธิ์ตามบัญชี. รายละเอียดและหลักฐานอยู่ใน `registry/portals.json` (download_center.note). ไม่สร้างเครื่องมือ/API/ราคา/หน้าจอใหม่.
+
 **ข้อกำหนดการใช้งาน:** เริ่มจากอ่านขอบเขตงานและทะเบียนเดิม ตรวจสภาพแวดล้อม เลือกคำสั่งตามวัตถุประสงค์ บันทึกผลตามหลักฐานจริง ไม่เผยแพร่ Credentials และไม่ใช้คำสั่งที่เปลี่ยนแปลงทะเบียนหรือ Production นอกขอบเขตที่ได้รับอนุญาต.
 
 รายการนี้เป็นสารบัญคำสั่งหลัก ไม่ใช่ทะเบียนคำสั่งใหม่; คำสั่งทั้งหมดและคำสั่งทดสอบเฉพาะกลไกอยู่ใน [package.json](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/package.json) โดยตรง. อัปเดตเอกสารจากการอ่าน Source Code วันที่ 18 ธันวาคม 2026 ไม่ใช่รายงานผลการรันคำสั่ง.
