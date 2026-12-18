@@ -4207,6 +4207,26 @@ Browser test (Production, no token created): GET https://dnaos.dev/developers/au
 
 บันทึกใน README หมวด 06 รายการ Authentication เท่านั้น. ห้ามย้อนกลับไปแก้ระบบ OTP ห้ามสร้างระบบยืนยันตัวตนใหม่ ห้ามสร้าง API ใหม่ ห้าม Deploy.
 
+**/developers/api/spec deep verification (Mission 11, 2026-12-18)**: Source `app/api/v1/spec/route.ts` (main app) + developer-portal doc `app/developers/[...topic]/page.tsx` (api/spec) + registries.
+
+1. รายการคำสั่งที่เผยแพร่มาจากทะเบียนจริง ไม่ใช่ static: GET /api/v1/spec อ่าน `registry/command-registry.json` ที่ request time, filter: ข้าม key ที่ขึ้นต้น "_", ข้าม status="deprecated", ข้าม requires_confirmation=true (write commands). ผลลัพธ์ = OpenAI function-calling spec (name, description, parameters, _dna_command). แปลง dot → double-underscore สำหรับ OpenAI. Cache-Control: public, max-age=300.
+
+2. เปรียบเทียบ Cloudflare Worker vs API ต้นทาง: Production /api/v1/spec ถูก serve โดย Cloudflare Worker `dnaos-developer-portal` (static snapshot จาก commit a5b690da, dist file workers/developer-portal/dist/api/v1/spec) — ไม่ใช่ live จาก main app. Local main app registry = 106 commands. Production worker snapshot = 89 public commands. Local filter = 90 public commands. Drift: production ขาด `computer.app.launch` (เพิ่มหลัง commit a5b690da). ดังนั้น production spec อาจ stale จนกว่าจะ rebuild/redeploy worker.
+
+3. จำนวนคำสั่งจริงที่เปิดให้ผู้ใช้ภายนอกเรียกได้: 90 (local) / 89 (production snapshot). ทั้งหมดเป็น read commands (requires_confirmation=false). Write commands = 16 (hidden).
+
+4. แยกคำสั่ง: สาธารณะ (no auth) = GET /api/v1/spec เท่านั้น (1 endpoint). ตามสิทธิ์บัญชี = 90 read commands ผ่าน POST /api/v1/query (token + admin role + org scope). ภายในระบบ = 16 write commands (requires_confirmation=true) ผ่าน /admin UI (Rule 72). Capability Registry = 202 capabilities (frozen); ไม่จำเป็นต้องเปิดทั้งหมดเป็น API สาธารณะ.
+
+5. คำสั่งซ้ำ/รุ่นเก่า/ไม่มี engine: ไม่มีคำสั่งซ้ำ (106 unique keys). ไม่มี deprecated (status 'deprecated' = 0; 1 คำสั่ง status 'active' = partner.timeline). ทุกคำสั่งมี owner (24 unique owners; 6 เป็น logical composite names: cognitive/invoices, cognitive/debts, cognitive/jobs, cognitive/documents, cognitive/partners, engines/material-resolver + engines/quote-price ซึ่ง resolve ผ่าน dispatcher, ไม่ใช่ไฟล์เดียว). ไม่มีคำสั่งที่ไม่มี engine.
+
+6. อัปเดตอัตโนมัติเมื่อทะเบียนเปลี่ยน: ใช่ — /api/v1/spec อ่าน registry ที่ request time (dynamic), ไม่ใช่ static. แต่ production ผ่าน Cloudflare Worker static snapshot → ต้อง rebuild/redeploy worker เพื่อให้ registry ใหม่ปรากฏ (Cache-Control max-age=300 = 5 นาทีสำหรับ main app).
+
+7. Browser test (Production, Read Only): GET https://dnaos.dev/api/v1/spec → 200, 89 tools, schema_version 1.0, system DNA OS. ไม่ส่งคำสั่งที่เปลี่ยนข้อมูล (GET only). /developers/api/spec (docs page) → 200 (static dist; sitemap confirms 1 entry).
+
+Baseline: 202 capabilities (frozen) + 106 commands (registry). ไม่บังคับให้ทุก capability เป็น API สาธารณะ.
+
+บันทึกใน README หมวด 06 รายการ API Spec เท่านั้น. ห้ามสร้างคำสั่งใหม่ ห้ามสร้างทะเบียนใหม่ ห้ามแก้เครื่องยนต์ ห้ามแก้ Authentication ห้าม Deploy.
+
 ### หมวด 07 — API Reference — ช่องทางเรียกใช้
 - **Main URL**: https://dnaos.dev/developers/api/spec
 - **Sub URLs**: https://dnaos.dev/api/v1/spec · https://dnaos.dev/api/v1/discovery · https://dnaos.dev/api/v1/route-map · https://dnaos.dev/api/v1/query · https://dnaos.dev/api/spec (404) · https://dnaos.dev/llms.txt
