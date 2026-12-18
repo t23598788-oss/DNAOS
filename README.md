@@ -21,8 +21,12 @@
 
 เอกสารฉบับนี้จัดเนื้อหาต้นฉบับไว้ภายในหมวด URL โดยตรงเพื่อให้ผู้ก่อตั้งอ่านและตัดสินใจก่อนเผยแพร่. สถานะ URL อ้างอิงรายงาน Agent วันที่ 18 ธันวาคม 2026 ไม่ใช่การทดสอบรอบใหม่. หน้า 200 ไม่ได้ยืนยันว่าเครื่องยนต์หรือบริการทำงานผ่านแล้ว. ผู้ใช้งานธุรกิจใช้เครื่องมือสำเร็จรูป นักพัฒนาเข้าถึงการเชื่อมต่อตามสิทธิ์; การประมวลผลภายนอกอยู่ภายใต้กฎของ DNA OS. ไม่กำหนดราคา ไม่เปิดบริการ และไม่สร้าง URL ใหม่จากเอกสารนี้.
 
+**รูปแบบใช้ร่วมกับหน้า Production:** หัวข้อ URL ด้านล่างคือขอบเขตของหน้าเอกสารจริง เนื้อหาภายในหมวดเป็นต้นฉบับสำหรับหน้าดังกล่าว. เมื่อผู้ก่อตั้งอนุมัติและทดสอบผ่าน ให้นำเฉพาะเนื้อหาที่อนุญาตขึ้นตาม URL เดิม โดยใช้ชื่อหัวข้อ รูปแบบแผนภาพและโค้ดตัวอย่างตรงกัน. หน้า Production จึงลิงก์กลับมาที่ commit/anchor ของต้นฉบับที่อนุญาตเท่านั้น; ห้ามถือว่าลิงก์ Source Code ทั้งหมดใน README เป็นรายการอนุมัติเผยแพร่. ไม่เปิดเผยข้อมูลบัญชี รหัสลับ ระบบภายใน หรือเส้นทางเก็บไฟล์ส่วนตัว. Repository นี้เป็นพื้นที่ที่ต้องควบคุมสิ่งที่จะบันทึกด้วย; การติดป้าย “ภายใน” ไม่ใช่การควบคุมสิทธิ์.
+
+**วิธีอ่านสถานะ:** หน้า Production ที่ Agent รายงานว่า 200 คือหน้าเปิดได้ ไม่ใช่หลักฐานว่าความสามารถหรือ API ผ่านการทดสอบ. เนื้อหาที่มีใน README แต่ยังไม่ตรวจเทียบเนื้อหา Production ให้ถือเป็นต้นฉบับรอตรวจ; URL ที่รายงาน 404 หรือมีเฉพาะ Local/Source ยังไม่พร้อมเปิดใช้งาน. ไม่สร้างหรือเปลี่ยน URL จริงจากเอกสารนี้.
+
 <a id="nav-pub-01"></a>
-## 01. https://dnaos.dev/ — เว็บไซต์หลัก — ภาพรวมและแนวคิด
+## 01. [https://dnaos.dev/](https://dnaos.dev/) — เว็บไซต์หลัก — ภาพรวมและแนวคิด
 [กลับสารบัญ](#guide-navigation)
 
 <a id="nav-concept"></a>
@@ -68,7 +72,7 @@
 
 กลไกวินิจฉัยเรียก generateDigitalDNA และแสดงข้อมูลที่รวบรวม ไม่ใช่การอ้างว่าระบบมีจิตสำนึกหรือวัดความคิดมนุษย์.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-01.svg" alt="runDiagnosis() · generateDigitalDNA() · สถานะกฎ / คำสั่ง / โมดูล" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-01.svg" alt="runDiagnosis() · generateDigitalDNA() · สถานะกฎ / คำสั่ง / โมดูล" width="450"></p>
 
 ```typescript
 export function runDiagnosis() {
@@ -124,7 +128,7 @@ export function runDiagnosis() {
 
 Runtime มี command.received, command.completed, command.failed; emitExecutionEvent ใช้ context และไม่บันทึกเมื่อไม่มี context. ไม่อ้างว่าทุก API เรียก executeCommand.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-02.svg" alt="Runtime command · startTrace / handler · Execution event · Trace / callback" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-02.svg" alt="Runtime command · startTrace / handler · Execution event · Trace / callback" width="450"></p>
 
 ```typescript
 export function emitExecutionEvent(event: ExecutionEventInput): void {
@@ -189,7 +193,7 @@ export function emitExecutionEvent(event: ExecutionEventInput): void {
 
 ความโลภไม่ใช่ค่าที่ระบบวัด. การกระทำต้องผ่าน actor, action, resource และกฎ.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-05.svg" alt="actor / action / resource · resolveAuthority() · deny · เงื่อนไขอนุญาต" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-05.svg" alt="actor / action / resource · resolveAuthority() · deny · เงื่อนไขอนุญาต" width="708"></p>
 
 ```typescript
 export function resolveAuthority(input: ResolveAuthorityInput): AuthorityDecision {
@@ -337,7 +341,7 @@ Time Engine คำนวณเวลาจากระยะทาง ควา�
 
 การสังเกตสถานะและเก็บ trace ช่วยตรวจเหตุ; ทะเบียนบทเรียนแยกการตรวจด้วยกลไกจริงจาก manual detection. ไม่อนุญาต AI แก้กฎเอง.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-25.svg" alt="Execution event · Trace · ตรวจสาเหตุ · บทเรียนในทะเบียนเดิม" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-25.svg" alt="Execution event · Trace · ตรวจสาเหตุ · บทเรียนในทะเบียนเดิม" width="450"></p>
 
 ```typescript
 export function addStep(traceId: string, step: Omit<TraceStep, "seq" | "timestamp">): void {
@@ -393,7 +397,7 @@ export function addStep(traceId: string, step: Omit<TraceStep, "seq" | "timestam
 
 Gateway ตรวจ preview token ก่อน execute; ใช้ payload ที่อนุมัติจริง. ไม่รับรองว่าทุก caller เดินผ่านเส้นทางนี้.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-28.svg" alt="dispatchAction · preview / issueToken · มนุษย์ยืนยัน · consumeToken · execute action · reject" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-28.svg" alt="dispatchAction · preview / issueToken · มนุษย์ยืนยัน · consumeToken · execute action · reject" width="708"></p>
 
 ```typescript
   if (mode === "execute") {
@@ -457,7 +461,7 @@ Impact Analysis ทางธุรกิจที่ลิงก์ไว้เ�
 
 V1–V6 เป็นองค์ประกอบออกแบบร่วมกันตั้งแต่วันแรกตามคำยืนยันของผู้ก่อตั้ง ไม่ใช่ลำดับเวอร์ชัน. โครงสร้าง 9 ชั้นเป็นการจัดกลุ่มหน้าที่ในทะเบียนปัจจุบัน; ไม่จับคู่ V1–V6 กับ 9 ชั้นแบบหนึ่งต่อหนึ่งโดยเดา. เส้นประคือความสัมพันธ์เชิงหน้าที่ ไม่ใช่ call graph.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-32.svg" alt="Registry / Constitution · Core · Gateway · Engines · Cognitive · Services · Presenter · Plugins - optional · Browser - declared" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-32.svg" alt="Registry / Constitution · Core · Gateway · Engines · Cognitive · Services · Presenter · Plugins - optional · Browser - declared" width="953"></p>
 
 ```typescript
   // Resolve handler
@@ -532,7 +536,7 @@ AI ไม่ใช่ผู้คำนวณราคาขายสุดท�
 
 getMaterialTypes → resolveMaterial → getCustomerGps → tryQuoteMaterialPrice; ถ้าข้อมูลไม่ครบส่ง error/candidates. เมื่อมี pit และ distance เรียก calcCapacity แล้ว calcCost (ซึ่งเรียก calcFuel); อ่าน commission และคืนผลคำนวณ. ไม่ได้สร้างเอกสารหรือยืนยันเงินจริงด้วยคำสั่งนี้.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-37.svg" alt="material.quote · resolveMaterial · getCustomerGps · tryQuoteMaterialPrice · calcCapacity · calcCost / calcFuel · readCommissionRate · total_price · error / candidates" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-37.svg" alt="material.quote · resolveMaterial · getCustomerGps · tryQuoteMaterialPrice · calcCapacity · calcCost / calcFuel · readCommissionRate · total_price · error / candidates" width="780"></p>
 
 ```typescript
     if (quote.pitProfileId != null && quote.distanceKm != null) {
@@ -613,7 +617,7 @@ AI สามารถสร้างข้อความและคำสั�
 
 ผลผิดพลาดต้องคงเป็นหลักฐาน ไม่เปลี่ยน FAIL เป็น PASS และไม่ใช้ความต้องการแทนสิทธิ์.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-49.svg" alt="command · registry / scope / confirmation · reject · ตรวจหลักฐาน" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-49.svg" alt="command · registry / scope / confirmation · reject · ตรวจหลักฐาน" width="450"></p>
 
 ```typescript
   if (def.requires_confirmation && !confirmed) {
@@ -638,7 +642,7 @@ AI สามารถสร้างข้อความและคำสั�
 
 
 <a id="nav-pub-02"></a>
-## 02. https://dnaos.dev/products — แอปพลิเคชันและความสามารถธุรกิจ
+## 02. [https://dnaos.dev/products](https://dnaos.dev/products) — แอปพลิเคชันและความสามารถธุรกิจ
 [กลับสารบัญ](#guide-navigation)
 
 - [https://dnaos.dev/products](https://dnaos.dev/products) — ภาพรวมเครื่องมือธุรกิจ — 200 ตามรายงาน. เติมคู่มือผู้ประกอบการจากหน้าจอจริง
@@ -662,7 +666,7 @@ AI สามารถสร้างข้อความและคำสั�
 - **ส่งออก:** ประเภท วัสดุ จำนวน หน่วย สถานที่ เวลา ความมั่นใจ
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-03.svg" alt="ข้อความดิบและบริบท · buildEventFromMessages · ประเภท วัสดุ จำนวน หน่วย สถานที่ เวลา ความมั่นใจ" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-03.svg" alt="ข้อความดิบและบริบท · buildEventFromMessages · ประเภท วัสดุ จำนวน หน่วย สถานที่ เวลา ความมั่นใจ" width="930"></p>
 
 ```typescript
 export interface ExtractedEvent {
@@ -693,7 +697,7 @@ export interface ExtractedEvent {
 - **ส่งออก:** ผลสำเร็จหรือข้อผิดพลาด รหัสและสถานะเหตุการณ์
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-04.svg" alt="รหัสเหตุการณ์ ประเภท เวลา ต้นทาง รายละเอียด ผู้ดำเนินการ · createBusinessEvent · ผลสำเร็จหรือข้อผิดพลาด รหัสและสถานะเหตุการณ์" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-04.svg" alt="รหัสเหตุการณ์ ประเภท เวลา ต้นทาง รายละเอียด ผู้ดำเนินการ · createBusinessEvent · ผลสำเร็จหรือข้อผิดพลาด รหัสและสถานะเหตุการณ์" width="930"></p>
 
 ```typescript
 export async function createBusinessEvent(
@@ -722,7 +726,7 @@ export async function createBusinessEvent(
 - **ส่งออก:** ผลตอบกลับการจอง
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-06.svg" alt="เลขความต้องการ สินค้า คลัง ปริมาณ หน่วย เวลา คีย์กันซ้ำ · demand.stock.requested · ผลตอบกลับการจอง" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-06.svg" alt="เลขความต้องการ สินค้า คลัง ปริมาณ หน่วย เวลา คีย์กันซ้ำ · demand.stock.requested · ผลตอบกลับการจอง" width="930"></p>
 
 ```typescript
     const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "match_and_reserve_stock_demand_for_adapter", {
@@ -754,7 +758,7 @@ export async function createBusinessEvent(
 - **ส่งออก:** คำสั่งซื้อ เลขโครงการ กลุ่มเอกสาร สถานะ replay
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-07.svg" alt="บริษัทลูกค้า สถานที่ โครงการ ประเภทธุรกรรม ผู้ดำเนินการ คีย์กันซ้ำ · createTransaction · คำสั่งซื้อ เลขโครงการ กลุ่มเอกสาร สถานะ replay" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-07.svg" alt="บริษัทลูกค้า สถานที่ โครงการ ประเภทธุรกรรม ผู้ดำเนินการ คีย์กันซ้ำ · createTransaction · คำสั่งซื้อ เลขโครงการ กลุ่มเอกสาร สถานะ replay" width="930"></p>
 
 ```typescript
     action: "transaction.created",
@@ -785,7 +789,7 @@ export async function createBusinessEvent(
 - **ส่งออก:** วัสดุที่ตรงกันหรือรายการตัวเลือก
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-08.svg" alt="ชื่อวัสดุ รายการชนิดวัสดุ · resolveMaterial · วัสดุที่ตรงกันหรือรายการตัวเลือก" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-08.svg" alt="ชื่อวัสดุ รายการชนิดวัสดุ · resolveMaterial · วัสดุที่ตรงกันหรือรายการตัวเลือก" width="930"></p>
 
 ```typescript
 export function resolveMaterial(input: string, materialTypes: MaterialTypeRow[]): MaterialMatch {
@@ -820,7 +824,7 @@ export function resolveMaterial(input: string, materialTypes: MaterialTypeRow[])
 - **ส่งออก:** แหล่งวัสดุ ระยะทาง
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-09.svg" alt="พิกัดและประเภทวัสดุ · findNearestPit · แหล่งวัสดุ ระยะทาง" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-09.svg" alt="พิกัดและประเภทวัสดุ · findNearestPit · แหล่งวัสดุ ระยะทาง" width="930"></p>
 
 ```typescript
   return {
@@ -843,7 +847,7 @@ export function resolveMaterial(input: string, materialTypes: MaterialTypeRow[])
 - **ส่งออก:** ระยะทางกิโลเมตร
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-10.svg" alt="พิกัดต้นทางและปลายทาง · haversine · ระยะทางกิโลเมตร" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-10.svg" alt="พิกัดต้นทางและปลายทาง · haversine · ระยะทางกิโลเมตร" width="930"></p>
 
 ```typescript
 export function haversine(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -871,7 +875,7 @@ export function haversine(lat1: number, lng1: number, lat2: number, lng2: number
 - **ส่งออก:** ประเภทรถ สเปก เหตุผล
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-11.svg" alt="ระยะทางกิโลเมตร · selectVehicle · ประเภทรถ สเปก เหตุผล" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-11.svg" alt="ระยะทางกิโลเมตร · selectVehicle · ประเภทรถ สเปก เหตุผล" width="930"></p>
 
 ```typescript
 export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResult {
@@ -913,7 +917,7 @@ export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResul
 - **ส่งออก:** ความจุรถ จำนวนเที่ยว
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-12.svg" alt="ปริมาณวัสดุ ประเภทรถ (ถ้ามี) · calcCapacity · ความจุรถ จำนวนเที่ยว" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-12.svg" alt="ปริมาณวัสดุ ประเภทรถ (ถ้ามี) · calcCapacity · ความจุรถ จำนวนเที่ยว" width="930"></p>
 
 ```typescript
   const trips = Math.ceil(input.quantity / capacity);
@@ -942,7 +946,7 @@ export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResul
 ตรวจความสดของราคาน้ำมันก่อนคำนวณ: `assertNotStale([fuelPriceVerified]);` ([Source](engines/fuel.ts#L21-L34))
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-13.svg" alt="ระยะทางขาเดียว จำนวนเที่ยว ประเภทรถ (ถ้ามี) · calcFuel · ลิตรต่อเที่ยว ต้นทุนต่อเที่ยว ต้นทุนรวม" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-13.svg" alt="ระยะทางขาเดียว จำนวนเที่ยว ประเภทรถ (ถ้ามี) · calcFuel · ลิตรต่อเที่ยว ต้นทุนต่อเที่ยว ต้นทุนรวม" width="930"></p>
 
 ```typescript
   const roundTripKm = input.distance_km * 2;
@@ -978,7 +982,7 @@ export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResul
 - **ส่งออก:** ต้นทุนวัสดุ ราคาต่อหน่วย ค่าน้ำมัน ต้นทุนรวม
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-14.svg" alt="ปริมาณ ระยะทาง จำนวนเที่ยว ประเภทวัสดุ แหล่งผลิต ประเภทรถ · calcCost · ต้นทุนวัสดุ ราคาต่อหน่วย ค่าน้ำมัน ต้นทุนรวม" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-14.svg" alt="ปริมาณ ระยะทาง จำนวนเที่ยว ประเภทวัสดุ แหล่งผลิต ประเภทรถ · calcCost · ต้นทุนวัสดุ ราคาต่อหน่วย ค่าน้ำมัน ต้นทุนรวม" width="930"></p>
 
 ```typescript
   assertAllKnown([materialVerified]);
@@ -1020,7 +1024,7 @@ export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResul
 - **ส่งออก:** ราคาต่อหน่วย หน่วย แหล่ง ระยะทาง ข้อความผล
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-15.svg" alt="ชื่อวัสดุ ปริมาณ พิกัด · tryQuoteMaterialPrice · ราคาต่อหน่วย หน่วย แหล่ง ระยะทาง ข้อความผล" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-15.svg" alt="ชื่อวัสดุ ปริมาณ พิกัด · tryQuoteMaterialPrice · ราคาต่อหน่วย หน่วย แหล่ง ระยะทาง ข้อความผล" width="930"></p>
 
 ```typescript
   const total = unitPrice * quantity;
@@ -1049,7 +1053,7 @@ export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResul
 - **ส่งออก:** สถานะเปลี่ยนราคา เลขรายการ ราคาเดิม
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-16.svg" alt="แหล่งผลิต วัสดุ ราคา ผู้ดำเนินการ อำนาจ หลักฐาน · ApplyPriceAtomicInput / ApplyPriceAtomicResult · สถานะเปลี่ยนราคา เลขรายการ ราคาเดิม" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-16.svg" alt="แหล่งผลิต วัสดุ ราคา ผู้ดำเนินการ อำนาจ หลักฐาน · ApplyPriceAtomicInput / ApplyPriceAtomicResult · สถานะเปลี่ยนราคา เลขรายการ ราคาเดิม" width="930"></p>
 
 ```typescript
 export interface ApplyPriceAtomicInput {
@@ -1084,7 +1088,7 @@ export interface ApplyPriceAtomicResult {
 - **ส่งออก:** ราคาก่อน VAT ราคาขาย กำไร ค่าบริการ ราคาต่อเที่ยว
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-17.svg" alt="ต้นทุนรวม ต้นทุนวัสดุ ค่าน้ำมัน จำนวนเที่ยว ความเร่งด่วน · calcPricing · ราคาก่อน VAT ราคาขาย กำไร ค่าบริการ ราคาต่อเที่ยว" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-17.svg" alt="ต้นทุนรวม ต้นทุนวัสดุ ค่าน้ำมัน จำนวนเที่ยว ความเร่งด่วน · calcPricing · ราคาก่อน VAT ราคาขาย กำไร ค่าบริการ ราคาต่อเที่ยว" width="930"></p>
 
 ```typescript
   const totalWithWear = input.total_cost + wearCost;
@@ -1113,7 +1117,7 @@ export interface ApplyPriceAtomicResult {
 - **ส่งออก:** เลขธุรกรรม สถานะซ้ำ ต้นทุนและราคาต่อหน่วย ต้นทุนรวม
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-18.svg" alt="แหล่งเหตุการณ์ ทรัพยากร งาน เวลาเริ่ม ชั่วโมง หลักฐาน ผู้ดำเนินการ · recordResourceTransaction · เลขธุรกรรม สถานะซ้ำ ต้นทุนและราคาต่อหน่วย ต้นทุนรวม" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-18.svg" alt="แหล่งเหตุการณ์ ทรัพยากร งาน เวลาเริ่ม ชั่วโมง หลักฐาน ผู้ดำเนินการ · recordResourceTransaction · เลขธุรกรรม สถานะซ้ำ ต้นทุนและราคาต่อหน่วย ต้นทุนรวม" width="930"></p>
 
 ```typescript
 export interface ResourceTransactionResult {
@@ -1148,7 +1152,7 @@ export interface MachineryRatesConfig {
 - **ส่งออก:** ชั่วโมงต่อเที่ยว ชั่วโมงรวม
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-19.svg" alt="ระยะทางขาเดียว จำนวนเที่ยว · calcTime · ชั่วโมงต่อเที่ยว ชั่วโมงรวม" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-19.svg" alt="ระยะทางขาเดียว จำนวนเที่ยว · calcTime · ชั่วโมงต่อเที่ยว ชั่วโมงรวม" width="930"></p>
 
 ```typescript
   const driveHours = input.distance_km / avgSpeed;
@@ -1180,7 +1184,7 @@ export interface MachineryRatesConfig {
 - **ส่งออก:** ชั่วโมงที่เพิ่มและค่าก่อนจำกัด
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-20.svg" alt="สัญญาณก่อนหน้าและปัจจุบัน พร้อมเวลาและสถานะเครื่องยนต์ · computeEngineHoursDelta · ชั่วโมงที่เพิ่มและค่าก่อนจำกัด" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-20.svg" alt="สัญญาณก่อนหน้าและปัจจุบัน พร้อมเวลาและสถานะเครื่องยนต์ · computeEngineHoursDelta · ชั่วโมงที่เพิ่มและค่าก่อนจำกัด" width="930"></p>
 
 ```typescript
 export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming: TelemetryPing): EngineHoursDelta {
@@ -1217,7 +1221,7 @@ export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming
 - **ส่งออก:** ผลตอบกลับการบันทึก
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-22.svg" alt="รหัสสินค้า คลัง ปริมาณเปลี่ยน หน่วย เวลา เอกสาร คีย์กันซ้ำ · stock.movement.recorded · ผลตอบกลับการบันทึก" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-22.svg" alt="รหัสสินค้า คลัง ปริมาณเปลี่ยน หน่วย เวลา เอกสาร คีย์กันซ้ำ · stock.movement.recorded · ผลตอบกลับการบันทึก" width="930"></p>
 
 ```typescript
     const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "ingest_stock_movement_for_adapter", {
@@ -1249,7 +1253,7 @@ export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming
 - **ส่งออก:** ผลเปิดงาน เลขงาน หรือเหตุผล
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-23.svg" alt="เลขคำสั่งซื้อ · dispatchOrder · ผลเปิดงาน เลขงาน หรือเหตุผล" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-23.svg" alt="เลขคำสั่งซื้อ · dispatchOrder · ผลเปิดงาน เลขงาน หรือเหตุผล" width="930"></p>
 
 ```typescript
   // 2. Only a paid order has a truck. Not an error: an unpaid order is simply
@@ -1304,7 +1308,7 @@ export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming
 - **ส่งออก:** สถานะงานที่ปรับและเหตุการณ์
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-24.svg" alt="งาน สถานะใหม่ ผู้ดำเนินการ · updateJobStatus · สถานะงานที่ปรับและเหตุการณ์" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-24.svg" alt="งาน สถานะใหม่ ผู้ดำเนินการ · updateJobStatus · สถานะงานที่ปรับและเหตุการณ์" width="930"></p>
 
 ```typescript
 const NEXT_STATUS: Record<TruckJobStatus, TruckJobStatus | null> = {
@@ -1335,7 +1339,7 @@ const NEXT_STATUS: Record<TruckJobStatus, TruckJobStatus | null> = {
 - **ส่งออก:** ผลตอบกลับการยืนยัน
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-26.svg" alt="เลขจอง เอกสาร เวลาสร้างเอกสาร เวลาถึง เวลาเกิดเหตุ คีย์กันซ้ำ · fulfillment.delivery.confirmed · ผลตอบกลับการยืนยัน" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-26.svg" alt="เลขจอง เอกสาร เวลาสร้างเอกสาร เวลาถึง เวลาเกิดเหตุ คีย์กันซ้ำ · fulfillment.delivery.confirmed · ผลตอบกลับการยืนยัน" width="930"></p>
 
 ```typescript
     const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "confirm_stock_fulfillment_for_adapter", {
@@ -1369,7 +1373,7 @@ const NEXT_STATUS: Record<TruckJobStatus, TruckJobStatus | null> = {
 - **ส่งออก:** ฐานภาษี VAT ยอดรวม WHT ยอดสุทธิ
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-29.svg" alt="จำนวนเงิน เปิดหรือปิด VAT แบบรวม/ไม่รวม VAT อัตราหัก ณ ที่จ่าย · calcTax · ฐานภาษี VAT ยอดรวม WHT ยอดสุทธิ" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-29.svg" alt="จำนวนเงิน เปิดหรือปิด VAT แบบรวม/ไม่รวม VAT อัตราหัก ณ ที่จ่าย · calcTax · ฐานภาษี VAT ยอดรวม WHT ยอดสุทธิ" width="930"></p>
 
 ```typescript
   if (!vatEnabled) {
@@ -1414,7 +1418,7 @@ const NEXT_STATUS: Record<TruckJobStatus, TruckJobStatus | null> = {
 - **ส่งออก:** เลขการจัดสรร สถานะใบแจ้งหนี้ ยอดหนี้
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-30.svg" alt="หลักฐานชำระ รายการจัดสรรยอด ผู้ดำเนินการ · confirmPayment · เลขการจัดสรร สถานะใบแจ้งหนี้ ยอดหนี้" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-30.svg" alt="หลักฐานชำระ รายการจัดสรรยอด ผู้ดำเนินการ · confirmPayment · เลขการจัดสรร สถานะใบแจ้งหนี้ ยอดหนี้" width="930"></p>
 
 ```typescript
 export interface ConfirmPaymentInput {
@@ -1451,7 +1455,7 @@ export interface ConfirmPaymentResult {
 - **ส่งออก:** สถานะถัดไป เหตุการณ์ ป้ายชื่อ
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-31.svg" alt="ประเภทธุรกรรม สถานะเหตุการณ์ คำสั่ง · resolveTransition · สถานะถัดไป เหตุการณ์ ป้ายชื่อ" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-31.svg" alt="ประเภทธุรกรรม สถานะเหตุการณ์ คำสั่ง · resolveTransition · สถานะถัดไป เหตุการณ์ ป้ายชื่อ" width="930"></p>
 
 ```typescript
 export function getAvailableActions(txType: string, currentEvent: string) {
@@ -1486,7 +1490,7 @@ export function resolveTransition(txType: string, currentEvent: string, action: 
 - **ส่งออก:** แหล่งผลิต ระยะทาง เที่ยว เวลา ต้นทุน ราคาขาย กำไร ภาษี ยอดสุทธิ
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-38.svg" alt="พิกัดหน้างาน วัสดุ ปริมาณ ประเภทรถ ความเร่งด่วน ตัวเลือกภาษี · calcFullQuote · แหล่งผลิต ระยะทาง เที่ยว เวลา ต้นทุน ราคาขาย กำไร ภาษี ยอดสุทธิ" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-38.svg" alt="พิกัดหน้างาน วัสดุ ปริมาณ ประเภทรถ ความเร่งด่วน ตัวเลือกภาษี · calcFullQuote · แหล่งผลิต ระยะทาง เที่ยว เวลา ต้นทุน ราคาขาย กำไร ภาษี ยอดสุทธิ" width="930"></p>
 
 ```typescript
   return {
@@ -1524,7 +1528,7 @@ export function resolveTransition(txType: string, currentEvent: string, action: 
 - **ส่งออก:** ฐาน มูลค่าปัจจุบัน ดอกเบี้ย สูตร
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-39.svg" alt="เงินต้น ค่าธรรมเนียม อัตรารายวัน จำนวนวันเกินกำหนด · calcCompoundInterest · ฐาน มูลค่าปัจจุบัน ดอกเบี้ย สูตร" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-39.svg" alt="เงินต้น ค่าธรรมเนียม อัตรารายวัน จำนวนวันเกินกำหนด · calcCompoundInterest · ฐาน มูลค่าปัจจุบัน ดอกเบี้ย สูตร" width="930"></p>
 
 ```typescript
 export function calcCompoundInterest(input: InterestInput): InterestResult {
@@ -1554,7 +1558,7 @@ export function calcCompoundInterest(input: InterestInput): InterestResult {
 - **ส่งออก:** สถานะค้างชำระ เวลาเกินกำหนด
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-40.svg" alt="วันครบกำหนด ชั่วโมงผ่อนผัน เวลาที่ตรวจ · checkOverdue · สถานะค้างชำระ เวลาเกินกำหนด" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-40.svg" alt="วันครบกำหนด ชั่วโมงผ่อนผัน เวลาที่ตรวจ · checkOverdue · สถานะค้างชำระ เวลาเกินกำหนด" width="930"></p>
 
 ```typescript
 export function checkOverdue(
@@ -1586,7 +1590,7 @@ export function checkOverdue(
 - **ส่งออก:** เงินต้น ดอกเบี้ย ค่าธรรมเนียม ยอดหนี้ ยอดคงเหลือ
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-41.svg" alt="เงินต้น ค่าธรรมเนียม วันครบกำหนด ยอดจ่าย สถานะ วันที่ตรวจ · calcDebtFull · เงินต้น ดอกเบี้ย ค่าธรรมเนียม ยอดหนี้ ยอดคงเหลือ" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-41.svg" alt="เงินต้น ค่าธรรมเนียม วันครบกำหนด ยอดจ่าย สถานะ วันที่ตรวจ · calcDebtFull · เงินต้น ดอกเบี้ย ค่าธรรมเนียม ยอดหนี้ ยอดคงเหลือ" width="930"></p>
 
 ```typescript
   const totalOutstanding = input.principal + input.feeAmount + interestAccrued + collectionFee + transactionFee;
@@ -1627,7 +1631,7 @@ export function checkOverdue(
 - **ส่งออก:** สรุปกำไรขาดทุน เงินสด ลูกหนี้ ช่องข้อมูลที่ไม่มีค่า (null)
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-42.svg" alt="รายได้ตามเอกสาร เงินรับยืนยัน ค่าน้ำมัน หนี้ สลิปรอตรวจ ค่าใช้จ่าย · buildFinancialStatements · สรุปกำไรขาดทุน เงินสด ลูกหนี้ ช่องข้อมูลที่ไม่มีค่า (null)" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-42.svg" alt="รายได้ตามเอกสาร เงินรับยืนยัน ค่าน้ำมัน หนี้ สลิปรอตรวจ ค่าใช้จ่าย · buildFinancialStatements · สรุปกำไรขาดทุน เงินสด ลูกหนี้ ช่องข้อมูลที่ไม่มีค่า (null)" width="930"></p>
 
 ```typescript
   return {
@@ -1667,7 +1671,7 @@ export function checkOverdue(
 - **ส่งออก:** เลขเอกสาร รุ่นเอกสาร อ้างอิงต้นทาง และไฟล์หลักฐาน
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-43.svg" alt="เลขข้อตกลง เลขเอกสาร ผู้ดำเนินการ เอกสารเดิมถ้ามี · createInternalCreditEvidenceDocument · เลขเอกสาร รุ่นเอกสาร อ้างอิงต้นทาง และไฟล์หลักฐาน" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-43.svg" alt="เลขข้อตกลง เลขเอกสาร ผู้ดำเนินการ เอกสารเดิมถ้ามี · createInternalCreditEvidenceDocument · เลขเอกสาร รุ่นเอกสาร อ้างอิงต้นทาง และไฟล์หลักฐาน" width="930"></p>
 
 ```typescript
 export async function createInternalCreditEvidenceDocument(input: { agreement_id: string; document_no: string; actor: string; existing_document_id?: string }, deps: Pick<InternalCreditEvidenceDeps, "getAgreement" | "getReceiptBindings" | "getAcceptance" | "getDebtSnapshot" | "createDocument" | "createVersion" | "linkInboundSource" | "storeDocumentArtifacts" | "insertBinding" | "getArtifactIds">): Promise<CreditEvidenceDocumentResult> {
@@ -1698,7 +1702,7 @@ export async function createInternalCreditEvidenceDocument(input: { agreement_id
 - **ส่งออก:** เลขรายการค่าใช้จ่าย
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-44.svg" alt="ประเภทเอกสาร ยอด ผู้ขาย วันจ่าย หลักฐาน ภาษี ผู้ดำเนินการ · recordCompanyExpense · เลขรายการค่าใช้จ่าย" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-44.svg" alt="ประเภทเอกสาร ยอด ผู้ขาย วันจ่าย หลักฐาน ภาษี ผู้ดำเนินการ · recordCompanyExpense · เลขรายการค่าใช้จ่าย" width="930"></p>
 
 ```typescript
 export interface RecordCompanyExpenseInput {
@@ -1744,7 +1748,7 @@ export interface CompanyExpenseResult {
 - **ส่งออก:** เลขรายการภาระจ่าย
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-45.svg" alt="คู่ค้า ยอด รายละเอียด เหตุการณ์ ผู้ดำเนินการ · requestPartnerPayable · เลขรายการภาระจ่าย" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-45.svg" alt="คู่ค้า ยอด รายละเอียด เหตุการณ์ ผู้ดำเนินการ · requestPartnerPayable · เลขรายการภาระจ่าย" width="930"></p>
 
 ```typescript
 export interface RequestPartnerPayableInput {
@@ -1778,7 +1782,7 @@ export interface PartnerPayableResult {
 - **ส่งออก:** ฐานภาษี ส่วนลด VAT WHT ยอดสุทธิ
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-46.svg" alt="รายการสินค้า จำนวน ราคา ส่วนลด โหมด VAT WHT · computeCanonicalTotals · ฐานภาษี ส่วนลด VAT WHT ยอดสุทธิ" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-46.svg" alt="รายการสินค้า จำนวน ราคา ส่วนลด โหมด VAT WHT · computeCanonicalTotals · ฐานภาษี ส่วนลด VAT WHT ยอดสุทธิ" width="930"></p>
 
 ```typescript
 export function computeCanonicalTotals(input: Pick<WriteDocumentInput, "rows" | "discountAmount" | "vatEnabled" | "vatMode" | "withholdingTaxPercent">) {
@@ -1818,7 +1822,7 @@ export function computeCanonicalTotals(input: Pick<WriteDocumentInput, "rows" | 
 - **ส่งออก:** ประเภท ป้ายชื่อ เลขเอกสาร HTML สรุปยอด
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-47.svg" alt="ข้อมูลเอกสาร · generateDoc · ประเภท ป้ายชื่อ เลขเอกสาร HTML สรุปยอด" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-47.svg" alt="ข้อมูลเอกสาร · generateDoc · ประเภท ป้ายชื่อ เลขเอกสาร HTML สรุปยอด" width="930"></p>
 
 ```typescript
 export interface DocResult {
@@ -1846,7 +1850,7 @@ export function generateDoc(data: DocData): DocResult {
 - **ส่งออก:** ภาพ PDF ชื่อไฟล์
 
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-48.svg" alt="ข้อมูลเอกสาร · createDocumentArtifacts · ภาพ PDF ชื่อไฟล์" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-48.svg" alt="ข้อมูลเอกสาร · createDocumentArtifacts · ภาพ PDF ชื่อไฟล์" width="930"></p>
 
 ```typescript
 export async function createDocumentArtifacts(data: DocData): Promise<DocumentArtifacts> {
@@ -1863,8 +1867,28 @@ export async function createDocumentArtifacts(data: DocData): Promise<DocumentAr
 
 [เปิด Source Code ต้นฉบับ — engines/documents/artifact.ts L241–250](engines/documents/artifact.ts#L241-L250)
 
+<a id="nav-doc-storage"></a>
+### การเก็บข้อมูล เอกสารรับเข้า และไฟล์ที่ระบบสร้าง — แยกตามหน้าที่จริง
+
+<p align="center"><img src="docs/assets/diagrams/dnaos-58.svg" alt="เอกสารรับเข้า ข้อมูลธุรกิจ การคำนวณและบันทึก รุ่นเอกสาร การสร้าง PNG PDF การเก็บไฟล์ metadata และผลตอบกลับ" width="732"></p>
+
+**รูปสัญลักษณ์:** กล่องมีสัญลักษณ์ชิป = ประมวลผล, ทรงกระบอก = เก็บข้อมูลหรือไฟล์, กล่องเอียง = รับเข้า/ส่งออก. ลูกศรทึบ = การทำงานที่พบในฟังก์ชันต้นฉบับ; เส้นประ = ความสัมพันธ์ระหว่างหน้าที่หรือเส้นทางที่ยังต้องตรวจ caller จริง. แผนภาพนี้ไม่ประกาศว่าเป็นเส้นทางเดียวที่ทุกเอกสารต้องผ่าน.
+
+| หน้าที่ | รูปแบบข้อมูล / ผลลัพธ์ | ต้นฉบับสำหรับผู้พัฒนาตรวจ |
+|---|---|---|
+| รับและแยกหลักฐานต้นทาง | ข้อมูลเอกสารรับเข้า ช่องทาง สื่อ และ metadata ที่พิสูจน์ได้ | [recordInboundSource](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/engines/canonical/inbound-write.ts#L79-L155) |
+| เชื่อมหลักฐานกับเอกสาร | ความสัมพันธ์ SOURCE เมื่อมีหลักฐานจริง | [linkInboundSource](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/engines/canonical/inbound-write.ts#L164-L195) |
+| จัดเก็บเอกสารธุรกิจ | ข้อมูลเอกสาร รายการสินค้า และ snapshot ของรุ่นเอกสาร | [createDocument](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/engines/canonical/document-write.ts#L149-L345) · [createVersion](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/engines/canonical/document-write.ts#L410-L493) |
+| สร้างและเก็บไฟล์ | PNG และ PDF; บันทึกไฟล์ที่สร้างจริง | [createDocumentArtifacts](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/engines/documents/artifact.ts#L241-L250) · [storeDocumentArtifacts](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/gateway/document-artifact-storage.ts#L31-L82) |
+| ผูกไฟล์กับรุ่นเอกสาร | เมื่อมีรุ่นเอกสาร บันทึก metadata, hash, ขนาด และชนิดไฟล์; คืนข้อมูลไฟล์ | [persistGeneratedArtifact](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/engines/canonical/artifact-write.ts#L47-L111) |
+| ส่งผลให้ช่องทางใช้งาน | Signed URL สำหรับภาพและ PDF; URL เปิดไฟล์ต้องอยู่ภายใต้สิทธิ์การเข้าถึง | [ผลตอบกลับจาก Gateway](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/gateway/document-artifact-storage.ts#L74-L82) |
+
+ไฟล์รับเข้ากับไฟล์ที่ DNA OS สร้างเป็นคนละประเภท ไม่ใช้ metadata ของไฟล์รับเข้าแทนไฟล์ที่ระบบสร้าง. ตัวรับข้อมูลเอกสารเดิม [POST /api/document](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/document/route.ts) เรียก generateDoc; ยังไม่ถือว่า endpoint นี้ครอบคลุมขั้นตอนจัดเก็บทั้งหมด. ตรวจ caller, สิทธิ์บัญชี และทดสอบการรับเข้า/บันทึก/เปิดไฟล์จริงก่อนนำคู่มือเชื่อมต่อขึ้น Production.
+
+สำหรับหน้าธุรกิจให้เผยแพร่เฉพาะความสามารถ ขั้นตอนและผลลัพธ์ที่ได้รับอนุญาต; ตาราง Source Code เป็นส่วนประกอบสำหรับตรวจต้นฉบับ ไม่ใช่รายการอนุมัติเปิดเผยทั้งหมด.
+
 <a id="nav-pub-03"></a>
-## 03. https://dnaos.dev/install — เริ่มใช้งานแอปพลิเคชันและบัญชี
+## 03. [https://dnaos.dev/install](https://dnaos.dev/install) — เริ่มใช้งานแอปพลิเคชันและบัญชี
 [กลับสารบัญ](#guide-navigation)
 
 - [https://dnaos.dev/install](https://dnaos.dev/install) — ติดตั้งแอป — 200 ตามรายงาน. ตรวจวิธีติดตั้งแอปสำหรับผู้ใช้; ไม่ใช้คำสั่งติดตั้งนักพัฒนาแทน
@@ -1884,7 +1908,7 @@ export async function createDocumentArtifacts(data: DocData): Promise<DocumentAr
 
 ในหน้าตั้งค่าบัญชีเดิม ระบบแยกข้อมูลบุคคลออกจากข้อมูลกิจการ ผู้ใช้ที่ผ่านการยืนยันอีเมลและมีตัวตนบัญชีตรงกันสามารถค้นเลขทะเบียนนิติบุคคลจาก DBD เพื่ออ่านข้อมูลทางการประกอบการลงทะเบียน
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-27.svg" alt="ผู้ใช้เข้าสู่บัญชี · ตรวจตัวตนบัญชีและอีเมล · Account &amp; Business Registration · กรอกเลขทะเบียนนิติบุคคล 13 หลัก · Open DBD: ค้นทะเบียนสาธารณะ · ชื่อกิจการ / ที่อยู่ / สถานะ / วัตถุประสงค์ / ทุน · ผู้ใช้ตรวจและยืนยันข้อมูลบนหน้าจอ · บันทึกข้อมูลที่ผู้ใช้แจ้ง: PENDING ตามเงื่อนไข · ขอเชื่อมทะเบียนทางการ: consent + บริษัทของบัญชี · ตรวจหลักฐานตัวบุคคลและสิทธิ์ผูกกิจการ · บันทึก VERIFIED และหลักฐานต้นทางเมื่อผ่านเงื่อนไข" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-27.svg" alt="ผู้ใช้เข้าสู่บัญชี · ตรวจตัวตนบัญชีและอีเมล · Account &amp; Business Registration · กรอกเลขทะเบียนนิติบุคคล 13 หลัก · Open DBD: ค้นทะเบียนสาธารณะ · ชื่อกิจการ / ที่อยู่ / สถานะ / วัตถุประสงค์ / ทุน · ผู้ใช้ตรวจและยืนยันข้อมูลบนหน้าจอ · บันทึกข้อมูลที่ผู้ใช้แจ้ง: PENDING ตามเงื่อนไข · ขอเชื่อมทะเบียนทางการ: consent + บริษัทของบัญชี · ตรวจหลักฐานตัวบุคคลและสิทธิ์ผูกกิจการ · บันทึก VERIFIED และหลักฐานต้นทางเมื่อผ่านเงื่อนไข" width="905"></p>
 
 เส้นทางค้นทะเบียนและการยืนยันบนหน้าจอเป็นกลไกที่แยกจากการบันทึกสิทธิ์ทางกฎหมาย เส้นประหมายถึงจุดที่การเชื่อมต้องอาศัยการเชื่อมต่อหรือผลตรวจหลักฐานที่กำหนดไว้ ไม่ใช่ลำดับการเรียกที่เกิดขึ้นครบแล้ว
 
@@ -1937,7 +1961,7 @@ export async function createDocumentArtifacts(data: DocData): Promise<DocumentAr
 Source Code ส่วนการลงทะเบียนนี้อ่านจากสาขา release/reconciliation-20261211; ลิงก์จึงชี้สาขาต้นฉบับโดยตรง ไม่ได้ย้ายหรือสร้างโมดูลในสาขาเอกสาร และไม่แก้กลไกการยืนยันตัวตนเดิม
 
 <a id="nav-pub-04"></a>
-## 04. https://dnaos.dev/workspace — แอปพลิเคชันภายในบัญชี — คู่มือธุรกิจ
+## 04. [https://dnaos.dev/workspace](https://dnaos.dev/workspace) — แอปพลิเคชันภายในบัญชี — คู่มือธุรกิจ
 [กลับสารบัญ](#guide-navigation)
 
 - `/workspace` (Local/Source) — พื้นที่ดำเนินงาน — Local/ทะเบียน; Production ยังไม่ยืนยัน. ต้องตรวจหน้าจอผ่านบัญชีที่ได้รับอนุญาต
@@ -1955,7 +1979,7 @@ Source Code ส่วนการลงทะเบียนนี้อ่า�
 คู่มือภายในบัญชียังต้องตรวจผ่าน Browser ที่เข้าสู่ระบบแล้ว. รายการหน้าจอในทะเบียนไม่ใช่หลักฐานว่าทำงานได้. ห้ามสร้างหน้าจอใหม่แทนของเดิม.
 
 <a id="nav-pub-05"></a>
-## 05. https://dnaos.dev/ai-services — บริการประมวลผลของ DNA OS
+## 05. [https://dnaos.dev/ai-services](https://dnaos.dev/ai-services) — บริการประมวลผลของ DNA OS
 [กลับสารบัญ](#guide-navigation)
 
 - [https://dnaos.dev/ai-services](https://dnaos.dev/ai-services) — หน้าบริการเดิม — ชื่อและการนำเสนอรอผู้ก่อตั้ง — 200 ตามรายงาน. แยกบริการของ DNA OS จาก AI/Compute ภายนอก; ไม่ประกาศเป็นผลิตภัณฑ์ AI; ตรวจมิเตอร์เดิม ไม่กำหนดราคา
@@ -2000,7 +2024,7 @@ DNA OS จัดการทรัพยากรประมวลผลส่�
 
 AI ต้องมี context, capability และ effect ที่อนุญาต; analysis/classification/draft ไม่ใช่สิทธิ์เปลี่ยนยอดเงินหรือเขียนธุรกรรม.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-33.svg" alt="AI request · assertSafeRequest · analysis / classification / draft · deny" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-33.svg" alt="AI request · assertSafeRequest · analysis / classification / draft · deny" width="708"></p>
 
 ```typescript
 function assertSafeRequest(request: AiGatewayRequest): void {
@@ -2055,7 +2079,7 @@ Translator ที่พบเป็นการจับ intent/entity และ
 
 translate ใช้ intent patterns และ entity extraction; API query เป็นอีกจุดรับ command โดยตรง ไม่อ้างว่า API นี้เรียก translate เอง.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-34.svg" alt="ข้อความ · translate() · command / args · API query · resolveTokenDataScope · dispatch()" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-34.svg" alt="ข้อความ · translate() · command / args · API query · resolveTokenDataScope · dispatch()" width="450"></p>
 
 ```typescript
   for (const pattern of intentPatterns) {
@@ -2124,7 +2148,7 @@ AI จึงไม่ใช่ผู้ที่ถือครองเคร�
 
 ปฏิเสธคำสั่งนอก registry, tenant read ที่ไม่ผ่าน scope และคำสั่งที่ต้องยืนยันแต่ยังไม่ยืนยัน.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-36.svg" alt="dispatch · registered? · scope verified? · confirmation / inputs · handler · deny" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-36.svg" alt="dispatch · registered? · scope verified? · confirmation / inputs · handler · deny" width="756"></p>
 
 ```typescript
   const def = commands[command];
@@ -2217,7 +2241,7 @@ DNA OS ไม่ได้สร้างขึ้นเพื่อขอให�
 
 ตำแหน่งอ้างอิงสำหรับนำเหตุการณ์ไปประกอบเอกสารคือหลังการบันทึกหลักฐานสำเร็จ ไม่ใช่ก่อนการกระทำหรือเพียงจุดที่ Runtime ส่งเหตุการณ์เข้าหน่วยความจำ เพราะ L39 เกิดก่อนการบันทึกที่ L41–42 สำหรับประเภท propose ยังมีขั้นตอนบันทึกข้อเสนอที่ L44–47 ซึ่งไม่ใช่ผลการดำเนินงานจริง
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-50.svg" alt="AI Gateway: provider / model / requestId / evidenceId · Runtime: command / traceId / ผลการทำงาน · เหตุการณ์และหลักฐานผลที่เกิดขึ้นจริง · Event Bus เดิม: publish · บันทึกหลักฐานสำเร็จ: recordGatewayEvent · ข้อมูลประกอบเอกสารรับรองผลการปฏิบัติงาน · เอกสารและไฟล์อ้างอิงเหตุการณ์" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-50.svg" alt="AI Gateway: provider / model / requestId / evidenceId · Runtime: command / traceId / ผลการทำงาน · เหตุการณ์และหลักฐานผลที่เกิดขึ้นจริง · Event Bus เดิม: publish · บันทึกหลักฐานสำเร็จ: recordGatewayEvent · ข้อมูลประกอบเอกสารรับรองผลการปฏิบัติงาน · เอกสารและไฟล์อ้างอิงเหตุการณ์" width="732"></p>
 
 ลูกศรทึบคือการเรียกบันทึกที่ปรากฏใน Event Bus เดิม ลูกศรประคือจุดเชื่อมตามแนวคิดที่บันทึกไว้ ไม่ใช่การอ้างว่ามีการเรียกใช้ครบแล้ว หรือการกำหนดให้สร้างโมดูลใหม่
 
@@ -2232,7 +2256,7 @@ DNA OS ไม่ได้สร้างขึ้นเพื่อขอให�
 ---
 
 <a id="nav-pub-06"></a>
-## 06. https://dnaos.dev/developers — นักพัฒนา — สถาปัตยกรรมและการพัฒนา
+## 06. [https://dnaos.dev/developers](https://dnaos.dev/developers) — นักพัฒนา — สถาปัตยกรรมและการพัฒนา
 [กลับสารบัญ](#guide-navigation)
 
 ### https://dnaos.dev/developers — สถาปัตยกรรมและคู่มือนักพัฒนา
@@ -2275,7 +2299,7 @@ DNA OS ใช้สถาปัตยกรรมแบบ Layered ซึ่ง�
 
 Runtime resolve handler จาก commandHandlers; unknown command ถูกปฏิเสธก่อนเรียก handler.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-51.svg" alt="RuntimeCommand · commandHandlers · handler · completeTrace · unknown / failed" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-51.svg" alt="RuntimeCommand · commandHandlers · handler · completeTrace · unknown / failed" width="708"></p>
 
 ```typescript
   // Resolve handler
@@ -2320,7 +2344,7 @@ Gateway Actions ที่ตรวจพบควบคุม payment, document.
 
 issueToken เก็บ action/payload/expiry; consumeToken ตรวจและ claim ครั้งเดียว; dispatchAction ใช้ payload ที่อนุมัติ.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-52.svg" alt="preview · issueToken · consumeToken · execute · reject" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-52.svg" alt="preview · issueToken · consumeToken · execute · reject" width="708"></p>
 
 ```typescript
   if (mode === "execute") {
@@ -2367,7 +2391,7 @@ issueToken เก็บ action/payload/expiry; consumeToken ตรวจแล�
 
 การมี handler จริงไม่เพียงพอหากไม่มี declaration ใน command registry.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-53.svg" alt="command · registry · validateInput / dispatch · reject" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-53.svg" alt="command · registry · validateInput / dispatch · reject" width="708"></p>
 
 ```typescript
   const def = commands[command];
@@ -2490,7 +2514,7 @@ issueToken เก็บ action/payload/expiry; consumeToken ตรวจแล�
 
 ก่อน Run ต้องพบ Connector ผ่าน Test และ Enable; ไม่ใช่การเปิดแอปบน macOS.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-54.svg" alt="service caller · requireConnector · connected and enabled · run · reject" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-54.svg" alt="service caller · requireConnector · connected and enabled · run · reject" width="708"></p>
 
 ```typescript
   if (c.status !== "connected") {
@@ -2540,7 +2564,7 @@ issueToken เก็บ action/payload/expiry; consumeToken ตรวจแล�
 
 executePlan หยุดเมื่อถามผู้ใช้หรือไม่มี step; เรียงกลุ่มและ step; แยก registry command กับ direct reader. ไม่อ้างว่าทุก step ไป dispatcher โดยตรง.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-55.svg" alt="ExecutionPlan · ask_user / empty? · sort steps · registry command / direct reader · runStep · no execution" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-55.svg" alt="ExecutionPlan · ask_user / empty? · sort steps · registry command / direct reader · runStep · no execution" width="708"></p>
 
 ```typescript
 export async function executePlan(plan: ExecutionPlan, worldState: WorldState): Promise<StepResult[]> {
@@ -2586,7 +2610,7 @@ export async function executePlan(plan: ExecutionPlan, worldState: WorldState): 
 
 formatDocumentCreateResult อ่านยอดจาก summary และจัดรูปแบบ; fallback 0 ไม่ใช่สิทธิ์สร้างยอดใหม่ หากผลไม่ครบต้องตรวจต้นทาง.
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-56.svg" alt="document result · formatDocumentCreateResult · formatted total" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-56.svg" alt="document result · formatDocumentCreateResult · formatted total" width="450"></p>
 
 ```typescript
 export function formatDocumentCreateResult(record: Record<string, unknown>): FormattedResult {
@@ -2624,7 +2648,7 @@ export function formatDocumentCreateResult(record: Record<string, unknown>): For
 
 **Browser — ขอบเขตที่ประกาศไว้**
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-57.svg" alt="Architecture Registry · Browser Safe - declared · Observatory - not yet built" width="520"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-57.svg" alt="Architecture Registry · Browser Safe - declared · Observatory - not yet built" width="450"></p>
 
 สถานะ Browser Safe และ Observatory อ้างอิงตาม [Architecture Registry](registry/architecture.json#L31).
 แหล่งอ้างอิงของชั้นที่ 7–9: [Architecture Registry](registry/architecture.json), [Dependency Graph](registry/dependency-graph.json).
@@ -2831,7 +2855,7 @@ Build และ Deploy เป็นคนละขั้นตอนกับก
 แยก Token ของบัญชี DNA OS จาก Provider Token. หน้ากรอก Provider Token มีอยู่ตามที่ผู้ก่อตั้งยืนยัน แต่ยังต้องตรวจเส้นทางเดิมจากทะเบียนและหน้าจอจริงก่อนเปิด Production. ห้ามสร้างหน้าใหม่หรือแสดง Token จริง.
 
 <a id="nav-pub-07"></a>
-## 07. https://dnaos.dev/developers/api/spec — API Reference — ช่องทางเรียกใช้
+## 07. [https://dnaos.dev/developers/api/spec](https://dnaos.dev/developers/api/spec) — API Reference — ช่องทางเรียกใช้
 [กลับสารบัญ](#guide-navigation)
 
 - [https://dnaos.dev/developers/api/spec](https://dnaos.dev/developers/api/spec) — คู่มือรายการคำสั่ง — 200 ตามรายงาน. ตรวจ contract ที่เปิดเผยจริง
@@ -3473,13 +3497,14 @@ Business Onboarding Worker แยก Auth, Command Gateway, Tools และ Inte
 | bank-statement-reconcile | [Source](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/bank-statement-reconcile/index.ts) |
 
 <a id="nav-pub-08"></a>
-## 08. https://dnaos.dev/developers/integrations — คู่มือเชื่อมต่อ — บริการภายนอกและตัวเชื่อม
+## 08. [https://dnaos.dev/developers/integrations](https://dnaos.dev/developers/integrations) — คู่มือเชื่อมต่อ — บริการภายนอกและตัวเชื่อม
 [กลับสารบัญ](#guide-navigation)
 
 #### 08.1 DNA OS (คู่มือความสามารถของระบบเอง)
 
 
-##### https://dnaos.dev/developers/integrations/dna-os
+<a id="integration-dna-os"></a>
+##### [https://dnaos.dev/developers/integrations/dna-os](https://dnaos.dev/developers/integrations/dna-os)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
@@ -3489,19 +3514,22 @@ Business Onboarding Worker แยก Auth, Command Gateway, Tools และ Inte
 #### 08.2 AI ภายนอก
 
 
-##### https://dnaos.dev/developers/integrations/openai-api
+<a id="integration-openai-api"></a>
+##### [https://dnaos.dev/developers/integrations/openai-api](https://dnaos.dev/developers/integrations/openai-api)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/anthropic-api
+<a id="integration-anthropic-api"></a>
+##### [https://dnaos.dev/developers/integrations/anthropic-api](https://dnaos.dev/developers/integrations/anthropic-api)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/google-gemini-api
+<a id="integration-google-gemini-api"></a>
+##### [https://dnaos.dev/developers/integrations/google-gemini-api](https://dnaos.dev/developers/integrations/google-gemini-api)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
@@ -3511,13 +3539,15 @@ Business Onboarding Worker แยก Auth, Command Gateway, Tools และ Inte
 #### 08.3 Compute ภายนอก
 
 
-##### https://dnaos.dev/developers/integrations/digitalocean-runtime
+<a id="integration-digitalocean-runtime"></a>
+##### [https://dnaos.dev/developers/integrations/digitalocean-runtime](https://dnaos.dev/developers/integrations/digitalocean-runtime)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/runpod
+<a id="integration-runpod"></a>
+##### [https://dnaos.dev/developers/integrations/runpod](https://dnaos.dev/developers/integrations/runpod)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
@@ -3527,7 +3557,8 @@ Business Onboarding Worker แยก Auth, Command Gateway, Tools และ Inte
 #### 08.4 ช่องทางสื่อสาร
 
 
-##### https://dnaos.dev/developers/integrations/line
+<a id="integration-line"></a>
+##### [https://dnaos.dev/developers/integrations/line](https://dnaos.dev/developers/integrations/line)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
@@ -3545,7 +3576,7 @@ LINE ที่ลูกค้าใช้คือแอปพลิเคชั
 
 ตัวอย่างข้อความเพื่ออธิบายรูปแบบ: ลูกค้าพิมพ์ “ขอทราบราคาสินค้า 10 ชิ้น และเวลาจัดส่ง” หรือ “ขอจองบริการวันศุกร์” ข้อความเป็นภาษามนุษย์ ไม่ใช่โค้ดคอมพิวเตอร์ และไม่จำกัดเฉพาะธุรกิจวัสดุก่อสร้าง ตัวอย่างเหล่านี้อธิบายเจตนา ไม่ใช่การประกาศว่ามีคำสั่งสำหรับสินค้าหรือบริการทุกประเภทแล้ว
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-35.svg" alt="ลูกค้า: LINE บนโทรศัพท์ · LINE OA ของร้านค้า / ผู้ให้บริการ · LINE Platform ส่ง HTTPS POST / JSON Webhook · DNA OS: ระบุ OA จาก destination และตรวจลายเซ็น · ตัวรับเหตุการณ์ · บันทึกข้อความและ OA ต้นทาง · ส่งข้อมูลไป Observe / Event Bus · ประมวลผลข้อความตามประเภทและเงื่อนไข · เครื่องมือที่มีอยู่ / คำตอบตามกฎ · AI task: จำแนกหรือสกัดข้อมูลเพิ่มเติม · ข้อความหรือ Flex JSON · ผลการสกัดข้อมูล / Callback · LINE Messaging API" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-35.svg" alt="ลูกค้า: LINE บนโทรศัพท์ · LINE OA ของร้านค้า / ผู้ให้บริการ · LINE Platform ส่ง HTTPS POST / JSON Webhook · DNA OS: ระบุ OA จาก destination และตรวจลายเซ็น · ตัวรับเหตุการณ์ · บันทึกข้อความและ OA ต้นทาง · ส่งข้อมูลไป Observe / Event Bus · ประมวลผลข้อความตามประเภทและเงื่อนไข · เครื่องมือที่มีอยู่ / คำตอบตามกฎ · AI task: จำแนกหรือสกัดข้อมูลเพิ่มเติม · ข้อความหรือ Flex JSON · ผลการสกัดข้อมูล / Callback · LINE Messaging API" width="756"></p>
 
 ภาพนี้แสดงเส้นทาง LINE ที่พบในโค้ด ไม่ได้บังคับว่าเหตุการณ์ Observe ต้องเรียกเครื่องยนต์ทุกตัว หรือว่าข้อความทุกข้อความต้องเรียก AI
 
@@ -3685,25 +3716,29 @@ Text Handler มีทางเลือกตามข้อความ เช
 
 [Response L139–164](supabase/functions/line-webhook-v2/engines/response.ts#L139-L164) · [LINE Token Client](supabase/functions/_shared/line-client.ts#L16-L30) · [Token Route](app/api/internal/line/token/route.ts#L34-L78)
 
-##### https://dnaos.dev/developers/integrations/gmail
+<a id="integration-gmail"></a>
+##### [https://dnaos.dev/developers/integrations/gmail](https://dnaos.dev/developers/integrations/gmail)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/openclaw
+<a id="integration-openclaw"></a>
+##### [https://dnaos.dev/developers/integrations/openclaw](https://dnaos.dev/developers/integrations/openclaw)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/facebook-messenger
+<a id="integration-facebook-messenger"></a>
+##### [https://dnaos.dev/developers/integrations/facebook-messenger](https://dnaos.dev/developers/integrations/facebook-messenger)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/kodchat
+<a id="integration-kodchat"></a>
+##### [https://dnaos.dev/developers/integrations/kodchat](https://dnaos.dev/developers/integrations/kodchat)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
@@ -3713,13 +3748,15 @@ Text Handler มีทางเลือกตามข้อความ เช
 #### 08.5 ข้อมูลและแพลตฟอร์ม
 
 
-##### https://dnaos.dev/developers/integrations/google-maps
+<a id="integration-google-maps"></a>
+##### [https://dnaos.dev/developers/integrations/google-maps](https://dnaos.dev/developers/integrations/google-maps)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/supabase
+<a id="integration-supabase"></a>
+##### [https://dnaos.dev/developers/integrations/supabase](https://dnaos.dev/developers/integrations/supabase)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
@@ -3729,37 +3766,43 @@ Text Handler มีทางเลือกตามข้อความ เช
 #### 08.6 Cloud และเครื่องมือนักพัฒนา
 
 
-##### https://dnaos.dev/developers/integrations/cloudflare-workers-bindings-mcp
+<a id="integration-cloudflare-workers-bindings-mcp"></a>
+##### [https://dnaos.dev/developers/integrations/cloudflare-workers-bindings-mcp](https://dnaos.dev/developers/integrations/cloudflare-workers-bindings-mcp)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/vercel
+<a id="integration-vercel"></a>
+##### [https://dnaos.dev/developers/integrations/vercel](https://dnaos.dev/developers/integrations/vercel)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/github
+<a id="integration-github"></a>
+##### [https://dnaos.dev/developers/integrations/github](https://dnaos.dev/developers/integrations/github)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/mcp-protocol
+<a id="integration-mcp-protocol"></a>
+##### [https://dnaos.dev/developers/integrations/mcp-protocol](https://dnaos.dev/developers/integrations/mcp-protocol)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/sip
+<a id="integration-sip"></a>
+##### [https://dnaos.dev/developers/integrations/sip](https://dnaos.dev/developers/integrations/sip)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/meta-mcp
+<a id="integration-meta-mcp"></a>
+##### [https://dnaos.dev/developers/integrations/meta-mcp](https://dnaos.dev/developers/integrations/meta-mcp)
 
 สถานะหน้า: 404 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
@@ -3769,13 +3812,15 @@ Text Handler มีทางเลือกตามข้อความ เช
 #### 08.7 ทรัพยากรและอุปกรณ์
 
 
-##### https://dnaos.dev/developers/integrations/fleet-gps
+<a id="integration-fleet-gps"></a>
+##### [https://dnaos.dev/developers/integrations/fleet-gps](https://dnaos.dev/developers/integrations/fleet-gps)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/equipment-gps
+<a id="integration-equipment-gps"></a>
+##### [https://dnaos.dev/developers/integrations/equipment-gps](https://dnaos.dev/developers/integrations/equipment-gps)
 
 สถานะหน้า: 200 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
@@ -3792,7 +3837,7 @@ Text Handler มีทางเลือกตามข้อความ เช
 
 แนวคิดผู้ก่อตั้ง: การสร้างเครื่องยนต์ประมวลผลเป็นคนละชั้นกับการประดิษฐ์และติดตั้งฮาร์ดแวร์จริง ระบบรับสัญญาณจากเครื่องจักรทางกายภาพผ่านอุปกรณ์ GPS/Relay และเครือข่ายโทรศัพท์มือถือ แล้วแปลงเป็นข้อมูล เวลา สถานะ และเหตุการณ์สำหรับการประมวลผล ในทิศทางกลับกัน ระบบกำหนดสิทธิ์และส่งคำสั่งผ่านช่องทางสื่อสารของอุปกรณ์ ไม่ใช่ให้ AI ควบคุมวงจรไฟฟ้าโดยตรง งานต่อจากการออกแบบเครื่องยนต์คือการติดตั้งอุปกรณ์จริง กำหนดรหัสและรูปแบบสัญญาณให้ตรงกับอุปกรณ์ตามคู่มือผู้ผลิต และรับข้อมูลจากการใช้งานจริง
 
-<p align="center"><img src="docs/assets/diagrams/dnaos-21.svg" alt="เครื่องจักรจริง + GPS/Relay + SIM · ผู้ให้บริการสื่อสาร / ตัวแปลงสัญญาณ · Telemetry API · บันทึกสัญญาณตาม IMEI · Engine Hours · ชั่วโมงสะสม · Maintenance Engine · ใบงานและผลการควบคุม · ผู้มีสิทธิ์ / LINE · กำหนดสิทธิ์ต่อเครื่องจักร · Relay Command" width="740"></p>
+<p align="center"><img src="docs/assets/diagrams/dnaos-21.svg" alt="เครื่องจักรจริง + GPS/Relay + SIM · ผู้ให้บริการสื่อสาร / ตัวแปลงสัญญาณ · Telemetry API · บันทึกสัญญาณตาม IMEI · Engine Hours · ชั่วโมงสะสม · Maintenance Engine · ใบงานและผลการควบคุม · ผู้มีสิทธิ์ / LINE · กำหนดสิทธิ์ต่อเครื่องจักร · Relay Command" width="780"></p>
 
 เส้นทึบแสดงการเรียกหรือการใช้ข้อมูลที่ปรากฏในโค้ด เส้นประแสดงจุดประสานระหว่างช่องทางสื่อสาร ฮาร์ดแวร์ และคำสั่งตามแนวคิดเดิม การตอบรับจากผู้ให้บริการส่งข้อความและการเกิดผลที่เครื่องจักรเป็นข้อมูลคนละประเภท
 
@@ -3828,67 +3873,78 @@ Text Handler มีทางเลือกตามข้อความ เช
 #### 08.8 Desktop Plugins
 
 
-##### https://dnaos.dev/developers/integrations/desktop-line
+<a id="integration-desktop-line"></a>
+##### [https://dnaos.dev/developers/integrations/desktop-line](https://dnaos.dev/developers/integrations/desktop-line)
 
 สถานะหน้า: 404 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/desktop-chrome
+<a id="integration-desktop-chrome"></a>
+##### [https://dnaos.dev/developers/integrations/desktop-chrome](https://dnaos.dev/developers/integrations/desktop-chrome)
 
 สถานะหน้า: 404 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/desktop-vscode
+<a id="integration-desktop-vscode"></a>
+##### [https://dnaos.dev/developers/integrations/desktop-vscode](https://dnaos.dev/developers/integrations/desktop-vscode)
 
 สถานะหน้า: 404 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/desktop-finder
+<a id="integration-desktop-finder"></a>
+##### [https://dnaos.dev/developers/integrations/desktop-finder](https://dnaos.dev/developers/integrations/desktop-finder)
 
 สถานะหน้า: 404 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/desktop-terminal
+<a id="integration-desktop-terminal"></a>
+##### [https://dnaos.dev/developers/integrations/desktop-terminal](https://dnaos.dev/developers/integrations/desktop-terminal)
 
 สถานะหน้า: 404 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/desktop-maps
+<a id="integration-desktop-maps"></a>
+##### [https://dnaos.dev/developers/integrations/desktop-maps](https://dnaos.dev/developers/integrations/desktop-maps)
 
 สถานะหน้า: 404 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/desktop-earth
+<a id="integration-desktop-earth"></a>
+##### [https://dnaos.dev/developers/integrations/desktop-earth](https://dnaos.dev/developers/integrations/desktop-earth)
 
 สถานะหน้า: 404 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/desktop-mail
+<a id="integration-desktop-mail"></a>
+##### [https://dnaos.dev/developers/integrations/desktop-mail](https://dnaos.dev/developers/integrations/desktop-mail)
 
 สถานะหน้า: 404 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/desktop-calendar
+<a id="integration-desktop-calendar"></a>
+##### [https://dnaos.dev/developers/integrations/desktop-calendar](https://dnaos.dev/developers/integrations/desktop-calendar)
 
 สถานะหน้า: 404 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/desktop-pdf
+<a id="integration-desktop-pdf"></a>
+##### [https://dnaos.dev/developers/integrations/desktop-pdf](https://dnaos.dev/developers/integrations/desktop-pdf)
 
 สถานะหน้า: 404 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
 ยังไม่มีรายละเอียดคู่มือเฉพาะบริการที่ตรวจสอบครบในเอกสารต้นฉบับนี้. ตรวจตัวเชื่อม สัญญาข้อมูล Runtime สิทธิ์ และมิเตอร์เดิมก่อนเติมเนื้อหา.
 
-##### https://dnaos.dev/developers/integrations/desktop-github
+<a id="integration-desktop-github"></a>
+##### [https://dnaos.dev/developers/integrations/desktop-github](https://dnaos.dev/developers/integrations/desktop-github)
 
 สถานะหน้า: 404 ตามรายงาน Agent. การเชื่อมต่อยังต้องทดสอบจริงก่อนเผยแพร่.
 
@@ -3899,7 +3955,7 @@ Text Handler มีทางเลือกตามข้อความ เช
 
 
 <a id="nav-pub-09"></a>
-## 09. https://dnaos.dev/terms — ข้อกำหนดบริการและความเป็นส่วนตัว
+## 09. [https://dnaos.dev/terms](https://dnaos.dev/terms) — ข้อกำหนดบริการและความเป็นส่วนตัว
 [กลับสารบัญ](#guide-navigation)
 
 - [https://dnaos.dev/terms](https://dnaos.dev/terms) — ข้อกำหนดการใช้บริการทั่วไป — 200 ตามรายงาน. เจ้าของกำหนดเงื่อนไขและอนุมัติ
@@ -3909,7 +3965,7 @@ Text Handler มีทางเลือกตามข้อความ เช
 - [https://dnaos.dev/legal/data-deletion](https://dnaos.dev/legal/data-deletion) — การขอลบข้อมูล — 200 ตามรายงาน. ตรวจขั้นตอนจริง
 
 <a id="nav-pub-10"></a>
-## 10. https://dnaos.dev/sitemap.xml — สารบัญและการค้นพบเว็บไซต์
+## 10. [https://dnaos.dev/sitemap.xml](https://dnaos.dev/sitemap.xml) — สารบัญและการค้นพบเว็บไซต์
 [กลับสารบัญ](#guide-navigation)
 
 - [https://dnaos.dev/sitemap.xml](https://dnaos.dev/sitemap.xml) — แผนที่เว็บไซต์ — 200 ตามรายงาน. เทียบรายการกับหน้าที่ตอบจริงก่อนเผยแพร่
@@ -3917,7 +3973,7 @@ Text Handler มีทางเลือกตามข้อความ เช
 - [https://dnaos.dev/llms.txt](https://dnaos.dev/llms.txt) — คำอธิบายสำหรับระบบอ่านข้อมูล — 200 ตามรายงาน. ปรับตามสิ่งที่ได้รับอนุมัติจริง
 
 <a id="nav-pub-11"></a>
-## 11. https://dnaos.dev/quickstart — เส้นทางเดิม / ยังไม่พร้อม — รอเจ้าของตัดสินใจ
+## 11. [https://dnaos.dev/quickstart](https://dnaos.dev/quickstart) — เส้นทางเดิม / ยังไม่พร้อม — รอเจ้าของตัดสินใจ
 [กลับสารบัญ](#guide-navigation)
 
 - [https://dnaos.dev/quickstart](https://dnaos.dev/quickstart) — คู่มือเดิม — 404 ตามรายงาน. หน้าอ้างอิงปัจจุบัน /developers/quickstart; ไม่สั่ง redirect
