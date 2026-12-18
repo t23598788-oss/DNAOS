@@ -38,6 +38,9 @@
 
 ทุกหัวข้อด้านล่างมีทางกลับสารบัญและหัวข้อที่เกี่ยวข้อง; ลิงก์หัวข้อเดิมและเลข engine เดิมยังคงอยู่ เพื่อให้อ้างอิงจากคู่มือ Production ภายหลังได้โดยไม่เปลี่ยนกลไกของระบบ
 
+**มาตรฐานแผนภาพต้นแบบ:** ใช้ SVG แบบคงที่ที่สร้างไว้ล่วงหน้าใน `docs/assets/diagrams/` จัดกึ่งกลางตามความกว้างของพื้นที่อ่าน ไม่ใช้ JavaScript, Animation, ปุ่มซูม หรือการลากแผนภาพ แผนภาพเก็บนิยามเดิมไว้ใน SVG description; เนื้อหาและลิงก์ Source Code เดิมไม่เปลี่ยน เมื่อเผยแพร่ Production ให้ใช้ไฟล์ SVG ชุดเดียวกันพร้อมรูปแบบ responsive แบบไม่ต้องประมวลผลกราฟขณะเปิดหน้าเอกสาร.
+
+
 
 
 > **วิธีอ่านส่วนเพิ่มเติม (ผู้ก่อตั้งยืนยัน 17 ธันวาคม 2026):** V1–V6 คือองค์ประกอบที่ออกแบบร่วมกันตั้งแต่วันแรก ไม่ใช่เวอร์ชันที่แทนกันตามเวลา. แผนภาพอธิบาย source path หรือความสัมพันธ์เชิงหน้าที่ที่ระบุไว้; เส้นประไม่ใช่การเรียกฟังก์ชันที่ยืนยันแล้ว. โค้ดเป็น excerpt จากสาขานี้ ไม่ใช่โค้ดใหม่สำหรับรัน; หลักฐานย้อนหลังต้องอ่านคู่วันที่ สภาพแวดล้อม และ commit/deployment เดิม. ไม่ยก Local/build เป็น Production และไม่ใช้ประวัติ Deployment เป็นอำนาจอนุมัติปัจจุบัน.
@@ -81,13 +84,7 @@
 
 กลไกวินิจฉัยเรียก generateDigitalDNA และแสดงข้อมูลที่รวบรวม ไม่ใช่การอ้างว่าระบบมีจิตสำนึกหรือวัดความคิดมนุษย์.
 
-```mermaid
-flowchart TD
-    A["runDiagnosis()"]
-    B["generateDigitalDNA()"]
-    C["สถานะกฎ / คำสั่ง / โมดูล"]
-    A --> B --> C
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-01.svg" alt="runDiagnosis() · generateDigitalDNA() · สถานะกฎ / คำสั่ง / โมดูล" width="520"></p>
 
 ```typescript
 export function runDiagnosis() {
@@ -142,16 +139,7 @@ export function runDiagnosis() {
 
 Runtime มี command.received, command.completed, command.failed; emitExecutionEvent ใช้ context และไม่บันทึกเมื่อไม่มี context. ไม่อ้างว่าทุก API เรียก executeCommand.
 
-```mermaid
-flowchart TD
-    A["Runtime command"]
-    B["startTrace / handler"]
-    C["Execution event"]
-    D["Trace / callback"]
-    A --> B
-    B --> C
-    C --> D
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-02.svg" alt="Runtime command · startTrace / handler · Execution event · Trace / callback" width="520"></p>
 
 ```typescript
 export function emitExecutionEvent(event: ExecutionEventInput): void {
@@ -191,10 +179,7 @@ export function emitExecutionEvent(event: ExecutionEventInput): void {
 - **ส่งออก:** ประเภท วัสดุ จำนวน หน่วย สถานที่ เวลา ความมั่นใจ
 
 
-```mermaid
-flowchart LR
-    I["ข้อความดิบและบริบท"] --> E["buildEventFromMessages"] --> O["ประเภท วัสดุ จำนวน หน่วย สถานที่ เวลา ความมั่นใจ"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-03.svg" alt="ข้อความดิบและบริบท · buildEventFromMessages · ประเภท วัสดุ จำนวน หน่วย สถานที่ เวลา ความมั่นใจ" width="520"></p>
 
 ```typescript
 export interface ExtractedEvent {
@@ -224,10 +209,7 @@ export interface ExtractedEvent {
 - **ส่งออก:** ผลสำเร็จหรือข้อผิดพลาด รหัสและสถานะเหตุการณ์
 
 
-```mermaid
-flowchart LR
-    I["รหัสเหตุการณ์ ประเภท เวลา ต้นทาง รายละเอียด ผู้ดำเนินการ"] --> E["createBusinessEvent"] --> O["ผลสำเร็จหรือข้อผิดพลาด รหัสและสถานะเหตุการณ์"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-04.svg" alt="รหัสเหตุการณ์ ประเภท เวลา ต้นทาง รายละเอียด ผู้ดำเนินการ · createBusinessEvent · ผลสำเร็จหรือข้อผิดพลาด รหัสและสถานะเหตุการณ์" width="520"></p>
 
 ```typescript
 export async function createBusinessEvent(
@@ -279,16 +261,7 @@ export async function createBusinessEvent(
 
 ความโลภไม่ใช่ค่าที่ระบบวัด. การกระทำต้องผ่าน actor, action, resource และกฎ.
 
-```mermaid
-flowchart TD
-    A["actor / action / resource"]
-    B["resolveAuthority()"]
-    C["deny"]
-    D["เงื่อนไขอนุญาต"]
-    A --> B
-    B --> C
-    B --> D
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-05.svg" alt="actor / action / resource · resolveAuthority() · deny · เงื่อนไขอนุญาต" width="740"></p>
 
 ```typescript
 export function resolveAuthority(input: ResolveAuthorityInput): AuthorityDecision {
@@ -317,10 +290,7 @@ export function resolveAuthority(input: ResolveAuthorityInput): AuthorityDecisio
 - **ส่งออก:** ผลตอบกลับการจอง
 
 
-```mermaid
-flowchart LR
-    I["เลขความต้องการ สินค้า คลัง ปริมาณ หน่วย เวลา คีย์กันซ้ำ"] --> E["demand.stock.requested"] --> O["ผลตอบกลับการจอง"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-06.svg" alt="เลขความต้องการ สินค้า คลัง ปริมาณ หน่วย เวลา คีย์กันซ้ำ · demand.stock.requested · ผลตอบกลับการจอง" width="520"></p>
 
 ```typescript
     const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "match_and_reserve_stock_demand_for_adapter", {
@@ -351,10 +321,7 @@ flowchart LR
 - **ส่งออก:** คำสั่งซื้อ เลขโครงการ กลุ่มเอกสาร สถานะ replay
 
 
-```mermaid
-flowchart LR
-    I["บริษัทลูกค้า สถานที่ โครงการ ประเภทธุรกรรม ผู้ดำเนินการ คีย์กันซ้ำ"] --> E["createTransaction"] --> O["คำสั่งซื้อ เลขโครงการ กลุ่มเอกสาร สถานะ replay"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-07.svg" alt="บริษัทลูกค้า สถานที่ โครงการ ประเภทธุรกรรม ผู้ดำเนินการ คีย์กันซ้ำ · createTransaction · คำสั่งซื้อ เลขโครงการ กลุ่มเอกสาร สถานะ replay" width="520"></p>
 
 ```typescript
     action: "transaction.created",
@@ -440,10 +407,7 @@ flowchart LR
 - **ส่งออก:** วัสดุที่ตรงกันหรือรายการตัวเลือก
 
 
-```mermaid
-flowchart LR
-    I["ชื่อวัสดุ รายการชนิดวัสดุ"] --> E["resolveMaterial"] --> O["วัสดุที่ตรงกันหรือรายการตัวเลือก"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-08.svg" alt="ชื่อวัสดุ รายการชนิดวัสดุ · resolveMaterial · วัสดุที่ตรงกันหรือรายการตัวเลือก" width="520"></p>
 
 ```typescript
 export function resolveMaterial(input: string, materialTypes: MaterialTypeRow[]): MaterialMatch {
@@ -477,10 +441,7 @@ export function resolveMaterial(input: string, materialTypes: MaterialTypeRow[])
 - **ส่งออก:** แหล่งวัสดุ ระยะทาง
 
 
-```mermaid
-flowchart LR
-    I["พิกัดและประเภทวัสดุ"] --> E["findNearestPit"] --> O["แหล่งวัสดุ ระยะทาง"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-09.svg" alt="พิกัดและประเภทวัสดุ · findNearestPit · แหล่งวัสดุ ระยะทาง" width="520"></p>
 
 ```typescript
   return {
@@ -502,10 +463,7 @@ flowchart LR
 - **ส่งออก:** ระยะทางกิโลเมตร
 
 
-```mermaid
-flowchart LR
-    I["พิกัดต้นทางและปลายทาง"] --> E["haversine"] --> O["ระยะทางกิโลเมตร"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-10.svg" alt="พิกัดต้นทางและปลายทาง · haversine · ระยะทางกิโลเมตร" width="520"></p>
 
 ```typescript
 export function haversine(lat1: number, lng1: number, lat2: number, lng2: number): number {
@@ -532,10 +490,7 @@ export function haversine(lat1: number, lng1: number, lat2: number, lng2: number
 - **ส่งออก:** ประเภทรถ สเปก เหตุผล
 
 
-```mermaid
-flowchart LR
-    I["ระยะทางกิโลเมตร"] --> E["selectVehicle"] --> O["ประเภทรถ สเปก เหตุผล"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-11.svg" alt="ระยะทางกิโลเมตร · selectVehicle · ประเภทรถ สเปก เหตุผล" width="520"></p>
 
 ```typescript
 export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResult {
@@ -576,10 +531,7 @@ export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResul
 - **ส่งออก:** ความจุรถ จำนวนเที่ยว
 
 
-```mermaid
-flowchart LR
-    I["ปริมาณวัสดุ ประเภทรถ (ถ้ามี)"] --> E["calcCapacity"] --> O["ความจุรถ จำนวนเที่ยว"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-12.svg" alt="ปริมาณวัสดุ ประเภทรถ (ถ้ามี) · calcCapacity · ความจุรถ จำนวนเที่ยว" width="520"></p>
 
 ```typescript
   const trips = Math.ceil(input.quantity / capacity);
@@ -607,10 +559,7 @@ flowchart LR
 ตรวจความสดของราคาน้ำมันก่อนคำนวณ: `assertNotStale([fuelPriceVerified]);` ([Source](engines/fuel.ts#L21-L34))
 
 
-```mermaid
-flowchart LR
-    I["ระยะทางขาเดียว จำนวนเที่ยว ประเภทรถ (ถ้ามี)"] --> E["calcFuel"] --> O["ลิตรต่อเที่ยว ต้นทุนต่อเที่ยว ต้นทุนรวม"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-13.svg" alt="ระยะทางขาเดียว จำนวนเที่ยว ประเภทรถ (ถ้ามี) · calcFuel · ลิตรต่อเที่ยว ต้นทุนต่อเที่ยว ต้นทุนรวม" width="520"></p>
 
 ```typescript
   const roundTripKm = input.distance_km * 2;
@@ -645,10 +594,7 @@ flowchart LR
 - **ส่งออก:** ต้นทุนวัสดุ ราคาต่อหน่วย ค่าน้ำมัน ต้นทุนรวม
 
 
-```mermaid
-flowchart LR
-    I["ปริมาณ ระยะทาง จำนวนเที่ยว ประเภทวัสดุ แหล่งผลิต ประเภทรถ"] --> E["calcCost"] --> O["ต้นทุนวัสดุ ราคาต่อหน่วย ค่าน้ำมัน ต้นทุนรวม"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-14.svg" alt="ปริมาณ ระยะทาง จำนวนเที่ยว ประเภทวัสดุ แหล่งผลิต ประเภทรถ · calcCost · ต้นทุนวัสดุ ราคาต่อหน่วย ค่าน้ำมัน ต้นทุนรวม" width="520"></p>
 
 ```typescript
   assertAllKnown([materialVerified]);
@@ -689,10 +635,7 @@ flowchart LR
 - **ส่งออก:** ราคาต่อหน่วย หน่วย แหล่ง ระยะทาง ข้อความผล
 
 
-```mermaid
-flowchart LR
-    I["ชื่อวัสดุ ปริมาณ พิกัด"] --> E["tryQuoteMaterialPrice"] --> O["ราคาต่อหน่วย หน่วย แหล่ง ระยะทาง ข้อความผล"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-15.svg" alt="ชื่อวัสดุ ปริมาณ พิกัด · tryQuoteMaterialPrice · ราคาต่อหน่วย หน่วย แหล่ง ระยะทาง ข้อความผล" width="520"></p>
 
 ```typescript
   const total = unitPrice * quantity;
@@ -720,10 +663,7 @@ flowchart LR
 - **ส่งออก:** สถานะเปลี่ยนราคา เลขรายการ ราคาเดิม
 
 
-```mermaid
-flowchart LR
-    I["แหล่งผลิต วัสดุ ราคา ผู้ดำเนินการ อำนาจ หลักฐาน"] --> E["ApplyPriceAtomicInput / ApplyPriceAtomicResult"] --> O["สถานะเปลี่ยนราคา เลขรายการ ราคาเดิม"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-16.svg" alt="แหล่งผลิต วัสดุ ราคา ผู้ดำเนินการ อำนาจ หลักฐาน · ApplyPriceAtomicInput / ApplyPriceAtomicResult · สถานะเปลี่ยนราคา เลขรายการ ราคาเดิม" width="520"></p>
 
 ```typescript
 export interface ApplyPriceAtomicInput {
@@ -757,10 +697,7 @@ export interface ApplyPriceAtomicResult {
 - **ส่งออก:** ราคาก่อน VAT ราคาขาย กำไร ค่าบริการ ราคาต่อเที่ยว
 
 
-```mermaid
-flowchart LR
-    I["ต้นทุนรวม ต้นทุนวัสดุ ค่าน้ำมัน จำนวนเที่ยว ความเร่งด่วน"] --> E["calcPricing"] --> O["ราคาก่อน VAT ราคาขาย กำไร ค่าบริการ ราคาต่อเที่ยว"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-17.svg" alt="ต้นทุนรวม ต้นทุนวัสดุ ค่าน้ำมัน จำนวนเที่ยว ความเร่งด่วน · calcPricing · ราคาก่อน VAT ราคาขาย กำไร ค่าบริการ ราคาต่อเที่ยว" width="520"></p>
 
 ```typescript
   const totalWithWear = input.total_cost + wearCost;
@@ -788,10 +725,7 @@ flowchart LR
 - **ส่งออก:** เลขธุรกรรม สถานะซ้ำ ต้นทุนและราคาต่อหน่วย ต้นทุนรวม
 
 
-```mermaid
-flowchart LR
-    I["แหล่งเหตุการณ์ ทรัพยากร งาน เวลาเริ่ม ชั่วโมง หลักฐาน ผู้ดำเนินการ"] --> E["recordResourceTransaction"] --> O["เลขธุรกรรม สถานะซ้ำ ต้นทุนและราคาต่อหน่วย ต้นทุนรวม"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-18.svg" alt="แหล่งเหตุการณ์ ทรัพยากร งาน เวลาเริ่ม ชั่วโมง หลักฐาน ผู้ดำเนินการ · recordResourceTransaction · เลขธุรกรรม สถานะซ้ำ ต้นทุนและราคาต่อหน่วย ต้นทุนรวม" width="520"></p>
 
 ```typescript
 export interface ResourceTransactionResult {
@@ -861,10 +795,7 @@ Time Engine คำนวณเวลาจากระยะทาง ควา�
 - **ส่งออก:** ชั่วโมงต่อเที่ยว ชั่วโมงรวม
 
 
-```mermaid
-flowchart LR
-    I["ระยะทางขาเดียว จำนวนเที่ยว"] --> E["calcTime"] --> O["ชั่วโมงต่อเที่ยว ชั่วโมงรวม"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-19.svg" alt="ระยะทางขาเดียว จำนวนเที่ยว · calcTime · ชั่วโมงต่อเที่ยว ชั่วโมงรวม" width="520"></p>
 
 ```typescript
   const driveHours = input.distance_km / avgSpeed;
@@ -895,10 +826,7 @@ flowchart LR
 - **ส่งออก:** ชั่วโมงที่เพิ่มและค่าก่อนจำกัด
 
 
-```mermaid
-flowchart LR
-    I["สัญญาณก่อนหน้าและปัจจุบัน พร้อมเวลาและสถานะเครื่องยนต์"] --> E["computeEngineHoursDelta"] --> O["ชั่วโมงที่เพิ่มและค่าก่อนจำกัด"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-20.svg" alt="สัญญาณก่อนหน้าและปัจจุบัน พร้อมเวลาและสถานะเครื่องยนต์ · computeEngineHoursDelta · ชั่วโมงที่เพิ่มและค่าก่อนจำกัด" width="520"></p>
 
 ```typescript
 export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming: TelemetryPing): EngineHoursDelta {
@@ -934,29 +862,7 @@ export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming
 
 แนวคิดผู้ก่อตั้ง: การสร้างเครื่องยนต์ประมวลผลเป็นคนละชั้นกับการประดิษฐ์และติดตั้งฮาร์ดแวร์จริง ระบบรับสัญญาณจากเครื่องจักรทางกายภาพผ่านอุปกรณ์ GPS/Relay และเครือข่ายโทรศัพท์มือถือ แล้วแปลงเป็นข้อมูล เวลา สถานะ และเหตุการณ์สำหรับการประมวลผล ในทิศทางกลับกัน ระบบกำหนดสิทธิ์และส่งคำสั่งผ่านช่องทางสื่อสารของอุปกรณ์ ไม่ใช่ให้ AI ควบคุมวงจรไฟฟ้าโดยตรง งานต่อจากการออกแบบเครื่องยนต์คือการติดตั้งอุปกรณ์จริง กำหนดรหัสและรูปแบบสัญญาณให้ตรงกับอุปกรณ์ตามคู่มือผู้ผลิต และรับข้อมูลจากการใช้งานจริง
 
-```mermaid
-flowchart TD
-    A["เครื่องจักรจริง + GPS/Relay + SIM"]
-    B["ผู้ให้บริการสื่อสาร / ตัวแปลงสัญญาณ"]
-    C["Telemetry API"]
-    D["บันทึกสัญญาณตาม IMEI"]
-    E["Engine Hours"]
-    F["ชั่วโมงสะสม"]
-    G["Maintenance Engine"]
-    H["ใบงานและผลการควบคุม"]
-    I["ผู้มีสิทธิ์ / LINE"]
-    J["กำหนดสิทธิ์ต่อเครื่องจักร"]
-    K["Relay Command"]
-    A -.-> B
-    B -.-> C
-    C --> D --> E --> F
-    F --> G --> H
-    I --> J
-    J -.-> K
-    G --> K
-    K -.-> B
-    B -.-> A
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-21.svg" alt="เครื่องจักรจริง + GPS/Relay + SIM · ผู้ให้บริการสื่อสาร / ตัวแปลงสัญญาณ · Telemetry API · บันทึกสัญญาณตาม IMEI · Engine Hours · ชั่วโมงสะสม · Maintenance Engine · ใบงานและผลการควบคุม · ผู้มีสิทธิ์ / LINE · กำหนดสิทธิ์ต่อเครื่องจักร · Relay Command" width="740"></p>
 
 เส้นทึบแสดงการเรียกหรือการใช้ข้อมูลที่ปรากฏในโค้ด เส้นประแสดงจุดประสานระหว่างช่องทางสื่อสาร ฮาร์ดแวร์ และคำสั่งตามแนวคิดเดิม การตอบรับจากผู้ให้บริการส่งข้อความและการเกิดผลที่เครื่องจักรเป็นข้อมูลคนละประเภท
 
@@ -997,10 +903,7 @@ flowchart TD
 - **ส่งออก:** ผลตอบกลับการบันทึก
 
 
-```mermaid
-flowchart LR
-    I["รหัสสินค้า คลัง ปริมาณเปลี่ยน หน่วย เวลา เอกสาร คีย์กันซ้ำ"] --> E["stock.movement.recorded"] --> O["ผลตอบกลับการบันทึก"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-22.svg" alt="รหัสสินค้า คลัง ปริมาณเปลี่ยน หน่วย เวลา เอกสาร คีย์กันซ้ำ · stock.movement.recorded · ผลตอบกลับการบันทึก" width="520"></p>
 
 ```typescript
     const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "ingest_stock_movement_for_adapter", {
@@ -1031,10 +934,7 @@ flowchart LR
 - **ส่งออก:** ผลเปิดงาน เลขงาน หรือเหตุผล
 
 
-```mermaid
-flowchart LR
-    I["เลขคำสั่งซื้อ"] --> E["dispatchOrder"] --> O["ผลเปิดงาน เลขงาน หรือเหตุผล"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-23.svg" alt="เลขคำสั่งซื้อ · dispatchOrder · ผลเปิดงาน เลขงาน หรือเหตุผล" width="520"></p>
 
 ```typescript
   // 2. Only a paid order has a truck. Not an error: an unpaid order is simply
@@ -1088,10 +988,7 @@ flowchart LR
 - **ส่งออก:** สถานะงานที่ปรับและเหตุการณ์
 
 
-```mermaid
-flowchart LR
-    I["งาน สถานะใหม่ ผู้ดำเนินการ"] --> E["updateJobStatus"] --> O["สถานะงานที่ปรับและเหตุการณ์"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-24.svg" alt="งาน สถานะใหม่ ผู้ดำเนินการ · updateJobStatus · สถานะงานที่ปรับและเหตุการณ์" width="520"></p>
 
 ```typescript
 const NEXT_STATUS: Record<TruckJobStatus, TruckJobStatus | null> = {
@@ -1143,16 +1040,7 @@ const NEXT_STATUS: Record<TruckJobStatus, TruckJobStatus | null> = {
 
 การสังเกตสถานะและเก็บ trace ช่วยตรวจเหตุ; ทะเบียนบทเรียนแยกการตรวจด้วยกลไกจริงจาก manual detection. ไม่อนุญาต AI แก้กฎเอง.
 
-```mermaid
-flowchart TD
-    A["Execution event"]
-    B["Trace"]
-    C["ตรวจสาเหตุ"]
-    D["บทเรียนในทะเบียนเดิม"]
-    A --> B
-    B -.-> C
-    C -.-> D
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-25.svg" alt="Execution event · Trace · ตรวจสาเหตุ · บทเรียนในทะเบียนเดิม" width="520"></p>
 
 ```typescript
 export function addStep(traceId: string, step: Omit<TraceStep, "seq" | "timestamp">): void {
@@ -1185,10 +1073,7 @@ export function addStep(traceId: string, step: Omit<TraceStep, "seq" | "timestam
 - **ส่งออก:** ผลตอบกลับการยืนยัน
 
 
-```mermaid
-flowchart LR
-    I["เลขจอง เอกสาร เวลาสร้างเอกสาร เวลาถึง เวลาเกิดเหตุ คีย์กันซ้ำ"] --> E["fulfillment.delivery.confirmed"] --> O["ผลตอบกลับการยืนยัน"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-26.svg" alt="เลขจอง เอกสาร เวลาสร้างเอกสาร เวลาถึง เวลาเกิดเหตุ คีย์กันซ้ำ · fulfillment.delivery.confirmed · ผลตอบกลับการยืนยัน" width="520"></p>
 
 ```typescript
     const { response, data } = await callServiceRpc<Record<string, unknown>>(env, "confirm_stock_fulfillment_for_adapter", {
@@ -1247,19 +1132,7 @@ flowchart LR
 
 ในหน้าตั้งค่าบัญชีเดิม ระบบแยกข้อมูลบุคคลออกจากข้อมูลกิจการ ผู้ใช้ที่ผ่านการยืนยันอีเมลและมีตัวตนบัญชีตรงกันสามารถค้นเลขทะเบียนนิติบุคคลจาก DBD เพื่ออ่านข้อมูลทางการประกอบการลงทะเบียน
 
-```mermaid
-flowchart TD
-    A["ผู้ใช้เข้าสู่บัญชี"] --> B["ตรวจตัวตนบัญชีและอีเมล"]
-    B --> C["Account & Business Registration"]
-    C --> D["กรอกเลขทะเบียนนิติบุคคล 13 หลัก"]
-    D --> E["Open DBD: ค้นทะเบียนสาธารณะ"]
-    E --> F["ชื่อกิจการ / ที่อยู่ / สถานะ / วัตถุประสงค์ / ทุน"]
-    F --> G["ผู้ใช้ตรวจและยืนยันข้อมูลบนหน้าจอ"]
-    C --> H["บันทึกข้อมูลที่ผู้ใช้แจ้ง: PENDING ตามเงื่อนไข"]
-    C -.-> I["ขอเชื่อมทะเบียนทางการ: consent + บริษัทของบัญชี"]
-    I --> J["ตรวจหลักฐานตัวบุคคลและสิทธิ์ผูกกิจการ"]
-    J -.-> K["บันทึก VERIFIED และหลักฐานต้นทางเมื่อผ่านเงื่อนไข"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-27.svg" alt="ผู้ใช้เข้าสู่บัญชี · ตรวจตัวตนบัญชีและอีเมล · Account &amp; Business Registration · กรอกเลขทะเบียนนิติบุคคล 13 หลัก · Open DBD: ค้นทะเบียนสาธารณะ · ชื่อกิจการ / ที่อยู่ / สถานะ / วัตถุประสงค์ / ทุน · ผู้ใช้ตรวจและยืนยันข้อมูลบนหน้าจอ · บันทึกข้อมูลที่ผู้ใช้แจ้ง: PENDING ตามเงื่อนไข · ขอเชื่อมทะเบียนทางการ: consent + บริษัทของบัญชี · ตรวจหลักฐานตัวบุคคลและสิทธิ์ผูกกิจการ · บันทึก VERIFIED และหลักฐานต้นทางเมื่อผ่านเงื่อนไข" width="740"></p>
 
 เส้นทางค้นทะเบียนและการยืนยันบนหน้าจอเป็นกลไกที่แยกจากการบันทึกสิทธิ์ทางกฎหมาย เส้นประหมายถึงจุดที่การเชื่อมต้องอาศัยการเชื่อมต่อหรือผลตรวจหลักฐานที่กำหนดไว้ ไม่ใช่ลำดับการเรียกที่เกิดขึ้นครบแล้ว
 
@@ -1317,18 +1190,7 @@ Source Code ส่วนการลงทะเบียนนี้อ่า�
 
 Gateway ตรวจ preview token ก่อน execute; ใช้ payload ที่อนุมัติจริง. ไม่รับรองว่าทุก caller เดินผ่านเส้นทางนี้.
 
-```mermaid
-flowchart TD
-    A["dispatchAction"]
-    B["preview / issueToken"]
-    C["มนุษย์ยืนยัน"]
-    D["consumeToken"]
-    E["execute action"]
-    F["reject"]
-    A --> B --> C --> D
-    D -->|valid| E
-    D -->|invalid| F
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-28.svg" alt="dispatchAction · preview / issueToken · มนุษย์ยืนยัน · consumeToken · execute action · reject" width="740"></p>
 
 ```typescript
   if (mode === "execute") {
@@ -1365,10 +1227,7 @@ flowchart TD
 - **ส่งออก:** ฐานภาษี VAT ยอดรวม WHT ยอดสุทธิ
 
 
-```mermaid
-flowchart LR
-    I["จำนวนเงิน เปิดหรือปิด VAT แบบรวม/ไม่รวม VAT อัตราหัก ณ ที่จ่าย"] --> E["calcTax"] --> O["ฐานภาษี VAT ยอดรวม WHT ยอดสุทธิ"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-29.svg" alt="จำนวนเงิน เปิดหรือปิด VAT แบบรวม/ไม่รวม VAT อัตราหัก ณ ที่จ่าย · calcTax · ฐานภาษี VAT ยอดรวม WHT ยอดสุทธิ" width="520"></p>
 
 ```typescript
   if (!vatEnabled) {
@@ -1412,10 +1271,7 @@ flowchart LR
 - **ส่งออก:** เลขการจัดสรร สถานะใบแจ้งหนี้ ยอดหนี้
 
 
-```mermaid
-flowchart LR
-    I["หลักฐานชำระ รายการจัดสรรยอด ผู้ดำเนินการ"] --> E["confirmPayment"] --> O["เลขการจัดสรร สถานะใบแจ้งหนี้ ยอดหนี้"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-30.svg" alt="หลักฐานชำระ รายการจัดสรรยอด ผู้ดำเนินการ · confirmPayment · เลขการจัดสรร สถานะใบแจ้งหนี้ ยอดหนี้" width="520"></p>
 
 ```typescript
 export interface ConfirmPaymentInput {
@@ -1451,10 +1307,7 @@ export interface ConfirmPaymentResult {
 - **ส่งออก:** สถานะถัดไป เหตุการณ์ ป้ายชื่อ
 
 
-```mermaid
-flowchart LR
-    I["ประเภทธุรกรรม สถานะเหตุการณ์ คำสั่ง"] --> E["resolveTransition"] --> O["สถานะถัดไป เหตุการณ์ ป้ายชื่อ"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-31.svg" alt="ประเภทธุรกรรม สถานะเหตุการณ์ คำสั่ง · resolveTransition · สถานะถัดไป เหตุการณ์ ป้ายชื่อ" width="520"></p>
 
 ```typescript
 export function getAvailableActions(txType: string, currentEvent: string) {
@@ -1514,26 +1367,7 @@ Impact Analysis ทางธุรกิจที่ลิงก์ไว้เ�
 
 V1–V6 เป็นองค์ประกอบออกแบบร่วมกันตั้งแต่วันแรกตามคำยืนยันของผู้ก่อตั้ง ไม่ใช่ลำดับเวอร์ชัน. โครงสร้าง 9 ชั้นเป็นการจัดกลุ่มหน้าที่ในทะเบียนปัจจุบัน; ไม่จับคู่ V1–V6 กับ 9 ชั้นแบบหนึ่งต่อหนึ่งโดยเดา. เส้นประคือความสัมพันธ์เชิงหน้าที่ ไม่ใช่ call graph.
 
-```mermaid
-flowchart TD
-    A["Registry / Constitution"]
-    B["Core"]
-    C["Gateway"]
-    D["Engines"]
-    E["Cognitive"]
-    F["Services"]
-    G["Presenter"]
-    H["Plugins - optional"]
-    I["Browser - declared"]
-    A -.-> B
-    B -.-> C
-    C -.-> D
-    E -.-> C
-    D -.-> F
-    D -.-> G
-    H -.-> C
-    G -.-> I
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-32.svg" alt="Registry / Constitution · Core · Gateway · Engines · Cognitive · Services · Presenter · Plugins - optional · Browser - declared" width="740"></p>
 
 ```typescript
   // Resolve handler
@@ -1602,16 +1436,7 @@ DNA OS ไม่ได้เกิดจากความพยายามส�
 
 AI ต้องมี context, capability และ effect ที่อนุญาต; analysis/classification/draft ไม่ใช่สิทธิ์เปลี่ยนยอดเงินหรือเขียนธุรกรรม.
 
-```mermaid
-flowchart TD
-    A["AI request"]
-    B["assertSafeRequest"]
-    C["analysis / classification / draft"]
-    D["deny"]
-    A --> B
-    B -->|allowed| C
-    B -->|invalid| D
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-33.svg" alt="AI request · assertSafeRequest · analysis / classification / draft · deny" width="740"></p>
 
 ```typescript
 function assertSafeRequest(request: AiGatewayRequest): void {
@@ -1665,18 +1490,7 @@ Translator ที่พบเป็นการจับ intent/entity และ
 
 translate ใช้ intent patterns และ entity extraction; API query เป็นอีกจุดรับ command โดยตรง ไม่อ้างว่า API นี้เรียก translate เอง.
 
-```mermaid
-flowchart TD
-    A["ข้อความ"]
-    B["translate()"]
-    C["command / args"]
-    D["API query"]
-    E["resolveTokenDataScope"]
-    F["dispatch()"]
-    A --> B --> C
-    C -.-> D
-    D --> E --> F
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-34.svg" alt="ข้อความ · translate() · command / args · API query · resolveTokenDataScope · dispatch()" width="740"></p>
 
 ```typescript
   for (const pattern of intentPatterns) {
@@ -1719,23 +1533,7 @@ LINE ที่ลูกค้าใช้คือแอปพลิเคชั
 
 ตัวอย่างข้อความเพื่ออธิบายรูปแบบ: ลูกค้าพิมพ์ “ขอทราบราคาสินค้า 10 ชิ้น และเวลาจัดส่ง” หรือ “ขอจองบริการวันศุกร์” ข้อความเป็นภาษามนุษย์ ไม่ใช่โค้ดคอมพิวเตอร์ และไม่จำกัดเฉพาะธุรกิจวัสดุก่อสร้าง ตัวอย่างเหล่านี้อธิบายเจตนา ไม่ใช่การประกาศว่ามีคำสั่งสำหรับสินค้าหรือบริการทุกประเภทแล้ว
 
-```mermaid
-flowchart TD
-    U["ลูกค้า: LINE บนโทรศัพท์"] --> OA["LINE OA ของร้านค้า / ผู้ให้บริการ"]
-    OA --> W["LINE Platform ส่ง HTTPS POST / JSON Webhook"]
-    W --> ID["DNA OS: ระบุ OA จาก destination และตรวจลายเซ็น"]
-    ID --> H["ตัวรับเหตุการณ์"]
-    H --> S["บันทึกข้อความและ OA ต้นทาง"]
-    H --> C["ส่งข้อมูลไป Observe / Event Bus"]
-    S --> R["ประมวลผลข้อความตามประเภทและเงื่อนไข"]
-    R --> D["เครื่องมือที่มีอยู่ / คำตอบตามกฎ"]
-    R --> A["AI task: จำแนกหรือสกัดข้อมูลเพิ่มเติม"]
-    D --> P["ข้อความหรือ Flex JSON"]
-    A --> X["ผลการสกัดข้อมูล / Callback"]
-    X --> P
-    P --> API["LINE Messaging API"]
-    API --> U
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-35.svg" alt="ลูกค้า: LINE บนโทรศัพท์ · LINE OA ของร้านค้า / ผู้ให้บริการ · LINE Platform ส่ง HTTPS POST / JSON Webhook · DNA OS: ระบุ OA จาก destination และตรวจลายเซ็น · ตัวรับเหตุการณ์ · บันทึกข้อความและ OA ต้นทาง · ส่งข้อมูลไป Observe / Event Bus · ประมวลผลข้อความตามประเภทและเงื่อนไข · เครื่องมือที่มีอยู่ / คำตอบตามกฎ · AI task: จำแนกหรือสกัดข้อมูลเพิ่มเติม · ข้อความหรือ Flex JSON · ผลการสกัดข้อมูล / Callback · LINE Messaging API" width="740"></p>
 
 ภาพนี้แสดงเส้นทาง LINE ที่พบในโค้ด ไม่ได้บังคับว่าเหตุการณ์ Observe ต้องเรียกเครื่องยนต์ทุกตัว หรือว่าข้อความทุกข้อความต้องเรียก AI
 
@@ -1907,22 +1705,7 @@ AI จึงไม่ใช่ผู้ที่ถือครองเคร�
 
 ปฏิเสธคำสั่งนอก registry, tenant read ที่ไม่ผ่าน scope และคำสั่งที่ต้องยืนยันแต่ยังไม่ยืนยัน.
 
-```mermaid
-flowchart TD
-    A["dispatch"]
-    B["registered?"]
-    C["scope verified?"]
-    D["confirmation / inputs"]
-    E["handler"]
-    F["deny"]
-    A --> B
-    B -->|no| F
-    B -->|yes| C
-    C -->|denied| F
-    C -->|pass| D
-    D -->|invalid| F
-    D -->|pass| E
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-36.svg" alt="dispatch · registered? · scope verified? · confirmation / inputs · handler · deny" width="740"></p>
 
 ```typescript
   const def = commands[command];
@@ -2014,25 +1797,7 @@ AI ไม่ใช่ผู้คำนวณราคาขายสุดท�
 
 getMaterialTypes → resolveMaterial → getCustomerGps → tryQuoteMaterialPrice; ถ้าข้อมูลไม่ครบส่ง error/candidates. เมื่อมี pit และ distance เรียก calcCapacity แล้ว calcCost (ซึ่งเรียก calcFuel); อ่าน commission และคืนผลคำนวณ. ไม่ได้สร้างเอกสารหรือยืนยันเงินจริงด้วยคำสั่งนี้.
 
-```mermaid
-flowchart TD
-    A["material.quote"]
-    B["resolveMaterial"]
-    C["getCustomerGps"]
-    D["tryQuoteMaterialPrice"]
-    E["calcCapacity"]
-    F["calcCost / calcFuel"]
-    G["readCommissionRate"]
-    H["total_price"]
-    I["error / candidates"]
-    A --> B --> C --> D
-    B -->|no match| I
-    C -->|no GPS| I
-    D -->|failed| I
-    D -->|pit and distance| E --> F --> G
-    D -->|no pit or distance| G
-    G --> H
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-37.svg" alt="material.quote · resolveMaterial · getCustomerGps · tryQuoteMaterialPrice · calcCapacity · calcCost / calcFuel · readCommissionRate · total_price · error / candidates" width="740"></p>
 
 ```typescript
     if (quote.pitProfileId != null && quote.distanceKm != null) {
@@ -2077,10 +1842,7 @@ flowchart TD
 - **ส่งออก:** แหล่งผลิต ระยะทาง เที่ยว เวลา ต้นทุน ราคาขาย กำไร ภาษี ยอดสุทธิ
 
 
-```mermaid
-flowchart LR
-    I["พิกัดหน้างาน วัสดุ ปริมาณ ประเภทรถ ความเร่งด่วน ตัวเลือกภาษี"] --> E["calcFullQuote"] --> O["แหล่งผลิต ระยะทาง เที่ยว เวลา ต้นทุน ราคาขาย กำไร ภาษี ยอดสุทธิ"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-38.svg" alt="พิกัดหน้างาน วัสดุ ปริมาณ ประเภทรถ ความเร่งด่วน ตัวเลือกภาษี · calcFullQuote · แหล่งผลิต ระยะทาง เที่ยว เวลา ต้นทุน ราคาขาย กำไร ภาษี ยอดสุทธิ" width="520"></p>
 
 ```typescript
   return {
@@ -2117,10 +1879,7 @@ flowchart LR
 - **ส่งออก:** ฐาน มูลค่าปัจจุบัน ดอกเบี้ย สูตร
 
 
-```mermaid
-flowchart LR
-    I["เงินต้น ค่าธรรมเนียม อัตรารายวัน จำนวนวันเกินกำหนด"] --> E["calcCompoundInterest"] --> O["ฐาน มูลค่าปัจจุบัน ดอกเบี้ย สูตร"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-39.svg" alt="เงินต้น ค่าธรรมเนียม อัตรารายวัน จำนวนวันเกินกำหนด · calcCompoundInterest · ฐาน มูลค่าปัจจุบัน ดอกเบี้ย สูตร" width="520"></p>
 
 ```typescript
 export function calcCompoundInterest(input: InterestInput): InterestResult {
@@ -2149,10 +1908,7 @@ export function calcCompoundInterest(input: InterestInput): InterestResult {
 - **ส่งออก:** สถานะค้างชำระ เวลาเกินกำหนด
 
 
-```mermaid
-flowchart LR
-    I["วันครบกำหนด ชั่วโมงผ่อนผัน เวลาที่ตรวจ"] --> E["checkOverdue"] --> O["สถานะค้างชำระ เวลาเกินกำหนด"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-40.svg" alt="วันครบกำหนด ชั่วโมงผ่อนผัน เวลาที่ตรวจ · checkOverdue · สถานะค้างชำระ เวลาเกินกำหนด" width="520"></p>
 
 ```typescript
 export function checkOverdue(
@@ -2183,10 +1939,7 @@ export function checkOverdue(
 - **ส่งออก:** เงินต้น ดอกเบี้ย ค่าธรรมเนียม ยอดหนี้ ยอดคงเหลือ
 
 
-```mermaid
-flowchart LR
-    I["เงินต้น ค่าธรรมเนียม วันครบกำหนด ยอดจ่าย สถานะ วันที่ตรวจ"] --> E["calcDebtFull"] --> O["เงินต้น ดอกเบี้ย ค่าธรรมเนียม ยอดหนี้ ยอดคงเหลือ"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-41.svg" alt="เงินต้น ค่าธรรมเนียม วันครบกำหนด ยอดจ่าย สถานะ วันที่ตรวจ · calcDebtFull · เงินต้น ดอกเบี้ย ค่าธรรมเนียม ยอดหนี้ ยอดคงเหลือ" width="520"></p>
 
 ```typescript
   const totalOutstanding = input.principal + input.feeAmount + interestAccrued + collectionFee + transactionFee;
@@ -2226,10 +1979,7 @@ flowchart LR
 - **ส่งออก:** สรุปกำไรขาดทุน เงินสด ลูกหนี้ ช่องข้อมูลที่ไม่มีค่า (null)
 
 
-```mermaid
-flowchart LR
-    I["รายได้ตามเอกสาร เงินรับยืนยัน ค่าน้ำมัน หนี้ สลิปรอตรวจ ค่าใช้จ่าย"] --> E["buildFinancialStatements"] --> O["สรุปกำไรขาดทุน เงินสด ลูกหนี้ ช่องข้อมูลที่ไม่มีค่า (null)"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-42.svg" alt="รายได้ตามเอกสาร เงินรับยืนยัน ค่าน้ำมัน หนี้ สลิปรอตรวจ ค่าใช้จ่าย · buildFinancialStatements · สรุปกำไรขาดทุน เงินสด ลูกหนี้ ช่องข้อมูลที่ไม่มีค่า (null)" width="520"></p>
 
 ```typescript
   return {
@@ -2268,10 +2018,7 @@ flowchart LR
 - **ส่งออก:** เลขเอกสาร รุ่นเอกสาร อ้างอิงต้นทาง และไฟล์หลักฐาน
 
 
-```mermaid
-flowchart LR
-    I["เลขข้อตกลง เลขเอกสาร ผู้ดำเนินการ เอกสารเดิมถ้ามี"] --> E["createInternalCreditEvidenceDocument"] --> O["เลขเอกสาร รุ่นเอกสาร อ้างอิงต้นทาง และไฟล์หลักฐาน"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-43.svg" alt="เลขข้อตกลง เลขเอกสาร ผู้ดำเนินการ เอกสารเดิมถ้ามี · createInternalCreditEvidenceDocument · เลขเอกสาร รุ่นเอกสาร อ้างอิงต้นทาง และไฟล์หลักฐาน" width="520"></p>
 
 ```typescript
 export async function createInternalCreditEvidenceDocument(input: { agreement_id: string; document_no: string; actor: string; existing_document_id?: string }, deps: Pick<InternalCreditEvidenceDeps, "getAgreement" | "getReceiptBindings" | "getAcceptance" | "getDebtSnapshot" | "createDocument" | "createVersion" | "linkInboundSource" | "storeDocumentArtifacts" | "insertBinding" | "getArtifactIds">): Promise<CreditEvidenceDocumentResult> {
@@ -2301,10 +2048,7 @@ export async function createInternalCreditEvidenceDocument(input: { agreement_id
 - **ส่งออก:** เลขรายการค่าใช้จ่าย
 
 
-```mermaid
-flowchart LR
-    I["ประเภทเอกสาร ยอด ผู้ขาย วันจ่าย หลักฐาน ภาษี ผู้ดำเนินการ"] --> E["recordCompanyExpense"] --> O["เลขรายการค่าใช้จ่าย"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-44.svg" alt="ประเภทเอกสาร ยอด ผู้ขาย วันจ่าย หลักฐาน ภาษี ผู้ดำเนินการ · recordCompanyExpense · เลขรายการค่าใช้จ่าย" width="520"></p>
 
 ```typescript
 export interface RecordCompanyExpenseInput {
@@ -2349,10 +2093,7 @@ export interface CompanyExpenseResult {
 - **ส่งออก:** เลขรายการภาระจ่าย
 
 
-```mermaid
-flowchart LR
-    I["คู่ค้า ยอด รายละเอียด เหตุการณ์ ผู้ดำเนินการ"] --> E["requestPartnerPayable"] --> O["เลขรายการภาระจ่าย"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-45.svg" alt="คู่ค้า ยอด รายละเอียด เหตุการณ์ ผู้ดำเนินการ · requestPartnerPayable · เลขรายการภาระจ่าย" width="520"></p>
 
 ```typescript
 export interface RequestPartnerPayableInput {
@@ -2385,10 +2126,7 @@ export interface PartnerPayableResult {
 - **ส่งออก:** ฐานภาษี ส่วนลด VAT WHT ยอดสุทธิ
 
 
-```mermaid
-flowchart LR
-    I["รายการสินค้า จำนวน ราคา ส่วนลด โหมด VAT WHT"] --> E["computeCanonicalTotals"] --> O["ฐานภาษี ส่วนลด VAT WHT ยอดสุทธิ"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-46.svg" alt="รายการสินค้า จำนวน ราคา ส่วนลด โหมด VAT WHT · computeCanonicalTotals · ฐานภาษี ส่วนลด VAT WHT ยอดสุทธิ" width="520"></p>
 
 ```typescript
 export function computeCanonicalTotals(input: Pick<WriteDocumentInput, "rows" | "discountAmount" | "vatEnabled" | "vatMode" | "withholdingTaxPercent">) {
@@ -2427,10 +2165,7 @@ export function computeCanonicalTotals(input: Pick<WriteDocumentInput, "rows" | 
 - **ส่งออก:** ประเภท ป้ายชื่อ เลขเอกสาร HTML สรุปยอด
 
 
-```mermaid
-flowchart LR
-    I["ข้อมูลเอกสาร"] --> E["generateDoc"] --> O["ประเภท ป้ายชื่อ เลขเอกสาร HTML สรุปยอด"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-47.svg" alt="ข้อมูลเอกสาร · generateDoc · ประเภท ป้ายชื่อ เลขเอกสาร HTML สรุปยอด" width="520"></p>
 
 ```typescript
 export interface DocResult {
@@ -2457,10 +2192,7 @@ export function generateDoc(data: DocData): DocResult {
 - **ส่งออก:** ภาพ PDF ชื่อไฟล์
 
 
-```mermaid
-flowchart LR
-    I["ข้อมูลเอกสาร"] --> E["createDocumentArtifacts"] --> O["ภาพ PDF ชื่อไฟล์"]
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-48.svg" alt="ข้อมูลเอกสาร · createDocumentArtifacts · ภาพ PDF ชื่อไฟล์" width="520"></p>
 
 ```typescript
 export async function createDocumentArtifacts(data: DocData): Promise<DocumentArtifacts> {
@@ -2522,16 +2254,7 @@ AI สามารถสร้างข้อความและคำสั�
 
 ผลผิดพลาดต้องคงเป็นหลักฐาน ไม่เปลี่ยน FAIL เป็น PASS และไม่ใช้ความต้องการแทนสิทธิ์.
 
-```mermaid
-flowchart TD
-    A["command"]
-    B["registry / scope / confirmation"]
-    C["reject"]
-    D["ตรวจหลักฐาน"]
-    A --> B
-    B -->|denied| C
-    C -.-> D
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-49.svg" alt="command · registry / scope / confirmation · reject · ตรวจหลักฐาน" width="740"></p>
 
 ```typescript
   if (def.requires_confirmation && !confirmed) {
@@ -2594,22 +2317,7 @@ DNA OS ไม่ได้สร้างขึ้นเพื่อขอให�
 
 ตำแหน่งอ้างอิงสำหรับนำเหตุการณ์ไปประกอบเอกสารคือหลังการบันทึกหลักฐานสำเร็จ ไม่ใช่ก่อนการกระทำหรือเพียงจุดที่ Runtime ส่งเหตุการณ์เข้าหน่วยความจำ เพราะ L39 เกิดก่อนการบันทึกที่ L41–42 สำหรับประเภท propose ยังมีขั้นตอนบันทึกข้อเสนอที่ L44–47 ซึ่งไม่ใช่ผลการดำเนินงานจริง
 
-```mermaid
-flowchart TD
-    A["AI Gateway: provider / model / requestId / evidenceId"]
-    B["Runtime: command / traceId / ผลการทำงาน"]
-    C["เหตุการณ์และหลักฐานผลที่เกิดขึ้นจริง"]
-    E["Event Bus เดิม: publish"]
-    F["บันทึกหลักฐานสำเร็จ: recordGatewayEvent"]
-    G["ข้อมูลประกอบเอกสารรับรองผลการปฏิบัติงาน"]
-    H["เอกสารและไฟล์อ้างอิงเหตุการณ์"]
-    E --> F
-    A -.-> E
-    B -.-> C
-    C -.-> E
-    F -.-> G
-    G -.-> H
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-50.svg" alt="AI Gateway: provider / model / requestId / evidenceId · Runtime: command / traceId / ผลการทำงาน · เหตุการณ์และหลักฐานผลที่เกิดขึ้นจริง · Event Bus เดิม: publish · บันทึกหลักฐานสำเร็จ: recordGatewayEvent · ข้อมูลประกอบเอกสารรับรองผลการปฏิบัติงาน · เอกสารและไฟล์อ้างอิงเหตุการณ์" width="740"></p>
 
 ลูกศรทึบคือการเรียกบันทึกที่ปรากฏใน Event Bus เดิม ลูกศรประคือจุดเชื่อมตามแนวคิดที่บันทึกไว้ ไม่ใช่การอ้างว่ามีการเรียกใช้ครบแล้ว หรือการกำหนดให้สร้างโมดูลใหม่
 
@@ -2657,17 +2365,7 @@ DNA OS ใช้สถาปัตยกรรมแบบ Layered ซึ่ง�
 
 Runtime resolve handler จาก commandHandlers; unknown command ถูกปฏิเสธก่อนเรียก handler.
 
-```mermaid
-flowchart TD
-    A["RuntimeCommand"]
-    B["commandHandlers"]
-    C["handler"]
-    D["completeTrace"]
-    E["unknown / failed"]
-    A --> B
-    B -->|found| C --> D
-    B -->|missing| E
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-51.svg" alt="RuntimeCommand · commandHandlers · handler · completeTrace · unknown / failed" width="740"></p>
 
 ```typescript
   // Resolve handler
@@ -2711,17 +2409,7 @@ Gateway Actions ที่ตรวจพบควบคุม payment, document.
 
 issueToken เก็บ action/payload/expiry; consumeToken ตรวจและ claim ครั้งเดียว; dispatchAction ใช้ payload ที่อนุมัติ.
 
-```mermaid
-flowchart TD
-    A["preview"]
-    B["issueToken"]
-    C["consumeToken"]
-    D["execute"]
-    E["reject"]
-    A --> B --> C
-    C -->|valid| D
-    C -->|invalid| E
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-52.svg" alt="preview · issueToken · consumeToken · execute · reject" width="740"></p>
 
 ```typescript
   if (mode === "execute") {
@@ -2767,16 +2455,7 @@ flowchart TD
 
 การมี handler จริงไม่เพียงพอหากไม่มี declaration ใน command registry.
 
-```mermaid
-flowchart TD
-    A["command"]
-    B["registry"]
-    C["validateInput / dispatch"]
-    D["reject"]
-    A --> B
-    B -->|exists| C
-    B -->|absent| D
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-53.svg" alt="command · registry · validateInput / dispatch · reject" width="740"></p>
 
 ```typescript
   const def = commands[command];
@@ -2914,17 +2593,7 @@ macOS เป็นเครื่องที่ผู้พัฒนาใช�
 
 ก่อน Run ต้องพบ Connector ผ่าน Test และ Enable; ไม่ใช่การเปิดแอปบน macOS.
 
-```mermaid
-flowchart TD
-    A["service caller"]
-    B["requireConnector"]
-    C["connected and enabled"]
-    D["run"]
-    E["reject"]
-    A --> B --> C
-    C -->|yes| D
-    C -->|no| E
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-54.svg" alt="service caller · requireConnector · connected and enabled · run · reject" width="740"></p>
 
 ```typescript
   if (c.status !== "connected") {
@@ -2973,18 +2642,7 @@ flowchart TD
 
 executePlan หยุดเมื่อถามผู้ใช้หรือไม่มี step; เรียงกลุ่มและ step; แยก registry command กับ direct reader. ไม่อ้างว่าทุก step ไป dispatcher โดยตรง.
 
-```mermaid
-flowchart TD
-    A["ExecutionPlan"]
-    B["ask_user / empty?"]
-    C["sort steps"]
-    D["registry command / direct reader"]
-    E["runStep"]
-    F["no execution"]
-    A --> B
-    B -->|yes| F
-    B -->|no| C --> D --> E
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-55.svg" alt="ExecutionPlan · ask_user / empty? · sort steps · registry command / direct reader · runStep · no execution" width="740"></p>
 
 ```typescript
 export async function executePlan(plan: ExecutionPlan, worldState: WorldState): Promise<StepResult[]> {
@@ -3029,13 +2687,7 @@ export async function executePlan(plan: ExecutionPlan, worldState: WorldState): 
 
 formatDocumentCreateResult อ่านยอดจาก summary และจัดรูปแบบ; fallback 0 ไม่ใช่สิทธิ์สร้างยอดใหม่ หากผลไม่ครบต้องตรวจต้นทาง.
 
-```mermaid
-flowchart TD
-    A["document result"]
-    B["formatDocumentCreateResult"]
-    C["formatted total"]
-    A --> B --> C
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-56.svg" alt="document result · formatDocumentCreateResult · formatted total" width="520"></p>
 
 ```typescript
 export function formatDocumentCreateResult(record: Record<string, unknown>): FormattedResult {
@@ -3073,14 +2725,7 @@ export function formatDocumentCreateResult(record: Record<string, unknown>): For
 
 **Browser — ขอบเขตที่ประกาศไว้**
 
-```mermaid
-flowchart TD
-    A["Architecture Registry"]
-    B["Browser Safe - declared"]
-    C["Observatory - not yet built"]
-    A -.-> B
-    B -.-> C
-```
+<p align="center"><img src="docs/assets/diagrams/dnaos-57.svg" alt="Architecture Registry · Browser Safe - declared · Observatory - not yet built" width="520"></p>
 
 ทะเบียนระบุ Browser Safe (declared, not yet built) ([architecture.json](registry/architecture.json#L31)); ไม่พบ observatory/index.html จากการตรวจเดิม จึงไม่แทรกโค้ดสมมติ. [DNA-000220](registry/CHANGELOG.json#L3582) (2026-12-11) Workspace ที่เคย Deploy ไม่ใช่หลักฐานว่าชั้น Observatory ถูกสร้างแล้ว.
 แหล่งอ้างอิงของชั้นที่ 7–9: [Architecture Registry](registry/architecture.json), [Dependency Graph](registry/dependency-graph.json).
