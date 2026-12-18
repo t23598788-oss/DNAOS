@@ -1,0 +1,590 @@
+{
+  "version": "1.0",
+  "source": "registry/capability-registry.json (202 capabilities) + Mission 9 Service Packages A-O",
+  "pricing_domain_note": "DNA OS ไม่ใช่ผู้ขาย; เพิ่ม 25% Platform Commission บน base price ของ partner (ดู docs/PRICING_DOMAIN.md). ค่าบริการที่แสดงเป็นรูปแบบตามข้อมูลที่มีอยู่ในทะเบียน; ไม่มีการกำหนดราคาใหม่.",
+  "services": [
+    {
+      "id": "A",
+      "name": "Billing / Tax Invoice",
+      "name_th": "ใบกำกับภาษี / ใบวางบิล",
+      "description": "สร้างและออกเอกสารใบกำกับภาษี/ใบวางบิล (debt-priced) ผ่าน cognitive intent create_billing; รวม identity resolve, debt query, document present, pdf export, LINE send",
+      "sub_services": [
+        "สร้างใบกำกับภาษี",
+        "สร้างใบวางบิล",
+        "ดูตัวอย่างใบแจ้งหนี้ (invoice preview)",
+        "ส่งเอกสารผ่าน LINE"
+      ],
+      "access_channel": [
+        "/admin/invoice",
+        "/admin/documents",
+        "LINE bot (create_billing)",
+        "API /api/document"
+      ],
+      "readiness": "current",
+      "pricing_format": "partner base price + 25% Platform Commission (DNA OS ไม่ใช่ผู้ขาย); เอกสาร debt-priced ใช้ generateInvoicePreview",
+      "capability_ids": [
+        "business.business.calculateTax",
+        "business.document-editor.VAT_RATE",
+        "business.tax.calcTax",
+        "gateway.presentation.getInvoiceSummary",
+        "presentation.invoice.toRenderModel"
+      ],
+      "capability_count": 5
+    },
+    {
+      "id": "B",
+      "name": "Quotation / Price",
+      "name_th": "ใบเสนอราคา / ราคา",
+      "description": "สร้างใบเสนอราคาและ BOQ, คำนวณราคาตาม material/quantity/distance/capacity; รองรับ delivery order",
+      "sub_services": [
+        "สร้างใบเสนอราคา (quotation)",
+        "สร้าง BOQ",
+        "คำนวณราคา (calcPricing, calcFullQuote)",
+        "ใบส่งสินค้า (delivery order)"
+      ],
+      "access_channel": [
+        "/admin/quotation-queue",
+        "/workspace (material/invoice)",
+        "LINE bot (create_quotation, create_boq, create_delivery)",
+        "API /api/document"
+      ],
+      "readiness": "current",
+      "pricing_format": "partner base price + 25% Platform Commission; material price จาก partner (connect-price)",
+      "capability_ids": [
+        "business.business.calculatePrice",
+        "business.index.calcFullQuote",
+        "business.pricing.calcPricing",
+        "business.quote-price.tryQuoteMaterialPrice"
+      ],
+      "capability_count": 4
+    },
+    {
+      "id": "C",
+      "name": "Debt / Collection",
+      "name_th": "หนี้ / ติดตามหนี้",
+      "description": "คำนวณหนี้, ดอกเบี้ย, ค่าติดตาม, ตรวจสอบค้างชำระ, สร้างหนังสือทวงหนี้, สถานะหนี้",
+      "sub_services": [
+        "คำนวณหนี้ (calculateDebt, calcDebtFull)",
+        "ดอกเบี้ย (compound interest)",
+        "ค่าติดตาม (collection fee)",
+        "ตรวจสอบค้างชำระ (overdue)",
+        "หนังสือทวงหนี้ (debt notice draft)",
+        "สถานะหนี้ (status machine)"
+      ],
+      "access_channel": [
+        "/admin/debt-tracking",
+        "/admin/debt-notice",
+        "LINE bot (debt followup)",
+        "API /api/admin/debt-trackings"
+      ],
+      "readiness": "current",
+      "pricing_format": "internal engine (ไม่มีค่าบริการโดยตรง); ค่าติดตามคิดตาม partner rules",
+      "capability_ids": [
+        "business.business.calculateDebt",
+        "business.calculator.calcDebtSummary",
+        "business.collection.calcCollectionFee",
+        "business.debt-notice-draft.buildDebtNoticeDraft",
+        "business.engine.calcDebtFull",
+        "business.flex-template.debtReminderFlex",
+        "business.interest.calcCompoundInterest",
+        "business.interest.calcDaysOverdue",
+        "business.overdue.checkOverdue",
+        "business.scheduler.checkDebtSchedule",
+        "business.status.canAccrueInterest",
+        "business.status.canChargeCollectionFee",
+        "business.tracking.DEBT_TRACKING_GRACE_DAYS",
+        "business.tracking.DEBT_TRACKING_INTEREST_RATE",
+        "business.tracking.DEBT_TRACKING_PENALTY_PER_DAY",
+        "business.tracking.calcDebtTrackingSummary",
+        "gateway.actions.executeDebtCreate",
+        "gateway.actions.previewDebtCreate",
+        "gateway.presentation.getDebtSummary",
+        "presentation.debt.toRenderModel",
+        "presentation.formatter.formatDebtResults"
+      ],
+      "capability_count": 21
+    },
+    {
+      "id": "D",
+      "name": "Document Lifecycle",
+      "name_th": "วงจรเอกสาร",
+      "description": "สร้าง/แก้ไข/ออก/ยกเลิกเอกสาร, version, totals, business event, transaction chain, document-transaction link",
+      "sub_services": [
+        "สร้างเอกสาร (createDocument)",
+        "เวอร์ชัน (createVersion)",
+        "แก้ไขร่าง (updateDocumentDraft)",
+        "ออกเอกสาร (issueDocument)",
+        "ยกเลิก (voidDocument)",
+        "คำนวณยอด (computeCanonicalTotals)",
+        "business event (create/transition/enrich/link)",
+        "transaction (create/change status/validate chain)"
+      ],
+      "access_channel": [
+        "/admin/documents",
+        "/admin/transactions",
+        "API /api/document",
+        "API /api/admin/documents"
+      ],
+      "readiness": "current",
+      "pricing_format": "internal engine (ไม่มีค่าบริการโดยตรง)",
+      "capability_ids": [
+        "business.document-editor.DOCUMENT_UNIT_OPTIONS",
+        "business.document-editor.calculateDocumentTotals",
+        "business.document-editor.createEmptyDocumentDraft",
+        "business.document-editor.draftToDocData",
+        "business.document-editor.formatMoney",
+        "business.document-editor.mapPartnerToCustomer",
+        "business.document-editor.roundMoney",
+        "business.document-editor.toThaiDate",
+        "business.document-link.buildAutoTitle",
+        "business.document-link.getLinkRule",
+        "business.document-link.shouldAdvance",
+        "business.draft-builders.buildDraftFromDocument",
+        "business.draft-builders.buildDraftFromPartner",
+        "business.event-builder.buildEventFromMessages",
+        "business.event-builder.generateEventCode",
+        "business.event-extractor.extractEvents",
+        "business.flex-template.documentFlex",
+        "business.state-machine.resolveTransition",
+        "business.status.isTerminal",
+        "business.status.nextStatus",
+        "business.template.renderDocument",
+        "business.transition.applyTransition",
+        "business.transition.buildTransitionChain",
+        "business.workflows.isFinalEvent",
+        "business.workflows.isPendingEvent",
+        "gateway.actions.executeDocumentCreate",
+        "gateway.actions.previewDocumentCreate",
+        "gateway.connectors.recordWebhookEvent",
+        "gateway.presentation.getDocumentSummary",
+        "presentation.document.toRenderModel",
+        "presentation.formatter.formatDocumentCreateResult"
+      ],
+      "capability_count": 31
+    },
+    {
+      "id": "E",
+      "name": "Partner / Customer Master",
+      "name_th": "พาร์ทเนอร์ / ลูกค้า",
+      "description": "จัดการข้อมูลพาร์ทเนอร์และลูกค้า, identity resolve, timeline, partner binding",
+      "sub_services": [
+        "identity resolve",
+        "partner timeline",
+        "partner summary",
+        "customer master (mapPartnerToCustomer)",
+        "partner binding"
+      ],
+      "access_channel": [
+        "/admin/partners",
+        "/admin/line-customers",
+        "LINE bot",
+        "API /api/admin/partners"
+      ],
+      "readiness": "current",
+      "pricing_format": "internal engine (ไม่มีค่าบริการโดยตรง)",
+      "capability_ids": [
+        "business.timeline.buildPartnerSummary",
+        "business.timeline.buildPartnerTimeline",
+        "gateway.presentation.getPartnerSummary",
+        "presentation.formatter.formatPartnerResults",
+        "presentation.partner.toRenderModel",
+        "workspace.workspacecontext.useWorkspaceIdentity"
+      ],
+      "capability_count": 6
+    },
+    {
+      "id": "F",
+      "name": "Material / Source / Pit",
+      "name_th": "วัสดุ / แหล่ง / หลุม",
+      "description": "จัดการวัสดุ, แหล่งวัสดุ, หลุม, ความจุ, เชื้อเพลิง, ระยะทาง, คัดเลือกรถ",
+      "sub_services": [
+        "resolve material text",
+        "material summary",
+        "pit management",
+        "capacity calc",
+        "fuel calc",
+        "distance/haversine",
+        "vehicle selector",
+        "material price (connect-price)"
+      ],
+      "access_channel": [
+        "/admin/pits",
+        "/workspace (material)",
+        "LINE bot (material quote)",
+        "API /api/admin/pits"
+      ],
+      "readiness": "current",
+      "pricing_format": "partner base price + 25% Platform Commission (material price จาก partner)",
+      "capability_ids": [
+        "business.capacity.calcCapacity",
+        "business.distance.calcDistance",
+        "business.distance.findNearestPit",
+        "business.distance.haversine",
+        "business.fuel.calcFuel",
+        "business.material-resolver.resolveMaterial",
+        "business.material-resolver.resolveMaterialText",
+        "business.material-resolver.splitMaterialText",
+        "business.resource-graph.buildResourceGraph",
+        "business.vehicle-selector.effectiveCapacity",
+        "business.vehicle-selector.selectVehicle",
+        "gateway.presentation.getMaterialSummary",
+        "presentation.formatter.formatPitResults",
+        "presentation.material.toRenderModel"
+      ],
+      "capability_count": 14
+    },
+    {
+      "id": "G",
+      "name": "Logistics / Job / Dispatch",
+      "name_th": "โลจิสติกส์ / งาน / จัดส่ง",
+      "description": "จัดการงาน (job), การจัดส่ง, การจัดสรรรถ, สถานะงาน, dispatch state machine",
+      "sub_services": [
+        "auto-create job",
+        "job status",
+        "dispatch (order-dispatcher)",
+        "truck tracker",
+        "driver available jobs",
+        "delivery feasibility",
+        "scheduler (batch/debt)"
+      ],
+      "access_channel": [
+        "/admin/jobs",
+        "/admin/orders",
+        "/api/driver/available-jobs",
+        "LINE bot",
+        "API /api/admin/orders"
+      ],
+      "readiness": "partial",
+      "pricing_format": "partner base price + 25% Platform Commission (ค่าขนส่งจาก partner)",
+      "capability_ids": [
+        "business.auto-create.composeMissingInfoMessage",
+        "business.auto-create.tryAutoCreateJob",
+        "business.dispatcher.dispatch",
+        "business.dispatcher.getCommandDef",
+        "business.dispatcher.isRegistered",
+        "business.dispatcher.listCommands",
+        "business.dispatcher.validateInput",
+        "business.scheduler.checkBatch",
+        "business.time.calcTime",
+        "business.workflows.getNextStep",
+        "business.workflows.getStepIndex",
+        "business.workflows.getWorkflow",
+        "gateway.actions.dispatchAction",
+        "gateway.presentation.getOrderSummary",
+        "gateway.presentation.getTransportSummary",
+        "presentation.order.toRenderModel",
+        "presentation.transport.toRenderModel",
+        "presentation.workflow.toRenderModel"
+      ],
+      "capability_count": 18
+    },
+    {
+      "id": "H",
+      "name": "Payment / Reconciliation",
+      "name_th": "การชำระเงิน / กระทบยอด",
+      "description": "บันทึกการชำระเงิน, การจัดสรร (allocation), กระทบยอดธนาคาร, payment instructions",
+      "sub_services": [
+        "execute payment (preview/execute)",
+        "payment allocation",
+        "bank reconciliation",
+        "payment instructions",
+        "payment claim",
+        "receipt reconcile sweep"
+      ],
+      "access_channel": [
+        "/admin/payouts",
+        "/admin/receipts",
+        "/admin/finance",
+        "API /api/admin/payouts",
+        "API /api/admin/receipt-documents"
+      ],
+      "readiness": "partial",
+      "pricing_format": "internal engine (ไม่มีค่าบริการโดยตรง); ค่าธรรมเนียมตาม partner",
+      "capability_ids": [
+        "gateway.actions.executePayment",
+        "gateway.actions.previewPayment"
+      ],
+      "capability_count": 2
+    },
+    {
+      "id": "I",
+      "name": "Expense / VAT Input + Supplier AP",
+      "name_th": "ค่าใช้จ่าย / VAT ซื้อ / ลูกหนี้การค้า",
+      "description": "บันทึกค่าใช้จ่ายบริษัท, VAT ซื้อ, ซัพพลายเออร์ AP, payable",
+      "sub_services": [
+        "company expense (expense-write)",
+        "VAT input",
+        "supplier AP",
+        "payable tracking"
+      ],
+      "access_channel": [
+        "/admin/company-expenses",
+        "/admin/finance",
+        "API /api/admin/company-expenses",
+        "API /api/admin/payables"
+      ],
+      "readiness": "partial",
+      "pricing_format": "internal engine (ไม่มีค่าบริการโดยตรง)",
+      "capability_ids": [],
+      "capability_count": 0
+    },
+    {
+      "id": "J",
+      "name": "Connectors / Channels",
+      "name_th": "ตัวเชื่อม / ช่องทาง",
+      "description": "จัดการ connectors (LINE, GitHub, Railway, KBank, meta ฯลฯ), webhook, OAuth, domain DNS, channel bindings",
+      "sub_services": [
+        "connector CRUD",
+        "connector test",
+        "webhook events",
+        "OAuth authorize/callback",
+        "domain register/DNS",
+        "integration guide"
+      ],
+      "access_channel": [
+        "/admin/connectors",
+        "/developers/integrations",
+        "API /api/admin/connectors",
+        "API /api/connectors/webhook"
+      ],
+      "readiness": "current",
+      "pricing_format": "partner-defined (ค่าบริการตาม provider ภายนอก); DNA OS เพิ่ม 25% Platform Commission บน base price ของ partner",
+      "capability_ids": [
+        "business.pipeline.runCognitivePipeline",
+        "business.timeline.buildTimeline",
+        "gateway.connectors.createConnector",
+        "gateway.connectors.deleteConnector",
+        "gateway.connectors.getConnectorById",
+        "gateway.connectors.listConnectors",
+        "gateway.connectors.recordConnectorTest",
+        "gateway.connectors.runConnectorTest",
+        "gateway.connectors.setConnectorEnabled",
+        "gateway.connectors.updateConnector",
+        "gateway.domains.executeDnsRecordCreate",
+        "gateway.domains.executeDnsRecordDelete",
+        "gateway.domains.executeDnsRecordUpdate",
+        "gateway.domains.executeDomainRegister",
+        "gateway.domains.executeNameserverSet",
+        "gateway.domains.executeVercelDomainAdd",
+        "gateway.domains.executeVercelDomainRemove",
+        "gateway.domains.executeZoneCreate",
+        "gateway.domains.previewDnsRecordCreate",
+        "gateway.domains.previewDnsRecordDelete",
+        "gateway.domains.previewDnsRecordUpdate",
+        "gateway.domains.previewDomainRegister",
+        "gateway.domains.previewNameserverSet",
+        "gateway.domains.previewVercelDomainAdd",
+        "gateway.domains.previewVercelDomainRemove",
+        "gateway.domains.previewZoneCreate",
+        "gateway.presentation.getWorkflowSummary",
+        "gateway.presentermap.resolvePanelRenderModel",
+        "workspace.workspacecontext.WorkspaceProvider"
+      ],
+      "capability_count": 29
+    },
+    {
+      "id": "K",
+      "name": "Storage / Workspace / Authority / Governance",
+      "name_th": "พื้นที่เก็บ / Workspace / สิทธิ์ / กำกับ",
+      "description": "Workspace, application routing, permission composer, authority resolve, storage, governance, context, session",
+      "sub_services": [
+        "workspace load/create",
+        "application router",
+        "permission composer (app/board/widget)",
+        "authority resolve/data scope",
+        "context/session management",
+        "governance (scope, rights)",
+        "storage (document artifact)"
+      ],
+      "access_channel": [
+        "/workspace",
+        "/admin",
+        "API /api/workspace",
+        "API /api/admin/*"
+      ],
+      "readiness": "current",
+      "pricing_format": "internal engine (ไม่มีค่าบริการโดยตรง); subscription/plan ตาม pricing domain (ถ้ามี)",
+      "capability_ids": [
+        "business.business.loadBusinessRules",
+        "business.business.registerBusinessCommands",
+        "business.context.clear",
+        "business.context.get",
+        "business.context.hasWho",
+        "business.context.hasWhoId",
+        "business.context.isSameSubject",
+        "business.context.isStale",
+        "business.context.updateFromExecutor",
+        "business.context.updateFromGoal",
+        "business.index.composeBoard",
+        "business.session.cancelPending",
+        "business.session.executePending",
+        "business.session.isStale",
+        "business.session.newSession",
+        "business.session.whatChanged",
+        "business.session.whatIsCurrentGoal",
+        "business.session.whatIsPending",
+        "business.session.whatWasCancelled",
+        "business.world-state.buildWorldState",
+        "presentation.dashboardboard.DashboardBoard",
+        "presentation.notimplementedboard.NotImplementedBoard",
+        "presentation.ranker.detectRankContext",
+        "presentation.ranker.rankResults",
+        "presentation.template-resolver.resolvePresentationTemplate",
+        "workspace.applicationrouter.listVisibleApplications",
+        "workspace.applicationrouter.resolveApplication",
+        "workspace.applicationworkspace.loadOrCreateApplicationWorkspace",
+        "workspace.attachment.attachmentRegistry",
+        "workspace.boardrouter.resolveBoard",
+        "workspace.canvas.Canvas",
+        "workspace.connectionlayer.ConnectionLayer",
+        "workspace.module.generateModuleNodes",
+        "workspace.module.moduleRegistry",
+        "workspace.moduleinspector.ModuleInspector",
+        "workspace.modulepalette.ModulePalette",
+        "workspace.node.NodeRenderer",
+        "workspace.panel.panelRegistry",
+        "workspace.permissioncomposer.isApplicationVisible",
+        "workspace.permissioncomposer.isBoardVisible",
+        "workspace.permissioncomposer.isWidgetVisible",
+        "workspace.presenter.presentModuleInstance",
+        "workspace.presenter.presenterRegistry",
+        "workspace.propertyinspector.PropertyInspector",
+        "workspace.runtime.runtimeRegistry",
+        "workspace.usecanvasstate.useCanvasState",
+        "workspace.workspacecontext.useWorkspaceState",
+        "workspace.workspacelayout.workspaceLayoutStore",
+        "workspace.workspacestate.workspaceState",
+        "workspace.workspacetemplate.createWorkspaceFromApplication"
+      ],
+      "capability_count": 50
+    },
+    {
+      "id": "L",
+      "name": "AI / Cognitive",
+      "name_th": "AI / ปัญญาประดิษฐ์",
+      "description": "AI agents, cognitive pipeline, reasoning, hypothesis, planner, situation builder, memory, objective manager, impact engine",
+      "sub_services": [
+        "AI services (adapter registry)",
+        "cognitive pipeline",
+        "reasoning engine",
+        "hypothesis engine",
+        "planner",
+        "situation builder",
+        "memory/session",
+        "objective manager",
+        "impact engine (business/financial/operational)"
+      ],
+      "access_channel": [
+        "/ai-services",
+        "/workspace (AI)",
+        "API /api/chat",
+        "API /api/v1/*"
+      ],
+      "readiness": "current",
+      "pricing_format": "partner base price (AI provider) + 25% Platform Commission (DNA OS ไม่ใช่ผู้ขาย)",
+      "capability_ids": [
+        "business.builder.buildSituation",
+        "business.constraint-engine.checkConstraints",
+        "business.contract.createObjective",
+        "business.engine.evaluate",
+        "business.engine.generateDoc",
+        "business.engine.generateHypotheses",
+        "business.engine.plan",
+        "business.engine.reason",
+        "business.engine.reflect",
+        "business.entity-extractor.extractEntities",
+        "business.index.executePlan",
+        "business.index.learn",
+        "business.manager.resolveObjective",
+        "business.session.applyReflection",
+        "business.session.enrichWithMemory",
+        "business.session.getMemory",
+        "business.session.resetMemory",
+        "business.state-machine.getAvailableActions"
+      ],
+      "capability_count": 18
+    },
+    {
+      "id": "M",
+      "name": "Finance / Reporting",
+      "name_th": "การเงิน / รายงาน",
+      "description": "สรุปการเงิน, งบการเงิน, cost calc, timeline, tracking summary",
+      "sub_services": [
+        "finance summary",
+        "financial statements",
+        "cost calc",
+        "debt tracking summary",
+        "timeline build",
+        "payables/income/expense tabs"
+      ],
+      "access_channel": [
+        "/admin/finance",
+        "/report",
+        "API /api/admin/finance-summary",
+        "API /api/admin/finance/transactions"
+      ],
+      "readiness": "current",
+      "pricing_format": "internal engine (ไม่มีค่าบริการโดยตรง)",
+      "capability_ids": [
+        "business.cost.calcCost",
+        "business.engine.getFinancialImpact"
+      ],
+      "capability_count": 2
+    },
+    {
+      "id": "N",
+      "name": "Business Intelligence",
+      "name_th": "ข้อมูลเชิงลึกธุรกิจ",
+      "description": "world state, impact verdict, ranker, partner summary, business rules evaluation",
+      "sub_services": [
+        "world state build",
+        "business impact",
+        "financial impact",
+        "operational impact",
+        "ranker",
+        "partner summary/timeline",
+        "constraint check"
+      ],
+      "access_channel": [
+        "/admin (dashboard)",
+        "/report",
+        "API /api/admin/*"
+      ],
+      "readiness": "current",
+      "pricing_format": "internal engine (ไม่มีค่าบริการโดยตรง)",
+      "capability_ids": [
+        "business.engine.getBusinessImpact",
+        "business.engine.getOperationalImpact"
+      ],
+      "capability_count": 2
+    },
+    {
+      "id": "O",
+      "name": "Equipment / Maintenance",
+      "name_th": "อุปกรณ์ / บำรุงรักษา",
+      "description": "จัดการอุปกรณ์, การบำรุงรักษา, สถานะอุปกรณ์, maintenance tickets, telemetry",
+      "sub_services": [
+        "equipment registry",
+        "maintenance tickets",
+        "trigger start",
+        "toggle permission",
+        "telemetry ingest",
+        "engine hours"
+      ],
+      "access_channel": [
+        "/admin/equipment",
+        "API /api/admin/equipment",
+        "API /api/internal/equipment/telemetry"
+      ],
+      "readiness": "partial",
+      "pricing_format": "internal engine (ไม่มีค่าบริการโดยตรง)",
+      "capability_ids": [],
+      "capability_count": 0
+    }
+  ],
+  "totals": {
+    "service_groups": 15,
+    "capabilities_mapped": 202,
+    "capabilities_total": 202
+  }
+}
