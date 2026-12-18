@@ -4251,7 +4251,7 @@ Baseline: 202 capabilities (frozen) + 106 commands (registry). ไม่บั�
 
 (A) ประมวลผลผ่าน Desktop/Device (10) — client-side macOS ผ่าน Tauri (src-tauri/src/lib.rs) + workflow steps (registry/commands/workflows.json): computer.app.launch (workflow app.launch: OPEN_APP/WAIT/FOCUS_WINDOW), computer.calc.distance (calc.distance: QUERY_MAP), computer.calc.price (calc.price: CALCULATE), computer.chat.read (chat.read: FOCUS_WINDOW/CAPTURE_WINDOW/OCR_WINDOW), computer.chat.summarize (chat.summarize), computer.db.load_invoice (db.load_invoice: SEARCH_DATABASE), computer.db.search_debt (db.search_debt), computer.db.search_partner (db.search_partner), computer.doc.preview (doc.preview: PREVIEW), computer.system.status (system.status: GET_WINDOW_LIST). หลักฐาน: workflows.json + cognitive/pipeline.ts (OPEN_APP_PATTERN, classifyClientCommand → open_app directive). ไม่มี server handler → calling via /api/v1/query คืน "no handler".
 
-(B) ประมวลผลผ่าน Workspace (14) — runtime engine (core/runtime/engine.ts commandHandlers, registerCommand side-effect) แต่ engines/index.ts ถูก import เฉพาะ local-runtime test files จึงไม่ register ใน production: file.compare, file.delete.preview, file.delete.execute, file.find_duplicates, file.find_owner, file.inspect, file.reconstruct, file.restore, file.snapshot (8, registerFileCommands.ts) + workspace.acquire_lock, workspace.analyze_impact, workspace.create_migration_plan, workspace.get_dependents, workspace.release_lock, workspace.verify_root (6, registerCommands.ts). หลักฐาน: engines/workspace/registerFileCommands.ts, engines/workspace/registerCommands.ts, engines/index.ts (imported only by local-runtime tests). ไม่อยู่ใน /api/v1/query dispatch.
+(B) ประมวลผลผ่าน Workspace (14) — runtime engine (core/runtime/engine.ts commandHandlers, registerCommand side-effect) แต่ engines/index.ts ถูก import เฉพาะ local-runtime test files จึงไม่ register ใน production: file.compare, file.delete.preview, file.find_duplicates, file.find_owner, file.inspect, file.reconstruct, file.restore, file.snapshot (8, registerFileCommands.ts) — file.delete.execute เป็น write command (requires_confirmation=true) อยู่ในกลุ่ม 16 write commands ไม่ใช่ 62 public + workspace.acquire_lock, workspace.analyze_impact, workspace.create_migration_plan, workspace.get_dependents, workspace.release_lock, workspace.verify_root (6, registerCommands.ts). หลักฐาน: engines/workspace/registerFileCommands.ts, engines/workspace/registerCommands.ts, engines/index.ts (imported only by local-runtime tests). ไม่อยู่ใน /api/v1/query dispatch.
 
 (C) ประมวลผลผ่าน Server — engine/service exists แต่ไม่ wired ใน QUERY_MAP (37):
   - core/runtime/engine built-in (11): events.by_trace, events.recent, registry.get_driver, registry.get_module, registry.get_schema, registry.get_service, registry.list_drivers, registry.list_events, registry.list_modules, registry.load, registry.resolve (handlers defined in commandHandlers object ของ core/runtime/engine.ts; ใช้ได้ผ่าน runtime engine ไม่ผ่าน /api/v1/query).
@@ -4269,6 +4269,38 @@ Baseline: 202 capabilities (frozen) + 106 commands (registry). ไม่บั�
 หลักฐานการทดสอบ: (1) grep registerCommand callers (engines/index.ts imported only by local-runtime tests); (2) workflows.json (computer.* workflows); (3) QUERY_MAP count (28) via dispatcher source; (4) owner field ใน command-registry.json. ไม่สร้าง Handler เพิ่ม ไม่ลบคำสั่ง ไม่สร้างเครื่องยนต์ใหม่ ไม่สร้างระบบคิดค่าบริการ ไม่แก้ Authentication ไม่ Deploy.
 
 บันทึกใน README หมวด 06 รายการ API Query เท่านั้น. ห้ามเรียกคำสั่งที่เปลี่ยนแปลงข้อมูลหรือเปิดโปรแกรมจริง.
+
+**/developers/errors deep verification (Mission 11, 2026-12-18)**: Source `app/developers/[...topic]/page.tsx` (errors doc) + `app/api/v1/query/route.ts` + `engines/validation/dispatcher.ts`.
+
+1. รหัสสถานะและข้อผิดพลาดที่เผยแพร่ในเอกสาร: doc ระบุ 400 (ตรวจ JSON ชื่อคำสั่ง พารามิเตอร์ หรือขอบเขตองค์กร หากข้อความระบุ DATA_SCOPE_REQUIRED), 401 (token ขาด ไม่ถูกต้อง หรือถูกยกเลิก), 403 (บัญชีไม่มีสิทธิ์ หรือคำสั่งต้องยืนยันผ่านหน้าจัดการ), 503 (ระบบตรวจ token ไม่พร้อมใช้งาน; หากมี request_id ให้เก็บรหัสนั้น). doc ไม่ระบุ 200 ok:true ที่มี "no handler" message และไม่ระบุ query error ภายใน dispatch.
+
+2. เปรียบเทียบกับผลลัพธ์จริงจาก API Query และ Dispatcher: route คืน HTTP status ดังนี้ — 204 (OPTIONS), 401 (ไม่มี token / token ไม่ถูกต้องหรือ revoked), 403 (ไม่มี membership / role ไม่ใช่ admin / requires_confirmation write command), 400 (body parse error / ไม่ระบุ command / shadow command / input validation fail / DATA_SCOPE_REQUIRED / query error), 503 (MissingServiceRoleKeyError). 200 ok:true = สำเร็จ หรือ "no handler" message. doc ตรงกับ route สำหรับ 400/401/403/503 แต่ไม่กล่าวถึง ok:true+no-handler และ query error (400).
+
+3. กรณีไม่มี Query Handler แต่ระบบส่ง ok:true: เมื่อ command ไม่มี handler ใน QUERY_MAP, dispatch คืน {ok:true, data:{message:"registered แต่ยังไม่มี query handler — ต้องพัฒนาเพิ่ม"}}. route ส่ง HTTP 200 ok:true. นี่คือความคลาดเคลื่อน: คำสั่งที่ไม่ทำงานจริงส่ง success. 62 public commands (รวม computer.app.launch) และ 16 write commands ได้รับ ok:true+no-handler (write commands ถูก reject ก่อนที่ dispatch จะถึง QUERY_MAP เพราะ requires_confirmation=true → 403, ยกเว้นถ้า confirmed=true). ดังนั้น "ok:true" ไม่ได้หมายถึง "ทำงานสำเร็จ" เสมอไป.
+
+4. กรณีไม่มี Token, ไม่มีสิทธิ์, ไม่มีขอบเขตข้อมูล, และไม่พบคำสั่ง:
+  - ไม่มี Token → 401 "ต้องใส่ X-DNA-Token header — สร้าง token ได้ที่ /admin/api-tokens".
+  - Token ไม่ถูกต้อง/revoked → 401 "token ไม่ถูกต้องหรือถูก revoke แล้ว".
+  - ไม่มี membership (profile หาย) → 403 "token ไม่ผูกกับบัญชีผู้ใช้ในระบบอีกต่อไป (ไม่มี membership)".
+  - Role ไม่ใช่ admin → 403 "role ของบัญชีผู้ถือ token ไม่มีสิทธิ์ใช้ /api/v1/query".
+  - ไม่มีขอบเขตข้อมูล (tenant read without scope) → 400 "DATA_SCOPE_REQUIRED: ... อ่านข้อมูลธุรกิจได้เฉพาะเมื่อมี scope ที่ยืนยันแล้ว".
+  - ไม่พบคำสั่ง (shadow command) → 400 "command \"X\" ไม่อยู่ใน registry — Shadow Command ถูกปฏิเสธ".
+  - คำสั่งต้องยืนยัน (write) → 403 "command นี้ต้องยืนยันจากมนุษย์ผ่าน /admin UI เท่านั้น (Rule 72)".
+  - Input ขาด → 400 "ขาด input \"X\" (ต้องเป็น type)".
+  - Body ไม่ใช่ JSON → 400 "body ต้องเป็น JSON: { command, args }".
+  - ไม่ระบุ command → 400 "ต้องระบุ command".
+
+5. ความสอดคล้องของ request_id และระบบติดตามเหตุการณ์เดิม: route สร้าง requestId = randomUUID() ทุก request และคืนในทุก response (ok/error). emitExecutionEvent (core/runtime/trace.ts) บันทึกใน in-memory trace store (max 200, evicted) พร้อม traceId, actorId, scopeMode, organizationIds, toolId, status, durationMs, recordCount. ไม่มี persistent request_id lookup table. ดังนั้น request_id = correlation/logging เท่านั้น, ไม่ใช่ persistent tracking system. doc ระบุ "หากผลตอบกลับมี request_id ให้เก็บรหัสนั้นเพื่อแจ้งตรวจสอบ" — ตรงกับ route (ทุก response มี request_id).
+
+6. แยกข้อผิดพลาดของระบบออกจากข้อจำกัดด้านสิทธิ์ผู้ใช้:
+  - ข้อผิดพลาดของระบบ (system): 503 MissingServiceRoleKeyError (env provisioning), 400 query error (engine failure: "query error: ..."), 400 body parse error (malformed JSON).
+  - ข้อจำกัดด้านสิทธิ์ผู้ใช้ (permission/user): 401 token ขาด/ไม่ถูกต้อง/revoked, 403 membership/role/write-command, 400 DATA_SCOPE_REQUIRED (permission แต่ส่ง 400).
+  - ข้อผิดพลาดของคำสั่ง (command): 400 shadow command, 400 input validation, 400 missing command.
+  - ความคลาดเคลื่อน (misleading): 200 ok:true + "no handler" message (ดูข้อ 3).
+
+Browser test (Production, Read Only): GET https://dnaos.dev/developers/errors → 200 (static, Cloudflare Worker dist; dist file workers/developer-portal/dist/developers/errors.html exists; sitemap confirms 1 entry). ไม่ส่งคำสั่งที่เปลี่ยนข้อมูล.
+
+บันทึกใน README หมวด 06 รายการ Errors เท่านั้น. ห้ามสร้างเครื่องยนต์ใหม่ ห้ามเพิ่ม Handler ห้ามแก้ Authentication ห้าม Deploy.
 
 ### หมวด 07 — API Reference — ช่องทางเรียกใช้
 - **Main URL**: https://dnaos.dev/developers/api/spec
