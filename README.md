@@ -782,6 +782,60 @@ export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming
 
 [เปิด Source Code ต้นฉบับ — engines/equipment/engine-hours.ts L42–59](engines/equipment/engine-hours.ts#L42-L59)
 
+<a id="equipment-gps-relay"></a>
+
+##### เครื่องจักรจริง: GPS / SIM / Relay / Telemetry และการซ่อมบำรุง
+
+แนวคิดผู้ก่อตั้ง: การสร้างเครื่องยนต์ประมวลผลเป็นคนละชั้นกับการประดิษฐ์และติดตั้งฮาร์ดแวร์จริง ระบบรับสัญญาณจากเครื่องจักรทางกายภาพผ่านอุปกรณ์ GPS/Relay และเครือข่ายโทรศัพท์มือถือ แล้วแปลงเป็นข้อมูล เวลา สถานะ และเหตุการณ์สำหรับการประมวลผล ในทิศทางกลับกัน ระบบกำหนดสิทธิ์และส่งคำสั่งผ่านช่องทางสื่อสารของอุปกรณ์ ไม่ใช่ให้ AI ควบคุมวงจรไฟฟ้าโดยตรง งานต่อจากการออกแบบเครื่องยนต์คือการติดตั้งอุปกรณ์จริง กำหนดรหัสและรูปแบบสัญญาณให้ตรงกับอุปกรณ์ตามคู่มือผู้ผลิต และรับข้อมูลจากการใช้งานจริง
+
+```mermaid
+flowchart TD
+    A["เครื่องจักรจริง + GPS/Relay + SIM"]
+    B["ผู้ให้บริการสื่อสาร / ตัวแปลงสัญญาณ"]
+    C["Telemetry API"]
+    D["บันทึกสัญญาณตาม IMEI"]
+    E["Engine Hours"]
+    F["ชั่วโมงสะสม"]
+    G["Maintenance Engine"]
+    H["ใบงานและผลการควบคุม"]
+    I["ผู้มีสิทธิ์ / LINE"]
+    J["กำหนดสิทธิ์ต่อเครื่องจักร"]
+    K["Relay Command"]
+    A -.-> B
+    B -.-> C
+    C --> D --> E --> F
+    F --> G --> H
+    I --> J
+    J -.-> K
+    G --> K
+    K -.-> B
+    B -.-> A
+```
+
+เส้นทึบแสดงการเรียกหรือการใช้ข้อมูลที่ปรากฏในโค้ด เส้นประแสดงจุดประสานระหว่างช่องทางสื่อสาร ฮาร์ดแวร์ และคำสั่งตามแนวคิดเดิม การตอบรับจากผู้ให้บริการส่งข้อความและการเกิดผลที่เครื่องจักรเป็นข้อมูลคนละประเภท
+
+**ทะเบียนตำแหน่ง Source Code ของกลไกเดิม**
+
+| ความสามารถ | รับเข้า → ประมวลผล → ส่งออก | ต้นทาง |
+|---|---|---|
+| ลงทะเบียนเครื่องจักร | รหัสทรัพยากร ชื่อ SIM IMEI ข้อมูลกล่อง → บันทึกและอ้างอิงเครื่องจักร → รายการเครื่องจักรและสิทธิ์ | [Equipment API](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/equipment/route.ts#L19-L79) |
+| หน้าควบคุมและจัดการเครื่องจักร | รายการเครื่องจักร ผู้ติดต่อ สิทธิ์ ใบงาน → แสดงสถานะและข้อมูลประกอบ → หน้าจัดการ | [Equipment Page](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/admin/equipment/page.tsx#L46-L258) |
+| สิทธิ์คนขับและ LINE | บัญชี LINE เครื่องจักร สถานะสิทธิ์ → บันทึกความสัมพันธ์คนขับต่อเครื่องจักรและปรับ Rich Menu → สิทธิ์ที่กำหนด | [Permission API](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/equipment/toggle-permission/route.ts#L61-L111) · [LINE Rich Menu](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/registry/line-richmenu.ts#L30) |
+| รับคำขอควบคุม | ผู้กระทำ เครื่องจักร สิทธิ์ → ตรวจสิทธิ์และส่งต่อไปยังเครื่องยนต์ Relay → ผลการส่งคำสั่ง | [Trigger Start](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/equipment/trigger-start/route.ts#L25-L61) |
+| เครื่องยนต์ส่งคำสั่ง Relay | การกระทำและข้อมูลอุปกรณ์ → สร้างข้อความตามสัญญาการสื่อสารและส่งผ่าน SMS Gateway → ผลตอบกลับของผู้ให้บริการ | [Relay Command](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/engines/equipment/relay-command.ts#L19-L54) |
+| รับสัญญาณเครื่องจักร | IMEI ค่าแรงดันไฟฟ้า เวลาที่บันทึก → ระบุเครื่องจักร บันทึกสัญญาณและเรียก Engine Hours → สถานะและชั่วโมงที่เพิ่ม | [Telemetry API](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/equipment/telemetry/route.ts#L25-L90) |
+| ประมวลผลเวลา | สัญญาณก่อนหน้าและปัจจุบัน → คำนวณช่วงเวลาทำงานตามเกณฑ์เดิม → ชั่วโมงสะสม | [Engine Hours](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/engines/equipment/engine-hours.ts#L25-L126) |
+| การซ่อมบำรุง | ชั่วโมงสะสมและสถานะใบงาน → ตรวจรอบซ่อมบำรุงตามเวลาที่กำหนด → เปิดใบงานและส่งคำขอควบคุมตามกติกา | [Maintenance Cron](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/supabase/functions/equipment-maintenance-cron/index.ts#L34-L152) |
+| สะพานคำสั่งควบคุม | คำขอจากงานซ่อมบำรุง → เรียก Relay Engine เดิม → ผลการส่งคำสั่ง | [Internal Lock Bridge](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/equipment/lock-command/route.ts#L26-L66) |
+| ใบงานซ่อมบำรุง | รายการเครื่องจักรและใบงาน → อ่านสถานะงาน → แสดงรายการ | [Maintenance Tickets](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/equipment/maintenance-tickets/route.ts#L17-L29) |
+| ปิดใบงาน | ใบงานที่ได้รับอนุญาต → บันทึกการปิดงาน เริ่มรอบชั่วโมงใหม่ และประมวลผลคำขอควบคุมที่เกี่ยวข้อง → สถานะใบงาน | [Close Ticket](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/equipment/maintenance-tickets/[id]/close/route.ts#L20-L80) |
+
+**จุดอ้างอิงสำหรับงานติดตั้งและคู่มือพัฒนาภายหลัง:** [หน้าจัดการอุปกรณ์](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/admin/equipment/page.tsx#L197-L258) · [ตัวอย่างการตั้งค่าการเชื่อมต่อ](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/.env.local.example#L90-L109) · [ตัวแปลงคำสั่งและช่องทางสื่อสาร](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/engines/equipment/relay-command.ts) · [สัญญาข้อมูลรับเข้า](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/equipment/telemetry/route.ts). อุปกรณ์ที่ระบุในโค้ดคือ GPSDD GDD070 การกำหนดโปรโตคอลจริงและการติดตั้งอ้างคู่มือผู้ผลิตและการปฏิบัติงานของผู้ชำนาญด้านเครื่องจักร ไม่ใช้คำสั่งตัวอย่างแทนคู่มือฮาร์ดแวร์จริง เอกสารเดิมชื่อ `docs/equipment-maintenance-lock-module.md` ถูกอ้างถึงในคอมเมนต์ของโค้ด แต่ไม่พบไฟล์ในสองสาขาที่ตรวจ จึงไม่ได้สร้างลิงก์เสียหรือแต่งเนื้อหาคู่มือขึ้นแทน
+
+**ตำแหน่งสัมพันธ์กับแนวคิดเดิม:** หัวข้อ 1 การสร้างเหตุและบันทึกเหตุการณ์ — สัญญาณที่เข้ามาและผลการกระทำ; หัวข้อ 3 มวล พลังงาน และทรัพยากร — เครื่องจักรเป็นทรัพยากร; หัวข้อ 4 เวลาและการไหล — ชั่วโมงเครื่องยนต์และรอบซ่อมบำรุง; หัวข้อ 5 การเฝ้ามอง — การรับสัญญาณกลับ; หัวข้อ 6 กฎและอำนาจ — สิทธิ์ของคนขับและผู้ควบคุม; หัวข้อ 8.2 — คำสั่งและการกระทำ; หัวข้อ 8.5 — เอกสารที่อ้างเหตุการณ์จริง เมื่อผู้ก่อตั้งกำหนดความหมายของเหตุการณ์ สามารถนำหลักฐานจากกลไกเหล่านี้มาเชื่อมกับ [Event Bus เดิม](engines/integration-gateway/event-bus/bus.ts#L31-L49) โดยแยกคำขอ ผลส่งคำสั่ง และสัญญาณตอบกลับ ไม่ถือว่าทุกเส้นทางเรียก Event Bus อยู่แล้ว
+
+ชุดลิงก์การพัฒนานี้ชี้ไปที่สาขา `release/reconciliation-20261211` เพื่อให้ตรงกับ Source Code ที่อ่าน ไม่เพิ่มเครื่องยนต์ใหม่ ไม่แก้กลไกเดิม ไม่เปลี่ยนค่าควบคุม และไม่ส่งคำสั่งไปยังเครื่องจักร
+
 <a id="engine-18"></a>
 #### รับการเคลื่อนไหวสต็อก
 
@@ -2430,7 +2484,7 @@ flowchart TD
 - **1 ประสบการณ์และเหตุการณ์:** [จำแนกเหตุการณ์](#engine-01) · [บันทึกเหตุการณ์](#engine-02)
 - **2 ความต้องการและธุรกรรม:** [รับความต้องการจองสินค้า](#engine-03) · [ธุรกรรม](#engine-04)
 - **3 มวล พลังงาน และทรัพยากร:** [จำแนกวัสดุ](#engine-05) · [ค้นหาแหล่งวัสดุ](#engine-06) · [ระยะทาง](#engine-07) · [เลือกประเภทรถ](#engine-08) · [ความจุรถ](#engine-09) · [น้ำมัน](#engine-10) · [ต้นทุน](#engine-11) · [เสนอราคาวัสดุ](#engine-12) · [บันทึกราคาวัสดุ](#engine-13) · [ราคาขาย](#engine-14) · [บันทึกการใช้ทรัพยากร](#engine-15)
-- **4 เวลาและการไหล:** [เวลา](#engine-16) · [ชั่วโมงเครื่องจักร](#engine-17) · [รับการเคลื่อนไหวสต็อก](#engine-18) · [เปิดงานรถ](#engine-19) · [ติดตามรถ](#engine-20)
+- **4 เวลาและการไหล:** [เวลา](#engine-16) · [ชั่วโมงเครื่องจักร](#engine-17) · [GPS / SIM / Relay / Telemetry และซ่อมบำรุง](#equipment-gps-relay) · [รับการเคลื่อนไหวสต็อก](#engine-18) · [เปิดงานรถ](#engine-19) · [ติดตามรถ](#engine-20)
 - **5 การสังเกตและหลักฐาน:** [ยืนยันส่งมอบ](#engine-21)
 - **6 กฎและการเงิน:** [ภาษี](#engine-22) · [จัดสรรยอดชำระ](#engine-23) · [เปลี่ยนสถานะธุรกรรม](#engine-24)
 - **8.4 Business Logic:** [คำนวณใบเสนอราคาเต็มรูปแบบ](#engine-25) · [ดอกเบี้ยทบต้น](#engine-26) · [ตรวจค้างชำระ](#engine-27) · [คำนวณหนี้เต็มรูปแบบ](#engine-28) · [สรุปการเงิน](#engine-29) · [หลักฐานสินเชื่อภายใน](#engine-30) · [บันทึกรายจ่าย](#engine-31) · [ภาระจ่ายคู่ค้า](#engine-32) · [ยอดเอกสาร](#engine-33) · [สร้างเอกสาร](#engine-34) · [สร้างไฟล์เอกสาร](#engine-35)
