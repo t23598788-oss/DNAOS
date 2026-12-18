@@ -353,7 +353,7 @@ describeDb("account settings on local Supabase", () => {
 
   it("never auto-verifies legacy self-entered data, then verifies only with person + authority evidence", async () => {
     await adminDb.from("business_profiles").update({
-      legal_status: "VERIFIED", verified_status: true, commercial_registration_no: "LEGACY-CLAIM",
+      channel_origin: "HUMAN_CONFIRMED", legal_status: "VERIFIED", verified_status: true, commercial_registration_no: "LEGACY-CLAIM",
     }).eq("company_id", companyA)
 
     const legacyRead = await (await settings.GET()).json()

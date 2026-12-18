@@ -47,10 +47,7 @@ export default async function AccountSettingsPage() {
     profileRows
       .filter((profile) => {
         const hasEvidence =
-          profile.channel_origin === "HUMAN_CONFIRMED" ||
-          (typeof profile.commercial_registration_no === "string" && profile.commercial_registration_no.trim().length > 0) ||
-          (typeof profile.registry_source_reference === "string" && profile.registry_source_reference.trim().length > 0) ||
-          profile.registry_snapshot != null
+          profile.channel_origin === "HUMAN_CONFIRMED"
         return !hasEvidence
       })
       .map((profile) => profile.company_id)

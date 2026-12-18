@@ -160,6 +160,7 @@ describe("account boundaries", () => {
     const { rows } = fixtures()
     rows.business_profiles[0] = {
       ...rows.business_profiles[0],
+      channel_origin: "HUMAN_CONFIRMED",
       legal_status: "VERIFIED",
       verified_status: true,
       commercial_registration_no: "LEGACY-1",
@@ -191,6 +192,7 @@ describe("account boundaries", () => {
     }
     rows.business_profiles[0] = {
       ...rows.business_profiles[0],
+      channel_origin: "HUMAN_CONFIRMED",
       legal_status: "VERIFIED",
       registry_source_reference: "DBD/REF/1",
       registry_snapshot: snapshot,

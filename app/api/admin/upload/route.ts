@@ -17,9 +17,9 @@ import { supabaseAdmin } from "@/services/supabase/queries"
 const BUCKET = "attachments"
 
 // Owner gate for attachment folders.
-// Folder = companies.id | documents.id | line_user_id | relationshipId |
+// Folder = companies.id | standalone_documents.id | partner_business_profiles.id | line_user_id |
 // "unfiled". A scoped (non-bridge) caller may touch a named folder only if
-// it is their own company/document/relationship or a LINE user linked to an
+// it is their own company/document/partner or a LINE user linked to an
 // in-scope company. "unfiled" uploads/downloads are closed to scoped
 // callers (bridge/platform only) - fail-closed, never silent-open.
 async function folderAllowed(folder: string, ctx: Awaited<ReturnType<typeof resolveAdminReadScope>>, actorId: string | null): Promise<boolean> {
@@ -28,8 +28,8 @@ async function folderAllowed(folder: string, ctx: Awaited<ReturnType<typeof reso
   if (ctx.companyIds.has(folder)) return true
   const db = supabaseAdmin()
   const [doc, rel, link] = await Promise.all([
-    db.from("documents").select("customer_company_id").eq("id", folder).maybeSingle(),
-    db.from("partner_relationships").select("company_id").eq("id", folder).maybeSingle(),
+    db.from("standalone_documents").select("customer_company_id").eq("id", folder).maybeSingle(),
+    db.from("partner_business_profiles").select("company_id").eq("id", folder).maybeSingle(),
     db.from("company_line_links").select("company_id").eq("line_user_id", folder).maybeSingle(),
   ])
   const companyId = (doc.data as any)?.customer_company_id ?? (rel.data as any)?.company_id ?? (link.data as any)?.company_id

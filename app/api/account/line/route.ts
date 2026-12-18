@@ -62,7 +62,7 @@ export async function GET(request: Request) {
 
     const { data: channels, error: channelError } = await db
       .from("line_channels")
-      .select("channel_id, label, channel_secret, channel_access_token")
+      .select("channel_id, label, channel_secret, channel_access_token, token_verified_at")
       .in("channel_id", ids);
 
     if (channelError) {
@@ -79,7 +79,7 @@ export async function GET(request: Request) {
         label: c.label,
         has_channel_secret: Boolean(c.channel_secret),
         has_channel_access_token: Boolean(c.channel_access_token),
-        token_verified_at: null,
+        token_verified_at: (c as any).token_verified_at ?? null,
       })),
     });
   } catch {
@@ -209,7 +209,20 @@ export async function POST(request: Request) {
       return fail(reason, 409);
     }
 
-    return NextResponse.json({ ok: true, tokenVerified: true });
+    // Record token verification timestamp. Token verification (LINE API) succeeded,
+    // but DB status recording must also succeed before reporting verified.
+    const { data: updatedRows, error: updateError } = await db
+      .from("line_channels")
+      .update({ token_verified_at: new Date().toISOString() })
+      .eq("channel_id", bot.userId)
+      .select("channel_id");
+
+    if (updateError || !updatedRows || updatedRows.length === 0) {
+      console.error("[LINE CONNECT] Token verified by LINE API but DB status recording failed:", updateError?.message ?? "no rows updated");
+      return fail("TOKEN_STATUS_RECORD_FAILED", 500);
+    }
+
+    return NextResponse.json({ ok: true, tokenVerified: true, tokenStatusRecorded: true });
   } catch {
     return fail("CONNECTION_FAILED", 500);
   }
