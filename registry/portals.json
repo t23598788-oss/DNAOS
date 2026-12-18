@@ -230,7 +230,7 @@
       "route": "/download",
       "implementation": "app/download/page.tsx",
       "status": "shell",
-      "note": "Shell เท่านั้น ยังไม่กำหนดว่าเครื่องมือใดดาวน์โหลดได้บ้าง — รอรายละเอียดภายหลัง",
+      "note": "Shell เท่านั้น ยังไม่กำหนดว่าเครื่องมือใดดาวน์โหลดได้บ้าง — รอรายละเอียดภายหลัง. Mission 11 /download verification (Commit 51243faf): 7 คำสั่งบนหน้าจอ (npm run guard, dashboard, intelligence, diagnosis, precommit, dead-code, duplicates) ตรวจสอบกับ package.json + source ต้นทาง: guard→scripts/governance.sh (Governance checks incl. pre-commit full; bash,node); dashboard→scripts/dashboard.sh (Health + Risk Score; bash,node); intelligence→scripts/intelligence.sh (Decision + Knowledge Coverage; bash,node); diagnosis→core/runtime/self-awareness.ts (Self Analysis + Reasoning Tree; npx tsx); precommit→scripts/pre-commit-check.sh (guards 1-14; bash,python3,node); dead-code→knip (knip.json) (unused files/functions; node,knip); duplicates→jscpd (.jscpd.json) (copy-paste; node,jscpd). ทั้ง 7 มีเอกสารใน README.md หมวด คำสั่งที่สำคัญสำหรับนักพัฒนา (nav-commands) อยู่แล้ว — ไม่สร้างหน้าจอ/เอกสารซ้ำ. สภาพแวดล้อม: macOS/Linux, Node.js+npm, bash, python3 (precommit), tsx/knip/jscpd. ผลการประมวลผล: ตามคำอธิบายใน README/CLAUDE.md; ไม่รันคำสั่ง (READ ONLY).",
       "access": {
         "auth_required": null,
         "note": "ยังไม่กำหนดกลไกสิทธิ์การเข้าถึง"
