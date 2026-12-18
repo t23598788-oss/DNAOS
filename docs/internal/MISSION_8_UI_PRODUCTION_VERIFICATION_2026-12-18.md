@@ -1063,3 +1063,9 @@ Source of URLs: README ฉบับล่าสุด (71 unique). Production ba
 - URL hierarchy จัดตาม README 11 หมวด (main URL ต่อหมวด) + sitemap 14 URLs; ครอบคลุม 71 URLs ครบ.
 - แยก human UI / documentation / connector / machine interface / internal engines.
 - ไม่เปลี่ยน production routing/auth; ไม่ลบ/ซ่อน/ย้ายหน้าจอโดยไม่อนุมัติ. STOP.
+
+---
+
+## Addendum (2026-12-18): Sitemap Production จริง = 44 URLs
+
+รายงานเดิมอ้าง sitemap 14 URLs (จาก crawl 2026-12-17). หลักฐานล่าสุดจาก Production จริง (https://dnaos.dev/sitemap.xml) มี 44 URLs. 44 URLs ทั้งหมดอยู่ใน surveyed 70 รายการ; 26 URLs อยู่นอก sitemap. รายละเอียดใน MISSION_10 (แก้ไข). ไม่เปลี่ยน Production routing.
