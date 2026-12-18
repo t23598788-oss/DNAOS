@@ -1,12 +1,62 @@
 <p><img src="https://dnaos.dev/assets/brand/dna-os/v1/dna-os-horizontal-mono.svg" alt="DNA OS" width="148" height="60"></p>
 
+<a id="dnaos-guide"></a>
 # DNA OS Developer Guide
+<a id="guide-navigation"></a>
+
+**สารบัญนำทางหลัก — DNA OS Developer Guide**
+
+- **[SELF-OBSERVATION](#nav-concept)**
+  - [การมองเห็นความคิดของตนเอง และการเฝ้าระวังความคิดและการกระทำ](#nav-concept-1)
+  - [1. ประสบการณ์ การสร้างเหตุ และความสัมพันธ์](#nav-concept-2)
+  - [2. ความโลภ ความต้องการ และธรรมชาติของมนุษย์](#nav-concept-3)
+  - [3. มวล พลังงาน แรง และความเร่ง](#nav-concept-4)
+  - [4. เวลา การไหล และการสะท้อนกลับ](#nav-concept-5)
+  - [5. ผู้สังเกตการณ์ และการเฝ้าระวังผู้สังเกตการณ์](#nav-concept-6)
+  - [6. กฎ กติกา อำนาจ และสภาพแวดล้อม](#nav-concept-7)
+  - [7. การถ่ายทอดความคิดเป็นสถาปัตยกรรมคอมพิวเตอร์](#nav-concept-8)
+  - [8. ปัญญา วิธีคิด วิสัยทัศน์ และการออกแบบ DNA OS](#nav-concept-9)
+- **[โครงสร้างสถาปัตยกรรม (Layered Architecture)](#nav-architecture)**
+  - [1. Core](#nav-architecture-1)
+  - [2. Gateway](#nav-architecture-2)
+  - [3. Registry](#nav-architecture-3)
+  - [4. Engines](#nav-architecture-4)
+  - [5. Plugins](#nav-architecture-5)
+  - [6. Services](#nav-architecture-6)
+  - [7. Cognitive](#nav-architecture-7)
+  - [8. Presenter](#nav-architecture-8)
+  - [9. Browser](#nav-architecture-9)
+- **[AI Execution Protocol (อ่านก่อนเริ่มงานทุกครั้ง)](#nav-protocol)**
+  - [เส้นทางการทำงาน](#nav-protocol-1)
+  - [หลักการตรวจสอบก่อนดำเนินงาน](#nav-protocol-2)
+  - [ขอบเขตสำหรับ Development Agent และ Stop Conditions](#nav-protocol-3)
+  - [บทเรียนจากการตรวจสอบ 17 ธันวาคม 2026](#nav-protocol-4)
+- **[คู่มือและสารบัญระบบ](#nav-manuals)**
+- **[คำสั่งที่สำคัญสำหรับนักพัฒนา](#nav-commands)**
+
+**เข้าถึงงานโดยตรง:** [ลงทะเบียนและยืนยันตัวตน DBD](#nav-concept-7-1) · [ควบคุมเครื่องจักร GPS/SIM/Relay](#equipment-gps-relay) · [LINE OA และเส้นทางข้อความ](#nav-concept-9-3) · [เครื่องยนต์คำนวณและเอกสาร](#nav-concept-9-5) · [รับรอง AI จากเหตุการณ์](#nav-concept-9-7) · [ดัชนี Engines](#nav-architecture-4) · [คู่มือพัฒนา](#nav-manuals)
+
+ทุกหัวข้อด้านล่างมีทางกลับสารบัญและหัวข้อที่เกี่ยวข้อง; ลิงก์หัวข้อเดิมและเลข engine เดิมยังคงอยู่ เพื่อให้อ้างอิงจากคู่มือ Production ภายหลังได้โดยไม่เปลี่ยนกลไกของระบบ
+
+
 
 > **วิธีอ่านส่วนเพิ่มเติม (ผู้ก่อตั้งยืนยัน 17 ธันวาคม 2026):** V1–V6 คือองค์ประกอบที่ออกแบบร่วมกันตั้งแต่วันแรก ไม่ใช่เวอร์ชันที่แทนกันตามเวลา. แผนภาพอธิบาย source path หรือความสัมพันธ์เชิงหน้าที่ที่ระบุไว้; เส้นประไม่ใช่การเรียกฟังก์ชันที่ยืนยันแล้ว. โค้ดเป็น excerpt จากสาขานี้ ไม่ใช่โค้ดใหม่สำหรับรัน; หลักฐานย้อนหลังต้องอ่านคู่วันที่ สภาพแวดล้อม และ commit/deployment เดิม. ไม่ยก Local/build เป็น Production และไม่ใช้ประวัติ Deployment เป็นอำนาจอนุมัติปัจจุบัน.
 
+<a id="nav-concept"></a>
 ## [SELF-OBSERVATION](core/runtime/self-awareness.ts#L375-L496)
+[สารบัญหลัก](#guide-navigation)
 
+**นำทางในหัวข้อนี้:** [การมองเห็นความคิดของตนเอง และการเฝ้าระวังความคิดและการกระทำ](#nav-concept-1) · [1. ประสบการณ์ การสร้างเหตุ และความสัมพันธ์](#nav-concept-2) · [2. ความโลภ ความต้องการ และธรรมชาติของมนุษย์](#nav-concept-3) · [3. มวล พลังงาน แรง และความเร่ง](#nav-concept-4) · [4. เวลา การไหล และการสะท้อนกลับ](#nav-concept-5) · [5. ผู้สังเกตการณ์ และการเฝ้าระวังผู้สังเกตการณ์](#nav-concept-6) · [6. กฎ กติกา อำนาจ และสภาพแวดล้อม](#nav-concept-7) · [7. การถ่ายทอดความคิดเป็นสถาปัตยกรรมคอมพิวเตอร์](#nav-concept-8) · [8. ปัญญา วิธีคิด วิสัยทัศน์ และการออกแบบ DNA OS](#nav-concept-9)
+
+
+
+<a id="nav-concept-1"></a>
 ### การมองเห็นความคิดของตนเอง และการเฝ้าระวังความคิดและการกระทำ
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept)
+
+**นำทางในหัวข้อนี้:** [เส้นทางปฏิบัติและหลักฐาน](#nav-self-observation-flow)
+
+
 
 **Observation of Thought, Self-Observation & Action Monitoring**
 
@@ -24,6 +74,8 @@
 
 สิ่งที่ต้องเฝ้าระวังจึงไม่ใช่เพียงการกระทำ แต่คือความคิดซึ่งเป็นจุดกำเนิดของการกระทำนั้นด้วย
 
+
+<a id="nav-self-observation-flow"></a>
 
 **SELF-OBSERVATION — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -57,7 +109,13 @@ export function runDiagnosis() {
 
 ---
 
+<a id="nav-concept-2"></a>
 ### [1. ประสบการณ์ การสร้างเหตุ และความสัมพันธ์](core/runtime/trace.ts#L95-L175)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept)
+
+**นำทางในหัวข้อนี้:** [เหตุ → เหตุการณ์ → ร่องรอย](#nav-event-flow) · [จำแนกเหตุการณ์](#engine-01) · [บันทึกเหตุการณ์](#engine-02)
+
+
 
 **Experience, Causality & Interdependence**
 
@@ -77,6 +135,8 @@ export function runDiagnosis() {
 
 ตัวอย่างความเชื่อมโยงในระบบ: Event และ Trace ใช้ติดตามการดำเนินงาน ส่วน Impact Analyzer ใน `scripts/` วิเคราะห์ผลกระทบของการเปลี่ยนไฟล์ เป็นคนละหน้าที่กับการตรวจผลกระทบทางธุรกิจ
 
+
+<a id="nav-event-flow"></a>
 
 **เหตุ → เหตุการณ์ → ร่องรอย — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -122,6 +182,9 @@ export function emitExecutionEvent(event: ExecutionEventInput): void {
 
 <a id="engine-01"></a>
 #### จำแนกเหตุการณ์
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-2)
+
+
 
 - **รับเข้า:** ข้อความดิบและบริบท
 - **ประมวลผล:** สกัดข้อมูลเหตุการณ์จากข้อความโดยการจำแนก
@@ -152,6 +215,9 @@ export interface ExtractedEvent {
 
 <a id="engine-02"></a>
 #### บันทึกเหตุการณ์
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-2)
+
+
 
 - **รับเข้า:** รหัสเหตุการณ์ ประเภท เวลา ต้นทาง รายละเอียด ผู้ดำเนินการ
 - **ประมวลผล:** ตรวจสถานะและบันทึกข้อมูล
@@ -178,7 +244,13 @@ export async function createBusinessEvent(
 
 ---
 
+<a id="nav-concept-3"></a>
 ### [2. ความโลภ ความต้องการ และธรรมชาติของมนุษย์](registry/CONSTITUTION.json#L213-L230)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept)
+
+**นำทางในหัวข้อนี้:** [เจตนา → อำนาจ → ข้อจำกัด](#nav-intent-flow) · [รับความต้องการจองสินค้า](#engine-03) · [ธุรกรรม](#engine-04)
+
+
 
 **Greed, Desire, Ego & Human Nature**
 
@@ -200,6 +272,8 @@ export async function createBusinessEvent(
 
 ความโลภ ความอยาก และ Ego เป็นรากฐานทางความคิด ไม่ใช่ค่าที่ระบบวัดหรือใช้คำนวณพฤติกรรมของผู้ใช้
 
+
+<a id="nav-intent-flow"></a>
 
 **เจตนา → อำนาจ → ข้อจำกัด — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -234,6 +308,9 @@ export function resolveAuthority(input: ResolveAuthorityInput): AuthorityDecisio
 
 <a id="engine-03"></a>
 #### รับความต้องการจองสินค้า
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-3)
+
+
 
 - **รับเข้า:** เลขความต้องการ สินค้า คลัง ปริมาณ หน่วย เวลา คีย์กันซ้ำ
 - **ประมวลผล:** ส่งคำสั่งจับคู่และจอง
@@ -265,6 +342,9 @@ flowchart LR
 
 <a id="engine-04"></a>
 #### ธุรกรรม
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-3)
+
+
 
 - **รับเข้า:** บริษัทลูกค้า สถานที่ โครงการ ประเภทธุรกรรม ผู้ดำเนินการ คีย์กันซ้ำ
 - **ประมวลผล:** ตรวจบริบทและบันทึกคำสั่งซื้อ
@@ -293,13 +373,23 @@ flowchart LR
 
 ---
 
+<a id="nav-concept-4"></a>
 ### [3. มวล พลังงาน แรง และความเร่ง](engines/cost.ts#L30-L80)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept)
+
+**นำทางในหัวข้อนี้:** [E = mc² — การแปลงมวลเป็นพลังงาน](#nav-concept-4-1) · [F = ma — แรงและการเคลื่อนตัว](#nav-concept-4-2) · [จำแนกวัสดุ](#engine-05) · [ค้นหาแหล่งวัสดุ](#engine-06) · [ระยะทาง](#engine-07) · [เลือกประเภทรถ](#engine-08) · [ความจุรถ](#engine-09) · [น้ำมัน](#engine-10) · [ต้นทุน](#engine-11) · [เสนอราคาวัสดุ](#engine-12) · [บันทึกราคาวัสดุ](#engine-13) · [ราคาขาย](#engine-14) · [บันทึกการใช้ทรัพยากร](#engine-15)
+
+
 
 **Mass, Energy, Force & Acceleration**
 
 วิธีคิดของผมเริ่มเชื่อมโยงเข้ากับหลักการทางฟิสิกส์และกลศาสตร์ เพราะผมไม่ได้มองธุรกิจเป็นเพียงการซื้อสินค้าแล้วนำไปขาย แต่ผมมองเห็นการเคลื่อนตัวของทรัพยากร ความต้องการ เวลา เงิน และข้อมูล
 
+<a id="nav-concept-4-1"></a>
 #### E = mc² — การแปลงมวลเป็นพลังงาน
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-4)
+
+
 
 ผมนำสมการนี้มาใช้เป็นอุปมาในการอธิบายศักยภาพทางเศรษฐกิจ
 
@@ -311,7 +401,11 @@ flowchart LR
 
 เลขยกกำลังสองจึงถูกนำมาใช้เพื่อสื่อถึงการขยายตัวของศักยภาพที่ไม่ได้เพิ่มขึ้นตามจำนวนองค์ประกอบเพียงอย่างเดียว
 
+<a id="nav-concept-4-2"></a>
 #### F = ma — แรงและการเคลื่อนตัว
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-4)
+
+
 
 หากพลังงานคือศักยภาพที่มีอยู่ แรงคือสิ่งที่เกี่ยวข้องกับการทำให้ทรัพยากรเกิดการเคลื่อนตัว
 
@@ -337,6 +431,9 @@ flowchart LR
 
 <a id="engine-05"></a>
 #### จำแนกวัสดุ
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-4)
+
+
 
 - **รับเข้า:** ชื่อวัสดุ รายการชนิดวัสดุ
 - **ประมวลผล:** ค้นหาชื่อที่ตรงหรือใกล้เคียง ถ้ากำกวมคืนตัวเลือก
@@ -371,6 +468,9 @@ export function resolveMaterial(input: string, materialTypes: MaterialTypeRow[])
 
 <a id="engine-06"></a>
 #### ค้นหาแหล่งวัสดุ
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-4)
+
+
 
 - **รับเข้า:** พิกัดและประเภทวัสดุ
 - **ประมวลผล:** ค้นหาแหล่งที่ใกล้ที่สุดด้วย Haversine
@@ -393,6 +493,9 @@ flowchart LR
 
 <a id="engine-07"></a>
 #### ระยะทาง
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-4)
+
+
 
 - **รับเข้า:** พิกัดต้นทางและปลายทาง
 - **ประมวลผล:** คำนวณระยะทางบนผิวโลก ไม่ใช่ระยะทางถนน
@@ -420,6 +523,9 @@ export function haversine(lat1: number, lng1: number, lat2: number, lng2: number
 
 <a id="engine-08"></a>
 #### เลือกประเภทรถ
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-4)
+
+
 
 - **รับเข้า:** ระยะทางกิโลเมตร
 - **ประมวลผล:** เลือกประเภทรถตามเกณฑ์ระยะทาง
@@ -461,6 +567,9 @@ export function selectVehicle(input: VehicleSelectorInput): VehicleSelectorResul
 
 <a id="engine-09"></a>
 #### ความจุรถ
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-4)
+
+
 
 - **รับเข้า:** ปริมาณวัสดุ ประเภทรถ (ถ้ามี)
 - **ประมวลผล:** หารปริมาณด้วยความจุแล้วปัดขึ้น
@@ -487,6 +596,9 @@ flowchart LR
 
 <a id="engine-10"></a>
 #### น้ำมัน
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-4)
+
+
 
 - **รับเข้า:** ระยะทางขาเดียว จำนวนเที่ยว ประเภทรถ (ถ้ามี)
 - **ประมวลผล:** ระยะทางไปกลับหารอัตราสิ้นเปลือง คูณราคาน้ำมันและจำนวนเที่ยว
@@ -524,6 +636,9 @@ flowchart LR
 
 <a id="engine-11"></a>
 #### ต้นทุน
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-4)
+
+
 
 - **รับเข้า:** ปริมาณ ระยะทาง จำนวนเที่ยว ประเภทวัสดุ แหล่งผลิต ประเภทรถ
 - **ประมวลผล:** ตรวจราคาวัสดุ คูณปริมาณ แล้วบวกต้นทุนน้ำมัน
@@ -565,6 +680,9 @@ flowchart LR
 
 <a id="engine-12"></a>
 #### เสนอราคาวัสดุ
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-4)
+
+
 
 - **รับเข้า:** ชื่อวัสดุ ปริมาณ พิกัด
 - **ประมวลผล:** ค้นหาวัสดุและราคาจากแหล่ง คูณปริมาณ ไม่รวมขนส่ง
@@ -593,6 +711,9 @@ flowchart LR
 
 <a id="engine-13"></a>
 #### บันทึกราคาวัสดุ
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-4)
+
+
 
 - **รับเข้า:** แหล่งผลิต วัสดุ ราคา ผู้ดำเนินการ อำนาจ หลักฐาน
 - **ประมวลผล:** บันทึกการเปลี่ยนราคาโดยกลไก atomic ที่กำหนด
@@ -627,6 +748,9 @@ export interface ApplyPriceAtomicResult {
 
 <a id="engine-14"></a>
 #### ราคาขาย
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-4)
+
+
 
 - **รับเข้า:** ต้นทุนรวม ต้นทุนวัสดุ ค่าน้ำมัน จำนวนเที่ยว ความเร่งด่วน
 - **ประมวลผล:** คิดค่าสึกหรอ ส่วนเพิ่ม ค่าบริการ ค่าด่วน และ VAT ตามสูตรในไฟล์
@@ -655,6 +779,9 @@ flowchart LR
 
 <a id="engine-15"></a>
 #### บันทึกการใช้ทรัพยากร
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-4)
+
+
 
 - **รับเข้า:** แหล่งเหตุการณ์ ทรัพยากร งาน เวลาเริ่ม ชั่วโมง หลักฐาน ผู้ดำเนินการ
 - **ประมวลผล:** คำนวณราคาตามอัตราทรัพยากร ตรวจรายการซ้ำ
@@ -687,7 +814,13 @@ export interface MachineryRatesConfig {
 
 ---
 
+<a id="nav-concept-5"></a>
 ### [4. เวลา การไหล และการสะท้อนกลับ](engines/time.ts#L15-L31)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept)
+
+**นำทางในหัวข้อนี้:** [เวลา](#engine-16) · [ชั่วโมงเครื่องจักร](#engine-17) · [รับการเคลื่อนไหวสต็อก](#engine-18) · [เปิดงานรถ](#engine-19) · [ติดตามรถ](#engine-20)
+
+
 
 **Time, Velocity, Flow & Feedback Loop**
 
@@ -719,6 +852,9 @@ Time Engine คำนวณเวลาจากระยะทาง ควา�
 
 <a id="engine-16"></a>
 #### เวลา
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-5)
+
+
 
 - **รับเข้า:** ระยะทางขาเดียว จำนวนเที่ยว
 - **ประมวลผล:** หารระยะทางด้วยความเร็ว คูณสอง บวกเวลาขนถ่าย แล้วคูณจำนวนเที่ยว
@@ -748,6 +884,11 @@ flowchart LR
 
 <a id="engine-17"></a>
 #### ชั่วโมงเครื่องจักร
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-5)
+
+**นำทางในหัวข้อนี้:** [เครื่องจักรจริง: GPS / SIM / Relay / Telemetry และการซ่อมบำรุง](#equipment-gps-relay)
+
+
 
 - **รับเข้า:** สัญญาณก่อนหน้าและปัจจุบัน พร้อมเวลาและสถานะเครื่องยนต์
 - **ประมวลผล:** หาผลต่างเวลาเมื่อเข้าเงื่อนไขและจำกัดช่วงห่างสูงสุด
@@ -785,6 +926,11 @@ export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming
 <a id="equipment-gps-relay"></a>
 
 ##### เครื่องจักรจริง: GPS / SIM / Relay / Telemetry และการซ่อมบำรุง
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#engine-17)
+
+**นำทางในหัวข้อนี้:** [ทะเบียน Source Code เครื่องจักร](#nav-equipment-source) · [งานติดตั้งและคู่มือ](#nav-equipment-install)
+
+
 
 แนวคิดผู้ก่อตั้ง: การสร้างเครื่องยนต์ประมวลผลเป็นคนละชั้นกับการประดิษฐ์และติดตั้งฮาร์ดแวร์จริง ระบบรับสัญญาณจากเครื่องจักรทางกายภาพผ่านอุปกรณ์ GPS/Relay และเครือข่ายโทรศัพท์มือถือ แล้วแปลงเป็นข้อมูล เวลา สถานะ และเหตุการณ์สำหรับการประมวลผล ในทิศทางกลับกัน ระบบกำหนดสิทธิ์และส่งคำสั่งผ่านช่องทางสื่อสารของอุปกรณ์ ไม่ใช่ให้ AI ควบคุมวงจรไฟฟ้าโดยตรง งานต่อจากการออกแบบเครื่องยนต์คือการติดตั้งอุปกรณ์จริง กำหนดรหัสและรูปแบบสัญญาณให้ตรงกับอุปกรณ์ตามคู่มือผู้ผลิต และรับข้อมูลจากการใช้งานจริง
 
@@ -814,6 +960,8 @@ flowchart TD
 
 เส้นทึบแสดงการเรียกหรือการใช้ข้อมูลที่ปรากฏในโค้ด เส้นประแสดงจุดประสานระหว่างช่องทางสื่อสาร ฮาร์ดแวร์ และคำสั่งตามแนวคิดเดิม การตอบรับจากผู้ให้บริการส่งข้อความและการเกิดผลที่เครื่องจักรเป็นข้อมูลคนละประเภท
 
+<a id="nav-equipment-source"></a>
+
 **ทะเบียนตำแหน่ง Source Code ของกลไกเดิม**
 
 | ความสามารถ | รับเข้า → ประมวลผล → ส่งออก | ต้นทาง |
@@ -830,6 +978,8 @@ flowchart TD
 | ใบงานซ่อมบำรุง | รายการเครื่องจักรและใบงาน → อ่านสถานะงาน → แสดงรายการ | [Maintenance Tickets](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/equipment/maintenance-tickets/route.ts#L17-L29) |
 | ปิดใบงาน | ใบงานที่ได้รับอนุญาต → บันทึกการปิดงาน เริ่มรอบชั่วโมงใหม่ และประมวลผลคำขอควบคุมที่เกี่ยวข้อง → สถานะใบงาน | [Close Ticket](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/admin/equipment/maintenance-tickets/[id]/close/route.ts#L20-L80) |
 
+<a id="nav-equipment-install"></a>
+
 **จุดอ้างอิงสำหรับงานติดตั้งและคู่มือพัฒนาภายหลัง:** [หน้าจัดการอุปกรณ์](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/admin/equipment/page.tsx#L197-L258) · [ตัวอย่างการตั้งค่าการเชื่อมต่อ](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/.env.local.example#L90-L109) · [ตัวแปลงคำสั่งและช่องทางสื่อสาร](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/engines/equipment/relay-command.ts) · [สัญญาข้อมูลรับเข้า](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/internal/equipment/telemetry/route.ts). อุปกรณ์ที่ระบุในโค้ดคือ GPSDD GDD070 การกำหนดโปรโตคอลจริงและการติดตั้งอ้างคู่มือผู้ผลิตและการปฏิบัติงานของผู้ชำนาญด้านเครื่องจักร ไม่ใช้คำสั่งตัวอย่างแทนคู่มือฮาร์ดแวร์จริง เอกสารเดิมชื่อ `docs/equipment-maintenance-lock-module.md` ถูกอ้างถึงในคอมเมนต์ของโค้ด แต่ไม่พบไฟล์ในสองสาขาที่ตรวจ จึงไม่ได้สร้างลิงก์เสียหรือแต่งเนื้อหาคู่มือขึ้นแทน
 
 **ตำแหน่งสัมพันธ์กับแนวคิดเดิม:** หัวข้อ 1 การสร้างเหตุและบันทึกเหตุการณ์ — สัญญาณที่เข้ามาและผลการกระทำ; หัวข้อ 3 มวล พลังงาน และทรัพยากร — เครื่องจักรเป็นทรัพยากร; หัวข้อ 4 เวลาและการไหล — ชั่วโมงเครื่องยนต์และรอบซ่อมบำรุง; หัวข้อ 5 การเฝ้ามอง — การรับสัญญาณกลับ; หัวข้อ 6 กฎและอำนาจ — สิทธิ์ของคนขับและผู้ควบคุม; หัวข้อ 8.2 — คำสั่งและการกระทำ; หัวข้อ 8.5 — เอกสารที่อ้างเหตุการณ์จริง เมื่อผู้ก่อตั้งกำหนดความหมายของเหตุการณ์ สามารถนำหลักฐานจากกลไกเหล่านี้มาเชื่อมกับ [Event Bus เดิม](engines/integration-gateway/event-bus/bus.ts#L31-L49) โดยแยกคำขอ ผลส่งคำสั่ง และสัญญาณตอบกลับ ไม่ถือว่าทุกเส้นทางเรียก Event Bus อยู่แล้ว
@@ -838,6 +988,9 @@ flowchart TD
 
 <a id="engine-18"></a>
 #### รับการเคลื่อนไหวสต็อก
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-5)
+
+
 
 - **รับเข้า:** รหัสสินค้า คลัง ปริมาณเปลี่ยน หน่วย เวลา เอกสาร คีย์กันซ้ำ
 - **ประมวลผล:** ตรวจข้อมูลและส่งคำสั่งบันทึกการเคลื่อนไหว
@@ -869,6 +1022,9 @@ flowchart LR
 
 <a id="engine-19"></a>
 #### เปิดงานรถ
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-5)
+
+
 
 - **รับเข้า:** เลขคำสั่งซื้อ
 - **ประมวลผล:** ตรวจ PAID และงานที่ยังเปิดอยู่
@@ -923,6 +1079,9 @@ flowchart LR
 
 <a id="engine-20"></a>
 #### ติดตามรถ
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-5)
+
+
 
 - **รับเข้า:** งาน สถานะใหม่ ผู้ดำเนินการ
 - **ประมวลผล:** ตรวจลำดับสถานะที่อนุญาต
@@ -951,7 +1110,13 @@ const NEXT_STATUS: Record<TruckJobStatus, TruckJobStatus | null> = {
 
 ---
 
+<a id="nav-concept-6"></a>
 ### [5. ผู้สังเกตการณ์ และการเฝ้าระวังผู้สังเกตการณ์](core/runtime/self-awareness.ts#L375-L496)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept)
+
+**นำทางในหัวข้อนี้:** [ผู้สังเกตการณ์ → ตรวจสอบย้อนกลับ](#nav-observer-flow) · [ยืนยันส่งมอบ](#engine-21)
+
+
 
 **The Observer, Observation & Self-Observation**
 
@@ -971,6 +1136,8 @@ const NEXT_STATUS: Record<TruckJobStatus, TruckJobStatus | null> = {
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Self-Awareness / Diagnosis](core/runtime/self-awareness.ts#L375-L496) · [Existence / Known Mistakes](registry/existence.json#L3-L5) · [Core Learning / Rule 100](registry/CONSTITUTION.json#L229-L230) · [Config Audit Trail](core/config-loader.ts#L82-L99) · [Runtime Trace](core/runtime/trace.ts#L122-L175)
 
+
+<a id="nav-observer-flow"></a>
 
 **ผู้สังเกตการณ์ → ตรวจสอบย้อนกลับ — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -1009,6 +1176,9 @@ export function addStep(traceId: string, step: Omit<TraceStep, "seq" | "timestam
 
 <a id="engine-21"></a>
 #### ยืนยันส่งมอบ
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-6)
+
+
 
 - **รับเข้า:** เลขจอง เอกสาร เวลาสร้างเอกสาร เวลาถึง เวลาเกิดเหตุ คีย์กันซ้ำ
 - **ประมวลผล:** ส่งคำสั่งยืนยันการส่งมอบ
@@ -1040,7 +1210,13 @@ flowchart LR
 
 ---
 
+<a id="nav-concept-7"></a>
 ### [6. กฎ กติกา อำนาจ และสภาพแวดล้อม](registry/CONSTITUTION.json#L35-L106)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept)
+
+**นำทางในหัวข้อนี้:** [อำนาจ → Preview → Execute](#nav-authority-flow) · [การลงทะเบียนครั้งแรกและการยืนยันตัวตนทางธุรกิจ](#nav-concept-7-1) · [ภาษี](#engine-22) · [จัดสรรยอดชำระ](#engine-23) · [เปลี่ยนสถานะธุรกรรม](#engine-24)
+
+
 
 **Constitution, Governance, Authority & System Environment**
 
@@ -1061,7 +1237,11 @@ flowchart LR
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [กฎสูงสุด / Iron Rules](registry/CONSTITUTION.json#L213-L230) · [สิทธิ์จากตัวตน](engines/authority/session-scope.ts#L24-L66) · [Data Scope](core/authority/data-scope.ts#L85-L125) · [Gateway / Rule 72](gateway/actions.ts#L836-L873) · [Command Registry](registry/command-registry.json) · [Dependency Policy](registry/dependency-graph.json#L3-L61)
 
 
+<a id="nav-concept-7-1"></a>
 #### การลงทะเบียนครั้งแรกและการยืนยันตัวตนทางธุรกิจ
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-7)
+
+
 
 การเข้ามามีส่วนร่วมในสภาพแวดล้อมที่มีกฎ เริ่มจากการระบุว่าใครเป็นผู้กระทำ ใครเป็นเจ้าของบัญชี และบุคคลนั้นมีสิทธิ์ผูกข้อมูลกิจการใดกับบัญชีของตน การพบชื่อบริษัทในทะเบียนสาธารณะเป็นการรับรู้ข้อมูลจากโลกจริง ไม่ใช่การมอบอำนาจให้ผู้ค้นหาเป็นเจ้าของบริษัทนั้น
 
@@ -1131,6 +1311,8 @@ flowchart TD
 
 Source Code ส่วนการลงทะเบียนนี้อ่านจากสาขา release/reconciliation-20261211; ลิงก์จึงชี้สาขาต้นฉบับโดยตรง ไม่ได้ย้ายหรือสร้างโมดูลในสาขาเอกสาร และไม่แก้กลไกการยืนยันตัวตนเดิม
 
+<a id="nav-authority-flow"></a>
+
 **อำนาจ → Preview → Execute — เส้นทางปฏิบัติและหลักฐาน**
 
 Gateway ตรวจ preview token ก่อน execute; ใช้ payload ที่อนุมัติจริง. ไม่รับรองว่าทุก caller เดินผ่านเส้นทางนี้.
@@ -1174,6 +1356,9 @@ flowchart TD
 
 <a id="engine-22"></a>
 #### ภาษี
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-7)
+
+
 
 - **รับเข้า:** จำนวนเงิน เปิดหรือปิด VAT แบบรวม/ไม่รวม VAT อัตราหัก ณ ที่จ่าย
 - **ประมวลผล:** แยกฐานและ VAT ตามโหมด หัก WHT จากยอดรวม
@@ -1218,6 +1403,9 @@ flowchart LR
 
 <a id="engine-23"></a>
 #### จัดสรรยอดชำระ
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-7)
+
+
 
 - **รับเข้า:** หลักฐานชำระ รายการจัดสรรยอด ผู้ดำเนินการ
 - **ประมวลผล:** ตรวจประเภทหลักฐาน ยอด และการจัดสรรซ้ำก่อนบันทึก
@@ -1254,6 +1442,9 @@ export interface ConfirmPaymentResult {
 
 <a id="engine-24"></a>
 #### เปลี่ยนสถานะธุรกรรม
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-7)
+
+
 
 - **รับเข้า:** ประเภทธุรกรรม สถานะเหตุการณ์ คำสั่ง
 - **ประมวลผล:** ค้นหาการเปลี่ยนสถานะที่อนุญาต
@@ -1286,7 +1477,13 @@ export function resolveTransition(txType: string, currentEvent: string, action: 
 
 ---
 
+<a id="nav-concept-8"></a>
 ### [7. การถ่ายทอดความคิดเป็นสถาปัตยกรรมคอมพิวเตอร์](registry/architecture.json#L22-L31)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept)
+
+**นำทางในหัวข้อนี้:** [สถาปัตยกรรมตั้งต้นและหน้าที่ปัจจุบัน](#nav-original-architecture)
+
+
 
 **From Human Thought to System Architecture**
 
@@ -1310,6 +1507,8 @@ export function resolveTransition(txType: string, currentEvent: string, action: 
 
 Impact Analysis ทางธุรกิจที่ลิงก์ไว้เป็นการสรุปผลกระทบการเงินและปฏิบัติการ ส่วน Change Propagation ที่ลิงก์ไว้เป็นเครื่องมือประเมิน dependency ในงานพัฒนา ไม่ใช่หลักฐานว่าทุกธุรกรรมผ่านตัวป้องกันผลกระทบเดียวกัน
 
+
+<a id="nav-original-architecture"></a>
 
 **สถาปัตยกรรมตั้งต้นและหน้าที่ปัจจุบัน — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -1356,13 +1555,25 @@ flowchart TD
 
 ---
 
+<a id="nav-concept-9"></a>
 ### [8. ปัญญา วิธีคิด วิสัยทัศน์ และการออกแบบ DNA OS](registry/owner-context.json#L22-L41)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept)
+
+**นำทางในหัวข้อนี้:** [8.1 ความคิดของมนุษย์กับการทำงานของ AI](#nav-concept-9-1) · [8.2 จากความคิดสู่คำสั่ง และจากคำสั่งสู่การกระทำ](#nav-concept-9-2) · [8.3 ระบบเป็นผู้ควบคุม AI ไม่ใช่ AI เป็นผู้ควบคุมระบบ](#nav-concept-9-4) · [8.4 ความสัมพันธ์ระหว่าง AI กับ Business Logic](#nav-concept-9-5) · [8.5 ความฉลาดที่เกิดจากข้อจำกัด](#nav-concept-9-6)
+
+
 
 **Wisdom, Mindset, Vision & System Design**
 
 DNA OS ไม่ได้เกิดจากความพยายามสร้างเทคโนโลยีใหม่ แต่เกิดจากการนำความเข้าใจในธรรมชาติของมนุษย์ เหตุปัจจัย เวลา พลังงาน แรง ความสัมพันธ์ และผลกระทบ มาถ่ายทอดเป็นสถาปัตยกรรมที่คอมพิวเตอร์สามารถนำไปปฏิบัติได้
 
+<a id="nav-concept-9-1"></a>
 #### [8.1 ความคิดของมนุษย์กับการทำงานของ AI](services/ai/gateway.ts#L67-L90)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9)
+
+**นำทางในหัวข้อนี้:** [AI Gateway และขอบเขตผลกระทบ](#nav-ai-gateway-flow)
+
+
 
 **Human Thought, Perception & Artificial Intelligence**
 
@@ -1384,6 +1595,8 @@ DNA OS ไม่ได้เกิดจากความพยายามส�
 
 ความสามารถในการสร้างข้อความจึงไม่ใช่ความสามารถในการดำเนินงาน และความสามารถในการประมวลผลภาษาไม่ใช่อำนาจในการตัดสินใจแทนผู้ประกอบการ
 
+
+<a id="nav-ai-gateway-flow"></a>
 
 **AI Gateway → ขอบเขตผลกระทบ — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -1413,7 +1626,13 @@ function assertSafeRequest(request: AiGatewayRequest): void {
 
 **ขอบเขตหลักฐาน:** SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่.
 
+<a id="nav-concept-9-2"></a>
 #### [8.2 จากความคิดสู่คำสั่ง และจากคำสั่งสู่การกระทำ](services/ai/translator.ts#L143-L160)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9)
+
+**นำทางในหัวข้อนี้:** [คำพูด → Command → Entry](#nav-command-flow) · [ตัวอย่างเหตุการณ์จากภาษามนุษย์: ลูกค้า LINE → LINE OA ของธุรกิจ → DNA OS](#nav-concept-9-3)
+
+
 
 **Thought, Language, Command & Execution**
 
@@ -1439,6 +1658,8 @@ Translator ที่พบเป็นการจับ intent/entity และ
 
 **การแปลความคิดเป็นคำสั่ง ไม่เท่ากับการอนุญาตให้นำคำสั่งนั้นไปกระทำ**
 
+
+<a id="nav-command-flow"></a>
 
 **คำพูด → Command → Entry — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -1486,7 +1707,13 @@ flowchart TD
 
 
 
+<a id="nav-concept-9-3"></a>
 ##### ตัวอย่างเหตุการณ์จากภาษามนุษย์: ลูกค้า LINE → LINE OA ของธุรกิจ → DNA OS
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9-2)
+
+**นำทางในหัวข้อนี้:** [HTTPS และ JSON](#nav-line-1) · [ระบุ OA และตรวจผู้ส่ง](#nav-line-2) · [บันทึกข้อมูลเหตุการณ์](#nav-line-3) · [ประมวลผลภาษาและ AI](#nav-line-4) · [ตอบกลับโทรศัพท์ลูกค้า](#nav-line-5)
+
+
 
 LINE ที่ลูกค้าใช้คือแอปพลิเคชันแชทบนโทรศัพท์ ส่วน LINE Official Account (OA) คือบัญชีทางการของร้านค้า โรงงาน หรือผู้ให้บริการที่ลูกค้าสนทนาด้วย ทั้งสองมีหน้าที่ต่างกัน เจ้าของธุรกิจแต่ละรายสามารถนำ OA ของตนมาเชื่อมผ่าน DNA OS Connect ตามข้อมูลบัญชีและสิทธิ์ของตนเอง โดยไม่จำเป็นต้องใช้ OA ของ DNA OS เป็นบัญชีร้านค้าร่วมกัน
 
@@ -1512,6 +1739,8 @@ flowchart TD
 
 ภาพนี้แสดงเส้นทาง LINE ที่พบในโค้ด ไม่ได้บังคับว่าเหตุการณ์ Observe ต้องเรียกเครื่องยนต์ทุกตัว หรือว่าข้อความทุกข้อความต้องเรียก AI
 
+<a id="nav-line-1"></a>
+
 **1. ภาษาที่ LINE ส่งเข้ามา — HTTPS และ JSON**
 
 เมื่อผู้ใช้ส่งข้อความ LINE Platform ส่งข้อมูล Webhook มายัง URL ที่กำหนดสำหรับ Messaging API ของ OA นั้น ตัวอย่างโครงสร้างย่อ (ค่ารหัสเป็นเพียงตัวอย่าง):
@@ -1536,6 +1765,8 @@ flowchart TD
 ```
 
 `destination` ระบุบัญชี OA ที่รับข้อความ ส่วน `source.userId` ระบุผู้ส่ง ข้อความอยู่ใน `message.text` และ `replyToken` ใช้ตอบกลับเหตุการณ์นั้น ไม่ใช่สิทธิ์เข้าถึงข้อมูลธุรกิจ
+
+<a id="nav-line-2"></a>
 
 **2. ระบุ OA และตรวจผู้ส่งก่อนประมวลผล**
 
@@ -1564,6 +1795,8 @@ flowchart TD
 
 ที่มา: [การตรวจลายเซ็น L69–72](supabase/functions/line-webhook-v2/index.ts#L69-L72)
 
+<a id="nav-line-3"></a>
+
 **3. บันทึกข้อมูลเหตุการณ์เข้าสู่ระบบ**
 
 ```typescript
@@ -1582,6 +1815,8 @@ flowchart TD
 ข้อมูลที่บันทึกประกอบด้วยข้อความ ผู้ส่ง บัญชี OA ต้นทาง และข้อมูลเหตุการณ์ กลไกบันทึกตรวจเหตุการณ์ซ้ำด้วย ตัวรับ Webhook ยังส่ง raw body และลายเซ็นไปยัง Observe ingress ผ่าน `forwardLineInbound()` ซึ่งแปลงรูปแบบของ LINE เป็นเหตุการณ์กลาง `message.received`, `document.received`, `location.received` หรือประเภทอื่นตามชนิดข้อมูล ก่อนบันทึกผ่าน Event Bus ขา Observe เป็นการบันทึกเหตุการณ์ ไม่ใช่คำอนุมัติให้เขียนธุรกรรม
 
 [Forward](supabase/functions/_shared/connect-forward.ts#L18-L35) · [Normalize LINE Event](engines/integration-gateway/adapters/line.ts#L67-L145) · [Observe ingress](app/api/gateway/observe/line/route.ts#L31-L67) · [Event Bus](engines/integration-gateway/event-bus/bus.ts#L31-L49) · [Evidence Store](engines/integration-gateway/evidence/store.ts#L11-L30)
+
+<a id="nav-line-4"></a>
 
 **4. ภาษามนุษย์ถูกประมวลผลอย่างไร และ AI อยู่ตรงไหน**
 
@@ -1603,6 +1838,8 @@ Text Handler มีทางเลือกตามข้อความ เช
 เครื่องยนต์ AI ที่ทำหน้าที่สกัดข้อมูลเหตุการณ์ระบุความสามารถ `text.entity_extract` และผลกระทบ `classification` ผลลัพธ์เป็นข้อมูลมีโครงสร้าง ไม่ใช่การอนุมัติธุรกรรม [Event Builder](engines/events/event-builder.ts#L75-L118) · [AI Callback](supabase/functions/ai-callback/index.ts#L110-L147)
 
 ในส่วนรับคำสั่งภายใน DNA OS มีรูปแบบ Command Envelope ที่ประกอบด้วย `version`, `command` และ `args` ตาม [Translator](services/ai/translator.ts#L143-L160) ซึ่งเป็นกลไกแยกจาก LINE Webhook ไม่ควรเหมารวมว่าข้อความ LINE ทุกข้อความเรียก Translator โดยตรง เครื่องยนต์ที่เกี่ยวข้องรับค่าตาม Input ของตนและส่งผลตาม Output ดังที่อธิบายในหัวข้ออื่นของเอกสารนี้
+
+<a id="nav-line-5"></a>
 
 **5. ภาษาที่ส่งกลับไปยังโทรศัพท์ลูกค้า**
 
@@ -1633,7 +1870,13 @@ Text Handler มีทางเลือกตามข้อความ เช
 
 [Response L139–164](supabase/functions/line-webhook-v2/engines/response.ts#L139-L164) · [LINE Token Client](supabase/functions/_shared/line-client.ts#L16-L30) · [Token Route](app/api/internal/line/token/route.ts#L34-L78)
 
+<a id="nav-concept-9-4"></a>
 #### [8.3 ระบบเป็นผู้ควบคุม AI ไม่ใช่ AI เป็นผู้ควบคุมระบบ](services/ai/gateway.ts#L67-L90)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9)
+
+**นำทางในหัวข้อนี้:** [ข้อห้ามที่บังคับจริง](#nav-ai-control-flow)
+
+
 
 **System-Controlled AI, Execution Boundary & Governance**
 
@@ -1657,6 +1900,8 @@ AI ไม่ได้รับอนุญาตให้กำหนดเส�
 
 AI จึงไม่ใช่ผู้ที่ถือครองเครื่องมือทั้งหมดแล้วเลือกใช้งานได้ตามความต้องการของตนเอง แต่เป็นองค์ประกอบที่ถูกเรียกใช้ภายในสภาพแวดล้อมที่ DNA OS เป็นผู้ควบคุม
 
+
+<a id="nav-ai-control-flow"></a>
 
 **ข้อห้ามที่บังคับจริง — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -1730,7 +1975,13 @@ flowchart TD
 
 **ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) partner.delete ถูกปฏิเสธ; ไม่ยืนยันทุกกรณีสิทธิ์.
 
+<a id="nav-concept-9-5"></a>
 #### [8.4 ความสัมพันธ์ระหว่าง AI กับ Business Logic](engines/validation/dispatcher.ts#L107-L181)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9)
+
+**นำทางในหัวข้อนี้:** [material.quote → เครื่องยนต์ธุรกิจ](#nav-business-flow) · [คำนวณใบเสนอราคาเต็มรูปแบบ](#engine-25) · [ดอกเบี้ยทบต้น](#engine-26) · [ตรวจค้างชำระ](#engine-27) · [คำนวณหนี้เต็มรูปแบบ](#engine-28) · [สรุปการเงิน](#engine-29) · [หลักฐานสินเชื่อภายใน](#engine-30) · [บันทึกรายจ่าย](#engine-31) · [ภาระจ่ายคู่ค้า](#engine-32) · [ยอดเอกสาร](#engine-33) · [สร้างเอกสาร](#engine-34) · [สร้างไฟล์เอกสาร](#engine-35)
+
+
 
 **Language Processing, Deterministic Business Logic & [Data Integrity](core/config-loader.ts#L104-L153)**
 
@@ -1756,6 +2007,8 @@ AI ไม่ใช่ผู้คำนวณราคาขายสุดท�
 
 จุดเชื่อมสำหรับตรวจความสอดคล้อง: การคำนวณราคาไม่ต้องรอมนุษย์ตาม Command Registry แต่ Rule 72 เดิมกำหนดการยืนยันการเขียนข้อมูล โค้ดยังมี markup/commission และฟังก์ชันคำนวณส่วนลดเอกสาร จึงไม่ควรตีความว่ามีกฎปฏิเสธส่วนลดทุกเส้นทางแล้ว
 
+
+<a id="nav-business-flow"></a>
 
 **material.quote → เครื่องยนต์ธุรกิจ — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -1815,6 +2068,9 @@ flowchart TD
 
 <a id="engine-25"></a>
 ##### คำนวณใบเสนอราคาเต็มรูปแบบ
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9-5)
+
+
 
 - **รับเข้า:** พิกัดหน้างาน วัสดุ ปริมาณ ประเภทรถ ความเร่งด่วน ตัวเลือกภาษี
 - **ประมวลผล:** คืนผลคำนวณรวมตามฟังก์ชันเดิม
@@ -1852,6 +2108,9 @@ flowchart LR
 
 <a id="engine-26"></a>
 ##### ดอกเบี้ยทบต้น
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9-5)
+
+
 
 - **รับเข้า:** เงินต้น ค่าธรรมเนียม อัตรารายวัน จำนวนวันเกินกำหนด
 - **ประมวลผล:** ฐานเงินคูณ (1 + อัตรารายวัน) ยกกำลังจำนวนวัน
@@ -1881,6 +2140,9 @@ export function calcCompoundInterest(input: InterestInput): InterestResult {
 
 <a id="engine-27"></a>
 ##### ตรวจค้างชำระ
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9-5)
+
+
 
 - **รับเข้า:** วันครบกำหนด ชั่วโมงผ่อนผัน เวลาที่ตรวจ
 - **ประมวลผล:** เปรียบเทียบกับเวลาหมดผ่อนผัน
@@ -1912,6 +2174,9 @@ export function checkOverdue(
 
 <a id="engine-28"></a>
 ##### คำนวณหนี้เต็มรูปแบบ
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9-5)
+
+
 
 - **รับเข้า:** เงินต้น ค่าธรรมเนียม วันครบกำหนด ยอดจ่าย สถานะ วันที่ตรวจ
 - **ประมวลผล:** คำนวณดอกเบี้ย ค่าติดตาม ค่าธรรมเนียม และยอดเหลือ
@@ -1952,6 +2217,9 @@ flowchart LR
 
 <a id="engine-29"></a>
 ##### สรุปการเงิน
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9-5)
+
+
 
 - **รับเข้า:** รายได้ตามเอกสาร เงินรับยืนยัน ค่าน้ำมัน หนี้ สลิปรอตรวจ ค่าใช้จ่าย
 - **ประมวลผล:** คำนวณส่วนต่างรายได้และกระแสเงินสดจากตัวเลขรับเข้า
@@ -1991,6 +2259,9 @@ flowchart LR
 
 <a id="engine-30"></a>
 ##### หลักฐานสินเชื่อภายใน
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9-5)
+
+
 
 - **รับเข้า:** เลขข้อตกลง เลขเอกสาร ผู้ดำเนินการ เอกสารเดิมถ้ามี
 - **ประมวลผล:** จัดทำหลักฐานเอกสารข้อตกลง
@@ -2021,6 +2292,9 @@ export async function createInternalCreditEvidenceDocument(input: { agreement_id
 
 <a id="engine-31"></a>
 ##### บันทึกรายจ่าย
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9-5)
+
+
 
 - **รับเข้า:** ประเภทเอกสาร ยอด ผู้ขาย วันจ่าย หลักฐาน ภาษี ผู้ดำเนินการ
 - **ประมวลผล:** ตรวจและบันทึกรายจ่าย
@@ -2066,6 +2340,9 @@ export interface CompanyExpenseResult {
 
 <a id="engine-32"></a>
 ##### ภาระจ่ายคู่ค้า
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9-5)
+
+
 
 - **รับเข้า:** คู่ค้า ยอด รายละเอียด เหตุการณ์ ผู้ดำเนินการ
 - **ประมวลผล:** บันทึกคำขอจ่ายเป็นสถานะ pending
@@ -2099,6 +2376,9 @@ export interface PartnerPayableResult {
 
 <a id="engine-33"></a>
 ##### ยอดเอกสาร
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9-5)
+
+
 
 - **รับเข้า:** รายการสินค้า จำนวน ราคา ส่วนลด โหมด VAT WHT
 - **ประมวลผล:** คำนวณยอดเอกสารจากรายการรับเข้า
@@ -2138,6 +2418,9 @@ export function computeCanonicalTotals(input: Pick<WriteDocumentInput, "rows" | 
 
 <a id="engine-34"></a>
 ##### สร้างเอกสาร
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9-5)
+
+
 
 - **รับเข้า:** ข้อมูลเอกสาร
 - **ประมวลผล:** จัดรูปแบบเอกสาร
@@ -2165,6 +2448,9 @@ export function generateDoc(data: DocData): DocResult {
 
 <a id="engine-35"></a>
 ##### สร้างไฟล์เอกสาร
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9-5)
+
+
 
 - **รับเข้า:** ข้อมูลเอกสาร
 - **ประมวลผล:** สร้างภาพและ PDF
@@ -2191,7 +2477,13 @@ export async function createDocumentArtifacts(data: DocData): Promise<DocumentAr
 
 [เปิด Source Code ต้นฉบับ — engines/documents/artifact.ts L241–250](engines/documents/artifact.ts#L241-L250)
 
+<a id="nav-concept-9-6"></a>
 #### [8.5 ความฉลาดที่เกิดจากข้อจำกัด](registry/CONSTITUTION.json#L213-L230)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9)
+
+**นำทางในหัวข้อนี้:** [ข้อจำกัด → ปฏิเสธ → เรียนรู้](#nav-constraints-flow) · [การรับรองโมเดล AI จากเหตุการณ์ที่เกิดขึ้นจริง (แนวคิดผู้ก่อตั้ง 18 ธันวาคม 2026)](#nav-concept-9-7)
+
+
 
 **Intelligence Through Constraints**
 
@@ -2223,6 +2515,8 @@ AI สามารถสร้างข้อความและคำสั�
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Owner Context: AI Role](registry/owner-context.json#L22-L41) · [Constitution / Constraints](registry/CONSTITUTION.json#L213-L230) · [AI Gateway](services/ai/gateway.ts#L67-L90) · [Rule-based Dispatcher](engines/validation/dispatcher.ts#L393-L451) · [Execution Contract](registry/EXECUTION_CONTRACT.json#L22-L36)
 
+
+<a id="nav-constraints-flow"></a>
 
 **ข้อจำกัด → ปฏิเสธ → เรียนรู้ — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -2262,9 +2556,17 @@ flowchart TD
 **ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) ปฏิเสธคำสั่งนอกทะเบียน; [DNA-000234](registry/CHANGELOG.json#L3879) (2026-12-12) TypeScript 64 errors ณ 7b40677f.
 
 
+<a id="nav-concept-9-7"></a>
 ##### การรับรองโมเดล AI จากเหตุการณ์ที่เกิดขึ้นจริง (แนวคิดผู้ก่อตั้ง 18 ธันวาคม 2026)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9-6)
+
+**นำทางในหัวข้อนี้:** [ตำแหน่ง Source Code เดิม](#nav-ai-cert-source) · [จุดต่อ Event Bus](#nav-ai-cert-event)
+
+
 
 DNA OS ไม่ได้สร้างขึ้นเพื่อขอให้โมเดล AI รับรองความเป็นไปได้ของระบบ แต่เป็นโครงสร้างที่ให้โมเดล AI เข้ามาทำงานร่วมกับเทคโนโลยีอื่นและการดำเนินงานในโลกกายภาพ เมื่อเกิดการกระทำและผลลัพธ์ขึ้นแล้ว จึงบันทึกเหตุการณ์และสร้างเอกสารรับรองจากสิ่งที่เกิดขึ้น เช่นเดียวกับเอกสารทางธุรกิจที่มีเหตุการณ์ต้นทางของตนเอง ใบรับรองไม่ใช่คำประกาศความสามารถล่วงหน้าหรือคำประเมินของโมเดลเกี่ยวกับตนเอง
+
+<a id="nav-ai-cert-source"></a>
 
 **ตำแหน่งต่อยอดจาก Source Code เดิม**
 
@@ -2276,6 +2578,8 @@ DNA OS ไม่ได้สร้างขึ้นเพื่อขอให�
 | [Event Evidence Store](engines/integration-gateway/evidence/store.ts#L11-L30) | บันทึกเหตุการณ์ตาม event_id พร้อมหลักฐานและเวลา |
 | [Business Event Writer](engines/canonical/event-write.ts#L93-L172) | บันทึกเหตุการณ์ธุรกิจพร้อมต้นทาง ผู้กระทำ และข้อมูลประกอบ |
 | [Document Writer](engines/canonical/document-write.ts#L35-L73) และ [Generated Artifact](engines/canonical/artifact-write.ts#L47-L111) | กลไกเอกสาร รุ่นเอกสาร ไฟล์ที่สร้าง และ SHA-256 สำหรับตรวจสอบไฟล์ |
+
+<a id="nav-ai-cert-event"></a>
 
 **จุดที่จะต่อจาก Event Bus เดิม**
 
@@ -2319,11 +2623,23 @@ flowchart TD
 
 ---
 
+<a id="nav-architecture"></a>
 ## โครงสร้างสถาปัตยกรรม (Layered Architecture)
+[สารบัญหลัก](#guide-navigation)
+
+**นำทางในหัวข้อนี้:** [1. Core](#nav-architecture-1) · [2. Gateway](#nav-architecture-2) · [3. Registry](#nav-architecture-3) · [4. Engines](#nav-architecture-4) · [5. Plugins](#nav-architecture-5) · [6. Services](#nav-architecture-6) · [7. Cognitive](#nav-architecture-7) · [8. Presenter](#nav-architecture-8) · [9. Browser](#nav-architecture-9)
+
+
 
 DNA OS ใช้สถาปัตยกรรมแบบ Layered ซึ่งแต่ละชั้น (Layer) มีหน้าที่และความรับผิดชอบที่ชัดเจนตามที่ระบุไว้ใน `registry/architecture.json`. [2]
 
+<a id="nav-architecture-1"></a>
 ### [1. Core](registry/architecture.json#L23)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-architecture)
+
+**นำทางในหัวข้อนี้:** [resolve handler](#nav-core-flow)
+
+
 *   **หน้าที่**: เป็นแกนกลางของ Runtime, ไม่เคยเปลี่ยนแปลง (never forks) และเป็นศูนย์รวมของกฎเกณฑ์และความจริงสูงสุด (Single Source of Truth) ของระบบ. [2, 16]
 *   **หลักการสำคัญ**: Core จะรู้จักแค่ "สัญญา" (Contract) ของโมดูล แต่ไม่รู้จักตัวตนหรือชื่อของโมดูลนั้นๆ โดยตรง (Law 1). [16]
 *   **โมดูลตัวอย่าง**:
@@ -2334,6 +2650,8 @@ DNA OS ใช้สถาปัตยกรรมแบบ Layered ซึ่ง�
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Runtime register/execute](core/runtime/engine.ts#L58-L107) · [Registry resolution](core/runtime/engine.ts#L38-L56) · [Trace](core/runtime/trace.ts#L95-L175)
 
+
+<a id="nav-core-flow"></a>
 
 **Core — resolve handler — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -2369,7 +2687,13 @@ flowchart TD
 
 **ขอบเขตหลักฐาน:** SOURCE ONLY: ตรวจจาก Source Code ในสาขานี้ ไม่ใช่ผลทดสอบ Production ใหม่.
 
+<a id="nav-architecture-2"></a>
 ### [2. Gateway](registry/architecture.json#L24)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-architecture)
+
+**นำทางในหัวข้อนี้:** [Gateway อนุมัติ](#nav-gateway-flow)
+
+
 *   **หน้าที่**: เป็นประตูเพียงบานเดียวสำหรับการเขียนข้อมูลที่ต้องมีการยืนยัน (Confirmed Writes) เช่น การชำระเงิน, การสร้างเอกสาร หรือการจัดการ Connectors. [2]
 *   **หลักการสำคัญ**: ใช้รูปแบบ [`preview → token → execute`](gateway/actions.ts#L836-L873) เพื่อให้มนุษย์ยืนยันการกระทำที่มีความเสี่ยง ([Rule 72](registry/rule-coverage.json#L127)). [12]
 *   **โมดูลตัวอย่าง**:
@@ -2380,6 +2704,8 @@ flowchart TD
 
 Gateway Actions ที่ตรวจพบควบคุม payment, document.create และ debt.create ส่วน Connector Gateway มีเส้นทางจัดการ lifecycle ของตนเอง ไม่สรุปว่าทุกฟังก์ชันใช้ token flow เดียวกัน
 
+
+<a id="nav-gateway-flow"></a>
 
 **Gateway — อนุมัติ — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -2418,7 +2744,13 @@ flowchart TD
 
 **ขอบเขตหลักฐาน:** [DNA-000212](registry/CHANGELOG.json#L3424) (2026-10-11) บันทึกการตรวจและปรับ token ใน Production เดิม.
 
+<a id="nav-architecture-3"></a>
 ### [3. Registry](registry/architecture.json#L30)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-architecture)
+
+**นำทางในหัวข้อนี้:** [Registry คำสั่งที่มีอำนาจ](#nav-registry-flow)
+
+
 *   **หน้าที่**: เป็นศูนย์รวมทะเบียนของระบบ (Source of Truth for Runtime) ที่ทุกโมดูลต้องมาลงทะเบียนเพื่อให้ Core รู้จัก. [2]
 *   **หลักการสำคัญ**: ระบบจะไม่มี "Shadow System" หรือโมดูลที่ไม่ได้ลงทะเบียน. [4] Registry แบ่งตามโดเมนต่างๆ เช่น `communication`, `execution`, `trace` และแต่ละโดเมนจะมี `_loader`, `_resolver`, `_schema`, `_validator` ของตัวเอง. [4]
 *   **โมดูลตัวอย่าง**:
@@ -2428,6 +2760,8 @@ flowchart TD
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Module Registry](registry/module-registry.json) · [Command Registry](registry/command-registry.json) · [Capability Registry](registry/capability-registry.json) · [Architecture Book](registry/architecture-book.json) · [Events](registry/events.json)
 
+
+<a id="nav-registry-flow"></a>
 
 **Registry — คำสั่งที่มีอำนาจ — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -2462,7 +2796,13 @@ flowchart TD
 
 **ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) พบ partner.timeline มี handler แต่ไม่มี declaration.
 
+<a id="nav-architecture-4"></a>
 ### [4. Engines](registry/architecture.json#L25)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-architecture)
+
+**นำทางในหัวข้อนี้:** [ดัชนีเครื่องยนต์เดิม](#nav-engine-index)
+
+
 *   **หน้าที่**: เป็นส่วนคำนวณ Business Logic ต่างๆ เช่น ราคา, ภาษี, ดอกเบี้ย, สถานะ, รวมถึงการตรวจสอบความถูกต้อง (Validation) และจัดการ Workflow ของเอกสารและธุรกรรม. [2]
 *   **หลักการสำคัญ**: ห้าม hardcode ค่าทางธุรกิจ แต่ต้องดึงจาก [`config-loader`](core/config-loader.ts#L24-L79) เสมอ. [12]
 *   **โมดูลตัวอย่าง**:
@@ -2477,6 +2817,8 @@ flowchart TD
 
 
 
+<a id="nav-engine-index"></a>
+
 **ดัชนีเครื่องยนต์ตามหัวข้อเดิม (35 รายการ)**
 
 รายละเอียดอยู่ในหัวข้อแนวคิดเดิมด้านบน ดัชนีนี้ไม่ใช่โมดูลหรือทะเบียนใหม่
@@ -2489,7 +2831,13 @@ flowchart TD
 - **6 กฎและการเงิน:** [ภาษี](#engine-22) · [จัดสรรยอดชำระ](#engine-23) · [เปลี่ยนสถานะธุรกรรม](#engine-24)
 - **8.4 Business Logic:** [คำนวณใบเสนอราคาเต็มรูปแบบ](#engine-25) · [ดอกเบี้ยทบต้น](#engine-26) · [ตรวจค้างชำระ](#engine-27) · [คำนวณหนี้เต็มรูปแบบ](#engine-28) · [สรุปการเงิน](#engine-29) · [หลักฐานสินเชื่อภายใน](#engine-30) · [บันทึกรายจ่าย](#engine-31) · [ภาระจ่ายคู่ค้า](#engine-32) · [ยอดเอกสาร](#engine-33) · [สร้างเอกสาร](#engine-34) · [สร้างไฟล์เอกสาร](#engine-35)
 
+<a id="nav-architecture-5"></a>
 ### [5. Plugins](registry/architecture.json#L29)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-architecture)
+
+**นำทางในหัวข้อนี้:** [Developer Accessories และ LINE OA](#nav-plugin-flow)
+
+
 *   **หน้าที่**: พื้นที่ส่วนขยายและเครื่องมือเสริม (Developer Accessories) เช่น local App Drivers, Computer Use และ macOS Automation; ไม่ใช่แกนหลักของธุรกิจหรือเส้นทาง LINE OA. [2]
 *   **หลักการสำคัญ**: Plugin ห้ามเรียกใช้ Core หรือ Plugin อื่นโดยตรง แต่ต้องสื่อสารผ่าน Gateway ด้วย Event เท่านั้น (Law 2 & 3). [16]
 *   **โมดูลตัวอย่าง**:
@@ -2501,6 +2849,8 @@ flowchart TD
 
 ชื่อ `platform/mac` ในข้อความเดิมไม่พบไฟล์ `.ts` ตามตำแหน่งที่ตรวจ จึงเชื่อมไปยังฟังก์ชัน macOS ที่พบจริงโดยไม่เปลี่ยนชื่อเดิมในเอกสาร
 
+
+<a id="nav-plugin-flow"></a>
 
 **Plugins — Developer Accessories กับ LINE OA — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -2539,7 +2889,13 @@ macOS เป็นเครื่องที่ผู้พัฒนาใช�
 
 **ขอบเขตหลักฐาน:** [DNA-000183](registry/CHANGELOG.json#L2902) (2026-09-23) 53/53 และ negative controls 5/5 แต่ additive/no deploy; [DNA-000205](registry/CHANGELOG.json#L3286) (2026-10-10) signed webhook tests; [DNA-000207](registry/CHANGELOG.json#L3326) (2026-10-10) Railway production 8b6a0a33 ส่ง LINE สำเร็จ ไม่ใช่ Desktop Driver.
 
+<a id="nav-architecture-6"></a>
 ### [6. Services](registry/architecture.json#L28)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-architecture)
+
+**นำทางในหัวข้อนี้:** [Connector Run Gate](#nav-services-flow)
+
+
 *   **หน้าที่**: เป็นขอบเขตของการทำ I/O (Input/Output) ทั้งหมด เช่น การเชื่อมต่อฐานข้อมูล (DB), Realtime, สะพานเชื่อมต่อ AI และ Middleware ต่างๆ. [2]
 *   **หลักการสำคัญ**: Layer อื่นๆ (ยกเว้น Core และ Gateway บางส่วน) ห้าม import `@supabase/supabase-js` โดยตรง แต่ต้องเรียกผ่าน Services Layer. [12]
 *   **โมดูลตัวอย่าง**:
@@ -2551,6 +2907,8 @@ macOS เป็นเครื่องที่ผู้พัฒนาใช�
 
 ชื่อ `services/ai/bridge-openai` และ `services/middleware/auth` ในคำอธิบายเดิมไม่พบไฟล์ `.ts` ณ ตำแหน่งที่ระบุ จึงใช้ลิงก์ไปยังกลไกปัจจุบันที่อ่านได้ ไม่อ้างว่าไฟล์เก่ายังคงอยู่
 
+
+<a id="nav-services-flow"></a>
 
 **Services — Connector Run Gate — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -2587,7 +2945,13 @@ flowchart TD
 **ขอบเขตหลักฐาน:** [DNA-000205](registry/CHANGELOG.json#L3286) (2026-10-10) บันทึก Connect กับ LINE เดิม; ไม่ยืนยันทุก branch ของ Run Gate.
 
 
+<a id="nav-architecture-7"></a>
 ### [7. Cognitive](registry/architecture.json#L26)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-architecture)
+
+**นำทางในหัวข้อนี้:** [วางแผนและเรียกเครื่องมือ](#nav-cognitive-flow)
+
+
 *   **หน้าที่**: ประสานกระบวนการทำความเข้าใจเจตนา วางแผน ดำเนินงาน และทบทวนผล (Cognitive Pipeline: Intent → Plan → Execute → Reflect).
 *   **หลักการสำคัญ**: แผนการดำเนินงานต้องอยู่ภายใต้สัญญาและกฎเกณฑ์ของระบบ การเข้าใจเจตนาไม่ใช่การได้รับอำนาจในการอนุมัติธุรกรรมแทนผู้ใช้.
 *   **โมดูลตัวอย่าง**:
@@ -2602,6 +2966,8 @@ flowchart TD
 
 ไฟล์ intent/index.ts ที่ลิงก์ไว้เป็นจุดประกาศ (stub); intent catalog ที่ใช้ใน pipeline อ่านได้จาก [cognitive/pipeline.ts](cognitive/pipeline.ts#L25-L53)
 
+
+<a id="nav-cognitive-flow"></a>
 
 **Cognitive — วางแผนและเรียกเครื่องมือ — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -2638,7 +3004,13 @@ export async function executePlan(plan: ExecutionPlan, worldState: WorldState): 
 
 **ขอบเขตหลักฐาน:** [DNA-000215](registry/CHANGELOG.json#L3486) (2026-10-11) หลักฐาน MCP/Reader ไม่ใช่ทุก Cognitive workflow.
 
+<a id="nav-architecture-8"></a>
 ### [8. Presenter](registry/architecture.json#L27)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-architecture)
+
+**นำทางในหัวข้อนี้:** [แสดงผล](#nav-presenter-flow)
+
+
 *   **หน้าที่**: สรุป จัดรูปแบบ และอธิบายผลที่ผ่านการประมวลผลมาแล้ว (Post-hoc Summarization / Explanation).
 *   **หลักการสำคัญ**: Presenter ไม่ใช่ผู้กำหนดผลทางธุรกิจ และห้าม import จาก Engines ตามกฎ `presenter_no_engines` ใน [Dependency Graph](registry/dependency-graph.json#L41-L44). การสร้าง Timeline เป็นหน้าที่ของ Engines ไม่ใช่ Presenter.
 *   **โมดูลตัวอย่าง**:
@@ -2650,6 +3022,8 @@ export async function executePlan(plan: ExecutionPlan, worldState: WorldState): 
 
 **เส้นทางเชื่อมแนวคิดสู่ระบบ:** [Formatter](presenter/formatter.ts) · [Ranker](presenter/ranker.ts#L41) · [Explainer](presenter/explainer.ts) · [Presenter dependency](registry/dependency-graph.json#L41-L44) · [Partner Timeline (Engine)](engines/partner/timeline.ts#L73-L162)
 
+
+<a id="nav-presenter-flow"></a>
 
 **Presenter — แสดงผล — เส้นทางปฏิบัติและหลักฐาน**
 
@@ -2675,7 +3049,13 @@ export function formatDocumentCreateResult(record: Record<string, unknown>): For
 
 **ขอบเขตหลักฐาน:** [DNA-000210](registry/CHANGELOG.json#L3377) (2026-10-10) กู้คืนไฟล์เอกสารบน Railway production f05b903e; ไม่ใช่ผลทดสอบ formatter โดยตรง.
 
+<a id="nav-architecture-9"></a>
 ### [9. Browser](registry/architecture.json#L31)
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-architecture)
+
+**นำทางในหัวข้อนี้:** [ขอบเขต Browser](#nav-browser-flow) · [ประวัติ Deployment และหลักฐาน](#nav-deployment-history)
+
+
 *   **หน้าที่**: เป็นขอบเขตสถาปัตยกรรมสำหรับการทำงานที่เหมาะสมกับเบราว์เซอร์ (Browser Safe).
 *   **หลักการสำคัญ**: การนำการสังเกตหรือการแสดงผลไปสู่เบราว์เซอร์ไม่ใช่การให้อำนาจแก่เบราว์เซอร์ในการเปลี่ยนกฎหรือข้ามกลไกควบคุมของระบบ.
 *   **โมดูลที่ระบุในทะเบียน**:
@@ -2688,6 +3068,8 @@ export function formatDocumentCreateResult(record: Record<string, unknown>): For
 ไม่มีลิงก์ไปยัง `observatory/index.html` เพราะตำแหน่งที่ตรวจไม่พบไฟล์ และทะเบียนระบุว่า declared, not yet built
 
 
+
+<a id="nav-browser-flow"></a>
 
 **Browser — ขอบเขตที่ประกาศไว้**
 
@@ -2705,6 +3087,8 @@ flowchart TD
 
 
 
+<a id="nav-deployment-history"></a>
+
 **ประวัติ Deployment และสถานะของหลักฐาน — ไม่ใช่คำสั่ง Deploy**
 
 | ประเภทหลักฐาน | บันทึกเดิม | ขอบเขต |
@@ -2716,7 +3100,13 @@ flowchart TD
 
 [VALIDATION_RESULTS](registry/VALIDATION_RESULTS.json) และ [CHANGELOG](registry/CHANGELOG.json) เป็นทะเบียนเดิม; จำนวนรายการไม่ใช่จำนวน Production PASS. ก่อน Deploy ตรวจ route และ deployment contract ปัจจุบันจากหลักฐานที่ได้รับอนุญาต. Railway, Vercel, Cloudflare หรือ Local ในบันทึกเก่าไม่ใช่คำสั่งเลือกปลายทาง. ไม่คัดข้อมูลลูกค้า token หรือ provider message ID มาใส่ README.
 
+<a id="nav-protocol"></a>
 ## AI Execution Protocol (อ่านก่อนเริ่มงานทุกครั้ง)
+[สารบัญหลัก](#guide-navigation)
+
+**นำทางในหัวข้อนี้:** [เส้นทางการทำงาน](#nav-protocol-1) · [หลักการตรวจสอบก่อนดำเนินงาน](#nav-protocol-2) · [ขอบเขตสำหรับ Development Agent และ Stop Conditions](#nav-protocol-3) · [บทเรียนจากการตรวจสอบ 17 ธันวาคม 2026](#nav-protocol-4)
+
+
 
 **One Entry. One Architecture. One Registry. One Source of Truth.**
 
@@ -2724,7 +3114,11 @@ flowchart TD
 
 DNA OS is the Control Plane, not an AI Model. ผู้ก่อตั้งกำหนดเจตนา ความหมายและกฎของระบบ Runtime บังคับใช้กฎ ส่วน AI และเครื่องมือปฏิบัติงานทำงานภายในขอบเขตที่ได้รับมอบหมาย ไม่ใช่ผู้กำหนดกฎหรือความสัมพันธ์ทางธุรกิจแทนผู้ก่อตั้ง
 
+<a id="nav-protocol-1"></a>
 ### เส้นทางการทำงาน
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-protocol)
+
+
 
 ```text
 README.md
@@ -2760,7 +3154,11 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 
 หากมีงานเดิมค้าง ให้ตรวจสถานะและ `next_step` ก่อนเริ่มงาน ห้ามข้าม Plan Lock หรือทับงานผู้อื่น การอ่านเพื่อตรวจสอบ (READ ONLY) ให้จบที่ REPORT → STOP โดยไม่อัปเดตไฟล์สถานะหรือขยายขอบเขตเอง การบันทึกสถานะและการล็อกงานสำหรับงานที่ได้รับอนุญาตให้เปลี่ยนแปลง ต้องดำเนินตามลำดับของ Execution Contract เดิม
 
+<a id="nav-protocol-2"></a>
 ### หลักการตรวจสอบก่อนดำเนินงาน
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-protocol)
+
+
 
 - **เจตนาและบริบทมาก่อนการแก้ไข:** ทำความเข้าใจเหตุการณ์ทางธุรกิจและความหมายที่ผู้ก่อตั้งกำหนด ตรวจสอบเส้นทางที่เกี่ยวข้องจากตัวตน สิทธิ์ สัญญาข้อมูล คำสั่ง ความสัมพันธ์ การประมวลผล จนถึงผลกระทบ ไม่ตัดสินจากชื่อไฟล์ ชื่อโมดูล หรือความคล้ายกันของข้อมูลเพียงอย่างเดียว
 - **Connect before Create, Compose before Expand (Rule 101):** อ่านทะเบียนและคำอธิบายตนเองของโมดูล (หากมี) ก่อนตรวจ Source Code ใช้กลไกเดิมก่อนเสนอสร้างใหม่ ห้ามสร้าง Shadow System, Registry, Engine, Capability หรือ Business Logic ซ้ำ
@@ -2768,7 +3166,11 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 - **รักษาเส้นทางควบคุม:** ตรวจสอบ Identity, Authority, Data Scope, Contract, Registry, Dependency Graph, Data Integrity และ Impact Analysis ในบริบทของเหตุการณ์เดียวกัน การกระทำที่ต้องได้รับการยืนยันต้องเคารพ Gateway และกฎ Preview → Token → Execute (Rule 72) ห้ามใช้ช่องทางอื่นเพื่อข้ามข้อจำกัดเดิม
 - **แยกขอบเขตอำนาจของ AI:** AI ที่ทำงานภายใน DNA OS อยู่ภายใต้กฎของระบบ ส่วน AI Development Agent เป็นผู้ช่วยพัฒนาภายนอก ไม่ได้รับสิทธิ์เข้าถึงข้อมูลธุรกิจหรืออำนาจของผู้ใช้งานโดยอัตโนมัติ
 
+<a id="nav-protocol-3"></a>
 ### ขอบเขตสำหรับ Development Agent และ Stop Conditions
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-protocol)
+
+
 
 - งานตรวจสอบให้ใช้ Source Code เอกสาร ทะเบียน และหลักฐานเดิมในขอบเขตที่อนุญาตเท่านั้น ไม่เดา ไม่สมมติ ไม่ hardcode และไม่ใช้ผลการอ่านโค้ดแทนผลการทดสอบจริง
 - ห้าม Development Agent อ่านหรือเขียนฐานข้อมูลโดยตรง ห้ามเข้าถึง Credentials, Secrets หรือ Keychain ห้ามสร้าง session หรือสวมสิทธิ์ผู้ใช้ ใช้เฉพาะ API/UI เดิมที่ได้รับอนุญาตอย่างชัดเจน
@@ -2776,7 +3178,11 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 - หากพบความเสี่ยงต่อข้อมูลธุรกิจ เงิน ธุรกรรม ตัวตน สิทธิ์ ความสัมพันธ์ หรือ Production ให้หยุดก่อนลงมือ รายงานหลักฐาน จุดติดขัด ผลกระทบ และประเด็นที่ต้องให้ผู้ก่อตั้งตัดสินใจ ห้ามแก้ไขเองเพียงเพราะตรวจพบปัญหา
 - การตรวจหน้าจอธุรกิจให้ใช้ Browser/UI ตามขอบเขตที่ได้รับอนุญาต ไม่ใช้ Terminal หรือ API response เป็นตัวแทนผลการตรวจหน้าจอ และไม่แสดงรายละเอียดหลังบ้านบน Workspace ของผู้ใช้งาน
 
+<a id="nav-protocol-4"></a>
 ### บทเรียนจากการตรวจสอบ 17 ธันวาคม 2026
+[สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-protocol)
+
+
 
 กรณี Account Settings และ Business Registration แสดงให้เห็นว่าการดึงข้อมูลบริษัทที่มีอยู่เดิมและการสมัครยืนยันตัวตนผู้ประกอบการมีความหมายต่างกัน การเชื่อมโยงข้อมูลต้องอาศัยเหตุการณ์ เจตนา และอำนาจที่ถูกต้อง ไม่ใช่ความสอดคล้องของข้อมูลเพียงอย่างเดียว การตรวจ Source Code ยังพบเส้นทางบันทึก Account Settings ที่ไม่ผ่านวงจร Gateway หลักตามรายงานการตรวจสอบ Local จึงต้องรายงานให้ผู้ก่อตั้งพิจารณาก่อนกำหนดแนวทาง ไม่ถือเป็นการอนุญาตให้แก้ไขระบบ
 
@@ -2788,7 +3194,27 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 
 
 
+<a id="nav-manuals"></a>
 ## คู่มือและสารบัญระบบ
+[สารบัญหลัก](#guide-navigation)
+
+**ดัชนีหัวข้อในคู่มือเดิมที่ตรวจพบ:**
+
+- [เอกสาร Cloudflare — traffic และ 404](docs/CLOUDFLARE_TRAFFIC_AUDIT_2026-11-23.md#traffic-summary)
+- [แผนที่ Auth — Route map](docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md#route-map)
+- [แผนที่ Auth — Services and connections](docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md#services-and-connections)
+- [แผนที่ Auth — Build and release order](docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md#build-and-release-order)
+- [ประวัติการพัฒนา — Event timeline](docs/DEVELOPMENT_PROVENANCE_LEDGER.md#event-timeline)
+- [ประวัติการพัฒนา — Recording a bundle](docs/DEVELOPMENT_PROVENANCE_LEDGER.md#recording-a-bundle)
+- [อีเมลยืนยันตัวตน — Delivery route](docs/AUTH_EMAIL_TEMPLATES_2026-11-23.md#delivery-route)
+- [อีเมลยืนยันตัวตน — Release boundary](docs/AUTH_EMAIL_TEMPLATES_2026-11-23.md#release-boundary)
+- [ไฟล์เทมเพลต Auth](supabase/templates/dna-os-auth-v1/README.md#files)
+- [ดัชนีเทมเพลต](supabase/templates/dna-os-auth-v1/template-index.json)
+
+**คู่มือและกลไกที่อยู่ใน README:** [ลงทะเบียน DBD](#nav-concept-7-1) · [เครื่องจักรและตำแหน่งติดตั้ง](#nav-equipment-install) · [LINE OA](#nav-concept-9-3) · [การรับรอง AI](#nav-ai-cert-event) · [คำสั่งนักพัฒนา](#nav-commands)
+
+
+
 
 - [รายงานตรวจ Cloudflare traffic และ 404](docs/CLOUDFLARE_TRAFFIC_AUDIT_2026-11-23.md) — ตัวเลขคำขอ 24 ชั่วโมง, path/host ที่ล้มเหลว, Worker routes ที่ใช้งานจริง และลำดับแก้โดยไม่เปลี่ยน DNS
 - [แผนที่เส้นทางล็อกอินและจุดเชื่อมบริการ](docs/DNA_OS_AUTH_ROUTE_MAP_2026-11-23.md) — จุดเริ่มต้นอ้างอิงของตัวตนงาน: หน้า `/login`, Worker, Supabase Auth, อีเมล, ซอร์สโค้ด และประวัติปล่อย Production ในฐานข้อมูล
@@ -2797,7 +3223,14 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 - [ชุดเทมเพลตอีเมล Auth ทั้ง 13 แบบ](supabase/templates/dna-os-auth-v1/README.md) — ไฟล์ต้นฉบับและสารบัญจับคู่เหตุการณ์กับเทมเพลต
 - [ดัชนีเครื่องอ่านได้ของเทมเพลตและเส้นทางส่ง](supabase/templates/dna-os-auth-v1/template-index.json)
 
+<a id="nav-commands"></a>
 ## คำสั่งที่สำคัญสำหรับนักพัฒนา
+[สารบัญหลัก](#guide-navigation)
+
+**รายการคำสั่งต้นฉบับ:** [package.json](package.json) — ตรวจพบ precommit, lint, type-check, dead-code, duplicates, guard และ sync ตามรายการเดิม
+
+
+
 
 โปรเจกต์มีชุดคำสั่งสำหรับตรวจสอบคุณภาพและสถานะของระบบ:
 
