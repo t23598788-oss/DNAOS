@@ -4302,6 +4302,50 @@ Browser test (Production, Read Only): GET https://dnaos.dev/developers/errors �
 
 บันทึกใน README หมวด 06 รายการ Errors เท่านั้น. ห้ามสร้างเครื่องยนต์ใหม่ ห้ามเพิ่ม Handler ห้ามแก้ Authentication ห้าม Deploy.
 
+**/developers/integrations deep verification (Mission 11, 2026-12-18)**: Source `app/developers/integration-guides.ts`, `app/developers/provider-guides.ts`, `app/developers/docs-data.ts` (developer-portal worktree) + `registry/external-service-catalog.ts` + main app connectors.
+
+1. รายการเชื่อมต่อทั้งหมดที่แสดงบน Production (sitemap = 21 หน้า): /developers/integrations (index) + 20 sub pages: anthropic-api, cloudflare-workers-bindings-mcp, digitalocean-runtime, dna-os, equipment-gps, facebook-messenger, fleet-gps, github, gmail, google-gemini-api, google-maps, kodchat, line, mcp-protocol, openai-api, openclaw, runpod, sip, supabase, vercel. (railway ไม่มีหน้า — ไม่มี provider guide.) categories ใน docs-data: dna-os (1), external-services (17, filtered by providerGuideIds), hardware (2: fleet-gps, equipment-gps).
+
+2. ไล่แต่ละรายการไปยัง Adapter/Connector/Engine:
+  - DNA OS (dna-os): ความสามารถของ DNA OS เอง (ERP, เอกสาร, งานจ่ายเงิน) — doc ใน [...topic]/page.tsx (dnaOsDoc). ไม่มี external adapter.
+  - Hardware (2): fleet-gps, equipment-gps — doc ระบุ "ยังไม่พบหน้าที่บันทึกทะเบียน..." (implementation note). SOURCE: registry entries only; no runtime page confirmed. DOCUMENTATION ONLY สำหรับ hardware.
+  - External services (17): ดูข้อ 3.
+
+3. DNA OS Connect vs เชื่อมโดยตรง:
+  - Implemented (userConnection != not_implemented): openai-api (api_key), anthropic-api (api_key), google-gemini-api (api_key), github (oauth), line (api_key) = 5 services. เหล่านี้มี credential storage mechanism (API key / OAuth) และ doc อ้าง "หน้าช่องเชื่อมต่อของ DNA OS" / "หน้าตั้งค่า LINE OA".
+  - Not implemented (13): digitalocean-runtime, cloudflare-workers-bindings-mcp, google-maps, gmail, supabase, vercel, runpod, openclaw, facebook-messenger, railway, kodchat, mcp-protocol, sip. doc ระบุ "ยังไม่มีจุดตั้งค่าหรือทดสอบรายบัญชีที่ยืนยันว่าเปิดบน Workspace Production" (implementation note).
+  - DNA OS Connect (connector lifecycle): engines/connectors/ รองรับ providers github, line, railway (3 providers with connector implementations). OAuth authorize/callback routes exist (app/api/connectors/oauth/*). Connector test/enable routes exist (app/api/admin/connectors/[id]/test, /enable). ส่วน api_key services (openai, anthropic, gemini) เชื่อมโดยตรง (direct credential storage) ไม่ผ่าน connector lifecycle.
+
+4. กลไกตั้งค่า Credentials และสิทธิ์ของแต่ละบัญชี:
+  - api_key services: ผู้ดูแล (admin) บันทึก key ใน Vault/ตั้งค่าฝั่งเซิร์ฟเวอร์; scope ตาม org. doc ระบุ "เก็บ token แบบอ่านใน Vault" (digitalocean), "บันทึกคีย์ของโปรเจกต์" (openai), etc.
+  - github (oauth): OAuth flow ผ่าน /api/connectors/oauth/authorize/[slug] + callback; scope ตาม org membership.
+  - line: api_key + OAuth (LINE Developers Console); doc ระบุ "ใช้บัญชี DNA OS เดิมของผู้ดูแล OA".
+  - not_implemented: ไม่มี credential mechanism ที่ยืนยัน; doc ระบุ "ยังไม่มีฟอร์ม...สำหรับบัญชีผู้ใช้ DNA OS".
+  - Per-account isolation: connector lifecycle (engines/connectors/contract.ts) ใช้ org-scoped credentials (same data-scope rules). แต่ secrete values ไม่ถูกส่งใน API (status + field names only).
+
+5. แยกเอกสารแนะนำออกจากความสามารถที่มีระบบรองรับจริง:
+  - DOCUMENTATION ONLY (doc + no confirmed runtime): hardware (2), digitalocean-runtime, cloudflare-workers-bindings-mcp, google-maps, gmail, supabase, vercel, runpod, openclaw, facebook-messenger, railway, kodchat, mcp-protocol, sip (14 services) — doc ระบุ "ยังไม่มีจุดตั้งค่าหรือทดสอบรายบัญชีที่ยืนยันว่าเปิดบน Workspace Production".
+  - SOURCE VERIFIED (code exists): openai-api, anthropic-api, google-gemini-api, github, line (5) + connectors github/line/railway (3) + codePaths ที่มีอยู่จริง.
+  - kodchat: codePaths ทั้งหมด MISSING ใน main app (engines/connectors/providers/kodchat.ts, engines/integration-gateway/adapters/kodchat.ts ไม่มี) → docs-only, ไม่มี code.
+  - cloudflare-workers-bindings-mcp: codePaths: [] (ไม่มี code) → docs-only.
+  - line: 3 codePaths ขาดใน main app (LineConnectionDetail.tsx, app/api/account/connections/line/route.ts, migration) แต่ engines/connectors/providers/line.ts และ engines/connect/accounts.ts มีอยู่ → partial.
+  - digitalocean-runtime: app/api/admin/digitalocean ขาด แต่มี workerAdapter + scripts → partial.
+  - facebook-messenger: public/docs/integrations/facebook-messenger.md ขาด แต่มี adapter + webhook route → partial.
+
+6. รายการซ้ำ รายการรุ่นเก่า และรายการที่มีเพียงเอกสาร:
+  - ไม่มีรายการซ้ำ (18 services + 6 categories = 24 entries, ไม่มี duplicate id).
+  - ไม่มีรายการรุ่นเก่า (status field ไม่มีใน catalog; ทุก entry มี sourceUrl + sourceLabel).
+  - Docs-only (14): ตามข้อ 5.
+  - kodchat + cloudflare-workers-bindings-mcp: ไม่มี code ใดๆ → DOCUMENTATION ONLY.
+
+7. เปรียบเทียบกับ Capability Registry 202 รายการ: Capability Registry (version 5, frozen, 202 capabilities, 4 categories: business 117, gateway 41, presentation 17, workspace 27) ไม่รวม external service connections. Integrations เป็นคนละ concern (external service connections อยู่ใน external-service-catalog 18 services). ไม่สร้างทะเบียนใหม่. 202 capabilities ยังคงเป็น baseline เดิม.
+
+Browser test (Production, Read Only): GET https://dnaos.dev/developers/integrations → 200 (static, Cloudflare Worker dist; sitemap confirms 21 entries: index + 20 sub pages). ไม่เชื่อมต่อบริการจริง ไม่เปิดเผย Credentials.
+
+สถานะ: SOURCE VERIFIED = openai-api, anthropic-api, google-gemini-api, github, line (5 services with api_key/oauth + code exists) + connectors github/line/railway (3 providers with connector implementations). RUNTIME VERIFIED = connector lifecycle routes exist (discover, prepare, test, enable, oauth authorize/callback). BLOCKED = per-account connection not verified on production (doc states "ยังไม่มีจุดตั้งค่าหรือทดสอบรายบัญชีที่ยืนยันว่าเปิดบน Workspace Production"). DOCUMENTATION ONLY = 14 services (hardware 2 + 12 external services with not_implemented).
+
+บันทึกใน README หมวด 06 รายการ Integrations เท่านั้น. ห้ามเชื่อมต่อบริการจริง ห้ามเปิดเผย Credentials ห้ามสร้าง Adapter ใหม่ ห้ามแก้เครื่องยนต์ ห้าม Deploy.
+
 ### หมวด 07 — API Reference — ช่องทางเรียกใช้
 - **Main URL**: https://dnaos.dev/developers/api/spec
 - **Sub URLs**: https://dnaos.dev/api/v1/spec · https://dnaos.dev/api/v1/discovery · https://dnaos.dev/api/v1/route-map · https://dnaos.dev/api/v1/query · https://dnaos.dev/api/spec (404) · https://dnaos.dev/llms.txt
