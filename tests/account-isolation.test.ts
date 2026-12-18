@@ -127,7 +127,8 @@ describe("account boundaries", () => {
   })
 
   it("returns only owned companies and validates ownership before contact updates even in a shared organization", async () => {
-    const { writes } = fixtures()
+    const { rows, writes } = fixtures()
+    rows.business_profiles[0] = { ...rows.business_profiles[0], channel_origin: "HUMAN_CONFIRMED" }
     authenticate("A")
     const response = await settings.GET()
     expect(response.headers.get("cache-control")).toBe("private, no-store")

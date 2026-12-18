@@ -12,6 +12,19 @@ interface Props {
   initialContactEmail?: string | null
   initialContactPhone?: string | null
   initialCompanyId?: string | null
+  emailVerified?: boolean
+}
+
+function isValidEmailFormat(value: string): boolean {
+  const v = value.trim()
+  if (!v) return true
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
+}
+
+function isValidPhoneFormat(value: string): boolean {
+  const v = value.trim().replace(/[\s-]/g, "")
+  if (!v) return true
+  return /^0\d{8,9}$/.test(v)
 }
 
 export default function AccountSettingsForm({
@@ -21,6 +34,7 @@ export default function AccountSettingsForm({
   initialContactEmail = null,
   initialContactPhone = null,
   initialCompanyId = null,
+  emailVerified = false,
 }: Props) {
   const [initialLoading, setInitialLoading] = useState(true)
   const [loginEmail, setLoginEmail] = useState(initialEmail ?? '')
@@ -165,6 +179,8 @@ export default function AccountSettingsForm({
     setSuccess(null)
     const displayName = `${firstName} ${lastName}`.trim()
     if (!displayName) { setError('กรุณากรอกชื่อ'); return }
+    if (!isValidEmailFormat(contactEmail)) { setError('รูปแบบอีเมลติดต่อไม่ถูกต้อง'); return }
+    if (!isValidPhoneFormat(contactPhone)) { setError('รูปแบบหมายเลขโทรศัพท์ไม่ถูกต้อง'); return }
 
     setLoading(true)
     try {
@@ -279,14 +295,20 @@ export default function AccountSettingsForm({
       </div>
 
       <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
-        <div>
-          <label className={labelCls}>อีเมลติดต่อ</label>
-          <input type='email' value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} disabled={loading || !initialCompanyId} className={inputCls} placeholder='email@example.com' />
-        </div>
-        <div>
-          <label className={labelCls}>หมายเลขโทรศัพท์ติดต่อ</label>
-          <input type='tel' value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} disabled={loading || !initialCompanyId} className={inputCls} placeholder='0xx-xxx-xxxx' />
-        </div>
+                  <div>
+            <label className={labelCls}>อีเมลติดต่อ</label>
+            <input type='email' value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} disabled={loading || !initialCompanyId} className={inputCls} placeholder='email@example.com' />
+            <p className='mt-1 text-[10px] text-[#757575]'>
+              รูปแบบอีเมล: {isValidEmailFormat(contactEmail) ? 'ถูกต้อง' : 'ไม่ถูกต้อง'} · ยืนยันเจ้าของอีเมล: {emailVerified ? 'ยืนยันแล้ว' : 'ยังไม่ยืนยัน'}
+            </p>
+          </div>
+          <div>
+            <label className={labelCls}>หมายเลขโทรศัพท์ติดต่อ</label>
+            <input type='tel' value={contactPhone} onChange={(e) => setContactPhone(e.target.value)} disabled={loading || !initialCompanyId} className={inputCls} placeholder='0xx-xxx-xxxx' />
+            <p className='mt-1 text-[10px] text-[#757575]'>
+              รูปแบบหมายเลขโทรศัพท์: {isValidPhoneFormat(contactPhone) ? 'ถูกต้อง' : 'ไม่ถูกต้อง'}
+            </p>
+          </div>
       </div>
       {!initialCompanyId && (
         <p className='text-[10px] text-[#757575]'>ยังไม่มีบริษัทที่ผูกกับบัญชีนี้สำหรับบันทึกช่องทางติดต่อ</p>

@@ -155,6 +155,7 @@ function PendingLegalIdentityEditor({ profile, onSaved }: PendingLegalIdentityEd
       }
       setOperator('legal_entity')
       setRegistrationNumber(digits)
+      setRegisteredName(name ?? '')
       setRegisteredAddress(address ?? '')
       const location = body.location as MapPoint | null | undefined
       const addressDetails = entity.address_details as Record<string, unknown> | undefined
@@ -188,11 +189,10 @@ function PendingLegalIdentityEditor({ profile, onSaved }: PendingLegalIdentityEd
 
   async function savePendingIdentity(e: React.FormEvent) {
     e.preventDefault()
-    if (isJuristic) {
+    if (isJuristic && !reviewConfirmed) {
       if (!lookupBusy) await lookupCompanyByRegistrationNumber()
       return
     }
-    if (!profile) return
     setSaving(true)
     setSaveMsg(null)
     try {
@@ -200,10 +200,11 @@ function PendingLegalIdentityEditor({ profile, onSaved }: PendingLegalIdentityEd
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          company_id: profile.company_id,
+          ...(profile?.company_id ? { company_id: profile.company_id } : {}),
+          ...(profile ? {} : { registerNew: true }),
           registeredName,
           registrationNumber,
-          taxId,
+          taxId: taxId.trim() ? taxId : undefined,
           registeredAddress,
           businessType,
         }),
@@ -262,7 +263,7 @@ function PendingLegalIdentityEditor({ profile, onSaved }: PendingLegalIdentityEd
               className={inputCls} placeholder='เลขทะเบียน 13 หลัก' />
             <button type='submit' disabled={saving || lookupBusy}
               className='shrink-0 rounded border border-[#CCCCCC] px-3 py-2 text-sm disabled:opacity-50'>
-              {lookupBusy ? 'กำลังค้นหา…' : 'ค้นข้อมูลจาก DBD'}
+              {lookupBusy ? 'กำลังค้นหา…' : reviewConfirmed ? 'บันทึกข้อมูล' : 'ค้นข้อมูลจาก DBD'}
             </button>
           </div>
         </div>
@@ -558,7 +559,6 @@ export default function BusinessSettingsForm({ initialProfiles }: Props) {
               </details>
             )}
 
-
           </section>
         )
       })}
@@ -569,6 +569,7 @@ export default function BusinessSettingsForm({ initialProfiles }: Props) {
         </div>
       )}
 
+      <PendingLegalIdentityEditor profile={null} onSaved={refresh} />
 
     </div>
   )

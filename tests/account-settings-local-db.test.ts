@@ -198,6 +198,7 @@ describeDb("account settings on local Supabase", () => {
 
     const profileInsert = await adminDb.from("business_profiles").insert({
       company_id: companyA, company_name: `${tag}-company-a`,
+      channel_origin: "HUMAN_CONFIRMED",
     })
     if (profileInsert.error) throw new Error(`PROFILE_INSERT_FAILED:${profileInsert.error.message}`)
 

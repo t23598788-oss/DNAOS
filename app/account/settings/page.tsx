@@ -22,34 +22,47 @@ export default async function AccountSettingsPage() {
   }
 
   const db = supabaseAdmin()
-  const [identity, companies] = await Promise.all([
-    db.from('identities')
-      .select('identity_id, display_name, email')
-      .eq('auth_user_id', user.id)
-      .maybeSingle(),
-    db.from('companies')
-      .select('id, name, tax_id, address, phone, email, organization_id')
-      .eq('owner_user_id', user.id)
-      .order('id'),
-  ])
-  const companyRows = (companies.data ?? []) as CompanyRow[]
-  const companyIds = companyRows.map((company) => company.id)
-  const { data: profiles, error: profilesError } = companyIds.length
+  const identity = await db.from('identities')
+    .select('identity_id, display_name, email')
+    .eq('auth_user_id', user.id)
+    .maybeSingle()
+
+  const { data: ownedCompanies, error: companiesError } = await db.from('companies')
+    .select('id, name, tax_id, address, phone, email, organization_id')
+    .eq('owner_user_id', user.id)
+    .order('id')
+
+  const ownedRows = (ownedCompanies ?? []) as CompanyRow[]
+  const ownedIds = ownedRows.map((company) => company.id)
+  const { data: profiles, error: profilesError } = ownedIds.length
     ? await db.from('business_profiles')
-        .select('id, company_name, business_type, verified_status, channel_origin, company_id, commercial_registration_no, legal_status, legal_verified_at, legal_verified_by, registry_source_reference, registry_snapshot, registry_verified_at')
-        .in('company_id', companyIds)
+        .select('id, company_name, business_type, verified_status, channel_origin, company_id, entity_type, commercial_registration_no, legal_status, legal_verified_at, legal_verified_by, registry_source_reference, registry_snapshot, registry_verified_at')
+        .in('company_id', ownedIds)
     : { data: [], error: null }
 
-  const settingsUnavailable = Boolean(companies.error || profilesError)
+  const settingsUnavailable = Boolean(companiesError || profilesError)
 
   const profileRows = (profiles ?? []) as BusinessProfileRow[]
-  const legalProfiles = companyRows.map((company) =>
+  const unconfirmedCompanyIds = new Set(
+    profileRows
+      .filter((profile) => {
+        const hasEvidence =
+          profile.channel_origin === "HUMAN_CONFIRMED" ||
+          (typeof profile.commercial_registration_no === "string" && profile.commercial_registration_no.trim().length > 0) ||
+          (typeof profile.registry_source_reference === "string" && profile.registry_source_reference.trim().length > 0) ||
+          profile.registry_snapshot != null
+        return !hasEvidence
+      })
+      .map((profile) => profile.company_id)
+      .filter((id): id is string => typeof id === "string"),
+  )
+  const visibleOwnedRows = ownedRows.filter((company) => !unconfirmedCompanyIds.has(company.id))
+  const legalProfiles = visibleOwnedRows.map((company) =>
     deriveCompanyLegalIdentity(
       company,
       profileRows.find((profile) => profile.company_id === company.id) ?? null,
     ),
   )
-  const primaryCompany = companyRows[0]
   const identityRow = identity.data as { identity_id?: string; display_name?: string | null; email?: string | null } | null
 
   return (
@@ -85,9 +98,10 @@ export default async function AccountSettingsPage() {
               hasIdentity={Boolean(identityRow)}
               initialDisplayName={identityRow?.display_name ?? null}
               initialEmail={user.email ?? identityRow?.email ?? null}
-              initialContactEmail={primaryCompany?.email ?? null}
-              initialContactPhone={primaryCompany?.phone ?? null}
-              initialCompanyId={primaryCompany?.id ?? null}
+              initialContactEmail={null}
+              initialContactPhone={null}
+              initialCompanyId={null}
+              emailVerified={verified}
             />
           </section>
 
