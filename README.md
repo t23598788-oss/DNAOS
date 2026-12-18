@@ -4065,3 +4065,94 @@ Text Handler มีทางเลือกตามข้อความ เช
 - [https://dnaos.dev/api/v1/discovery](https://dnaos.dev/api/v1/discovery) — API ที่อ้างในรายงานเดิม — 404 ตามรายงาน. 404 ตามรายงาน; ไม่สร้าง endpoint
 - [https://dnaos.dev/api/v1/route-map](https://dnaos.dev/api/v1/route-map) — API ที่อ้างในรายงานเดิม — 404 ตามรายงาน. 404 ตามรายงาน; ไม่สร้าง endpoint
 
+
+---
+
+<a id="mission-10-url-hierarchy"></a>
+## 12. URL Hierarchy & Baseline (Mission 10 — Frozen 2026-12-18)
+
+Baseline: capabilities 202, service packages 15 (A–O), commands 106, public URLs 71, sitemap 14, version v0.2.0, freeze date 2026-12-18. ไม่เปลี่ยน Production routing. รายงานฉบับเต็ม: [MISSION_10](docs/internal/MISSION_10_FREEZE_BASELINE_URL_HIERARCHY_2026-12-18.md) · [MISSION_7](docs/internal/MISSION_7_COMPONENT_SYSTEM_AUDIT_2026-12-18.md) · [MISSION_8](docs/internal/MISSION_8_UI_PRODUCTION_VERIFICATION_2026-12-18.md) · [MISSION_9](docs/internal/MISSION_9_CAPABILITY_UI_ALIGNMENT_2026-12-18.md).
+
+### หมวด 01 — เว็บไซต์หลัก — ภาพรวมและแนวคิด
+- **Main URL**: https://dnaos.dev/
+- **Sub URLs**: https://dnaos.dev/ · https://dnaos.dev/solutions · https://dnaos.dev/report
+- **Capabilities/Services**: A–O (platform overview), 11 business domains (8/12 covered)
+- **Status**: OPERATIONAL
+- **Links**: [home](https://dnaos.dev/) · [solutions](https://dnaos.dev/solutions) · [report](https://dnaos.dev/report)
+
+### หมวด 02 — แอปพลิเคชันและความสามารถธุรกิจ
+- **Main URL**: https://dnaos.dev/products
+- **Sub URLs**: https://dnaos.dev/products · https://dnaos.dev/products/catalog
+- **Capabilities/Services**: A–O (portals index), F (catalog)
+- **Status**: PARTIAL (SHELL portals; catalog empty state)
+- **Links**: [products](https://dnaos.dev/products) · [catalog](https://dnaos.dev/products/catalog)
+
+### หมวด 03 — เริ่มใช้งานแอปพลิเคชันและบัญชี
+- **Main URL**: https://dnaos.dev/install
+- **Sub URLs**: https://dnaos.dev/install · https://dnaos.dev/download · https://dnaos.dev/register · https://dnaos.dev/login · https://dnaos.dev/start
+- **Capabilities/Services**: K (auth/install)
+- **Status**: OPERATIONAL (download PARTIAL — ไม่มีไฟล์จริง)
+- **Links**: [install](https://dnaos.dev/install) · [download](https://dnaos.dev/download) · [register](https://dnaos.dev/register) · [login](https://dnaos.dev/login) · [start](https://dnaos.dev/start)
+
+### หมวด 04 — แอปพลิเคชันภายในบัญชี — คู่มือธุรกิจ
+- **Main URL**: https://dnaos.dev/workspace
+- **Sub URLs**: https://dnaos.dev/workspace
+- **Capabilities/Services**: A–O (workspace app)
+- **Status**: UNVERIFIED (auth-gated, email OTP)
+- **Links**: [workspace](https://dnaos.dev/workspace)
+
+### หมวด 05 — บริการประมวลผลของ DNA OS
+- **Main URL**: https://dnaos.dev/ai-services
+- **Sub URLs**: https://dnaos.dev/ai-services
+- **Capabilities/Services**: L (AI/Cognitive)
+- **Status**: OPERATIONAL
+- **Links**: [ai-services](https://dnaos.dev/ai-services)
+
+### หมวด 06 — นักพัฒนา — สถาปัตยกรรมและการพัฒนา
+- **Main URL**: https://dnaos.dev/developers
+- **Sub URLs**: https://dnaos.dev/developers · https://dnaos.dev/developers/quickstart · https://dnaos.dev/developers/authentication · https://dnaos.dev/developers/errors · https://dnaos.dev/developers/api/spec · https://dnaos.dev/developers/api/query
+- **Capabilities/Services**: K, L (dev docs)
+- **Status**: OPERATIONAL
+- **Links**: [developers](https://dnaos.dev/developers) · [quickstart](https://dnaos.dev/developers/quickstart) · [authentication](https://dnaos.dev/developers/authentication) · [errors](https://dnaos.dev/developers/errors) · [api/spec](https://dnaos.dev/developers/api/spec) · [api/query](https://dnaos.dev/developers/api/query)
+
+### หมวด 07 — API Reference — ช่องทางเรียกใช้
+- **Main URL**: https://dnaos.dev/developers/api/spec
+- **Sub URLs**: https://dnaos.dev/api/v1/spec · https://dnaos.dev/api/v1/discovery · https://dnaos.dev/api/v1/route-map · https://dnaos.dev/api/v1/query · https://dnaos.dev/api/spec (404) · https://dnaos.dev/llms.txt
+- **Capabilities/Services**: K (machine interface)
+- **Status**: OPERATIONAL (api/spec 404 → redirect ไป /api/v1/spec)
+- **Links**: [spec](https://dnaos.dev/api/v1/spec) · [discovery](https://dnaos.dev/api/v1/discovery) · [route-map](https://dnaos.dev/api/v1/route-map) · [query (POST)](https://dnaos.dev/api/v1/query) · [llms.txt](https://dnaos.dev/llms.txt)
+
+### หมวด 08 — คู่มือเชื่อมต่อ — บริการภายนอกและตัวเชื่อม
+- **Main URL**: https://dnaos.dev/developers/integrations
+- **Sub URLs**: https://dnaos.dev/developers/integrations · https://dnaos.dev/marketplace · https://dnaos.dev/developers/integrations/{anthropic-api, cloudflare-workers-bindings-mcp, digitalocean-runtime, dna-os, equipment-gps, facebook-messenger, fleet-gps, github, gmail, google-gemini-api, google-maps, kodchat, line, mcp-protocol, openai-api, openclaw, runpod, sip, supabase, vercel} (desktop-* 11 และ meta-mcp = 404)
+- **Capabilities/Services**: J (Connectors/Channels), adapters (line, github, kodchat, railway, gmail, openclaw, kbank)
+- **Status**: OPERATIONAL (desktop-* / meta-mcp = BROKEN/404)
+- **Links**: [integrations](https://dnaos.dev/developers/integrations) · [marketplace](https://dnaos.dev/marketplace)
+
+### หมวด 09 — ข้อกำหนดบริการและความเป็นส่วนตัว
+- **Main URL**: https://dnaos.dev/terms
+- **Sub URLs**: https://dnaos.dev/terms · https://dnaos.dev/privacy · https://dnaos.dev/legal/terms · https://dnaos.dev/legal/privacy · https://dnaos.dev/legal/data-deletion
+- **Capabilities/Services**: K (governance)
+- **Status**: OPERATIONAL
+- **Links**: [terms](https://dnaos.dev/terms) · [privacy](https://dnaos.dev/privacy) · [legal/terms](https://dnaos.dev/legal/terms) · [legal/privacy](https://dnaos.dev/legal/privacy) · [data-deletion](https://dnaos.dev/legal/data-deletion)
+
+### หมวด 10 — สารบัญและการค้นพบเว็บไซต์
+- **Main URL**: https://dnaos.dev/sitemap.xml
+- **Sub URLs**: https://dnaos.dev/sitemap.xml · https://dnaos.dev/robots.txt
+- **Capabilities/Services**: K (machine interface)
+- **Status**: OPERATIONAL
+- **Links**: [sitemap](https://dnaos.dev/sitemap.xml) · [robots](https://dnaos.dev/robots.txt)
+
+### หมวด 11 — เส้นทางเดิม / ยังไม่พร้อม — รอเจ้าของตัดสินใจ
+- **Main URL**: https://dnaos.dev/quickstart (404)
+- **Sub URLs**: https://dnaos.dev/quickstart (404) · https://dnaos.dev/examples (404) · https://dnaos.dev/playground (404) · https://dnaos.dev/observer (404) · https://dnaos.dev/integrations (404)
+- **Capabilities/Services**: K (legacy)
+- **Status**: BROKEN (404) — ควร redirect หรือ deploy
+- **Links**: (ไม่มีหน้าที่เปิดได้; ใช้ /developers/quickstart และ /marketplace แทน)
+
+### รายการที่ไม่สามารถเปิดใช้งานได้ (ยังอยู่ในทะเบียน)
+- /examples, /playground, /observer, /quickstart, /integrations, /api/spec, desktop-* (11), meta-mcp (404) — ไม่ตัดออกจากทะเบียน รอการตัดสินใจผู้ก่อตั้ง.
+
+### รายการปัจจุบัน vs ที่เสนอจัดระเบียบใหม่
+- **ปัจจุบัน**: โครงสร้างตาม README 11 หมวด + sitemap 14 + docs/integrations/api/legal.
+- **ที่เสนอ (รออนุมัติ)**: redirect 301 (/api/spec→/api/v1/spec, /integrations→/marketplace, /quickstart→/developers/quickstart); HIDE/ARCHIVE 404 pages; label SHELL portals; เพิ่มไฟล์ใน /download.
