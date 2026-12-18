@@ -6,6 +6,20 @@
 
 **สารบัญนำทางหลัก — DNA OS Developer Guide**
 
+- [01. https://dnaos.dev/ — เว็บไซต์หลัก — ภาพรวมและแนวคิด](#nav-pub-01)
+- [02. https://dnaos.dev/products — แอปพลิเคชันและความสามารถธุรกิจ](#nav-pub-02)
+- [03. https://dnaos.dev/install — เริ่มใช้งานแอปพลิเคชันและบัญชี](#nav-pub-03)
+- [04. https://dnaos.dev/workspace — แอปพลิเคชันภายในบัญชี — คู่มือธุรกิจ](#nav-pub-04)
+- [05. https://dnaos.dev/ai-services — บริการประมวลผลของ DNA OS](#nav-pub-05)
+- [06. https://dnaos.dev/developers — นักพัฒนา — สถาปัตยกรรมและการพัฒนา](#nav-pub-06)
+- [07. https://dnaos.dev/developers/api/spec — API Reference — ช่องทางเรียกใช้](#nav-pub-07)
+- [08. https://dnaos.dev/developers/integrations — คู่มือเชื่อมต่อ — บริการภายนอกและตัวเชื่อม](#nav-pub-08)
+- [09. https://dnaos.dev/terms — ข้อกำหนดบริการและความเป็นส่วนตัว](#nav-pub-09)
+- [10. https://dnaos.dev/sitemap.xml — สารบัญและการค้นพบเว็บไซต์](#nav-pub-10)
+- [11. https://dnaos.dev/quickstart — เส้นทางเดิม / ยังไม่พร้อม — รอเจ้าของตัดสินใจ](#nav-pub-11)
+
+**ดัชนีเนื้อหาต้นฉบับ (อ้างอิงข้ามหมวด)**
+
 - **[หมวดเอกสารตาม URL เผยแพร่](#nav-publication-map)**
 
 - **[SELF-OBSERVATION](#nav-concept)**
@@ -37,7 +51,7 @@
 - **[API Reference และวิธีเรียกใช้งาน](#nav-api-reference)**
   - [โดเมนหลักและช่องทางรับ–ส่งคำสั่ง](#nav-primary-url)
   - [วิธีเรียก API และสัญญาข้อมูล](#nav-api-call)
-  - [App API — 222 เส้นทาง](#nav-app-api)
+  - [App API — ดัชนี Source Code (ไม่ใช่รายการเปิดสาธารณะ)](#nav-app-api)
   - [Worker API และการเชื่อมต่อ](#nav-worker-api)
   - [Edge Functions](#nav-edge-functions)
 - **[คำสั่งที่สำคัญสำหรับนักพัฒนา](#nav-commands)**
@@ -54,24 +68,236 @@
 > **วิธีอ่านแผนภาพและ Source Code:** V1–V6 คือองค์ประกอบที่ออกแบบร่วมกันตั้งแต่วันแรก ไม่ใช่เวอร์ชันที่แทนกันตามเวลา แผนภาพอธิบายเส้นทางและความสัมพันธ์เชิงหน้าที่ เส้นประระบุจุดเชื่อมตามการออกแบบ ส่วนตัวอย่างโค้ดเป็นข้อความอ้างอิงจากต้นฉบับ ไม่ใช่คำสั่งให้ดำเนินการโดยอัตโนมัติ.
 
 <a id="nav-publication-map"></a>
-## หมวดหมู่เอกสารตาม URL เผยแพร่สาธารณะ
+## สารบัญแม่บทตาม URL — สำหรับผู้ก่อตั้งพิจารณา
+
 [สารบัญหลัก](#guide-navigation)
 
-ดัชนีนี้กำกับปลายทางเผยแพร่ของเนื้อหาคู่มือชุดเดิมตาม URL ที่ผู้ก่อตั้งระบุ ไม่ใช่การเพิ่ม API endpoint หรือเปลี่ยนเส้นทาง Runtime
+**ฐานข้อมูลอ้างอิง:** รายงาน Agent ภารกิจ 2–3 วันที่ 18 ธันวาคม 2026 ที่ผู้ก่อตั้งส่งมา เทียบกับเนื้อหา README ฉบับปัจจุบันและทะเบียนที่อ้างไว้ในคู่มือเดิม. สถานะ 200/404 เป็นผลที่ Agent รายงาน ณ เวลาสำรวจ ไม่ใช่ผลทดสอบใหม่จากการแก้เอกสารนี้. หลักฐาน Local/Source ไม่ใช่การยืนยัน Production. รายงาน Deployment Source Map ลงวันที่ 5 ธันวาคม ยังไม่ได้เทียบกับ deployment version ที่ใช้งานจริง.
 
-| URL หน้าเผยแพร่ | หมวดเอกสาร | เนื้อหาต้นฉบับในคู่มือนี้ |
+**หลักการ:** ผู้ใช้ธุรกิจเข้าถึงเครื่องมือสำเร็จรูปโดยไม่ต้องจัดหา AI Token หรือเซิร์ฟเวอร์เอง; นักพัฒนามีช่องทางเชื่อมต่อแยกตามสิทธิ์. บริการภายนอกทำงานภายใต้กฎของ DNA OS; เครื่องยนต์ DNA OS ตรวจข้อมูลและประมวลผลทางธุรกิจ. ตรวจมิเตอร์ที่จุดประมวลผลจริงและแยกตามบัญชี โดยบัญชีผู้ก่อตั้งเป็นผู้ใช้รายแรกตามกติกาเดียวกัน. ไม่กำหนดราคา ไม่รวมราคาสินค้ากับค่าประมวลผล.
+
+สารบัญนี้เป็นดัชนีจัดวางเอกสารและช่องว่างสำหรับตัดสินใจ ไม่ใช่ทะเบียนใหม่ ไม่ใช่รายการอนุมัติเปิดบริการ. ทุกหมวดยังรอผู้ก่อตั้งเลือกเผยแพร่/เปิดใช้/เก็บภายใน; เอกสารทางเทคนิคและคู่มือเชื่อมต่อต้องผ่านการทดสอบจริงก่อนเผยแพร่. ห้ามนำรายงานตรวจสอบและรายละเอียดระบบภายในไปแสดงในพื้นที่ธุรกิจ.
+
+### นำทางตามหมวด URL
+
+- [01. https://dnaos.dev/ — เว็บไซต์หลัก — ภาพรวมและแนวคิด](#nav-pub-01)
+- [02. https://dnaos.dev/products — แอปพลิเคชันและความสามารถธุรกิจ](#nav-pub-02)
+- [03. https://dnaos.dev/install — เริ่มใช้งานแอปพลิเคชันและบัญชี](#nav-pub-03)
+- [04. https://dnaos.dev/workspace — แอปพลิเคชันภายในบัญชี — คู่มือธุรกิจ](#nav-pub-04)
+- [05. https://dnaos.dev/ai-services — บริการประมวลผลของ DNA OS](#nav-pub-05)
+- [06. https://dnaos.dev/developers — นักพัฒนา — สถาปัตยกรรมและการพัฒนา](#nav-pub-06)
+- [07. https://dnaos.dev/developers/api/spec — API Reference — ช่องทางเรียกใช้](#nav-pub-07)
+- [08. https://dnaos.dev/developers/integrations — คู่มือเชื่อมต่อ — บริการภายนอกและตัวเชื่อม](#nav-pub-08)
+- [09. https://dnaos.dev/terms — ข้อกำหนดบริการและความเป็นส่วนตัว](#nav-pub-09)
+- [10. https://dnaos.dev/sitemap.xml — สารบัญและการค้นพบเว็บไซต์](#nav-pub-10)
+- [11. https://dnaos.dev/quickstart — เส้นทางเดิม / ยังไม่พร้อม — รอเจ้าของตัดสินใจ](#nav-pub-11)
+
+<a id="nav-pub-01"></a>
+### 01. https://dnaos.dev/ — เว็บไซต์หลัก — ภาพรวมและแนวคิด
+[กลับสารบัญ URL](#nav-publication-map) · [สารบัญหลัก](#guide-navigation)
+
+| URL / เส้นทาง | หัวข้อ | เนื้อหาเดิมใน README | สิ่งที่ต้องเติม / ตรวจ |
+|---|---|---|---|
+| [https://dnaos.dev/](https://dnaos.dev/) | ภาพรวม DNA OS และวิธีคิด — 200 ตามรายงาน | [SELF-OBSERVATION](#nav-concept) · [วิสัยทัศน์](#nav-concept-9) | จัดเนื้อหาแนวคิดได้; ผู้ก่อตั้งอนุมัติก่อนเผยแพร่ |
+
+<a id="nav-pub-02"></a>
+### 02. https://dnaos.dev/products — แอปพลิเคชันและความสามารถธุรกิจ
+[กลับสารบัญ URL](#nav-publication-map) · [สารบัญหลัก](#guide-navigation)
+
+| URL / เส้นทาง | หัวข้อ | เนื้อหาเดิมใน README | สิ่งที่ต้องเติม / ตรวจ |
+|---|---|---|---|
+| [https://dnaos.dev/products](https://dnaos.dev/products) | ภาพรวมเครื่องมือธุรกิจ — 200 ตามรายงาน | [ดัชนีเครื่องยนต์](#nav-engine-index) | เติมคู่มือผู้ประกอบการจากหน้าจอจริง |
+| [https://dnaos.dev/products/catalog](https://dnaos.dev/products/catalog) | รายการสินค้าและทรัพยากร — 200 ตามรายงาน | [วัสดุและราคา](#engine-05) · [บันทึกทรัพยากร](#engine-15) | แยกสินค้าเจ้าของบัญชีจากบริการประมวลผล DNA OS |
+| [https://dnaos.dev/solutions](https://dnaos.dev/solutions) | แนวทางดำเนินงานธุรกิจ — 200 ตามรายงาน | [Business Logic](#nav-concept-9-5) | เติมคู่มือเอกสาร การเงิน ขนส่ง และทรัพยากรจากการใช้งานจริง |
+| [https://dnaos.dev/marketplace](https://dnaos.dev/marketplace) | ช่องทางค้นหาและเชื่อมต่อ — 200 ตามรายงาน | [Gateway](#nav-architecture-2) | ตรวจเนื้อหาจริงและสิทธิ์; ไม่รับรองธุรกรรม |
+| [https://dnaos.dev/report](https://dnaos.dev/report) | รายงาน — 200 ตามรายงาน | [การสังเกต](#nav-concept-6) | ตรวจข้อมูลและผลลัพธ์ตามบัญชี |
+
+<a id="nav-pub-03"></a>
+### 03. https://dnaos.dev/install — เริ่มใช้งานแอปพลิเคชันและบัญชี
+[กลับสารบัญ URL](#nav-publication-map) · [สารบัญหลัก](#guide-navigation)
+
+| URL / เส้นทาง | หัวข้อ | เนื้อหาเดิมใน README | สิ่งที่ต้องเติม / ตรวจ |
+|---|---|---|---|
+| [https://dnaos.dev/install](https://dnaos.dev/install) | ติดตั้งแอป — 200 ตามรายงาน | — | ตรวจวิธีติดตั้งแอปสำหรับผู้ใช้; ไม่ใช้คำสั่งติดตั้งนักพัฒนาแทน |
+| [https://dnaos.dev/login](https://dnaos.dev/login) | เข้าสู่ระบบ — 200 ตามรายงาน | [การยืนยันตัวตน](#api-group-auth) | ตรวจขั้นตอนผ่านบัญชีจริงโดยไม่แก้ Auth |
+| [https://dnaos.dev/register](https://dnaos.dev/register) | สมัครใช้งาน — 200 ตามรายงาน | [ลงทะเบียนธุรกิจ](#nav-concept-7-1) | ตรวจขั้นตอนสมัครและสิทธิ์ |
+| [https://dnaos.dev/download](https://dnaos.dev/download) | ดาวน์โหลด — 200 ตามรายงาน | [คำสั่งนักพัฒนา](#nav-commands) | แยกเครื่องมือผู้ใช้และนักพัฒนา; ตรวจไฟล์ดาวน์โหลดจริง |
+
+<a id="nav-pub-04"></a>
+### 04. https://dnaos.dev/workspace — แอปพลิเคชันภายในบัญชี — คู่มือธุรกิจ
+[กลับสารบัญ URL](#nav-publication-map) · [สารบัญหลัก](#guide-navigation)
+
+| URL / เส้นทาง | หัวข้อ | เนื้อหาเดิมใน README | สิ่งที่ต้องเติม / ตรวจ |
+|---|---|---|---|
+| `/workspace` (Local/Source) | พื้นที่ดำเนินงาน — Local/ทะเบียน; Production ยังไม่ยืนยัน | [Workspace API](#api-group-workspace) | ต้องตรวจหน้าจอผ่านบัญชีที่ได้รับอนุญาต |
+| `/workspace/plugins` (Local/Source) | เชื่อมต่อบริการของผู้ใช้ — Local/ทะเบียน; Production ยังไม่ยืนยัน | [Plugins](#nav-architecture-5) | ตรวจรายการที่เชื่อมต่อและใช้งานได้จริง ไม่เปิดเผย credential |
+| `/workspace/account` (Local/Source) | บัญชีใน Workspace — Local/ทะเบียน; Production ยังไม่ยืนยัน | [Account API](#api-group-account) | ตรวจหน้าจอจริง |
+| `/workspace/usage` (Local/Source) | ปริมาณการใช้งาน — Local/ทะเบียน; Production ยังไม่ยืนยัน | [บริการ](#nav-architecture-6) | ตรวจมิเตอร์เดิมและการแสดงผลตามบัญชี |
+| `/workspace/business-intelligence` (Local/Source) | ข้อมูลธุรกิจ — Local/ทะเบียน; Production ยังไม่ยืนยัน | [ข้อมูลธุรกิจ](#api-group-business-intelligence) | ตรวจสิทธิ์และข้อมูลที่แสดง |
+| `/account/settings` (Local/Source) | ตั้งค่าบัญชีและกิจการ — Local/ทะเบียน; Production ยังไม่ยืนยัน | [ลงทะเบียนธุรกิจ](#nav-concept-7-1) | ตรวจหน้าจอเดิม; ไม่สร้างใหม่ |
+| `/account/change-password` (Local/Source) | การตั้งค่ารหัสผ่าน — Local/ทะเบียน; Production ยังไม่ยืนยัน | [Auth](#api-group-auth) | ตรวจว่ายังเป็นช่องทางที่รองรับจริง |
+| `/admin` (Local/Source) | หน้าจอปฏิบัติงานและวิศวกรรม — Local/ทะเบียน; Production ยังไม่ยืนยัน | [สารบัญระบบ](#nav-manuals) · [Admin API](#api-group-admin) | ทะเบียนและไฟล์ไม่เท่ากับหน้าจอใช้งานจริง; ไม่เผยแพร่รายละเอียดภายใน |
+| `/business` (Local/Source) | Business Portal — Local/ทะเบียน; Production ยังไม่ยืนยัน | — | ทะเบียนระบุ shell; ตรวจสิทธิ์และหน้าจอ |
+| `/user` (Local/Source) | User Portal — Local/ทะเบียน; Production ยังไม่ยืนยัน | — | ทะเบียนระบุ shell |
+| `/partner` (Local/Source) | Partner Portal — Local/ทะเบียน; Production ยังไม่ยืนยัน | — | ทะเบียนระบุ shell |
+
+**คู่มือธุรกิจที่ต้องเติมจากหน้าจอจริง:** งานและคู่ค้า, ทรัพยากรและราคา, เอกสาร, การเงินและหนี้, ขนส่งและเครื่องจักร. ทะเบียนรายงาน 14 หมวด Workspace และ 44 รายการ Admin แต่จำนวนหน้าจอที่ Agent รายงานไม่สอดคล้องกัน; ยังไม่ถือว่าเป็นสารบัญหน้าจอที่ผ่านการตรวจ. อ้างอิง [portals.json](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/registry/portals.json) และ [หมวดเครื่องยนต์](#nav-engine-index). ไม่ใช้ URL admin เป็นคู่มือผู้ใช้ธุรกิจโดยอัตโนมัติ.
+
+<a id="nav-pub-05"></a>
+### 05. https://dnaos.dev/ai-services — บริการประมวลผลของ DNA OS
+[กลับสารบัญ URL](#nav-publication-map) · [สารบัญหลัก](#guide-navigation)
+
+| URL / เส้นทาง | หัวข้อ | เนื้อหาเดิมใน README | สิ่งที่ต้องเติม / ตรวจ |
+|---|---|---|---|
+| [https://dnaos.dev/ai-services](https://dnaos.dev/ai-services) | หน้าบริการเดิม — ชื่อและการนำเสนอรอผู้ก่อตั้ง — 200 ตามรายงาน | [Engines](#nav-architecture-4) · [Services](#nav-architecture-6) · [AI ภายใต้กฎระบบ](#nav-concept-9-4) | แยกบริการของ DNA OS จาก AI/Compute ภายนอก; ไม่ประกาศเป็นผลิตภัณฑ์ AI; ตรวจมิเตอร์เดิม ไม่กำหนดราคา |
+
+**ช่องว่างสำหรับผู้ก่อตั้ง:** รายการหน่วยประมวลผลและมิเตอร์เดิม, ปริมาณการใช้จริงต่อบัญชี, ต้นทุนภายนอกที่วัดได้, การเข้าถึงบริการ. อัตราและกฎเรียกเก็บเงินยังไม่กำหนด. ไม่มีการสร้างมิเตอร์หรือระบบเรียกเก็บเงินใหม่ในเอกสารนี้.
+
+<a id="nav-pub-06"></a>
+### 06. https://dnaos.dev/developers — นักพัฒนา — สถาปัตยกรรมและการพัฒนา
+[กลับสารบัญ URL](#nav-publication-map) · [สารบัญหลัก](#guide-navigation)
+
+| URL / เส้นทาง | หัวข้อ | เนื้อหาเดิมใน README | สิ่งที่ต้องเติม / ตรวจ |
+|---|---|---|---|
+| [https://dnaos.dev/developers](https://dnaos.dev/developers) | ภาพรวมสำหรับนักพัฒนา — 200 ตามรายงาน | [สถาปัตยกรรม 9 ชั้น](#nav-architecture) · [Engine Index](#nav-engine-index) · [คู่มือระบบ](#nav-manuals) | จัดเอกสารเดิม; ตรวจต้นฉบับ DEV-01 ก่อนเผยแพร่ |
+| [https://dnaos.dev/start](https://dnaos.dev/start) | Engineering Workspace — 200 ตามรายงาน | [มาตรฐานปฏิบัติงาน](#nav-protocol) · [คำสั่งนักพัฒนา](#nav-commands) | ตรวจหน้าจอและการเข้าถึงจริง |
+| [https://dnaos.dev/developers/quickstart](https://dnaos.dev/developers/quickstart) | เริ่มใช้งาน API — 200 ตามรายงาน | [ติดตั้งสำหรับนักพัฒนา](#nav-installation) · [ตัวอย่างคำขอ](#nav-api-call) | ทดสอบก่อนนำตัวอย่างขึ้น |
+| [https://dnaos.dev/developers/authentication](https://dnaos.dev/developers/authentication) | บัญชีและ API Token — 200 ตามรายงาน | [สัญญาเชื่อมต่อ](#nav-primary-url) · [Auth API](#api-group-auth) | แยก DNA OS Account Token จาก Provider Token; ตรวจหน้ากรอก Provider Token เดิมจากทะเบียน ไม่สร้าง URL ใหม่ |
+
+<a id="nav-pub-07"></a>
+### 07. https://dnaos.dev/developers/api/spec — API Reference — ช่องทางเรียกใช้
+[กลับสารบัญ URL](#nav-publication-map) · [สารบัญหลัก](#guide-navigation)
+
+| URL / เส้นทาง | หัวข้อ | เนื้อหาเดิมใน README | สิ่งที่ต้องเติม / ตรวจ |
+|---|---|---|---|
+| [https://dnaos.dev/developers/api/spec](https://dnaos.dev/developers/api/spec) | คู่มือรายการคำสั่ง — 200 ตามรายงาน | [API Reference](#nav-api-reference) · [Command Registry](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/registry/command-registry.json) | ตรวจ contract ที่เปิดเผยจริง |
+| [https://dnaos.dev/developers/api/query](https://dnaos.dev/developers/api/query) | คู่มือเรียกคำสั่ง — 200 ตามรายงาน | [วิธีเรียก API](#nav-api-call) | POST ด้วยบัญชีที่ได้รับอนุญาตยังไม่ทดสอบ |
+| [https://dnaos.dev/developers/errors](https://dnaos.dev/developers/errors) | สถานะและข้อผิดพลาด — 200 ตามรายงาน | [API Reference](#nav-api-reference) | ตรวจ response จริงและจัดตัวอย่าง |
+| [https://dnaos.dev/api/v1/spec](https://dnaos.dev/api/v1/spec) | GET — Public API (ไม่ใช่หน้าเอกสาร) — 200 ตามรายงาน | [Source/contract](#nav-primary-url) | Agent รายงาน 200; ตรวจขอบเขตคำสั่งปัจจุบัน |
+| [https://dnaos.dev/api/v1/query](https://dnaos.dev/api/v1/query) | POST — Account API (ไม่ใช่หน้าเอกสาร) — POST ยังไม่ทดสอบ | [Source/contract](#nav-api-call) | ต้องทดสอบด้วย Token ตามสิทธิ์ |
+
+<a id="nav-pub-08"></a>
+### 08. https://dnaos.dev/developers/integrations — คู่มือเชื่อมต่อ — บริการภายนอกและตัวเชื่อม
+[กลับสารบัญ URL](#nav-publication-map) · [สารบัญหลัก](#guide-navigation)
+
+| URL / เส้นทาง | หัวข้อ | เนื้อหาเดิมใน README | สิ่งที่ต้องเติม / ตรวจ |
+|---|---|---|---|
+| [https://dnaos.dev/developers/integrations](https://dnaos.dev/developers/integrations) | สารบัญบริการ — 200 ตามรายงาน | [Services](#nav-architecture-6) · [Plugins](#nav-architecture-5) · [Gateway](#nav-architecture-2) | ตรวจ adapter, contract, runtime, สิทธิ์, มิเตอร์ และผลจริงแยกรายบริการ |
+
+#### 08.1 DNA OS (คู่มือความสามารถของระบบเอง)
+
+| URL คู่มือเดิม | สถานะหน้า (Agent รายงาน) | เนื้อหาเดิม / สิ่งที่ต้องเติม |
 |---|---|---|
-| [https://dnaos.dev/developers](https://dnaos.dev/developers) | เอกสารนักพัฒนา | [แนวคิด](#nav-concept) · [สถาปัตยกรรม 9 ชั้น](#nav-architecture) · [ดัชนีเครื่องยนต์](#nav-engine-index) · [มาตรฐานพัฒนา](#nav-protocol) · [คำสั่งนักพัฒนา](#nav-commands) |
-| [https://dnaos.dev/quickstart](https://dnaos.dev/quickstart) | เริ่มใช้งาน API | [การติดตั้งและตั้งค่า](#nav-installation) · [Base URL](#nav-primary-url) · [วิธีเรียก API](#nav-api-call) |
-| [https://dnaos.dev/api/spec](https://dnaos.dev/api/spec) | รายการคำสั่ง API | [สัญญาคำสั่งและ Source Code](#nav-primary-url) · [Command Registry](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/registry/command-registry.json) |
-| [https://dnaos.dev/integrations](https://dnaos.dev/integrations) | คู่มือเชื่อมต่อ | [LINE OA](#nav-concept-9-3) · [DBD](#nav-concept-7-1) · [ฮาร์ดแวร์](#equipment-gps-relay) · [บริการและตัวเชื่อม](#nav-architecture-6) |
-| [https://dnaos.dev/terms](https://dnaos.dev/terms) | ข้อกำหนดการใช้บริการ | หน้าเงื่อนไขเดิม แยกจากคู่มือเทคนิค |
-| [https://dnaos.dev/legal/terms](https://dnaos.dev/legal/terms) | ข้อกำหนดการใช้บริการ | หน้าเงื่อนไขเดิม แยกจากคู่มือเทคนิค |
-| [https://dnaos.dev/legal/privacy](https://dnaos.dev/legal/privacy) | นโยบายความเป็นส่วนตัว | หน้านโยบายเดิม แยกจากคู่มือเทคนิค |
+| [https://dnaos.dev/developers/integrations/dna-os](https://dnaos.dev/developers/integrations/dna-os) | 200 | [Engines](#nav-engine-index) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
 
-หน้าคู่มือเฉพาะผู้ให้บริการภายใต้ /integrations ให้ใช้ URL เต็มจากทะเบียนหรือหน้าเดิมของบริการนั้นเท่านั้น เช่น DigitalOcean ตามหมวดที่ผู้ก่อตั้งระบุ ไม่สร้าง slug จากผลค้นหาที่แสดงไม่ครบ
+#### 08.2 AI ภายนอก
 
-**ขอบเขตเผยแพร่:** ดัชนี Source Code และรายละเอียดภายในใช้สำหรับตรวจประกอบเครื่องยนต์ในงานพัฒนา ไม่ใช่รายการ API สาธารณะที่เปิดให้เรียกทั้งหมด. เผยแพร่เฉพาะสัญญา API และตัวอย่างที่เจ้าของอนุญาตหลังตรวจเส้นทางการทำงานจริง
+| URL คู่มือเดิม | สถานะหน้า (Agent รายงาน) | เนื้อหาเดิม / สิ่งที่ต้องเติม |
+|---|---|---|
+| [https://dnaos.dev/developers/integrations/openai-api](https://dnaos.dev/developers/integrations/openai-api) | 200 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/anthropic-api](https://dnaos.dev/developers/integrations/anthropic-api) | 200 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/google-gemini-api](https://dnaos.dev/developers/integrations/google-gemini-api) | 200 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+
+#### 08.3 Compute ภายนอก
+
+| URL คู่มือเดิม | สถานะหน้า (Agent รายงาน) | เนื้อหาเดิม / สิ่งที่ต้องเติม |
+|---|---|---|
+| [https://dnaos.dev/developers/integrations/digitalocean-runtime](https://dnaos.dev/developers/integrations/digitalocean-runtime) | 200 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/runpod](https://dnaos.dev/developers/integrations/runpod) | 200 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+
+#### 08.4 ช่องทางสื่อสาร
+
+| URL คู่มือเดิม | สถานะหน้า (Agent รายงาน) | เนื้อหาเดิม / สิ่งที่ต้องเติม |
+|---|---|---|
+| [https://dnaos.dev/developers/integrations/line](https://dnaos.dev/developers/integrations/line) | 200 | [LINE OA](#nav-concept-9-3) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/gmail](https://dnaos.dev/developers/integrations/gmail) | 200 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/openclaw](https://dnaos.dev/developers/integrations/openclaw) | 200 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/facebook-messenger](https://dnaos.dev/developers/integrations/facebook-messenger) | 200 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/kodchat](https://dnaos.dev/developers/integrations/kodchat) | 200 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+
+#### 08.5 ข้อมูลและแพลตฟอร์ม
+
+| URL คู่มือเดิม | สถานะหน้า (Agent รายงาน) | เนื้อหาเดิม / สิ่งที่ต้องเติม |
+|---|---|---|
+| [https://dnaos.dev/developers/integrations/google-maps](https://dnaos.dev/developers/integrations/google-maps) | 200 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/supabase](https://dnaos.dev/developers/integrations/supabase) | 200 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+
+#### 08.6 Cloud และเครื่องมือนักพัฒนา
+
+| URL คู่มือเดิม | สถานะหน้า (Agent รายงาน) | เนื้อหาเดิม / สิ่งที่ต้องเติม |
+|---|---|---|
+| [https://dnaos.dev/developers/integrations/cloudflare-workers-bindings-mcp](https://dnaos.dev/developers/integrations/cloudflare-workers-bindings-mcp) | 200 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/vercel](https://dnaos.dev/developers/integrations/vercel) | 200 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/github](https://dnaos.dev/developers/integrations/github) | 200 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/mcp-protocol](https://dnaos.dev/developers/integrations/mcp-protocol) | 200 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/sip](https://dnaos.dev/developers/integrations/sip) | 200 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/meta-mcp](https://dnaos.dev/developers/integrations/meta-mcp) | 404 | [Services](#nav-architecture-6) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+
+#### 08.7 ทรัพยากรและอุปกรณ์
+
+| URL คู่มือเดิม | สถานะหน้า (Agent รายงาน) | เนื้อหาเดิม / สิ่งที่ต้องเติม |
+|---|---|---|
+| [https://dnaos.dev/developers/integrations/fleet-gps](https://dnaos.dev/developers/integrations/fleet-gps) | 200 | [ฮาร์ดแวร์](#equipment-gps-relay) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/equipment-gps](https://dnaos.dev/developers/integrations/equipment-gps) | 200 | [ฮาร์ดแวร์](#equipment-gps-relay) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+
+#### 08.8 Desktop Plugins
+
+| URL คู่มือเดิม | สถานะหน้า (Agent รายงาน) | เนื้อหาเดิม / สิ่งที่ต้องเติม |
+|---|---|---|
+| [https://dnaos.dev/developers/integrations/desktop-line](https://dnaos.dev/developers/integrations/desktop-line) | 404 | [Plugins](#nav-architecture-5) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/desktop-chrome](https://dnaos.dev/developers/integrations/desktop-chrome) | 404 | [Plugins](#nav-architecture-5) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/desktop-vscode](https://dnaos.dev/developers/integrations/desktop-vscode) | 404 | [Plugins](#nav-architecture-5) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/desktop-finder](https://dnaos.dev/developers/integrations/desktop-finder) | 404 | [Plugins](#nav-architecture-5) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/desktop-terminal](https://dnaos.dev/developers/integrations/desktop-terminal) | 404 | [Plugins](#nav-architecture-5) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/desktop-maps](https://dnaos.dev/developers/integrations/desktop-maps) | 404 | [Plugins](#nav-architecture-5) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/desktop-earth](https://dnaos.dev/developers/integrations/desktop-earth) | 404 | [Plugins](#nav-architecture-5) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/desktop-mail](https://dnaos.dev/developers/integrations/desktop-mail) | 404 | [Plugins](#nav-architecture-5) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/desktop-calendar](https://dnaos.dev/developers/integrations/desktop-calendar) | 404 | [Plugins](#nav-architecture-5) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/desktop-pdf](https://dnaos.dev/developers/integrations/desktop-pdf) | 404 | [Plugins](#nav-architecture-5) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/developers/integrations/desktop-github](https://dnaos.dev/developers/integrations/desktop-github) | 404 | [Plugins](#nav-architecture-5) — ตรวจการเชื่อมต่อจริงก่อนเผยแพร่ |
+
+**รายการที่ยังไม่มี URL คู่มือเฉพาะยืนยัน:** Railway, KBank, DBD และหน้าตั้งค่า Provider Token; พบการอ้างถึงในรายงาน/คู่มือเดิม ให้ตรวจทะเบียนและเส้นทางเดิมก่อน ห้ามสร้าง slug ใหม่. AWS เป็นขอบเขตบริการที่ผู้ก่อตั้งยกตัวอย่าง ยังไม่มีหลักฐาน URL คู่มือเฉพาะในรายงานนี้.
+
+<a id="nav-pub-09"></a>
+### 09. https://dnaos.dev/terms — ข้อกำหนดบริการและความเป็นส่วนตัว
+[กลับสารบัญ URL](#nav-publication-map) · [สารบัญหลัก](#guide-navigation)
+
+| URL / เส้นทาง | หัวข้อ | เนื้อหาเดิมใน README | สิ่งที่ต้องเติม / ตรวจ |
+|---|---|---|---|
+| [https://dnaos.dev/terms](https://dnaos.dev/terms) | ข้อกำหนดการใช้บริการทั่วไป — 200 ตามรายงาน | — | เจ้าของกำหนดเงื่อนไขและอนุมัติ |
+| [https://dnaos.dev/privacy](https://dnaos.dev/privacy) | นโยบายความเป็นส่วนตัวทั่วไป — 200 ตามรายงาน | — | ตรวจต้นฉบับและขอบเขตข้อมูลจริง |
+| [https://dnaos.dev/legal/terms](https://dnaos.dev/legal/terms) | ข้อกำหนด Meta — 200 ตามรายงาน | — | แยกจากเงื่อนไขทั่วไป; ตรวจต้นฉบับ LEGAL-01 |
+| [https://dnaos.dev/legal/privacy](https://dnaos.dev/legal/privacy) | ความเป็นส่วนตัว Meta — 200 ตามรายงาน | — | ตรวจต้นฉบับ |
+| [https://dnaos.dev/legal/data-deletion](https://dnaos.dev/legal/data-deletion) | การขอลบข้อมูล — 200 ตามรายงาน | — | ตรวจขั้นตอนจริง |
+
+<a id="nav-pub-10"></a>
+### 10. https://dnaos.dev/sitemap.xml — สารบัญและการค้นพบเว็บไซต์
+[กลับสารบัญ URL](#nav-publication-map) · [สารบัญหลัก](#guide-navigation)
+
+| URL / เส้นทาง | หัวข้อ | เนื้อหาเดิมใน README | สิ่งที่ต้องเติม / ตรวจ |
+|---|---|---|---|
+| [https://dnaos.dev/sitemap.xml](https://dnaos.dev/sitemap.xml) | แผนที่เว็บไซต์ — 200 ตามรายงาน | — | เทียบรายการกับหน้าที่ตอบจริงก่อนเผยแพร่ |
+| [https://dnaos.dev/robots.txt](https://dnaos.dev/robots.txt) | กฎการค้นพบเว็บไซต์ — 200 ตามรายงาน | — | ตรวจการเผยแพร่และขอบเขต |
+| [https://dnaos.dev/llms.txt](https://dnaos.dev/llms.txt) | คำอธิบายสำหรับระบบอ่านข้อมูล — 200 ตามรายงาน | — | ปรับตามสิ่งที่ได้รับอนุมัติจริง |
+
+<a id="nav-pub-11"></a>
+### 11. https://dnaos.dev/quickstart — เส้นทางเดิม / ยังไม่พร้อม — รอเจ้าของตัดสินใจ
+[กลับสารบัญ URL](#nav-publication-map) · [สารบัญหลัก](#guide-navigation)
+
+| URL / เส้นทาง | หัวข้อ | เนื้อหาเดิมใน README | สิ่งที่ต้องเติม / ตรวจ |
+|---|---|---|---|
+| [https://dnaos.dev/quickstart](https://dnaos.dev/quickstart) | คู่มือเดิม — 404 ตามรายงาน | [#nav-pub-06](#nav-pub-06) | หน้าอ้างอิงปัจจุบัน /developers/quickstart; ไม่สั่ง redirect |
+| [https://dnaos.dev/api/spec](https://dnaos.dev/api/spec) | คู่มือเดิม — 404 ตามรายงาน | [หมวด API](#nav-pub-07) | หน้าอ้างอิงปัจจุบัน /developers/api/spec |
+| [https://dnaos.dev/integrations](https://dnaos.dev/integrations) | คู่มือเดิม — 404 ตามรายงาน | [หมวดเชื่อมต่อ](#nav-pub-08) | หน้าอ้างอิงปัจจุบัน /developers/integrations |
+| [https://dnaos.dev/examples](https://dnaos.dev/examples) | ตัวอย่าง — 404 ตามรายงาน | — | 404 ตามรายงาน; รอพิจารณา |
+| [https://dnaos.dev/playground](https://dnaos.dev/playground) | พื้นที่ทดลอง — 404 ตามรายงาน | — | 404 ตามรายงาน; รอพิจารณา |
+| [https://dnaos.dev/observer](https://dnaos.dev/observer) | Observer — 404 ตามรายงาน | — | 404 ตามรายงาน; รอพิจารณา |
+| [https://dnaos.dev/api/v1/discovery](https://dnaos.dev/api/v1/discovery) | API ที่อ้างในรายงานเดิม — 404 ตามรายงาน | — | 404 ตามรายงาน; ไม่สร้าง endpoint |
+| [https://dnaos.dev/api/v1/route-map](https://dnaos.dev/api/v1/route-map) | API ที่อ้างในรายงานเดิม — 404 ตามรายงาน | — | 404 ตามรายงาน; ไม่สร้าง endpoint |
+
+### แหล่งอ้างอิงและส่วนที่ต้องตรวจเพิ่ม
+
+[แนวคิดเดิม](#nav-concept) · [สถาปัตยกรรม](#nav-architecture) · [คู่มือพัฒนา](#nav-manuals) · [ดัชนี HTTP handlers สำหรับตรวจต้นฉบับ](#nav-app-api) · [Worker](#nav-worker-api) · [Edge Functions](#nav-edge-functions). ดัชนี HTTP handlers เป็นรายการโค้ดอ้างอิง ไม่ใช่รายการ API ที่เปิดสาธารณะ. ตรวจ Developer Portal และ Legal Worker ต้นฉบับที่ตรง deployment, หน้าจอภายในบัญชี, API POST และตัวเชื่อมทุกบริการก่อนประกาศพร้อมใช้. รายงาน Agent ยังไม่ยืนยันรายการเหล่านี้.
 
 <a id="nav-concept"></a>
 ## [SELF-OBSERVATION](core/runtime/self-awareness.ts#L375-L496)
@@ -881,7 +1107,7 @@ export function computeEngineHoursDelta(previous: TelemetryPing | null, incoming
 <a id="equipment-gps-relay"></a>
 
 
-**หมวดเผยแพร่:** [https://dnaos.dev/integrations](https://dnaos.dev/integrations)
+**หมวดเผยแพร่:** [https://dnaos.dev/developers/integrations](https://dnaos.dev/developers/integrations)
 ##### เครื่องจักรจริง: GPS / SIM / Relay / Telemetry และการซ่อมบำรุง
 [สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#engine-17)
 
@@ -1154,7 +1380,7 @@ export function addStep(traceId: string, step: Omit<TraceStep, "seq" | "timestam
 #### การลงทะเบียนครั้งแรกและการยืนยันตัวตนทางธุรกิจ
 [สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-7)
 
-**หมวดเผยแพร่:** [https://dnaos.dev/integrations](https://dnaos.dev/integrations)
+**หมวดเผยแพร่:** [https://dnaos.dev/developers/integrations](https://dnaos.dev/developers/integrations)
 
 
 
@@ -1551,7 +1777,7 @@ translate ใช้ intent patterns และ entity extraction; API query เ�
 ##### ตัวอย่างเหตุการณ์จากภาษามนุษย์: ลูกค้า LINE → LINE OA ของธุรกิจ → DNA OS
 [สารบัญหลัก](#guide-navigation) · [หัวข้อแม่](#nav-concept-9-2)
 
-**หมวดเผยแพร่:** [https://dnaos.dev/integrations](https://dnaos.dev/integrations)
+**หมวดเผยแพร่:** [https://dnaos.dev/developers/integrations](https://dnaos.dev/developers/integrations)
 
 **นำทางในหัวข้อนี้:** [HTTPS และ JSON](#nav-line-1) · [ระบุ OA และตรวจผู้ส่ง](#nav-line-2) · [บันทึกข้อมูลเหตุการณ์](#nav-line-3) · [ประมวลผลภาษาและ AI](#nav-line-4) · [ตอบกลับโทรศัพท์ลูกค้า](#nav-line-5)
 
@@ -2847,7 +3073,7 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 ## การติดตั้งและตั้งค่าสำหรับนักพัฒนา
 [สารบัญหลัก](#guide-navigation) · [คำสั่งนักพัฒนา](#nav-commands) · [API Reference](#nav-api-reference)
 
-**หมวดเผยแพร่:** [https://dnaos.dev/quickstart](https://dnaos.dev/quickstart)
+**หมวดเผยแพร่:** [https://dnaos.dev/developers/quickstart](https://dnaos.dev/developers/quickstart)
 
 | ขั้นตอน | วิธีดำเนินการ | อ้างอิงต้นทาง |
 |---|---|---|
@@ -2877,11 +3103,11 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 
 | ประเภท | เส้นทางอ้างอิง | หน้าที่ |
 |---|---|---|
-| คู่มือเริ่มต้น | [https://dnaos.dev/quickstart](https://dnaos.dev/quickstart) | ตั้งค่า Base URL และ API Token ของบัญชี |
-| หน้ารายการคำสั่ง | [https://dnaos.dev/api/spec](https://dnaos.dev/api/spec) | หน้าคู่มือสำหรับอ่านรายการคำสั่งและพารามิเตอร์ |
+| คู่มือเริ่มต้น | [https://dnaos.dev/developers/quickstart](https://dnaos.dev/developers/quickstart) | ตั้งค่า Base URL และ API Token ของบัญชี |
+| หน้ารายการคำสั่ง | [https://dnaos.dev/developers/api/spec](https://dnaos.dev/developers/api/spec) | หน้าคู่มือสำหรับอ่านรายการคำสั่งและพารามิเตอร์ |
 | API สำหรับอ่านสัญญาคำสั่ง | `GET /api/v1/spec` | อ่านรายการคำสั่งจาก Command Registry ตาม [Source Code](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/spec/route.ts) |
 | API รับคำสั่ง Query | `POST /api/v1/query` | ตัวรับคำสั่งและคืนผลจาก Dispatcher ตาม [Source Code](https://github.com/t23598788-oss/DNAOS/blob/release/reconciliation-20261211/app/api/v1/query/route.ts) |
-| คู่มือเชื่อมต่อบริการ | [https://dnaos.dev/integrations](https://dnaos.dev/integrations) | เลือกบริการและอ่านวิธีเชื่อมต่อ |
+| คู่มือเชื่อมต่อบริการ | [https://dnaos.dev/developers/integrations](https://dnaos.dev/developers/integrations) | เลือกบริการและอ่านวิธีเชื่อมต่อ |
 
 หน้าเอกสารเป็นตัวนำทาง ส่วน API handler เป็นตัวประมวลผลหรือส่งต่อคำสั่งตาม contract. การนำ Source Code มาจัดหมวดไม่ใช่การยืนยันว่า Runtime ของแต่ละ API เปิดรับคำสั่งบนโดเมนหลักแล้ว. ไม่กำหนด URL ประมวลผลเพิ่มเติมจากชื่อไฟล์หรือจากชื่อเครื่องยนต์
 
@@ -2889,7 +3115,7 @@ EXECUTE เฉพาะงานที่ได้รับอนุญาต �
 ### วิธีเรียก API และสัญญาข้อมูล
 [สารบัญหลัก](#guide-navigation) · [API Reference](#nav-api-reference)
 
-**หมวดเผยแพร่:** [https://dnaos.dev/quickstart](https://dnaos.dev/quickstart)
+**หมวดเผยแพร่:** [https://dnaos.dev/developers/quickstart](https://dnaos.dev/developers/quickstart)
 
 **รูปแบบคำขอ:** `METHOD /path` ระบุ method และเส้นทาง; รายการด้านล่างเชื่อมไปยังโค้ดของ method แต่ละตัวโดยตรง. Header, body, query, สิทธิ์และผลตอบกลับของแต่ละตัวต้องอ่านจาก handler ที่อ้างอิง ไม่ถือว่าทุก API รับ JSON หรือใช้ token ชนิดเดียวกัน. ตัวอย่าง JavaScript ต่อไปนี้เป็นรูปแบบเรียก HTTP สำหรับเส้นทางที่ตรวจ contract จาก Source Code แล้ว. BASE_URL คือ origin ที่ได้รับอนุญาต และ token เป็นตัวแปรจากช่องทางจัดเก็บที่ปลอดภัย ไม่ใช่ค่าจริงในเอกสาร.
 
