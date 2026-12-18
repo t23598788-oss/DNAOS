@@ -666,6 +666,8 @@ Baseline: commit 6526a515, capabilities 202, service packages 15 (A–O), sitema
 
 **Landing เป็นศูนย์รวมบริการ (2026-12-18)**: เพิ่ม section `#services` 12 การ์ด (main URLs) + nav `Services`; เพิ่ม `landing_services` (12 items) ในทะเบียนเดิม (single source); `/download` SHELL → เสนอย้าย CLI ไป dev docs (ไม่ลบ); แยก CURRENT/LEGACY/PLACEHOLDER/BROKEN/UNVERIFIED. ทดสอบผ่าน Browser บน Local (HTTP 200, screenshot). §8.
 
+**Landing ใช้ A–O + 202 capabilities (2026-12-18)**: หยุดใช้ URL เป็นตัวกำหนดหมวด; เพิ่ม `registry/service-catalog.json` (15 กลุ่ม A–O, 202 capabilities, 7 ฟิลด์ต่อบริการ); Landing fetch `/data/service-catalog.json` render ครบ (ไม่ duplicate ใน HTML). ทดสอบ Local (HTTP 200, 15 services, 202/202). §9.
+
 ---
 
 ## 02. [https://dnaos.dev/products](https://dnaos.dev/products) — แอปพลิเคชันและความสามารถธุรกิจ

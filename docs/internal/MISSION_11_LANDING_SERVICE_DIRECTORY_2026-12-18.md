@@ -272,3 +272,38 @@ Production base: https://dnaos.dev/. หลักฐาน: `/tmp/dnaos-m4/missi
 - รายการเปลี่ยนแปลงทั้งหมด (รอบ finalize + รอบนี้) อยู่ใน MISSION_11 report §7–§8
 - ไม่ deploy, ไม่ push main, ไม่แก้ Production/auth/backend
 - รออนุมัติจากผู้ก่อตั้ง: redirect 301, archive BROKEN, FIX placeholder, ทดสอบ /workspace, ย้าย CLI ไป dev docs
+
+---
+
+## 9. Mission 11 รอบ — หยุดใช้ URL กำหนดหมวด / ใช้ A–O + 202 capabilities
+
+### 9.1 หยุดใช้ URL เป็นตัวกำหนดหมวดบริการ
+
+| รายการ | ก่อน | หลัง |
+|---|---|---|
+| หมวดบริการบน Landing | URL-based (`/solutions`, `/products`, ... 12 การ์ด) | Service-group-based (A–O 15 กลุ่ม) จาก `registry/service-catalog.json` |
+| แหล่งข้อมูล |  hardcoded ใน HTML | `registry/service-catalog.json` (single source) + published copy `public/data/service-catalog.json` |
+| รายการซ้ำใน HTML | มี (12 การ์ด hardcode) | ไม่มี (fetch + render จาก JSON) |
+
+### 9.2 ชุดบริการ A–O ทั้ง 15 กลุ่ม (จาก Mission 9)
+
+A Billing/Tax Invoice, B Quotation/Price, C Debt/Collection, D Document Lifecycle, E Partner/Customer Master, F Material/Source/Pit, G Logistics/Job/Dispatch, H Payment/Reconciliation, I Expense/VAT Input + Supplier AP, J Connectors/Channels, K Storage/Workspace/Authority/Governance, L AI/Cognitive, M Finance/Reporting, N Business Intelligence, O Equipment/Maintenance.
+
+### 9.3 ทะเบียนความสามารถ 202 รายการ → จัดหมวดตามหน้าที่
+
+- 202/202 capabilities mapped ไม่ซ้ำ ไม่ตกหล่น (unique)
+- แต่ละ service แสดง: ชื่อบริการ, ให้บริการอะไร, บริการย่อย, ความสามารถเดิมที่รองรับ (capability IDs), ช่องทางเข้าถึง, สถานะความพร้อม, รูปแบบค่าบริการตามข้อมูลที่มีอยู่
+- ไม่สร้างความสามารถใหม่; ไม่กำหนดราคาเอง (ใช้ pricing format ที่มีอยู่ + 25% Platform Commission ตาม docs/PRICING_DOMAIN.md)
+
+### 9.4 ตรวจสอบทีละหมวดและแสดงผลบน Local
+
+- รัน `next dev --webpack` (port 3000): HTTP 200 สำหรับ `/landing-preview/index.html` และ `/data/service-catalog.json`
+- Landing render 15 service cards (A–O) พร้อมรายละเอียดครบ 7 ฟิลด์
+- Screenshot เก็บไว้ `/tmp/landing_catalog.png`
+- ไม่แก้ Authentication หรือระบบหลังบ้าน (landing เป็น static HTML + JSON data เท่านั้น)
+
+### 9.5 ขออนุมัติ Production
+
+- รายการเปลี่ยนแปลงทั้งหมด (§7–§9) อยู่ใน MISSION_11 report
+- ไม่ deploy, ไม่ push main, ไม่แก้ Production/auth/backend
+- รออนุมัติจากผู้ก่อตั้ง
