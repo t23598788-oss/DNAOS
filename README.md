@@ -4324,7 +4324,7 @@ Browser test (Production, Read Only): GET https://dnaos.dev/developers/errors �
   - Per-account isolation: connector lifecycle (engines/connectors/contract.ts) ใช้ org-scoped credentials (same data-scope rules). แต่ secrete values ไม่ถูกส่งใน API (status + field names only).
 
 5. แยกเอกสารแนะนำออกจากความสามารถที่มีระบบรองรับจริง:
-  - DOCUMENTATION ONLY (doc + no confirmed runtime): hardware (2), digitalocean-runtime, cloudflare-workers-bindings-mcp, google-maps, gmail, supabase, vercel, runpod, openclaw, facebook-messenger, railway, kodchat, mcp-protocol, sip (14 services) — doc ระบุ "ยังไม่มีจุดตั้งค่าหรือทดสอบรายบัญชีที่ยืนยันว่าเปิดบน Workspace Production".
+  - DOCUMENTATION ONLY (doc + no confirmed runtime): hardware (2), digitalocean-runtime, cloudflare-workers-bindings-mcp, google-maps, gmail, supabase, vercel, runpod, openclaw, facebook-messenger, railway, kodchat, mcp-protocol, sip (15 services) — doc ระบุ "ยังไม่มีจุดตั้งค่าหรือทดสอบรายบัญชีที่ยืนยันว่าเปิดบน Workspace Production".
   - SOURCE VERIFIED (code exists): openai-api, anthropic-api, google-gemini-api, github, line (5) + connectors github/line/railway (3) + codePaths ที่มีอยู่จริง.
   - kodchat: codePaths ทั้งหมด MISSING ใน main app (engines/connectors/providers/kodchat.ts, engines/integration-gateway/adapters/kodchat.ts ไม่มี) → docs-only, ไม่มี code.
   - cloudflare-workers-bindings-mcp: codePaths: [] (ไม่มี code) → docs-only.
@@ -4342,7 +4342,7 @@ Browser test (Production, Read Only): GET https://dnaos.dev/developers/errors �
 
 Browser test (Production, Read Only): GET https://dnaos.dev/developers/integrations → 200 (static, Cloudflare Worker dist; sitemap confirms 21 entries: index + 20 sub pages). ไม่เชื่อมต่อบริการจริง ไม่เปิดเผย Credentials.
 
-สถานะ: SOURCE VERIFIED = openai-api, anthropic-api, google-gemini-api, github, line (5 services with api_key/oauth + code exists) + connectors github/line/railway (3 providers with connector implementations). RUNTIME VERIFIED = connector lifecycle routes exist (discover, prepare, test, enable, oauth authorize/callback). BLOCKED = per-account connection not verified on production (doc states "ยังไม่มีจุดตั้งค่าหรือทดสอบรายบัญชีที่ยืนยันว่าเปิดบน Workspace Production"). DOCUMENTATION ONLY = 14 services (hardware 2 + 12 external services with not_implemented).
+สถานะ: SOURCE VERIFIED = openai-api, anthropic-api, google-gemini-api, github, line (5 services with api_key/oauth + code exists) + connectors github/line/railway (3 providers with connector implementations). RUNTIME VERIFIED = connector lifecycle routes exist (discover, prepare, test, enable, oauth authorize/callback). BLOCKED = per-account connection not verified on production (doc states "ยังไม่มีจุดตั้งค่าหรือทดสอบรายบัญชีที่ยืนยันว่าเปิดบน Workspace Production"). DOCUMENTATION ONLY = 15 services (hardware 2 + 13 external services with not_implemented).
 
 บันทึกใน README หมวด 06 รายการ Integrations เท่านั้น. ห้ามเชื่อมต่อบริการจริง ห้ามเปิดเผย Credentials ห้ามสร้าง Adapter ใหม่ ห้ามแก้เครื่องยนต์ ห้าม Deploy.
 
