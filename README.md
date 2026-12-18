@@ -662,6 +662,8 @@ Baseline: commit 6526a515, capabilities 202, service packages 15 (A–O), sitema
 
 **รายการที่ต้องตัดสินใจ**: redirect 301 (/integrations→/marketplace, /api/spec→/api/v1/spec, /quickstart→/developers/quickstart); HIDE/ARCHIVE BROKEN pages; FIX /download + SHELL portals; archive prototype login; sync portals.json nav; ทดสอบ /workspace (UNVERIFIED).
 
+**Finalize Category 01 (2026-12-18)**: ตรึง Landing (`/landing-preview/index.html`) เป็นหน้าหลัก; `landing_nav` 5 items (ทะเบียนกลางชุดเดียว); `/login` single entry point; ลบ Observer (BROKEN) จาก nav; แก้ `_main_nav_note`. รายการเปลี่ยนแปลงก่อน/หลังครบใน [MISSION_11](docs/internal/MISSION_11_LANDING_SERVICE_DIRECTORY_2026-12-18.md) §7. รออนุมัติก่อน Deploy.
+
 ---
 
 ## 02. [https://dnaos.dev/products](https://dnaos.dev/products) — แอปพลิเคชันและความสามารถธุรกิจ

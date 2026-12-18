@@ -72,10 +72,6 @@
       "href": "/report"
     },
     {
-      "label": "Observer",
-      "href": "/observer"
-    },
-    {
       "label": "User Portal",
       "href": "/user"
     },
@@ -104,7 +100,15 @@
       "href": "/login"
     }
   ],
-  "_main_nav_note": "main/nav เป็น convenience view สำหรับหน้า Landing Page (app/page.tsx) เท่านั้น — ข้อมูลจริง (name/route/status/access) อยู่ที่ object `portals` ด้านล่าง ห้ามเพิ่ม Portal ใหม่ที่นี่โดยไม่เพิ่มใน `portals` ด้วย. ข้อยกเว้น: 'Documentation' (/admin) และ 'Login' (/admin/login) ถูกเพิ่มที่นี่ 2026-07-07 เป็น nav link ไปยังของจริงที่มีอยู่แล้ว (app/admin ถูกเปลี่ยนเป็น Documentation Portal โดย session อื่นก่อนหน้านี้ — ยังเป็นคำถามค้างใน CURRENT_STATE.json open_questions[0] ว่าตั้งใจหรือไม่ — ไม่ใช่ Portal ลำดับที่ 7 ใน object `portals` ด้านล่าง เพราะ 6 Portal ถูก lock ไว้แล้วตามคำสั่งก่อนหน้า). 2026-08-04: label 'Developer Portal' เปลี่ยนเป็น 'Engineering Workspace' ตาม Workspace Transformation Directive — route/implementation เดิมทั้งหมด ไม่มีการย้าย/สร้างหน้าใหม่",
+  "landing_nav": [
+    { "label": "Business domains", "href": "#domains", "type": "anchor", "status": "current" },
+    { "label": "Systems", "href": "#system-map", "type": "anchor", "status": "current" },
+    { "label": "How it works", "href": "#rules", "type": "anchor", "status": "current" },
+    { "label": "Integration Guide", "href": "/developers/integrations", "type": "route", "status": "current" },
+    { "label": "Sign in", "href": "/login", "type": "route", "status": "current" }
+  ],
+  "_landing_nav_note": "Mission 11 Finalize (2026-12-18): ทะเบียนกลางสำหรับเมนูนำทางของ Landing Page (public/landing-preview/index.html) — ชุดเดียว อ้างอิงหมวดหมู่หลักเดิม. ทุก href ตรงกับปุ่ม/ลิงก์จริงบน Landing; ห้ามเพิ่มบริการที่ยังไม่พร้อม (BROKEN/PLACEHOLDER) ลงที่นี่. BROKEN/PLACEHOLDER services เก็บไว้ในทะเบียนเดิม (sitemap/permissions/portals) แต่ไม่ promote บน Landing.",
+  "_main_nav_note": "Mission 11 Finalize (2026-12-18): `main` (5 items) = workspace main nav ที่ OperationalWorkspace.tsx ใช้จริง. `nav` (12 items, หลังลบ Observer ที่ BROKEN) = portal-level nav (ไม่ใช้โดย Landing). `landing_nav` (5 items) = nav ของ Landing Page. ทะเบียนกลางเพียงชุดเดียวต่อหน้าที่; ไม่สร้างทะเบียนซ้ำ. Login ชี้ /login (single entry point).",
   "docs": [
     { "label": "Overview", "href": "/admin", "icon": "LayoutGrid", "group": "business", "workspace_category": "control-center" },
     { "label": "Dashboard", "href": "/admin/dashboard", "icon": "LayoutGrid", "group": "business", "workspace_category": "control-center" },
@@ -164,7 +168,7 @@
       "route": "/",
       "implementation": "app/page.tsx",
       "status": "official",
-      "note": "มีอยู่แล้วก่อนตั้ง Portal Registry — เปลี่ยนสถานะเป็น official ตามคำสั่ง ไม่ได้แก้โค้ดภายใน. 2026-08-04: เนื้อหาเปลี่ยนจาก marketing sections (hero/platform/modules/ecosystem ฯลฯ) เป็น Workspace Console จริง อ่าน workspace_categories + docs[] จาก registry นี้โดยตรง ตาม Workspace Transformation Directive — route/component เดิม (app/page.tsx) ไม่มีไฟล์ใหม่",
+      "note": "มีอยู่แล้วก่อนตั้ง Portal Registry — เปลี่ยนสถานะเป็น official ตามคำสั่ง ไม่ได้แก้โค้ดภายใน. 2026-08-04: เนื้อหาเปลี่ยนจาก marketing sections (hero/platform/modules/ecosystem ฯลฯ) เป็น Workspace Console จริง อ่าน workspace_categories + docs[] จาก registry นี้โดยตรง ตาม Workspace Transformation Directive — route/component เดิม (app/page.tsx) ไม่มีไฟล์ใหม่ 2026-12-18 (Mission 11 Finalize): Landing Page รุ่นปัจจุบัน = /landing-preview/index.html (iframe ผ่าน app/page.tsx) ตรึงเป็นหน้าหลัก (CURRENT). เมนูนำทาง Landing อยู่ใน portals.landing_nav (ชุดเดียว). Login ชี้ /login (single entry point). BROKEN/PLACEHOLDER services ไม่ promote บน Landing แต่เก็บในทะเบียนเดิม.",
       "access": {
         "auth_required": false,
         "verified_from": "middleware.ts (matcher: /admin/:path* เท่านั้น)",

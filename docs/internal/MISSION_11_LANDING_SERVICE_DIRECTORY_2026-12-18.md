@@ -147,3 +147,78 @@ Production base: https://dnaos.dev/. หลักฐาน: `/tmp/dnaos-m4/missi
 ปิดงานเฉพาะหมวดที่ 01 (Landing Page & Service Directory) เท่านั้น. ไม่ดำเนินการหมวดอื่น. รอคำสั่งผู้ก่อตั้งสำหรับ: อนุมัติ redirect 301, archive BROKEN pages, แก้ PLACEHOLDER (/download, prototype login), sync portals.json nav, ทดสอบ authenticated routes.
 
 รายงานฉบับเต็ม: ไฟล์นี้. Baseline: capabilities 202, service packages 15, commands 106, sitemap 44, version v0.2.0, freeze 2026-12-18. Commit อ้างอิง: 6526a515.
+
+---
+
+## 7. Finalize Category 01 — รายการเปลี่ยนแปลง (ก่อน/หลัง) เพื่อขออนุมัติก่อน Deploy
+
+### 7.1 ตรึง Landing Page รุ่นปัจจุบันเป็นหน้าหลัก
+
+| รายการ | ก่อน | หลัง |
+|---|---|---|
+| หน้าหลักระบบ | `app/page.tsx` (marketing/Workspace Console เก่า) | iframe → `/landing-preview/index.html` (CURRENT) — ตรึงใน `portals.control_center.note` (Mission 11 Finalize) |
+| สถานะ registry | `portals.control_center.status = official` (เดิม) | เติมบันทึก Mission 11 Finalize (landing-preview, landing_nav, /login) |
+
+### 7.2 เมนูนำทาง — ทะเบียนกลางเพียงชุดเดียว
+
+| รายการ | ก่อน | หลัง |
+|---|---|---|
+| `_main_nav_note` | อ้างว่า `main/nav` เป็น convenience view สำหรับ Landing Page | แก้ไข: `main` = workspace nav; `nav` = portal nav; `landing_nav` = Landing nav (ชุดเดียว) |
+| `landing_nav` (ใหม่ใน registry เดิม) | ไม่มี | เพิ่ม 5 รายการ: Business domains (#domains), Systems (#system-map), How it works (#rules), Integration Guide (/developers/integrations), Sign in (/login) |
+| `nav` | 13 รายการ (รวม Observer ที่ BROKEN) | 12 รายการ (ลบ Observer ที่ BROKEN 404) |
+| `portals.nav` ใช้งานจริง? | ไม่ถูกใช้โดย Landing (static HTML) | คงไว้เป็น portal-level nav; เอกสารชัดว่าไม่ใช่ Landing nav |
+
+### 7.3 `/login` = ทางเข้าสู่ระบบหลักเพียงจุดเดียว (ไม่แก้ Auth engine)
+
+| รายการ | ก่อน | หลัง |
+|---|---|---|
+| `portals.main` Login | `/admin/login` | `/login` (Mission 11 รอบก่อน) |
+| `portals.nav` Login | `/admin/login` | `/login` (Mission 11 รอบก่อน) |
+| Landing preview Sign in | `/login` (ตั้งแต่ d980b4cc) | `/login` (ไม่เปลี่ยน) |
+| `/admin/login` | redirect shim → `/login` | คงไว้ (backward compat) |
+| `/business-workspace-template/login` | static prototype | คงไว้ (PLACEHOLDER, ไม่ promote) |
+| `/api/auth/auto-login` | retired (410) | คงไว้ (LEGACY) |
+| Authentication engine | Supabase Auth OTP | **ไม่เปลี่ยน** (ห้ามแก้) |
+
+### 7.4 หน้าจอรุ่นเก่า / ต้นแบบ / ไม่มีประโยชน์ — เหตุผลและผลกระทบ
+
+| Route | สถานะ | เหตุผล | ผลกระทบ | ข้อเสนอ |
+|---|---|---|---|---|
+| `/admin/login` | LEGACY (shim) | redirect ไป `/login` | ไม่มีผลกระทบ (backward compat) | เก็บ shim |
+| `/api/auth/auto-login` | LEGACY (retired) | 410 AUTH_PATH_RETIRED | ไม่มีผลกระทบ (caller ถูกถอด) | เก็บไฟล์เพื่อ registry |
+| `/business-workspace-template/login` | PLACEHOLDER | static prototype, ไม่ผูก Supabase Auth | ไม่กระทบ login จริง | archive หรือ label prototype |
+| `/download` | PLACEHOLDER | ไม่มีไฟล์ดาวน์โหลดจริง (portals status = shell) | Landing ไม่ promote | FIX: เพิ่มไฟล์ หรือ label "CLI only" |
+| `/products` (user/partner/business portals) | PARTIAL/SHELL | portals status = shell | Landing ไม่ promote เป็นพร้อม | label "Shell" (มีอยู่แล้ว) |
+| `/quickstart`, `/examples`, `/playground`, `/observer` | BROKEN (404) | ไม่มีหน้าจริง | Landing ไม่ link | HIDE/ARCHIVE หรือ redirect |
+| `/integrations` | BROKEN (404) | ซ้ำกับ `/marketplace` | Landing ไม่ link | redirect 301 → `/marketplace` |
+| `/api/spec` | BROKEN (404) | ซ้ำกับ `/api/v1/spec` | Landing ไม่ link | redirect 301 → `/api/v1/spec` |
+| `desktop-*` (11), `meta-mcp` | BROKEN (404) | ไม่มีหน้าจริง | Landing ไม่ link | HIDE/ARCHIVE |
+| `/workspace` | UNVERIFIED | auth-gated (email OTP) | Landing ไม่ link | รอ credentials ทดสอบ |
+
+### 7.5 ตรวจสอบปุ่ม/ลิงก์ทุกตัวบน Landing Page
+
+ตรวจสอบ `public/landing-preview/index.html` (12 unique hrefs): `#domains`, `#rules`, `#system-map`, `#top`, `/assets/brand/dna-os/v1/dna-os-mark-color.png`, `/assets/fonts/dna-fonts.css`, `/developers/integrations`, `/legal/data-deletion`, `/legal/privacy`, `/legal/terms`, `/login`, `/privacy`, `/terms` — ทุกลิงก์ชี้ปลายทางที่ถูกต้อง; ไม่มีลิงก์ไป BROKEN/PLACEHOLDER routes. ไม่มีการแก้ไข Landing HTML (ไม่ redesign).
+
+### 7.6 บริการที่ยังไม่พร้อม — เก็บในทะเบียนเดิม ไม่ promote บน Landing
+
+- BROKEN/PLACEHOLDER services ยังอยู่ใน `sitemap`/`permissions.public_routes`/`portals` (ไม่ลบ capabilities)
+- `landing_nav` (5 items) มีเฉพาะ current services; ไม่รวม Observer/broken/placeholder
+- ไม่แสดงบริการที่ยังไม่พร้อมเสมือนพร้อมใช้งาน
+
+### 7.7 รายการเปลี่ยนแปลงที่แน่นอน (ก่อน/หลัง) — ขออนุมัติก่อน Deploy
+
+**Registry (`registry/portals.json`):**
+1. `main` Login: `/admin/login` → `/login` (Mission 11 รอบก่อน)
+2. `nav` Login: `/admin/login` → `/login` (Mission 11 รอบก่อน)
+3. `nav`: ลบ `Observer` (BROKEN 404)
+4. เพิ่ม `landing_nav` (5 items) + `_landing_nav_note`
+5. แก้ `_main_nav_note` (single central registry)
+6. `control_center.note`: เติม Mission 11 Finalize (landing-preview, landing_nav, /login)
+
+**README (`README.md` หมวด 01):**
+7. เพิ่ม Mission 11 report reference + classification + proposed main URLs (Mission 11 รอบก่อน)
+8. (รอบนี้) ไม่เพิ่ม section ใหม่ — ใช้รายงาน Mission 11 เป็นหลักฐาน
+
+**Production:** ไม่แก้ (รออนุมัติ). ไม่ deploy. ไม่สร้างหน้าจอ/API/ความสามารถใหม่. ไม่แก้ Authentication. ไม่แก้ระบบหลังบ้าน. ไม่เปลี่ยนหมวดอื่น. ไม่ลบ capabilities.
+
+**Commit อ้างอิง:** `f07528ee` (Mission 11 รอบก่อน) + commit รอบ Finalize นี้ (portals.json + report). Branch: `docs/readme-nine-layers-20261217` (ไม่ push main).
