@@ -5,7 +5,7 @@
  * dnaos-clean-v2 stack at http://127.0.0.1:55421. Never uses .env.local
  * (which points at the production Supabase project).
  */
-import { execSync } from "node:child_process"
+import { execFileSync, execSync } from "node:child_process"
 import { NextRequest } from "next/server"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest"
 import { createClient, type SupabaseClient } from "@supabase/supabase-js"
@@ -523,5 +523,124 @@ describeDb("account settings on local Supabase", () => {
       locations: [{ label: "x", address: "x", province: "p", district: "d", subdistrict: "s", postalCode: "10100" }],
     })).status).toBe(403)
     authAs(userA)
+  })
+  describe("atomic company registration", () => {
+    const number = tag.slice(-13)
+    const registration = {
+      registerNew: true, registeredName: tag + "-new", registrationNumber: number,
+      businessType: "JURISTIC", registeredAddress: "Local address", taxId: number,
+      contactPhone: "0123456789", contactEmail: tag + "@local.test",
+    }
+
+    async function createdRows() {
+      const { data, error } = await adminDb.from("companies")
+        .select("id, owner_user_id, type, address, tax_id, phone, email")
+        .in("owner_user_id", [userA, userB]).not("id", "in", `(${companyA},${companyB})`)
+      if (error) throw error
+      return data ?? []
+    }
+
+    afterAll(async () => {
+      if (!adminDb || !userA || !userB || !companyA || !companyB) return
+      const ids = (await createdRows()).map(row => row.id)
+      if (ids.length) {
+        await adminDb.from("business_profiles").delete().in("company_id", ids).throwOnError()
+        await adminDb.from("companies").delete().in("id", ids).throwOnError()
+      }
+    })
+
+    it("rejects invalid input and foreign company IDs before creating any row", async () => {
+      for (const invalid of [
+        { registeredName: " " }, { taxId: "123" }, { registrationNumber: "bad" },
+        { businessType: "invalid" }, { registeredAddress: "x".repeat(501) },
+        { registerNew: "true" }, { owner_user_id: userB },
+      ]) {
+        expect((await patchSettings({ ...registration, ...invalid })).status).toBe(400)
+      }
+      expect((await patchSettings({ ...registration, company_id: companyB })).status).toBe(403)
+      expect(await createdRows()).toEqual([])
+    })
+
+    it("denies a direct client RPC and a service request with mismatched identity", async () => {
+      const args = {
+        p_owner: userA, p_identity: identityA, p_first_only: false, p_name: tag + "-denied",
+        p_entity: "JURISTIC", p_number: number, p_tax: null, p_address: null,
+        p_email: null, p_phone: null, p_display: null,
+      }
+      const direct = await anonDb.rpc("register_account_company", args)
+      expect(direct.error?.code).toBe("42501")
+      const mismatch = await adminDb.rpc("register_account_company", { ...args, p_identity: identityB })
+      expect(mismatch.error?.code).toBe("42501")
+      expect(await createdRows()).toEqual([])
+    })
+
+    it("validates implicit first registration and commits only one first company", async () => {
+      const email = tag + "-first@local.test"
+      const result = await adminDb.auth.admin.createUser({ email, email_confirm: true })
+      if (!result.data.user) throw result.error
+      const id = result.data.user.id
+      createdUserIds.push(id)
+      try {
+        await adminDb.from("identities").insert({ auth_user_id: id, email, display_name: tag }).throwOnError()
+        authAs(id)
+        const first = { ...registration, registerNew: false, registrationNumber: String(Number(number) + 1) }
+        expect((await patchSettings({ ...first, registeredName: "" })).status).toBe(400)
+        const responses = await Promise.all([
+          patchSettings(first), patchSettings({ ...first, registrationNumber: String(Number(number) + 2) }),
+        ])
+        expect(responses.map(r => r.status).sort()).toEqual([200, 403])
+        const owned = await adminDb.from("companies").select("id").eq("owner_user_id", id).throwOnError()
+        expect(owned.data).toHaveLength(1)
+      } finally {
+        const owned = await adminDb.from("companies").select("id").eq("owner_user_id", id).throwOnError()
+        for (const row of owned.data ?? []) {
+          await adminDb.from("business_profiles").delete().eq("company_id", row.id).throwOnError()
+          await adminDb.from("companies").delete().eq("id", row.id).throwOnError()
+        }
+        await adminDb.from("identities").delete().eq("auth_user_id", id).throwOnError()
+      }
+    })
+
+    it("rolls back the company if the second insert fails in PostgreSQL", () => {
+      // A transaction-local constraint forces a real failure without a persistent test trigger.
+      const output = execFileSync("docker", ["exec", "-i", DB_CONTAINER, "psql", "-X", "-U", "postgres",
+        "-d", "postgres", "-v", "ON_ERROR_STOP=1", "-qAt"], { encoding: "utf8", input: `
+        BEGIN;
+        SET LOCAL lock_timeout = '2s';
+        ALTER TABLE public.business_profiles ADD CONSTRAINT reject_local_registration
+          CHECK (commercial_registration_no <> '${number}') NOT VALID;
+        DO $test$
+        BEGIN
+          PERFORM public.register_account_company('${userA}','${identityA}',false,'${tag}-fail',
+            'JURISTIC','${number}',null,null,null,null,null);
+          RAISE EXCEPTION 'Expected profile failure';
+        EXCEPTION WHEN check_violation THEN
+          IF SQLERRM NOT LIKE '%reject_local_registration%' THEN RAISE; END IF;
+        END $test$;
+        SELECT count(*) FROM public.companies WHERE owner_user_id='${userA}' AND name='${tag}-fail';
+        ROLLBACK;
+      ` })
+      expect(output.trim()).toBe("0")
+    })
+
+    it("commits one pending claim under concurrent requests and denies cross-account retries", async () => {
+      const responses = await Promise.all([patchSettings(registration), patchSettings(registration)])
+      expect(responses.map(r => r.status).sort()).toEqual([200, 409])
+      const rows = await createdRows()
+      expect(rows).toHaveLength(1)
+      const company = rows[0]
+      expect(company).toMatchObject({ owner_user_id: userA, type: "REGISTERED", tax_id: number,
+        address: registration.registeredAddress, email: registration.contactEmail, phone: registration.contactPhone })
+      const profile = await adminDb.from("business_profiles")
+        .select("company_id, company_name, legal_status, verified_status, commercial_registration_no")
+        .eq("commercial_registration_no", number).single().throwOnError()
+      expect(profile.data).toMatchObject({ company_id: company.id, company_name: registration.registeredName,
+        commercial_registration_no: number, legal_status: "PENDING", verified_status: false })
+      authAs(userB)
+      expect((await patchSettings(registration)).status).toBe(409)
+      expect((await patchSettings({ company_id: company.id, registeredName: "Other" })).status).toBe(403)
+      expect((await (await settings.GET()).json()).companies.map((row: { id: string }) => row.id)).not.toContain(company.id)
+      expect(await createdRows()).toEqual(rows)
+    })
   })
 })

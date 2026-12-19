@@ -200,88 +200,26 @@ export async function PATCH(request: NextRequest) {
   const contactWrite = Object.hasOwn(body, "contactEmail") || Object.hasOwn(body, "contactPhone")
   const requestedCompanyId = typeof body.company_id === "string" ? body.company_id.trim() : ""
   if (Object.hasOwn(body, "company_id") && !requestedCompanyId) return statusError("INVALID_COMPANY_ID", 400)
-  let company = requestedCompanyId
+  const company = requestedCompanyId
     ? companyRows.find((row) => row.id === requestedCompanyId)
     : undefined
   if (!company && requestedCompanyId) return statusError("COMPANY_NOT_IN_SCOPE", 403)
 
   const legalWrite = Object.keys(body).some((key) => LEGAL_IDENTITY_FIELDS.has(key))
   const registerNew = body.registerNew === true
-  let createdNewCompanyId: string | null = null
-
-  // Register a NEW company (distinct from editing an existing one).
-  if (legalWrite && registerNew && !requestedCompanyId) {
-    const registeredName = typeof body.registeredName === "string" ? body.registeredName.trim() : ""
-    const registrationNumber = typeof body.registrationNumber === "string" ? body.registrationNumber.trim() : ""
-    if (!registrationNumber) return statusError("REGISTRATION_NUMBER_REQUIRED", 400)
-
-    // Check duplicate registration number (do not change existing owner).
-    const { data: existingProfile } = await db
-      .from("business_profiles")
-      .select("id, company_id")
-      .eq("commercial_registration_no", registrationNumber)
-      .maybeSingle()
-    if (existingProfile) {
-      return statusError("DUPLICATE_REGISTRATION_NUMBER", 409)
-    }
-
-    const companyName = registeredName || "บริษัทใหม่"
-    const { data: createdCompany, error: createCompanyError } = await db
-      .from("companies")
-      .insert({
-        name: companyName,
-        type: "REGISTERED",
-        status: "ACTIVE",
-        owner_user_id: auth.id,
-        updated_at: new Date().toISOString(),
-      })
-      .select("id, name, tax_id, address, phone, email, organization_id")
-      .maybeSingle()
-    if (createCompanyError || !createdCompany) {
-      return statusError("COMPANY_CREATE_FAILED", 500)
-    }
-    company = createdCompany as CompanyRow
-    companyRows.push(company)
-    createdNewCompanyId = company.id
+  if (Object.hasOwn(body, "registerNew") && typeof body.registerNew !== "boolean") {
+    return statusError("INVALID_FIELD_TYPE:registerNew", 400)
   }
-
-  // Allow a brand-new account (no companies yet) to register its first legal
-  // identity: create the owned company row through the existing companies table.
-  if (legalWrite && !company && companyRows.length === 0) {
-    const registeredName = typeof body.registeredName === "string" ? body.registeredName.trim() : ""
-    const companyName = registeredName || "บริษัทใหม่"
-    const { data: createdCompany, error: createCompanyError } = await db
-      .from("companies")
-      .insert({
-        name: companyName,
-        type: "REGISTERED",
-        status: "ACTIVE",
-        owner_user_id: auth.id,
-        updated_at: new Date().toISOString(),
-      })
-      .select("id, name, tax_id, address, phone, email, organization_id")
-      .maybeSingle()
-    if (createCompanyError || !createdCompany) {
-      return statusError("COMPANY_CREATE_FAILED", 500)
-    }
-    company = createdCompany as CompanyRow
-    companyRows.push(company)
-    createdNewCompanyId = company.id
-  }
-
-  if (legalWrite && !company) {
-    return companyRows.length > 1
-      ? statusError("COMPANY_ID_REQUIRED", 400)
-      : statusError("COMPANY_NOT_IN_SCOPE", 403)
-  }
-  if (!company && contactWrite) {
+  if (registerNew && (requestedCompanyId || !legalWrite)) return statusError("INVALID_REGISTRATION_REQUEST", 400)
+  const creating = legalWrite && !company && (registerNew || companyRows.length === 0)
+  if (!company && !creating && (legalWrite || contactWrite)) {
     return companyRows.length > 1
       ? statusError("COMPANY_ID_REQUIRED", 400)
       : statusError("COMPANY_NOT_IN_SCOPE", 403)
   }
 
-  if (company && legalWrite) {
-    const profile = profiles.find((row) => row.company_id === company.id) ?? null
+  if (legalWrite) {
+    const profile = company ? profiles.find((row) => row.company_id === company.id) : null
     if (profile && hasOfficialEvidence(profile)) {
       return statusError("LEGAL_IDENTITY_READ_ONLY", 400)
     }
@@ -314,6 +252,40 @@ export async function PATCH(request: NextRequest) {
     const effectiveRegistrationNumber = registrationNumber ?? profile?.commercial_registration_no ?? ""
     if (effectiveEntityType === "JURISTIC" && effectiveRegistrationNumber.trim().length === 0) {
       return statusError("REGISTRATION_NUMBER_REQUIRED", 400)
+    }
+
+    if (!company) {
+      if (!registeredName) return statusError("REGISTERED_NAME_REQUIRED", 400)
+      if (!registrationNumber) return statusError("REGISTRATION_NUMBER_REQUIRED", 400)
+      if (!requestedEntityType) return statusError("BUSINESS_TYPE_INVALID", 400)
+      const number = requestedEntityType === "JURISTIC" ? registrationNumber.replace(/[\s-]/g, "") : registrationNumber
+      if (requestedEntityType === "JURISTIC" && !/^\d{13}$/.test(number)) {
+        return statusError("REGISTRATION_NUMBER_INVALID", 400)
+      }
+
+      // One PostgREST request commits the company, pending claim and optional contact fields together.
+      const { data, error } = await db.rpc("register_account_company", {
+        p_owner: auth.id,
+        p_identity: identity.identity_id,
+        p_first_only: !registerNew,
+        p_name: registeredName,
+        p_entity: requestedEntityType,
+        p_number: number,
+        p_tax: taxId ?? null,
+        p_address: registeredAddress || null,
+        p_email: read("contactEmail") || null,
+        p_phone: read("contactPhone") || null,
+        p_display: displayName || null,
+      })
+      if (error?.code === "23505") return statusError("DUPLICATE_REGISTRATION_NUMBER", 409)
+      if (error?.code === "42501") return statusError("COMPANY_NOT_IN_SCOPE", 403)
+      if (error?.code === "22023") return statusError("INVALID_REGISTRATION_REQUEST", 400)
+      if (error || !data) return statusError("LEGAL_IDENTITY_WRITE_FAILED", 500)
+      if (displayName) {
+        // Auth metadata is a best-effort mirror of the committed identity, as for edits below.
+        await db.auth.admin.updateUserById(auth.id, { user_metadata: { full_name: displayName } }).catch(() => {})
+      }
+      return NextResponse.json({ ok: true, updated: true }, { headers })
     }
 
     const companyPatch: Record<string, unknown> = { updated_at: new Date().toISOString() }
@@ -351,7 +323,6 @@ export async function PATCH(request: NextRequest) {
     } else {
       const companyName = registeredName || company.name?.trim() || ""
       if (!companyName) {
-        if (createdNewCompanyId) await db.from("companies").delete().eq("id", createdNewCompanyId).eq("owner_user_id", auth.id)
         return statusError("REGISTERED_NAME_REQUIRED", 400)
       }
       const { data: insertedProfile, error: profileError } = await db
@@ -368,11 +339,9 @@ export async function PATCH(request: NextRequest) {
         .select("id")
         .maybeSingle()
       if (profileError) {
-        if (createdNewCompanyId) await db.from("companies").delete().eq("id", createdNewCompanyId).eq("owner_user_id", auth.id)
         return statusError("LEGAL_IDENTITY_WRITE_FAILED", 500)
       }
       if (!insertedProfile) {
-        if (createdNewCompanyId) await db.from("companies").delete().eq("id", createdNewCompanyId).eq("owner_user_id", auth.id)
         return statusError("LEGAL_IDENTITY_WRITE_UNCONFIRMED", 500)
       }
     }
@@ -384,20 +353,8 @@ export async function PATCH(request: NextRequest) {
       .eq("owner_user_id", auth.id)
       .select("id")
       .maybeSingle()
-    if (companyWriteError) {
-      if (createdNewCompanyId) {
-        await db.from("business_profiles").delete().eq("company_id", createdNewCompanyId)
-        await db.from("companies").delete().eq("id", createdNewCompanyId).eq("owner_user_id", auth.id)
-      }
-      return statusError("COMPANY_WRITE_FAILED", 500)
-    }
-    if (!updatedCompany) {
-      if (createdNewCompanyId) {
-        await db.from("business_profiles").delete().eq("company_id", createdNewCompanyId)
-        await db.from("companies").delete().eq("id", createdNewCompanyId).eq("owner_user_id", auth.id)
-      }
-      return statusError("COMPANY_NOT_IN_SCOPE", 403)
-    }
+    if (companyWriteError) return statusError("COMPANY_WRITE_FAILED", 500)
+    if (!updatedCompany) return statusError("COMPANY_NOT_IN_SCOPE", 403)
   }
 
   if (company && contactWrite) {
