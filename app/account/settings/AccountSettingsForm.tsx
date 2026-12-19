@@ -2,6 +2,7 @@
 
 'use client'
 
+import { isValidPhoneFormat } from "@/app/api/account/_lib/phoneFormat"
 import { useEffect, useRef, useState } from 'react'
 import { createBrowserSupabase } from '@/services/supabase/browser'
 
@@ -21,11 +22,6 @@ function isValidEmailFormat(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)
 }
 
-function isValidPhoneFormat(value: string): boolean {
-  const v = value.trim().replace(/[\s-]/g, "")
-  if (!v) return true
-  return /^0\d{8,9}$/.test(v)
-}
 
 export default function AccountSettingsForm({
   hasIdentity = false,
@@ -184,34 +180,26 @@ export default function AccountSettingsForm({
 
     setLoading(true)
     try {
-      if (hasIdentity) {
-        const identityRes = await fetch('/api/account/identity', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ display_name: displayName }),
-        })
-        const identityJson = await identityRes.json().catch(() => ({}))
-        if (!identityRes.ok) {
-          setError(identityJson.error ?? 'บันทึกชื่อในบัญชีไม่สำเร็จ')
-          return
-        }
-      }
-      if (initialCompanyId) {
-        const contactRes = await fetch('/api/account/settings', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
+      const res = await fetch('/api/account/settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          display_name: displayName,
+          ...(initialCompanyId ? {
             company_id: initialCompanyId,
-            contactEmail,
-            contactPhone,
-          }),
-        })
-        const contactJson = await contactRes.json().catch(() => ({}))
-        if (!contactRes.ok) {
-          setError(contactJson.error ?? 'บันทึกช่องทางติดต่อไม่สำเร็จ')
-          return
-        }
+            contactEmail: contactEmail.trim(),
+            contactPhone: contactPhone.trim(),
+          } : {}),
+        }),
+      })
+
+      const result = await res.json().catch(() => ({}))
+
+      if (!res.ok || result.ok !== true) {
+        setError('บันทึกข้อมูลบัญชีไม่สำเร็จ')
+        return
       }
+
       setSuccess('บันทึกข้อมูลบัญชีเรียบร้อยแล้ว')
     } catch {
       setError('เกิดข้อผิดพลาด กรุณาลองใหม่')
@@ -256,29 +244,48 @@ export default function AccountSettingsForm({
               </svg>
             )}
           </button>
-          <button
-            type='button'
-            onClick={() => fileInputRef.current?.click()}
-            disabled={loading || uploading}
-            className='mt-2 flex items-center gap-1 text-xs text-[#757575] hover:text-black disabled:opacity-50'
-            aria-label='แก้ไขโปรไฟล์'
-          >
-            <svg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
-              <path d='M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z' />
-            </svg>
-            แก้ไขโปรไฟล์
-          </button>
+          <details className='relative mt-2'>
+            <summary className='flex items-center gap-1 cursor-pointer list-none text-xs text-[#757575] hover:text-black'>
+              <svg width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
+                <path d='M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z' />
+              </svg>
+              แก้ไขโปรไฟล์
+            </summary>
+            <div className='absolute left-0 top-full z-20 mt-2 w-44 rounded-lg border border-[#CCCCCC] bg-white p-1 shadow-lg'>
+              <button
+                type='button'
+                disabled={loading || uploading}
+                onClick={e => {
+                  e.currentTarget.closest('details')?.removeAttribute('open')
+                  fileInputRef.current?.click()
+                }}
+                className='block w-full rounded px-3 py-2 text-left text-xs hover:bg-gray-100 disabled:opacity-50'
+              >
+                เปลี่ยนรูปโปรไฟล์
+              </button>
+              {avatarPath && (
+                <button
+                  type='button'
+                  disabled={loading || uploading}
+                  onClick={e => {
+                    if (!window.confirm('ต้องการลบรูปโปรไฟล์หรือไม่?')) return
+                    e.currentTarget.closest('details')?.removeAttribute('open')
+                    void handleRemoveAvatar()
+                  }}
+                  className='block w-full rounded px-3 py-2 text-left text-xs text-red-600 hover:bg-red-50 disabled:opacity-50'
+                >
+                  ลบรูปโปรไฟล์
+                </button>
+              )}
+            </div>
+          </details>
         </div>
         <div className='flex-1 min-w-0 space-y-3'>
           <div>
             <label className={labelCls}>อีเมลบัญชีหลัก (ห้ามเปลี่ยน)</label>
             <input type='email' value={loginEmail} disabled className={inputCls} />
           </div>
-          {avatarPath && (
-            <button type='button' onClick={handleRemoveAvatar} disabled={loading || uploading} className='text-[10px] text-red-600 hover:underline disabled:opacity-50'>
-              ลบรูปโปรไฟล์
-            </button>
-          )}
+
           {uploading && <p className='text-xs text-[#757575]'>กำลังอัปโหลด...</p>}
         </div>
       </div>
@@ -299,7 +306,7 @@ export default function AccountSettingsForm({
             <label className={labelCls}>อีเมลติดต่อ</label>
             <input type='email' value={contactEmail} onChange={(e) => setContactEmail(e.target.value)} disabled={loading || !initialCompanyId} className={inputCls} placeholder='email@example.com' />
             <p className='mt-1 text-[10px] text-[#757575]'>
-              รูปแบบอีเมล: {isValidEmailFormat(contactEmail) ? 'ถูกต้อง' : 'ไม่ถูกต้อง'} · ยืนยันเจ้าของอีเมล: {emailVerified ? 'ยืนยันแล้ว' : 'ยังไม่ยืนยัน'}
+              รูปแบบอีเมล: {isValidEmailFormat(contactEmail) ? 'ถูกต้อง' : 'ไม่ถูกต้อง'}
             </p>
           </div>
           <div>

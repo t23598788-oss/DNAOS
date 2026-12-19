@@ -21,6 +21,7 @@ const ALLOWED_PROVIDERS = new Set(["DBD_BDEX", "AUTHORIZED_PROVIDER"])
 
 export interface CompanyRow {
   id: string
+  type?: string | null
   name: string | null
   tax_id: string | null
   address: string | null
@@ -65,6 +66,7 @@ export interface CompanyLegalIdentity {
   registration_number: string | null
   tax_id: string | null
   registered_address: string | null
+  registration_status: "REGISTERED" | "UNVERIFIED"
   verification_status: CompanyLegalVerificationStatus
   verified_at: string | null
   source_reference: string | null
@@ -119,12 +121,55 @@ export function hasOfficialEvidence(profile: BusinessProfileRow | null): boolean
   return Boolean(person.verified && person.evidence_ref && authority.verified && authority.evidence_ref)
 }
 
+/**
+ * Registered-company scope shared by Page, GET, PATCH and the RPC migration.
+ * A company belongs to this scope only when it has the explicit REGISTERED
+ * type or a profile with complete official evidence (person identity +
+ * linking authority). Registration numbers, DBD data, bare registry columns,
+ * ownership and HUMAN_CONFIRMED are not sufficient on their own.
+ */
+export function isRegisteredCompanyScope(
+  company: Pick<CompanyRow, "type">,
+  profiles: BusinessProfileRow[],
+): boolean {
+  return company.type === "REGISTERED" || profiles.some(hasOfficialEvidence)
+}
+
+/** Choose the official-evidence profile when a company has several profiles. */
+export function isCompanyClaimScope(
+  company: Pick<CompanyRow, "type">,
+  profiles: BusinessProfileRow[],
+): boolean {
+  return isRegisteredCompanyScope(company, profiles)
+    || (company.type === "CORE" && profiles.length === 1)
+}
+
+export function pickCompanyProfile(profiles: BusinessProfileRow[]): BusinessProfileRow | null {
+  return profiles.find(hasOfficialEvidence) ?? profiles[0] ?? null
+}
+
+/** Group all profiles per company so every classification point checks every row. */
+export function groupProfilesByCompany(profiles: BusinessProfileRow[]): Map<string, BusinessProfileRow[]> {
+  const grouped = new Map<string, BusinessProfileRow[]>()
+  for (const profile of profiles) {
+    if (typeof profile.company_id !== "string") continue
+    const rows = grouped.get(profile.company_id) ?? []
+    rows.push(profile)
+    grouped.set(profile.company_id, rows)
+  }
+  return grouped
+}
+
 export function deriveCompanyLegalIdentity(
   company: CompanyRow,
   profile: BusinessProfileRow | null,
+  allProfiles?: BusinessProfileRow[],
 ): CompanyLegalIdentity {
-  const official = hasOfficialEvidence(profile)
-  const snapshot = official ? profile!.registry_snapshot! : null
+  const companyProfiles = allProfiles ?? (profile ? [profile] : [])
+  const officialProfile = companyProfiles.find(hasOfficialEvidence) ?? (hasOfficialEvidence(profile) ? profile : null)
+  const effectiveProfile = officialProfile ?? profile
+  const official = Boolean(officialProfile)
+  const snapshot = official ? officialProfile!.registry_snapshot! : null
   const officialCompany = snapshotCompany(snapshot)
   const person = snapshotEvidence(snapshot, "person_identity")
   const authority = snapshotEvidence(snapshot, "linking_authority")
@@ -133,40 +178,41 @@ export function deriveCompanyLegalIdentity(
   if (official) {
     verificationStatus = "VERIFIED"
   } else if (
-    nonEmpty(profile?.registry_source_reference) &&
-    (profile?.legal_status === "PENDING" ||
-      profile?.legal_status === "DOCUMENTS_SUBMITTED" ||
-      profile?.legal_status === "REJECTED" ||
-      profile?.legal_status === "SUSPENDED")
+    nonEmpty(effectiveProfile?.registry_source_reference) &&
+    (effectiveProfile?.legal_status === "PENDING" ||
+      effectiveProfile?.legal_status === "DOCUMENTS_SUBMITTED" ||
+      effectiveProfile?.legal_status === "REJECTED" ||
+      effectiveProfile?.legal_status === "SUSPENDED")
   ) {
-    verificationStatus = profile.legal_status
+    verificationStatus = effectiveProfile.legal_status
   }
 
   return {
     company_id: company.id,
     company_name: nonEmpty(officialCompany.name)
       ? officialCompany.name.trim()
-      : (company.name ?? profile?.company_name ?? null),
+      : (company.name ?? effectiveProfile?.company_name ?? null),
     entity_type: nonEmpty(officialCompany.entity_type)
       ? officialCompany.entity_type.trim()
-      : (profile?.entity_type ?? null),
+      : (effectiveProfile?.entity_type ?? null),
     registration_number: nonEmpty(officialCompany.registration_number)
       ? officialCompany.registration_number.trim()
-      : (profile?.commercial_registration_no ?? null),
+      : (effectiveProfile?.commercial_registration_no ?? null),
     tax_id: nonEmpty(officialCompany.tax_id)
       ? officialCompany.tax_id.trim()
       : (company.tax_id ?? null),
     registered_address: nonEmpty(officialCompany.registered_address)
       ? officialCompany.registered_address.trim()
       : (company.address ?? null),
+    registration_status: isRegisteredCompanyScope(company, companyProfiles) ? "REGISTERED" : "UNVERIFIED",
     verification_status: verificationStatus,
-    verified_at: official ? profile!.registry_verified_at! : null,
-    source_reference: official ? profile!.registry_source_reference! : null,
+    verified_at: official ? officialProfile!.registry_verified_at! : null,
+    source_reference: official ? officialProfile!.registry_source_reference! : null,
     snapshot,
     person_identity_verified: person.verified,
     linking_authority_verified: authority.verified,
     is_read_only: official,
-    legacy_unverified: Boolean(profile) && !official,
+    legacy_unverified: Boolean(effectiveProfile) && !official,
   }
 }
 

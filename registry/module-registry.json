@@ -18011,7 +18011,11 @@
         "RegistryProviderStatus",
         "deriveCompanyLegalIdentity",
         "getRegistryProviderStatus",
+        "groupProfilesByCompany",
         "hasOfficialEvidence",
+        "isCompanyClaimScope",
+        "isRegisteredCompanyScope",
+        "pickCompanyProfile",
         "requestOfficialRegistryVerification",
         "validateRegistryEvidence"
       ],
@@ -18177,6 +18181,27 @@
         "ProviderBrandEntry",
         "VISUAL_ASSET_SOURCE_NOTES",
         "VisualAsset"
+      ],
+      "status": "active"
+    },
+    "app/admin/ui-gallery/_lib/iconRegistry.ts": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "Icon Registry — รายชื่อ icon component ที่ระบบ *ใช้จริง* (สแกนจาก import ของ lucide-react",
+      "purpose_th": "Icon Registry — รายชื่อ icon component ที่ระบบ *ใช้จริง* (สแกนจาก import ของ lucide-react",
+      "exports": [
+        "ICON_REGISTRY",
+        "IconRegistryEntry"
+      ],
+      "status": "active"
+    },
+    "app/api/account/_lib/phoneFormat.ts": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "Validate Thai phone number format for account contact details without ownership verification or OTP",
+      "purpose_th": "ตรวจสอบรูปแบบหมายเลขโทรศัพท์ไทยสำหรับข้อมูลติดต่อบัญชีผู้ใช้ โดยไม่ยืนยันเจ้าของหมายเลขหรือส่ง OTP",
+      "exports": [
+        "isValidPhoneFormat"
       ],
       "status": "active"
     }

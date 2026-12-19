@@ -2,7 +2,7 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import AccountSettingsMap from './AccountSettingsMap'
 import { isMapPoint, type MapPoint } from './accountMap'
 import type {
@@ -21,7 +21,7 @@ const STATUS_LABEL: Record<string, string> = {
   REJECTED: 'แหล่งทางการปฏิเสธ',
   SUSPENDED: 'ระงับการตรวจสอบ',
   ACTIVE: 'ใช้งานอยู่',
-  UNVERIFIED: 'ยังไม่ยืนยันกับแหล่งทางการ',
+  UNVERIFIED: 'ยังไม่ยืนยันสิทธิ์',
 }
 
 const STATUS_STYLE: Record<string, string> = {
@@ -31,7 +31,7 @@ const STATUS_STYLE: Record<string, string> = {
   REJECTED: 'border-red-200 text-red-700 bg-red-50',
   SUSPENDED: 'border-red-200 text-red-700 bg-red-50',
   ACTIVE: 'border-sky-200 text-sky-800 bg-sky-50',
-  UNVERIFIED: 'border-[#CCCCCC] text-[#757575] bg-[#FFFFFF]',
+  UNVERIFIED: 'border-[#CCCCCC] text-[#4B5563] bg-[#FFFFFF]',
 }
 
 const inputCls =
@@ -107,7 +107,106 @@ function PendingLegalIdentityEditor({ profile, onSaved }: PendingLegalIdentityEd
   const [reviewChecked, setReviewChecked] = useState(false)
   const [reviewConfirmed, setReviewConfirmed] = useState(false)
   const [lookupSource, setLookupSource] = useState<LookupSource | null>(null)
+
+  const [savedRegistrySource, setSavedRegistrySource] =
+    useState<LookupSource | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+
+    setSavedRegistrySource(null)
+
+    if (!profile?.company_id ||
+        profile.entity_type !== 'JURISTIC' ||
+        !profile.registration_number) return
+
+    const companyId = profile.company_id
+    const number = profile.registration_number
+
+    async function loadSavedRegistry() {
+      try {
+        const res = await fetch(
+          `/api/business-intelligence/company-links?company_id=${encodeURIComponent(companyId)}`,
+          { cache: 'no-store' }
+        )
+
+        const body = await res.json()
+
+        if (!res.ok || body.ok !== true || cancelled) return
+
+        const links = Array.isArray(body.links) ? body.links : []
+
+        const matches = links.filter((link: any) =>
+          link.company_id === companyId &&
+          link.entity?.registration_number === number &&
+          link.entity?.entity_type === 'JURISTIC'
+        )
+
+        if (matches.length !== 1) return
+
+        const entity = matches[0].entity
+        const snapshot = entity.latest_snapshot ?? {}
+
+        const text = (value: unknown) =>
+          typeof value === 'string' && value.trim()
+            ? value.trim() : null
+
+        setSavedRegistrySource({
+          registrationNumber: number,
+          addressDetails: [],
+          name: text(entity.name_th),
+          nameEn: text(entity.name_en),
+          sourceReference: text(entity.source_reference),
+          registrationStatus: text(entity.registration_status_text),
+          registrationStatusCode: text(entity.registration_status_code),
+          verification_status: text(entity.verification_status),
+          fetchedAt: text(entity.latest_fetched_at),
+          juristicType: text(snapshot.entity_type_text),
+          objectives: Array.isArray(snapshot.objectives)
+            ? snapshot.objectives : [],
+          registeredCapital: typeof entity.registered_capital === 'number'
+            ? entity.registered_capital : null,
+          paidUpCapital: typeof entity.paid_up_capital === 'number'
+            ? entity.paid_up_capital : null,
+          registrationDate: text(entity.registration_date),
+          branchName: text(entity.branch_name),
+          location: null,
+        })
+      } catch {
+        // Preserve the existing manual lookup flow.
+      }
+    }
+
+    void loadSavedRegistry()
+
+    return () => { cancelled = true }
+  }, [
+    profile?.company_id,
+    profile?.registration_number,
+    profile?.entity_type,
+  ])
+
+  const [editingRegistry, setEditingRegistry] = useState(false)
+
+  const registryLinked = Boolean(
+    profile?.company_id &&
+    profile.entity_type === 'JURISTIC' &&
+    savedRegistrySource &&
+    savedRegistrySource.registrationNumber === profile.registration_number
+  )
+
+  const showRegistryEditor = !registryLinked || editingRegistry
+
+  const displayedRegistrySource = lookupSource ?? (
+    isJuristic &&
+    savedRegistrySource?.registrationNumber === registrationNumber
+      ? savedRegistrySource : null
+  )
+
   const [saveMsg, setSaveMsg] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null)
+  const searchReady = /^\d{13}$/.test(registrationNumber)
+    && !lookupBusy && !saving && !lookupSource
+
 
   async function lookupCompanyByRegistrationNumber() {
     setReviewChecked(false)
@@ -187,9 +286,9 @@ function PendingLegalIdentityEditor({ profile, onSaved }: PendingLegalIdentityEd
     }
   }
 
-  async function savePendingIdentity(e: React.FormEvent) {
+  async function savePendingIdentity(e: React.FormEvent, confirmed = false) {
     e.preventDefault()
-    if (isJuristic && !reviewConfirmed) {
+    if (isJuristic && !reviewConfirmed && !confirmed) {
       if (!lookupBusy) await lookupCompanyByRegistrationNumber()
       return
     }
@@ -203,8 +302,10 @@ function PendingLegalIdentityEditor({ profile, onSaved }: PendingLegalIdentityEd
           ...(profile?.company_id ? { company_id: profile.company_id } : {}),
           ...(profile ? {} : { registerNew: true }),
           registeredName,
-          registrationNumber,
-          taxId: taxId.trim() ? taxId : undefined,
+          registrationNumber: operator === 'individual' ? '' : registrationNumber.trim(),
+          taxId: isJuristic
+            ? lookupSource?.registrationNumber
+            : (taxId.trim() ? taxId : undefined),
           registeredAddress,
           businessType,
         }),
@@ -240,29 +341,123 @@ function PendingLegalIdentityEditor({ profile, onSaved }: PendingLegalIdentityEd
   }
 
   return (
-    <form onSubmit={savePendingIdentity} className='space-y-3'>
-      {!isJuristic && (
-        <p className='rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900'>
-          ข้อมูลส่วนนี้ยังไม่ยืนยันกับแหล่งทางการ การบันทึกจะอยู่ในสถานะรอตรวจสอบ
-        </p>
+    <form onSubmit={event => savePendingIdentity(event)} className='space-y-3'>
+      {registryLinked && !editingRegistry && (
+        <div className='flex items-center justify-between gap-3'>
+          <span className='text-sm font-medium text-green-700'>
+            เชื่อมข้อมูลทะเบียน DBD แล้ว
+          </span>
+          <button type='button'
+            onClick={() => setEditingRegistry(true)}
+            className='text-xs underline text-[#374151]'>
+            แก้ไขข้อมูล
+          </button>
+        </div>
       )}
+
+      {showRegistryEditor && (
+      <>
+
 
       {isJuristic && (
         <div className='space-y-2'>
-          <label className={labelCls} htmlFor={`registration-number-${fieldId}`}>เลขทะเบียนนิติบุคคล</label>
+          <label className={labelCls} htmlFor={`registration-number-${fieldId}-0`}>เลขทะเบียนนิติบุคคล</label>
           <div className='flex items-center gap-2'>
-            <input id={`registration-number-${fieldId}`} type='text' inputMode='numeric' value={registrationNumber}
-              onChange={e => {
-                setRegistrationNumber(e.target.value)
-                setReviewChecked(false)
-                setReviewConfirmed(false)
-                setLookupSource(null)
-                setLookupError(null)
-                setRegisteredAddress('')
-              }} disabled={saving || lookupBusy} readOnly={Boolean(lookupSource)} maxLength={13}
-              className={inputCls} placeholder='เลขทะเบียน 13 หลัก' />
-            <button type='submit' disabled={saving || lookupBusy}
-              className='shrink-0 rounded border border-[#CCCCCC] px-3 py-2 text-sm disabled:opacity-50'>
+            <div className='w-full max-w-[350px]'>
+              <div className='grid grid-cols-[repeat(13,minmax(0,1fr))] gap-[3px]'>
+                {Array.from({ length: 13 }, (_, i) => {
+                  const digit = registrationNumber[i]?.trim() ?? ''
+
+                  const updateDigits = (value: string) => {
+                    setRegistrationNumber(value)
+                    setReviewChecked(false)
+                    setReviewConfirmed(false)
+                    setLookupSource(null)
+                    setLookupError(null)
+                    setSaveMsg(null)
+                    setRegisteredAddress('')
+                  }
+
+                  const focusDigit = (index: number) => {
+                    document.getElementById(
+                      `registration-number-${fieldId}-${index}`
+                    )?.focus()
+                  }
+
+                  const updateDigit = (value: string) => {
+                    const digits = registrationNumber.padEnd(13, ' ').slice(0, 13).split('')
+                    digits[i] = value || ' '
+                    updateDigits(digits.join(''))
+                  }
+
+                  return (
+                    <input
+                      key={i}
+                      id={`registration-number-${fieldId}-${i}`}
+                      aria-label={`เลขทะเบียนหลักที่ ${i + 1}`}
+                      type='text'
+                      inputMode='numeric'
+                      autoComplete='off'
+                      value={digit}
+                      autoFocus={!profile && i === 0}
+                      disabled={saving || lookupBusy}
+                      onMouseEnter={e => {
+                        e.currentTarget.focus()
+                        e.currentTarget.select()
+                      }}
+                      onFocus={e => e.currentTarget.select()}
+                      onChange={e => {
+                        const value = e.target.value.replace(/[^0-9]/g, '').slice(-1)
+                        updateDigit(value)
+                        if (value && i < 12) focusDigit(i + 1)
+                      }}
+                      onKeyDown={e => {
+                        if (e.key === 'Backspace' || e.key === 'Delete') {
+                          e.preventDefault()
+                          updateDigit('')
+                        }
+                        if (e.key === 'ArrowLeft' && i > 0) {
+                          e.preventDefault()
+                          focusDigit(i - 1)
+                        }
+                        if (e.key === 'ArrowRight' && i < 12) {
+                          e.preventDefault()
+                          focusDigit(i + 1)
+                        }
+                      }}
+                      onPaste={e => {
+                        e.preventDefault()
+                        const pasted = e.clipboardData.getData('text').replace(/[^0-9]/g, '')
+                        if (!pasted) return
+                        const digits = registrationNumber.padEnd(13, ' ').slice(0, 13).split('')
+                        const offset = pasted.length >= 13 ? 0 : i
+                        pasted.slice(0, 13 - offset).split('').forEach((d, j) => {
+                          digits[offset + j] = d
+                        })
+                        updateDigits(digits.join(''))
+                        focusDigit(Math.min(12, offset + pasted.length))
+                      }}
+                      className='h-9 w-full min-w-0 rounded border border-[#CCCCCC] bg-white text-center text-sm placeholder:text-[#AAAAAA] hover:border-blue-500 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500'
+                    />
+                  )
+                })}
+              </div>
+              <div className='mt-1 text-[10px] text-[#4B5563]'>
+                {registrationNumber.replace(/[^0-9]/g, '').length}/13 หลัก
+                {searchReady ? ' — พร้อมค้นหา' : ''}
+              </div>
+            </div>
+            <button type='submit' disabled={saving || lookupBusy || !/^\d{13}$/.test(registrationNumber)}
+              className='self-start h-9 shrink-0 rounded border px-3 text-sm transition-all duration-300'
+                style={searchReady ? {
+                  backgroundColor: '#2563eb',
+                  color: '#ffffff',
+                  borderColor: '#2563eb',
+                  boxShadow: '0 0 14px rgba(37,99,235,0.75)',
+                  fontWeight: 600
+                } : {
+                  borderColor: '#CCCCCC'
+                }}>
               {lookupBusy ? 'กำลังค้นหา…' : reviewConfirmed ? 'บันทึกข้อมูล' : 'ค้นข้อมูลจาก DBD'}
             </button>
           </div>
@@ -275,6 +470,7 @@ function PendingLegalIdentityEditor({ profile, onSaved }: PendingLegalIdentityEd
           <label key={value} className='flex items-center gap-2 text-sm'>
             <input type='radio' name={`operator-${fieldId}`} checked={operator === value} onChange={() => {
               setOperator(value as OperatorType)
+              setRegistrationNumber('')
               setReviewChecked(false)
               setReviewConfirmed(false)
               setLookupSource(null)
@@ -296,16 +492,16 @@ function PendingLegalIdentityEditor({ profile, onSaved }: PendingLegalIdentityEd
         )}
         {operator === 'registered_individual' && (
         <div>
-          <label className={labelCls} htmlFor={`registration-number-${fieldId}`}>เลขทะเบียนพาณิชย์ / เลขประจำตัวผู้เสียภาษี (เลขบัตรประชาชน)</label>
+          <label className={labelCls} htmlFor={`registration-number-${fieldId}`}>เลขทะเบียนพาณิชย์</label>
           <div className='flex items-center gap-2'>
-            <input id={`registration-number-${fieldId}`} type='text' inputMode='numeric' value={registrationNumber || taxId}
-              onChange={e => { setRegistrationNumber(e.target.value); setTaxId(e.target.value) }}
+            <input id={`registration-number-${fieldId}`} type='text' inputMode='numeric' value={registrationNumber}
+              onChange={e => setRegistrationNumber(e.target.value)}
               disabled={saving || lookupBusy} readOnly={Boolean(lookupSource)} maxLength={64}
-              className={inputCls} placeholder='เลขบัตรประชาชน 13 หลัก' />
+              className={inputCls} placeholder='เลขทะเบียนพาณิชย์' />
           </div>
         </div>
         )}
-        {!isJuristic && operator !== 'registered_individual' && (
+        {!isJuristic && (
           <label>
             <span className={labelCls}>{operator === 'individual' ? 'เลขประจำตัวผู้เสียภาษี (เลขบัตรประชาชน)' : 'เลขประจำตัวผู้เสียภาษี'}</span>
             <input type='text' inputMode='numeric' value={taxId} onChange={e => setTaxId(e.target.value)}
@@ -327,42 +523,41 @@ function PendingLegalIdentityEditor({ profile, onSaved }: PendingLegalIdentityEd
         </p>
       )}
 
-      {isJuristic && lookupSource && (
+      </>
+      )}
+
+      {isJuristic && displayedRegistrySource && (
         <section className='space-y-4 rounded-lg border border-[#E0E0E0] bg-[#FFFFFF] p-4 text-sm' aria-label='ข้อมูลทะเบียนจาก DBD'>
           <div className='flex flex-wrap items-center justify-between gap-3'>
             <a href='https://opendata.dbd.go.th/' target='_blank' rel='noreferrer'>
               <img src='/brand/open-dbd.png' alt='Open-DBD กรมพัฒนาธุรกิจการค้า' width={108} height={50} className='object-contain' />
             </a>
-            {lookupSource.sourceReference && <a href={lookupSource.sourceReference} target='_blank' rel='noreferrer' className='underline text-xs'>ข้อมูลอ้างอิง DBD</a>}
+            {displayedRegistrySource.sourceReference && <a href={displayedRegistrySource.sourceReference} target='_blank' rel='noreferrer' className='underline text-xs'>ข้อมูลอ้างอิง DBD</a>}
           </div>
 
           {/* Important identity fields — emphasized */}
           <div className='rounded-lg border border-[#E0E0E0] bg-[#FFFFFF] p-3 space-y-2'>
-            <p className='text-base font-bold text-[#111111] leading-tight'>{lookupSource.name ?? '—'}</p>
-            {lookupSource.nameEn && <p className='text-sm text-[#575757]'>{lookupSource.nameEn}</p>}
+            <p className='text-base font-bold text-[#111111] leading-tight'>{displayedRegistrySource.name ?? '—'}</p>
+            {displayedRegistrySource.nameEn && <p className='text-sm text-[#374151]'>{displayedRegistrySource.nameEn}</p>}
             <div className='flex flex-wrap items-center gap-2 pt-1'>
               <span className='text-xs font-semibold text-[#111111]'>เลขทะเบียนนิติบุคคล</span>
-              <span className='font-mono font-bold text-[#111111]'>{lookupSource.registrationNumber}</span>
+              <span className='font-mono font-bold text-[#111111]'>{displayedRegistrySource.registrationNumber}</span>
             </div>
             <div className='flex flex-wrap items-center gap-2'>
-              {lookupSource.registrationStatus && (
-                <span className={`inline-flex items-center gap-1 text-sm ${lookupSource.registrationStatusCode === 'ACTIVE' ? 'font-semibold text-[#15803D]' : (lookupSource.registrationStatusCode ? 'text-red-600' : 'text-[#757575]')}`}>
-                  {lookupSource.registrationStatusCode === 'ACTIVE' && (
+              {displayedRegistrySource.registrationStatus && (
+                <span className={`inline-flex items-center gap-1 text-sm ${displayedRegistrySource.registrationStatusCode === 'ACTIVE' ? 'font-semibold text-[#15803D]' : (displayedRegistrySource.registrationStatusCode ? 'text-red-600' : 'text-[#4B5563]')}`}>
+                  {displayedRegistrySource.registrationStatusCode === 'ACTIVE' && (
                     <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='#15803D' strokeWidth='3' strokeLinecap='round' strokeLinejoin='round' aria-hidden='true'>
                       <polyline points='20 6 9 17 4 12' />
                     </svg>
                   )}
-                  สถานะจดทะเบียน: {lookupSource.registrationStatus}
+                  สถานะจดทะเบียน: {displayedRegistrySource.registrationStatus}
                 </span>
               )}
-              {lookupSource.verification_status && (
-                <span className={`text-[10px] px-2 py-0.5 rounded-full border ${STATUS_STYLE[lookupSource.verification_status] ?? STATUS_STYLE.UNVERIFIED}`}>
-                  สถานะข้อมูลต้นทาง: {lookupSource.verification_status}
-                </span>
-              )}
-              {lookupSource.juristicType && (
-                <span className='text-[10px] px-2 py-0.5 rounded-full border border-[#CCCCCC] text-[#575757] bg-white'>
-                  {lookupSource.juristicType}
+
+              {displayedRegistrySource.juristicType && (
+                <span className='text-[10px] px-2 py-0.5 rounded-full border border-[#CCCCCC] text-[#374151] bg-white'>
+                  {displayedRegistrySource.juristicType}
                 </span>
               )}
             </div>
@@ -371,9 +566,9 @@ function PendingLegalIdentityEditor({ profile, onSaved }: PendingLegalIdentityEd
           {/* Secondary details */}
           <dl className='grid gap-3 sm:grid-cols-2'>
             {([
-              ['วันที่จดทะเบียน', lookupSource.registrationDate],
-              ['ทุนจดทะเบียน', lookupSource.registeredCapital === null ? null : `${lookupSource.registeredCapital.toLocaleString('th-TH')} บาท`],
-              ['ทุนชำระแล้ว', lookupSource.paidUpCapital === null ? null : `${lookupSource.paidUpCapital.toLocaleString('th-TH')} บาท`],
+              ['วันที่จดทะเบียน', displayedRegistrySource.registrationDate],
+              ['ทุนจดทะเบียน', displayedRegistrySource.registeredCapital === null ? null : `${displayedRegistrySource.registeredCapital.toLocaleString('th-TH')} บาท`],
+              ['ทุนชำระแล้ว', displayedRegistrySource.paidUpCapital === null ? null : `${displayedRegistrySource.paidUpCapital.toLocaleString('th-TH')} บาท`],
             ] as const).map(([label, value]) => value && (
               <div key={label} className='min-w-0'>
                 <dt className={labelCls}>{label}</dt>
@@ -381,38 +576,38 @@ function PendingLegalIdentityEditor({ profile, onSaved }: PendingLegalIdentityEd
               </div>
             ))}
           </dl>
-          {(registeredAddress || lookupSource.branchName) && (
+          {(registeredAddress || displayedRegistrySource.branchName) && (
             <div className='space-y-2 border-t border-[#E0E0E0] pt-4'>
               <h3 className='font-semibold'>ที่อยู่จดทะเบียน</h3>
-              {lookupSource.branchName && (
-                <p className='text-sm text-[#575757]'>สาขา/สำนักงานใหญ่: {lookupSource.branchName}</p>
+              {displayedRegistrySource.branchName && (
+                <p className='text-sm text-[#374151]'>สาขา/สำนักงานใหญ่: {displayedRegistrySource.branchName}</p>
               )}
               {registeredAddress && (
                 <p className='whitespace-pre-wrap wrap-anywhere leading-relaxed'>{registeredAddress}</p>
               )}
             </div>
           )}
-          {lookupSource.objectives.some(({ code, text_th, text_en }) => code || text_th || text_en) && (
+          {displayedRegistrySource.objectives.some(({ code, text_th, text_en }) => code || text_th || text_en) && (
             <div className='space-y-2 border-t border-[#E0E0E0] pt-4'>
               <h3 className='font-semibold'>ประเภทกิจการตามทะเบียน</h3>
               <ul className='divide-y divide-[#E0E0E0]'>
-                {lookupSource.objectives.map(({ code, text_th, text_en }, index) =>
+                {displayedRegistrySource.objectives.map(({ code, text_th, text_en }, index) =>
                   (code || text_th || text_en) && (
                     <li key={index} className='space-y-1 py-2 whitespace-pre-wrap wrap-anywhere leading-relaxed'>
-                      {code && <p className='text-xs text-[#575757]'>รหัสกิจการ {code}</p>}
+                      {code && <p className='text-xs text-[#374151]'>รหัสกิจการ {code}</p>}
                       {text_th && <p>{text_th}</p>}
-                      {text_en && <p lang='en' className='text-[#575757]'>{text_en}</p>}
+                      {text_en && <p lang='en' className='text-[#374151]'>{text_en}</p>}
                     </li>
                   ),
                 )}
               </ul>
             </div>
           )}
-          {lookupSource.fetchedAt && <p className='text-xs text-[#575757]'>เรียกข้อมูลเมื่อ <time dateTime={lookupSource.fetchedAt}>{new Date(lookupSource.fetchedAt).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' })}</time> (เวลาไทย)</p>}
+          {displayedRegistrySource.fetchedAt && <p className='text-xs text-[#374151]'>เรียกข้อมูลเมื่อ <time dateTime={displayedRegistrySource.fetchedAt}>{new Date(displayedRegistrySource.fetchedAt).toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' })}</time> (เวลาไทย)</p>}
         </section>
       )}
 
-      {isJuristic && lookupSource && (
+      {showRegistryEditor && isJuristic && lookupSource && (
         <fieldset className='space-y-3 rounded-lg border border-[#CCCCCC] px-4 pb-4 pt-2 text-sm'>
           <legend className='px-1 font-semibold'>ยืนยันข้อมูลนิติบุคคล</legend>
           {lookupSource.registrationStatusCode !== 'ACTIVE' && (
@@ -429,11 +624,14 @@ function PendingLegalIdentityEditor({ profile, onSaved }: PendingLegalIdentityEd
               ? 'ฉันตรวจสอบข้อมูลจาก DBD และตำแหน่งที่แสดงบนแผนที่แล้ว'
               : 'ฉันตรวจสอบข้อมูลจาก DBD แล้ว'}
           </label>
-          <button type='button' disabled={!reviewChecked || reviewConfirmed || lookupSource.registrationStatusCode !== 'ACTIVE'} onClick={() => setReviewConfirmed(true)}
+          <button type='button' disabled={saving || lookupBusy || !reviewChecked || reviewConfirmed || lookupSource.registrationStatusCode !== 'ACTIVE'} onClick={async event => {
+            if (saving || lookupBusy || !reviewChecked || lookupSource.registrationStatusCode !== 'ACTIVE') return
+            await savePendingIdentity(event, true)
+          }}
             className='rounded-lg bg-black px-4 py-2 font-semibold text-white disabled:opacity-50'>
-            ยืนยันข้อมูลที่ตรวจแล้ว
+            {saving ? 'กำลังบันทึกข้อมูล...' : 'ยืนยันและบันทึกข้อมูล'}
           </button>
-          {reviewConfirmed && <p role='status' className='text-xs'>ยืนยันบนหน้าจอแล้ว ข้อมูลยังไม่ได้บันทึกเข้าบัญชี</p>}
+
         </fieldset>
       )}
 
@@ -449,7 +647,7 @@ function PendingLegalIdentityEditor({ profile, onSaved }: PendingLegalIdentityEd
         </div>
       )}
 
-      {!isJuristic && profile && (
+      {showRegistryEditor && !isJuristic && profile && (
       <div className='flex flex-wrap items-center gap-2'>
         <button
           type='submit'
@@ -458,7 +656,7 @@ function PendingLegalIdentityEditor({ profile, onSaved }: PendingLegalIdentityEd
         >
           {saving ? 'กำลังบันทึก...' : 'บันทึกข้อมูลรอตรวจสอบ'}
         </button>
-        <span className='text-[10px] text-[#757575]'>
+        <span className='text-[10px] text-[#4B5563]'>
           บันทึกเป็นข้อมูลที่ยังไม่ยืนยัน ไม่ถือว่า VERIFIED
         </span>
       </div>
@@ -491,15 +689,9 @@ export default function BusinessSettingsForm({ initialProfiles }: Props) {
                 <h3 className='text-base font-bold text-[#111111] break-words'>
                   {profile.company_name || 'ยังไม่มีชื่อบริษัท'}
                 </h3>
-                <p className='text-[11px] text-[#757575]'>
-                  {verifiedOfficial
-                    ? 'ข้อมูลอ่านอย่างเดียวจากแหล่งทะเบียนทางการเท่านั้น'
-                    : 'ข้อมูลที่ยังไม่ยืนยันกับแหล่งทางการ — แก้ไขและบันทึกเป็น PENDING ได้'}
-                </p>
+
               </div>
-              <span className={`shrink-0 text-[10px] px-2 py-0.5 rounded-full border ${STATUS_STYLE[status] ?? STATUS_STYLE.UNVERIFIED}`}>
-                {STATUS_LABEL[status] ?? status}
-              </span>
+
             </div>
 
             {verifiedOfficial ? (
@@ -544,11 +736,7 @@ export default function BusinessSettingsForm({ initialProfiles }: Props) {
             {verifiedOfficial && <AccountSettingsMap companyId={profile.company_id}
               address={profile.registered_address ?? ''} suggestion={null} />}
 
-            {profile.legacy_unverified && (
-              <p className='text-[11px] text-[#757575] border-t border-[#CCCCCC] pt-3'>
-                ข้อมูลเดิมที่เคยกรอกไว้ยังถูกเก็บรักษาไว้ แต่แสดงเป็น “ยังไม่ยืนยัน” จนกว่าจะพิสูจน์กับแหล่งทางการได้
-              </p>
-            )}
+
 
             {profile.snapshot && (
               <details className='text-xs'>
@@ -563,13 +751,8 @@ export default function BusinessSettingsForm({ initialProfiles }: Props) {
         )
       })}
 
-      {profiles.some((profile) => profile.verification_status !== 'VERIFIED') && (
-        <div className='text-[11px] text-[#757575]'>
-          บริษัทที่ยังไม่ยืนยันกับแหล่งทางการจะแสดงสถานะ “ยังไม่ยืนยัน” และไม่ถือว่า Verified
-        </div>
-      )}
 
-      <PendingLegalIdentityEditor profile={null} onSaved={refresh} />
+
 
     </div>
   )

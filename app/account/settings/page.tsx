@@ -6,6 +6,9 @@ import { requireAuthPage } from '@/core/auth/requireAuthPage'
 import { supabaseAdmin } from '@/services/supabase/queries'
 import {
   deriveCompanyLegalIdentity,
+  groupProfilesByCompany,
+  isCompanyClaimScope,
+  pickCompanyProfile,
   type BusinessProfileRow,
   type CompanyRow,
 } from '@/app/api/account/_lib/companyLegalIdentity'
@@ -13,6 +16,8 @@ import AccountSettingsForm from './AccountSettingsForm'
 import BusinessSettingsForm from './BusinessSettingsForm'
 
 export const dynamic = 'force-dynamic'
+
+
 
 export default async function AccountSettingsPage() {
   const user = await requireAuthPage('/account/settings')
@@ -28,7 +33,7 @@ export default async function AccountSettingsPage() {
     .maybeSingle()
 
   const { data: ownedCompanies, error: companiesError } = await db.from('companies')
-    .select('id, name, tax_id, address, phone, email, organization_id')
+    .select('id, type, name, tax_id, address, phone, email, organization_id')
     .eq('owner_user_id', user.id)
     .order('id')
 
@@ -43,23 +48,19 @@ export default async function AccountSettingsPage() {
   const settingsUnavailable = Boolean(companiesError || profilesError)
 
   const profileRows = (profiles ?? []) as BusinessProfileRow[]
-  const unconfirmedCompanyIds = new Set(
-    profileRows
-      .filter((profile) => {
-        const hasEvidence =
-          profile.channel_origin === "HUMAN_CONFIRMED"
-        return !hasEvidence
-      })
-      .map((profile) => profile.company_id)
-      .filter((id): id is string => typeof id === "string"),
+  const profilesByCompanyId = groupProfilesByCompany(profileRows)
+  const visibleOwnedRows = ownedRows.filter((company) =>
+    isCompanyClaimScope(company, profilesByCompanyId.get(company.id) ?? []),
   )
-  const visibleOwnedRows = ownedRows.filter((company) => !unconfirmedCompanyIds.has(company.id))
-  const legalProfiles = visibleOwnedRows.map((company) =>
-    deriveCompanyLegalIdentity(
-      company,
-      profileRows.find((profile) => profile.company_id === company.id) ?? null,
-    ),
-  )
+  const legalProfiles = visibleOwnedRows.map((company) => {
+    const companyProfiles = profilesByCompanyId.get(company.id) ?? []
+    return deriveCompanyLegalIdentity(company, pickCompanyProfile(companyProfiles), companyProfiles)
+  })
+  const contactCompany =
+    !settingsUnavailable && visibleOwnedRows.length === 1
+      ? visibleOwnedRows[0]
+      : null
+
   const identityRow = identity.data as { identity_id?: string; display_name?: string | null; email?: string | null } | null
 
   return (
@@ -95,9 +96,9 @@ export default async function AccountSettingsPage() {
               hasIdentity={Boolean(identityRow)}
               initialDisplayName={identityRow?.display_name ?? null}
               initialEmail={user.email ?? identityRow?.email ?? null}
-              initialContactEmail={null}
-              initialContactPhone={null}
-              initialCompanyId={null}
+              initialContactEmail={contactCompany?.email ?? null}
+              initialContactPhone={contactCompany?.phone ?? null}
+              initialCompanyId={contactCompany?.id ?? null}
               emailVerified={verified}
             />
           </section>

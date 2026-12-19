@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T05:17:00.923Z",
+  "generated_at": "2026-12-19T13:41:19.896Z",
   "version": 1,
   "nodes": [
     {
@@ -19273,8 +19273,8 @@
       "dependents": [],
       "data_tables": [
         "company_line_links",
-        "documents",
-        "partner_relationships"
+        "partner_business_profiles",
+        "standalone_documents"
       ],
       "business_capabilities": "UNKNOWN",
       "domain_owner": "app",
@@ -76418,13 +76418,13 @@
           "name": "WorkspaceFrame",
           "kind": "function",
           "line_start": 985,
-          "line_end": 2514
+          "line_end": 2521
         },
         {
           "name": "WorkspaceToolNavigation",
           "kind": "function",
-          "line_start": 3003,
-          "line_end": 3043
+          "line_start": 3010,
+          "line_end": 3050
         }
       ],
       "import_sites": [
@@ -93818,14 +93818,14 @@
         {
           "name": "dynamic",
           "kind": "const",
-          "line_start": 15,
-          "line_end": 15
+          "line_start": 18,
+          "line_end": 18
         },
         {
           "name": "AccountSettingsPage",
           "kind": "function",
-          "line_start": 17,
-          "line_end": 109
+          "line_start": 22,
+          "line_end": 121
         }
       ],
       "import_sites": [
@@ -93846,12 +93846,12 @@
         },
         {
           "specifier": "./AccountSettingsForm",
-          "line": 12,
+          "line": 15,
           "resolved_target": "app/account/settings/AccountSettingsForm.tsx"
         },
         {
           "specifier": "./BusinessSettingsForm",
-          "line": 13,
+          "line": 16,
           "resolved_target": "app/account/settings/BusinessSettingsForm.tsx"
         }
       ]
@@ -93891,8 +93891,8 @@
         {
           "name": "BusinessSettingsForm",
           "kind": "function",
-          "line_start": 469,
-          "line_end": 575
+          "line_start": 668,
+          "line_end": 759
         }
       ],
       "import_sites": [
@@ -93925,6 +93925,7 @@
       "status": "OK",
       "runtime_entry_point": false,
       "internal_dependencies": [
+        "module:app/api/account/_lib/phoneFormat.ts",
         "module:services/supabase/browser.ts"
       ],
       "dependents": [
@@ -93946,14 +93947,19 @@
         {
           "name": "AccountSettingsForm",
           "kind": "function",
-          "line_start": 17,
-          "line_end": 313
+          "line_start": 26,
+          "line_end": 342
         }
       ],
       "import_sites": [
         {
+          "specifier": "@/app/api/account/_lib/phoneFormat",
+          "line": 5,
+          "resolved_target": "app/api/account/_lib/phoneFormat.ts"
+        },
+        {
           "specifier": "@/services/supabase/browser",
-          "line": 6,
+          "line": 7,
           "resolved_target": "services/supabase/browser.ts"
         }
       ]
@@ -96242,8 +96248,10 @@
       "runtime_entry_point": true,
       "internal_dependencies": [
         "module:app/api/account/_lib/companyLegalIdentity.ts",
+        "module:app/api/account/_lib/phoneFormat.ts",
         "module:core/auth/requireAuth.ts",
         "module:core/auth/session.ts",
+        "module:engines/business-intelligence/ingestion.ts",
         "module:services/supabase/queries.ts"
       ],
       "dependents": [
@@ -96270,41 +96278,51 @@
         {
           "name": "dynamic",
           "kind": "const",
-          "line_start": 16,
-          "line_end": 16
+          "line_start": 21,
+          "line_end": 21
         },
         {
           "name": "GET",
           "kind": "function",
-          "line_start": 88,
-          "line_end": 140
+          "line_start": 102,
+          "line_end": 169
         },
         {
           "name": "PATCH",
           "kind": "function",
-          "line_start": 142,
-          "line_end": 331
+          "line_start": 171,
+          "line_end": 490
         }
       ],
       "import_sites": [
         {
+          "specifier": "@/app/api/account/_lib/phoneFormat",
+          "line": 3,
+          "resolved_target": "app/api/account/_lib/phoneFormat.ts"
+        },
+        {
           "specifier": "@/core/auth/requireAuth",
-          "line": 4,
+          "line": 5,
           "resolved_target": "core/auth/requireAuth.ts"
         },
         {
           "specifier": "@/core/auth/session",
-          "line": 5,
+          "line": 6,
           "resolved_target": "core/auth/session.ts"
         },
         {
           "specifier": "@/services/supabase/queries",
-          "line": 6,
+          "line": 7,
           "resolved_target": "services/supabase/queries.ts"
         },
         {
+          "specifier": "@/engines/business-intelligence/ingestion",
+          "line": 8,
+          "resolved_target": "engines/business-intelligence/ingestion.ts"
+        },
+        {
           "specifier": "@/app/api/account/_lib/companyLegalIdentity",
-          "line": 7,
+          "line": 9,
           "resolved_target": "app/api/account/_lib/companyLegalIdentity.ts"
         }
       ]
@@ -96353,7 +96371,7 @@
           "name": "POST",
           "kind": "function",
           "line_start": 90,
-          "line_end": 216
+          "line_end": 229
         }
       ],
       "import_sites": [
@@ -98613,6 +98631,7 @@
         "module:engines/impact/engine.ts"
       ],
       "dependents": [
+        "module:app/api/account/settings/route.ts",
         "module:app/api/business-intelligence/ingest/route.ts",
         "module:tests/business-intelligence-local-db.test.ts",
         "module:tests/dna-os-core-acceptance.test.ts",
@@ -100061,7 +100080,11 @@
         "RegistryProviderStatus",
         "deriveCompanyLegalIdentity",
         "getRegistryProviderStatus",
+        "groupProfilesByCompany",
         "hasOfficialEvidence",
+        "isCompanyClaimScope",
+        "isRegisteredCompanyScope",
+        "pickCompanyProfile",
         "requestOfficialRegistryVerification",
         "validateRegistryEvidence"
       ],
@@ -100117,79 +100140,103 @@
           "name": "CompanyRow",
           "kind": "interface",
           "line_start": 22,
-          "line_end": 32
+          "line_end": 33
         },
         {
           "name": "BusinessProfileRow",
           "kind": "interface",
-          "line_start": 34,
-          "line_end": 50
+          "line_start": 35,
+          "line_end": 51
         },
         {
           "name": "CompanyLegalVerificationStatus",
           "kind": "type",
-          "line_start": 52,
-          "line_end": 59
+          "line_start": 53,
+          "line_end": 60
         },
         {
           "name": "CompanyLegalIdentity",
           "kind": "interface",
-          "line_start": 61,
-          "line_end": 77
+          "line_start": 62,
+          "line_end": 79
         },
         {
           "name": "RegistryProviderStatus",
           "kind": "interface",
-          "line_start": 79,
-          "line_end": 84
+          "line_start": 81,
+          "line_end": 86
         },
         {
           "name": "hasOfficialEvidence",
           "kind": "function",
-          "line_start": 111,
-          "line_end": 120
+          "line_start": 113,
+          "line_end": 122
+        },
+        {
+          "name": "isRegisteredCompanyScope",
+          "kind": "function",
+          "line_start": 131,
+          "line_end": 136
+        },
+        {
+          "name": "isCompanyClaimScope",
+          "kind": "function",
+          "line_start": 139,
+          "line_end": 145
+        },
+        {
+          "name": "pickCompanyProfile",
+          "kind": "function",
+          "line_start": 147,
+          "line_end": 149
+        },
+        {
+          "name": "groupProfilesByCompany",
+          "kind": "function",
+          "line_start": 152,
+          "line_end": 161
         },
         {
           "name": "deriveCompanyLegalIdentity",
           "kind": "function",
-          "line_start": 122,
-          "line_end": 171
+          "line_start": 163,
+          "line_end": 217
         },
         {
           "name": "getRegistryProviderStatus",
           "kind": "function",
-          "line_start": 173,
-          "line_end": 183
+          "line_start": 219,
+          "line_end": 229
         },
         {
           "name": "RegistryEvidence",
           "kind": "interface",
-          "line_start": 185,
-          "line_end": 203
+          "line_start": 231,
+          "line_end": 249
         },
         {
           "name": "RegistryEvidenceCheck",
           "kind": "type",
-          "line_start": 205,
-          "line_end": 207
+          "line_start": 251,
+          "line_end": 253
         },
         {
           "name": "validateRegistryEvidence",
           "kind": "function",
-          "line_start": 210,
-          "line_end": 244
+          "line_start": 256,
+          "line_end": 290
         },
         {
           "name": "OfficialRegistryRequestResult",
           "kind": "type",
-          "line_start": 246,
-          "line_end": 248
+          "line_start": 292,
+          "line_end": 294
         },
         {
           "name": "requestOfficialRegistryVerification",
           "kind": "function",
-          "line_start": 259,
-          "line_end": 277
+          "line_start": 305,
+          "line_end": 323
         }
       ]
     },
@@ -101007,6 +101054,86 @@
           "line_end": 239
         }
       ]
+    },
+    {
+      "id": "module:app/admin/ui-gallery/_lib/iconRegistry.ts",
+      "type": "Module",
+      "layer": "app",
+      "name_en": "app/admin/ui-gallery/_lib/iconRegistry.ts",
+      "purpose_th": "Icon Registry — รายชื่อ icon component ที่ระบบ *ใช้จริง* (สแกนจาก import ของ lucide-react",
+      "exports": [
+        "ICON_REGISTRY",
+        "IconRegistryEntry"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [],
+      "dependents": [
+        "module:app/admin/ui-gallery/visual-review/page.tsx"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "IconRegistryEntry",
+          "kind": "interface",
+          "line_start": 125,
+          "line_end": 128
+        },
+        {
+          "name": "ICON_REGISTRY",
+          "kind": "const",
+          "line_start": 130,
+          "line_end": 241
+        }
+      ]
+    },
+    {
+      "id": "module:app/api/account/_lib/phoneFormat.ts",
+      "type": "Module",
+      "layer": "app",
+      "name_en": "app/api/account/_lib/phoneFormat.ts",
+      "purpose_th": "ตรวจสอบรูปแบบหมายเลขโทรศัพท์ไทยสำหรับข้อมูลติดต่อบัญชีผู้ใช้ โดยไม่ยืนยันเจ้าของหมายเลขหรือส่ง OTP",
+      "exports": [
+        "isValidPhoneFormat"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [],
+      "dependents": [
+        "module:app/account/settings/AccountSettingsForm.tsx",
+        "module:app/api/account/settings/route.ts"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "isValidPhoneFormat",
+          "kind": "function",
+          "line_start": 1,
+          "line_end": 10
+        }
+      ]
     }
   ],
   "edges": [
@@ -101572,6 +101699,11 @@
     },
     {
       "source": "layer:app",
+      "target": "module:app/admin/ui-gallery/_lib/iconRegistry.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:app",
       "target": "module:app/admin/ui-gallery/_lib/visualAssets.ts",
       "label": "contains"
     },
@@ -101603,6 +101735,11 @@
     {
       "source": "layer:app",
       "target": "module:app/api/account/_lib/companyLegalIdentity.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:app",
+      "target": "module:app/api/account/_lib/phoneFormat.ts",
       "label": "contains"
     },
     {
@@ -108422,6 +108559,11 @@
     },
     {
       "source": "module:app/account/settings/AccountSettingsForm.tsx",
+      "target": "module:app/api/account/_lib/phoneFormat.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/account/settings/AccountSettingsForm.tsx",
       "target": "module:services/supabase/browser.ts",
       "label": "imports"
     },
@@ -109042,12 +109184,22 @@
     },
     {
       "source": "module:app/api/account/settings/route.ts",
+      "target": "module:app/api/account/_lib/phoneFormat.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/account/settings/route.ts",
       "target": "module:core/auth/requireAuth.ts",
       "label": "imports"
     },
     {
       "source": "module:app/api/account/settings/route.ts",
       "target": "module:core/auth/session.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/account/settings/route.ts",
+      "target": "module:engines/business-intelligence/ingestion.ts",
       "label": "imports"
     },
     {
@@ -126477,8 +126629,8 @@
     }
   ],
   "summary": {
-    "total": 1455,
-    "ok": 1455,
+    "total": 1457,
+    "ok": 1457,
     "broken": 0,
     "unused": 0,
     "unregistered": 0
