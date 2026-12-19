@@ -58,7 +58,7 @@ export async function verifyRecoveryDatabaseIdentity(db: { from: (t: string) => 
 }
 
 export async function register() {
-  if (process.env.NEXT_RUNTIME !== "nodejs") return
+  if (process.env.NEXT_RUNTIME === "nodejs") {
 
   const gate = recoverySafetyGate()
   if (!gate.allowed) {
@@ -84,4 +84,5 @@ export async function register() {
   }
   setTimeout(() => { void run() }, 5000)
   setInterval(() => { void run() }, 5 * 60 * 1000)
+  }
 }
