@@ -5,7 +5,8 @@ import { NextRequest, NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
 import { ANY_AUTHENTICATED } from "@/core/auth/session"
 import { supabaseAdmin } from "@/services/supabase/queries"
-import { ingestBusinessCompany } from "@/engines/business-intelligence/ingestion"
+import { fetchOpenDbdCompany } from "@/engines/business-intelligence/adapters/openDbd"
+import { LOOKUP_LIMIT_PER_MINUTE, recordUsage } from "@/engines/business-intelligence/ingestion"
 import {
   deriveCompanyLegalIdentity,
   getRegistryProviderStatus,
@@ -213,11 +214,6 @@ export async function PATCH(request: NextRequest) {
   const displayName = typeof body.display_name === "string" ? body.display_name.trim() : ""
   if (displayName.length > 120) return statusError("DISPLAY_NAME_TOO_LONG", 400)
 
-  if (Object.hasOwn(body, "contactPhone") &&
-      (typeof body.contactPhone !== "string" ||
-       !isValidPhoneFormat(body.contactPhone))) {
-    return statusError("INVALID_PHONE_FORMAT", 400)
-  }
 
   const contactWrite = Object.hasOwn(body, "contactEmail") || Object.hasOwn(body, "contactPhone")
   const requestedCompanyId = typeof body.company_id === "string" ? body.company_id.trim() : ""
@@ -226,6 +222,12 @@ export async function PATCH(request: NextRequest) {
     ? companyRows.find((row) => row.id === requestedCompanyId)
     : undefined
   if (!company && requestedCompanyId) return statusError("COMPANY_NOT_IN_SCOPE", 403)
+
+  if (Object.hasOwn(body, "contactPhone") &&
+      (typeof body.contactPhone !== "string" ||
+       !isValidPhoneFormat(body.contactPhone))) {
+    return statusError("INVALID_PHONE_FORMAT", 400)
+  }
 
   const legalWrite = Object.keys(body).some((key) => LEGAL_IDENTITY_FIELDS.has(key))
   const registerNew = body.registerNew === true
@@ -311,20 +313,17 @@ export async function PATCH(request: NextRequest) {
       return NextResponse.json({ ok: true, updated: true }, { headers })
     }
 
-    if (effectiveEntityType === "JURISTIC") {
+    const juristicNumber = effectiveRegistrationNumber.replace(/[\s-]/g, "")
+    if (effectiveEntityType === "JURISTIC" && /^\d{13}$/.test(juristicNumber)) {
       if (!profile?.id || companyProfiles.length !== 1) {
         return statusError("PROFILE_SELECTION_REQUIRED", 400)
       }
 
       const name = registeredName ?? company.name ?? ""
-      const number = effectiveRegistrationNumber.replace(/[\s-]/g, "")
+      const number = juristicNumber
 
       if (!name.trim()) {
         return statusError("REGISTERED_NAME_REQUIRED", 400)
-      }
-
-      if (!/^\d{13}$/.test(number)) {
-        return statusError("REGISTRATION_NUMBER_INVALID", 400)
       }
 
       const effectiveTaxId = taxId ?? company.tax_id ?? null
@@ -333,31 +332,84 @@ export async function PATCH(request: NextRequest) {
         return statusError("TAX_ID_REGISTRATION_MISMATCH", 400)
       }
 
-      const registry = await ingestBusinessCompany({
-        db,
-        sourceCode: "OPEN_DBD",
-        registrationNumber: number,
-        ownerUserId: auth.id,
-      })
+      // Public DBD reference lookup only (shared OpenAPI capability). BI-specific
+      // persistence (persistBusinessObservation, change events, blast radius,
+      // dispatch) stays in Service 2 and is NOT triggered here, so Account
+      // Settings remains operational when Business Intelligence is inactive.
+      // Shared request limits and usage tracking are preserved (security control).
+      const sourceCode = "OPEN_DBD"
+      const startedAt = Date.now()
 
-      if (!registry.ok) {
-        return statusError(registry.error, registry.status)
+      // Shared rate limit control (preserved).
+      const since = new Date(Date.now() - 60_000).toISOString()
+      const { count, error: countError } = await db
+        .from("connector_usage_events")
+        .select("id", { count: "exact", head: true })
+        .eq("connector_type", sourceCode)
+        .eq("external_account_id", auth.id)
+        .gte("occurred_at", since)
+      if (countError) {
+        return statusError(`RATE_LIMIT_READ_FAILED:${countError.message}`, 503)
+      }
+      if ((count ?? 0) >= LOOKUP_LIMIT_PER_MINUTE) {
+        await recordUsage(db, {
+          sourceCode,
+          ownerUserId: auth.id,
+          status: "rate_limited",
+          registrationNumber: number,
+          metadata: { limit: LOOKUP_LIMIT_PER_MINUTE, window_seconds: 60 },
+        })
+        return statusError("RATE_LIMITED", 429)
       }
 
+      const fetched = await fetchOpenDbdCompany(number)
+
+      if (!fetched.ok) {
+        await recordUsage(db, {
+          sourceCode,
+          ownerUserId: auth.id,
+          status: "error",
+          registrationNumber: number,
+          metadata: {
+            error: fetched.error,
+            http_status: fetched.http_status ?? null,
+            duration_ms: Date.now() - startedAt,
+          },
+        })
+        return statusError(fetched.error, fetched.status)
+      }
+
+      await recordUsage(db, {
+        sourceCode,
+        ownerUserId: auth.id,
+        status: "success",
+        registrationNumber: number,
+        metadata: {
+          http_status: fetched.observation.http_status,
+          duration_ms: Date.now() - startedAt,
+          duplicate: false,
+          observation_id: null,
+          verification_status: fetched.observation.verification_status,
+          changes: 0,
+        },
+      })
+
+      const registryEntity = fetched.observation.normalized
+
       if (
-        registry.entity.registration_number !== number ||
-        registry.entity.entity_type !== "JURISTIC"
+        registryEntity.registration_number !== number ||
+        registryEntity.entity_type !== "JURISTIC"
       ) {
         return statusError("REGISTRY_IDENTITY_MISMATCH", 422)
       }
 
-      if (registry.entity.registration_status_code !== "ACTIVE") {
+      if (registryEntity.registration_status_code !== "ACTIVE") {
         return statusError("BUSINESS_NOT_ACTIVE_FOR_TRANSACTIONS", 422)
       }
 
       if (
-        registry.entity.name_th !== name ||
-        (registry.entity.registered_address ?? "") !==
+        registryEntity.name_th !== name ||
+        (registryEntity.registered_address ?? "") !==
           (registeredAddress ?? company.address ?? "")
       ) {
         return statusError("REGISTRY_REVIEW_REQUIRED", 409)

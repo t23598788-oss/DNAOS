@@ -25,8 +25,8 @@ function fixtures() {
   const rows: Record<string, Row[]> = {
     identities: [{ auth_user_id: "A", identity_id: "identity-a", display_name: "A", email: "a@example.com" }, { auth_user_id: "B", identity_id: "identity-b" }],
     companies: [
-      { id: "company-a", owner_user_id: "A", organization_id: "shared-org", name: "Company A", tax_id: "1111111111111", address: "A address", email: "a@example.com", phone: "001" },
-      { id: "company-b", owner_user_id: "B", organization_id: "shared-org", name: "Company B", tax_id: null, address: null, email: null, phone: null },
+      { id: "company-a", type: "REGISTERED", owner_user_id: "A", organization_id: "shared-org", name: "Company A", tax_id: "1111111111111", address: "A address", email: "a@example.com", phone: "001" },
+      { id: "company-b", type: "REGISTERED", owner_user_id: "B", organization_id: "shared-org", name: "Company B", tax_id: null, address: null, email: null, phone: null },
     ],
     business_profiles: [
       { id: "profile-a", company_id: "company-a", company_name: "Company A", legal_status: "PENDING", verified_status: false, entity_type: "INDIVIDUAL" },
@@ -137,6 +137,73 @@ describe("account boundaries", () => {
     expect(data.company_legal_identity.map((row: Row) => row.company_id)).toEqual(["company-a"])
     expect((await patch({ company_id: "company-b", contactPhone: "123", display_name: "example" })).status).toBe(403)
     expect(writes).toHaveLength(0)
+  })
+
+  it("classifies registered scope by REGISTERED type or complete official evidence, not DBD claims", async () => {
+    const { rows, writes } = fixtures()
+    const officialSnapshot = {
+      provider: "DBD_BDEX",
+      source_reference: "DBD/REF/OFFICIAL",
+      verified_at: "2026-12-15T00:00:00.000Z",
+      company: { name: "Official Legacy", registration_number: "REG-OFFICIAL", entity_type: "JURISTIC", tax_id: "1111111111111", registered_address: "Official Address" },
+      person_identity: { verified: true, evidence_ref: "PERSON-OFFICIAL" },
+      linking_authority: { verified: true, evidence_ref: "AUTHORITY-OFFICIAL" },
+    }
+    rows.companies.push(
+      { id: "company-legacy-claim", type: "CUSTOMER", owner_user_id: "A", organization_id: "shared-org", name: "Legacy Claim", tax_id: null, address: null, email: null, phone: null },
+      { id: "company-legacy-official", type: "CUSTOMER", owner_user_id: "A", organization_id: "shared-org", name: "Official Legacy", tax_id: null, address: null, email: null, phone: null },
+      { id: "company-partner-dbd", type: "SUPPLIER", owner_user_id: "A", organization_id: "shared-org", name: "Partner DBD", tax_id: null, address: null, email: null, phone: null },
+    )
+    rows.business_profiles.push(
+      { id: "profile-legacy-claim", company_id: "company-legacy-claim", company_name: "Legacy Claim", legal_status: "PENDING", verified_status: false, channel_origin: "HUMAN_CONFIRMED", commercial_registration_no: "LEGACY-REG-1" },
+      { id: "profile-legacy-official", company_id: "company-legacy-official", company_name: "Official Legacy", legal_status: "VERIFIED", verified_status: true, channel_origin: "HUMAN_CONFIRMED", registry_source_reference: "DBD/REF/OFFICIAL", registry_snapshot: officialSnapshot, registry_verified_at: "2026-12-15T00:00:00.000Z" },
+      { id: "profile-partner-dbd", company_id: "company-partner-dbd", company_name: "Partner DBD", legal_status: "VERIFIED", verified_status: true, channel_origin: "HUMAN_CONFIRMED", commercial_registration_no: "PARTNER-REG-1", registry_source_reference: "DBD/REF/PARTNER", registry_snapshot: { provider: "OPEN_DBD", source_reference: "DBD/REF/PARTNER", verified_at: "2026-12-15T00:00:00.000Z", company: { name: "Partner DBD", registration_number: "PARTNER-REG-1" } }, registry_verified_at: "2026-12-15T00:00:00.000Z" },
+    )
+    authenticate("A")
+    const data = await (await settings.GET()).json()
+    expect(data.companies.map((row: Row) => row.id)).toEqual(["company-a", "company-legacy-official"])
+    expect(data.companies[0]).toMatchObject({ registration_status: "REGISTERED" })
+    expect(data.company_legal_identity.map((row: Row) => row.company_id)).toEqual(["company-a", "company-legacy-official"])
+    expect(data.company_legal_identity[0]).toMatchObject({ registration_status: "REGISTERED", verification_status: "UNVERIFIED" })
+    expect(data.company_legal_identity[1]).toMatchObject({ registration_status: "REGISTERED", verification_status: "VERIFIED", is_read_only: true })
+    expect(data.legacy_unverified_companies.map((row: Row) => row.id).sort()).toEqual(["company-legacy-claim", "company-partner-dbd"])
+    expect(data.legacy_unverified_companies.every((row: Row) => row.registration_status === "UNVERIFIED")).toBe(true)
+
+    expect((await patch({ company_id: "company-legacy-claim", contactPhone: "123" })).status).toBe(403)
+    expect((await patch({ company_id: "company-partner-dbd", contactPhone: "123" })).status).toBe(403)
+    expect((await patch({ company_id: "company-legacy-official", registeredName: "Overwrite Official" })).status).toBe(400)
+    expect(writes).toHaveLength(0)
+    expect(rows.companies.find((row) => row.id === "company-legacy-claim")).toMatchObject({ type: "CUSTOMER", name: "Legacy Claim" })
+    expect(rows.companies.find((row) => row.id === "company-partner-dbd")).toMatchObject({ type: "SUPPLIER", name: "Partner DBD" })
+    expect(rows.business_profiles.find((row) => row.id === "profile-partner-dbd")?.channel_origin).toBe("HUMAN_CONFIRMED")
+  })
+
+  it("checks every profile when an owned company has multiple profiles", async () => {
+    const { rows } = fixtures()
+    const snapshot = {
+      provider: "DBD_BDEX",
+      source_reference: "DBD/REF/MULTI",
+      verified_at: "2026-12-15T00:00:00.000Z",
+      company: { name: "Multi Official", registration_number: "REG-MULTI", entity_type: "JURISTIC" },
+      person_identity: { verified: true, evidence_ref: "PERSON-MULTI" },
+      linking_authority: { verified: true, evidence_ref: "AUTHORITY-MULTI" },
+    }
+    rows.companies.push(
+      { id: "company-multi", type: "CUSTOMER", owner_user_id: "A", organization_id: "shared-org", name: "Multi", tax_id: null, address: null, email: null, phone: null },
+    )
+    rows.business_profiles.push(
+      { id: "profile-multi-claim", company_id: "company-multi", company_name: "Multi Claim", legal_status: "PENDING", verified_status: false, channel_origin: "HUMAN_CONFIRMED", commercial_registration_no: "CLAIM-MULTI" },
+      { id: "profile-multi-official", company_id: "company-multi", company_name: "Multi Official", legal_status: "VERIFIED", verified_status: true, registry_source_reference: "DBD/REF/MULTI", registry_snapshot: snapshot, registry_verified_at: "2026-12-15T00:00:00.000Z" },
+    )
+    authenticate("A")
+    const data = await (await settings.GET()).json()
+    expect(data.companies.map((row: Row) => row.id)).toContain("company-multi")
+    expect(data.company_legal_identity.find((row: Row) => row.company_id === "company-multi")).toMatchObject({
+      registration_status: "REGISTERED",
+      verification_status: "VERIFIED",
+      is_read_only: true,
+    })
+    expect((await patch({ company_id: "company-multi", registeredName: "Overwrite Multi" })).status).toBe(400)
   })
 
   it("documents account identity and read-only legal identity truthfully", async () => {
