@@ -1,4 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
+import { getTrustedTime } from "./time";
 
 /**
  * DNA OS Runtime Trace — ทุก request ต้องมี trace ที่ replay ได้
@@ -95,7 +96,7 @@ const executionContext = new AsyncLocalStorage<ExecutionContext>();
 export function startTrace(traceId: string, userInput: string): RequestTrace {
   const trace: RequestTrace = {
     trace_id: traceId,
-    started_at: new Date().toISOString(),
+    started_at: getTrustedTime(),
     user_input: userInput,
     status: "in_progress",
     steps: [],
@@ -132,7 +133,7 @@ export function emitExecutionEvent(event: ExecutionEventInput): void {
     actorId: context.actorId,
     scopeMode: context.scopeMode,
     organizationIds: [...context.organizationIds],
-    timestamp: new Date().toISOString(),
+    timestamp: getTrustedTime(),
   };
   trace?.events.push(recorded);
   context.onEvent?.(recorded);
@@ -145,7 +146,7 @@ export function addStep(traceId: string, step: Omit<TraceStep, "seq" | "timestam
   trace.steps.push({
     ...step,
     seq: trace.steps.length + 1,
-    timestamp: new Date().toISOString(),
+    timestamp: getTrustedTime(),
   });
 }
 
@@ -159,7 +160,7 @@ export function completeTrace(traceId: string, status: "completed" | "failed"): 
   if (!trace) return undefined;
 
   trace.status = status;
-  trace.completed_at = new Date().toISOString();
+  trace.completed_at = getTrustedTime();
   trace.total_duration_ms = new Date(trace.completed_at).getTime() - new Date(trace.started_at).getTime();
   return trace;
 }

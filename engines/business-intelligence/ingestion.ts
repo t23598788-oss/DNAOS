@@ -292,7 +292,7 @@ export async function persistBusinessObservation(
   }
 }
 
-async function recordUsage(
+export async function recordUsage(
   db: SupabaseClient,
   input: {
     sourceCode: string
