@@ -11,6 +11,7 @@
 
 import type { Entity, WorldState } from "../state/types";
 import type { ReflectionOutput, StateTransition, MemoryUpdate } from "../reflection/engine";
+import { getTrustedTime, getTrustedTimeMs } from "@/core/runtime/time";
 
 // ═══════════════════════════════════════
 // SESSION MEMORY — Stateful (ตัวเดียวที่มี state)
@@ -38,7 +39,7 @@ function createFreshMemory(): SessionMemory {
     previous_goals: [], previous_actions: [], pending_actions: [],
     cancelled_actions: [], known_entities: [], state_transitions: [],
     last_results: {}, turn_count: 0,
-    started_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+    started_at: getTrustedTime(), updated_at: getTrustedTime(),
   };
 }
 
@@ -75,7 +76,7 @@ function getOrCreate(sessionKey?: string | null): SessionMemory {
 }
 
 function sweepStale(): void {
-  const now = Date.now();
+  const now = getTrustedTimeMs();
   for (const [key, mem] of _sessions) {
     if (now - new Date(mem.updated_at).getTime() > SESSION_TTL_MS) _sessions.delete(key);
   }
@@ -89,7 +90,7 @@ export function getMemory(sessionKey?: string | null): Readonly<SessionMemory> {
 
 export function isStale(sessionKey?: string | null): boolean {
   const fiveMin = 5 * 60 * 1000;
-  return Date.now() - new Date(getOrCreate(sessionKey).updated_at).getTime() > fiveMin;
+  return getTrustedTimeMs() - new Date(getOrCreate(sessionKey).updated_at).getTime() > fiveMin;
 }
 
 // ── Reset ──
@@ -102,7 +103,7 @@ export function resetMemory(sessionKey?: string | null): SessionMemory {
 
 export function newSession(who: string, sessionKey?: string | null, whoId?: string | null): SessionMemory {
   const key = keyOf(sessionKey);
-  _sessions.set(key, { ...createFreshMemory(), who, who_id: whoId ?? null, started_at: new Date().toISOString(), updated_at: new Date().toISOString() });
+  _sessions.set(key, { ...createFreshMemory(), who, who_id: whoId ?? null,     started_at: getTrustedTime(), updated_at: getTrustedTime() });
   return getMemory(key);
 }
 
@@ -123,7 +124,7 @@ export function applyReflection(reflection: ReflectionOutput, sessionKey?: strin
 
   mem.state_transitions.push(...reflection.state_transitions);
   mem.turn_count++;
-  mem.updated_at = new Date().toISOString();
+  mem.updated_at = getTrustedTime();
 
   return getMemory(sessionKey);
 }
@@ -167,7 +168,7 @@ export function enrichWithMemory(worldState: WorldState, sessionKey?: string | n
 
   for (const pending of mem.pending_actions) {
     events.push({
-      id: `evt-pending-${Date.now()}-${Math.random().toString(36).slice(2, 4)}`,
+      id: `evt-pending-${getTrustedTimeMs()}-${Math.random().toString(36).slice(2, 4)}`,
       type: "document_created",
       description: pending,
       entities: [],
@@ -224,7 +225,7 @@ export function cancelPending(action: string, sessionKey?: string | null): void 
 
   mem.pending_actions = mem.pending_actions.filter(a => a !== action);
   mem.cancelled_actions.push(action);
-  mem.updated_at = new Date().toISOString();
+  mem.updated_at = getTrustedTime();
 }
 
 /**
@@ -242,7 +243,7 @@ export function rememberShownRefs(
   const mem = getOrCreate(sessionKey);
   const prev = (mem.last_results.shown_refs ?? null) as Record<string, unknown> | null;
   mem.last_results.shown_refs = { ...(prev ?? {}), ...refs };
-  mem.updated_at = new Date().toISOString();
+  mem.updated_at = getTrustedTime();
 }
 
 export function getShownRefs(sessionKey: string | null | undefined): Record<string, unknown> {
@@ -258,5 +259,5 @@ export function executePending(action: string, sessionKey?: string | null): void
   if (!mem.pending_actions.includes(action)) return;
   mem.pending_actions = mem.pending_actions.filter(a => a !== action);
   mem.previous_actions.push(action);
-  mem.updated_at = new Date().toISOString();
+  mem.updated_at = getTrustedTime();
 }

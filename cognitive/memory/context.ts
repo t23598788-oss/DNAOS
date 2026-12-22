@@ -16,6 +16,8 @@
  *   - executor ส่ง who_id กลับมา → จำไว้ ไม่ต้องหาอีก
  */
 
+import { getTrustedTimeMs } from "@/core/runtime/time";
+
 // ── Types ──
 
 export interface Context {
@@ -61,7 +63,7 @@ function empty(): Context {
     stage: "idle",
     history: [],
     workspace_data: {},
-    updated_at: Date.now(),
+    updated_at: getTrustedTimeMs(),
   };
 }
 
@@ -129,7 +131,7 @@ export function updateFromGoal(goal: GoalOutput, sessionKey?: string | null): Co
   }
 
   c.stage = resolveStage(goal);
-  c.updated_at = Date.now();
+  c.updated_at = getTrustedTimeMs();
 
   return get(sessionKey);
 }
@@ -155,7 +157,7 @@ export function updateFromExecutor(results: ExecutorResult[], sessionKey?: strin
   }
 
   c.stage = advanceStage(c.stage, results);
-  c.updated_at = Date.now();
+  c.updated_at = getTrustedTimeMs();
 
   return get(sessionKey);
 }
@@ -179,7 +181,7 @@ export function isSameSubject(name: string, sessionKey?: string | null): boolean
 export function isStale(sessionKey?: string | null): boolean {
   const c = currentCtx(sessionKey);
   const fiveMinutes = 5 * 60 * 1000;
-  return Date.now() - c.updated_at > fiveMinutes;
+  return getTrustedTimeMs() - c.updated_at > fiveMinutes;
 }
 
 // ── Stage Resolution ──
