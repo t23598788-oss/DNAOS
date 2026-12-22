@@ -51,7 +51,9 @@
     ],
     "core": [
       "registry",
-      "gateway"
+      "gateway",
+      "engines",
+      "services"
     ],
     "services": [
       "core"

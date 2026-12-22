@@ -12,6 +12,16 @@ export { calcDebtFull, calcCompoundInterest, calcDaysOverdue, checkOverdue, next
 export type { DebtStatus } from "./debt/engine";
 export { calcCapacity } from "./capacity";
 export { loadBusinessRules, calculatePrice, calculateDebt } from "./business";
+export { registerBusinessCommands } from "./business";
+
+// Connect Business Engine -> Runtime: register business commands and bind
+// the only capability approved for this mission (calculatePrice). Other
+// business capabilities remain unbound, so they cannot be executed through
+// submitAndExecuteIntent.
+import { registerBusinessCommands as _registerBusinessCommands } from "./business";
+import { registerCapabilityBinding as _registerCapabilityBinding } from "@/core/runtime/engine";
+_registerBusinessCommands();
+_registerCapabilityBinding("business.business.calculatePrice", "business.calculate_price");
 export { STORAGE_WORKSPACE_COMMANDS_REGISTERED } from "./workspace/registerCommands";
 export { FILE_COMMANDS_REGISTERED } from "./workspace/registerFileCommands";
 

@@ -27,6 +27,20 @@ export interface RuntimeCommand {
   command: string;
   args: Record<string, unknown>;
   traceId?: string;
+  /** Shared runtime timestamp (trusted system time). */
+  timestamp?: string;
+  /** Tenant identifier for isolation. */
+  tenantRef?: string;
+  /** Actor identifier. */
+  actorRef?: string;
+  /** Idempotency key for duplicate prevention. */
+  idempotencyKey?: string;
+  /** Whether the command has been confirmed by a human (Rule 72). */
+  confirmed?: boolean;
+  /** Original event occurrence time (preserved across retries/recovery). */
+  occurrenceTime?: string | null;
+  /** Event reception time. */
+  receivedAt?: string;
 }
 
 export interface RuntimeResult {
@@ -38,6 +52,10 @@ export interface RuntimeResult {
   data?: unknown;
   error?: string;
   events: RuntimeEvent[];
+  /** Reference to the stored result (core_event_results.id or trace ID). */
+  resultRef?: string;
+  /** Tenant identifier for isolation. */
+  tenantRef?: string;
 }
 
 export interface RuntimeEvent {
@@ -951,6 +969,96 @@ export interface DestructiveActionResult {
   block_reason: string | null;
   snapshot_hash: string | null;
   trash_path: string | null;
+}
+
+// ── DNA OS Central Control Types ──
+
+/** Unique identifier for a data address (UUID). Points to a stored record. */
+export type DataAddressId = string;
+
+/** A data address: UUID reference to stored data with scope and permissions. */
+export interface DataAddress {
+  addressId: DataAddressId;
+  scope: string;
+  permissions: string[];
+}
+
+/** Capability binding: maps a capability reference to a command name. */
+export interface CapabilityBinding {
+  capabilityRef: string;
+  commandName: string;
+}
+
+/** Instruction state in the queue. */
+export type InstructionState =
+  | "pending"
+  | "ready"
+  | "executing"
+  | "completed"
+  | "failed"
+  | "blocked";
+
+/** A central control instruction. */
+export interface Instruction {
+  instructionId: string;
+  capabilityRef: string;
+  dataRefs: DataAddress[];
+  tenantRef: string;
+  actorRef: string;
+  dependencyRefs: string[];
+  continuationRef?: string;
+  traceRef?: string;
+  state: InstructionState;
+  resultRef?: string;
+  error?: string;
+  sequenceNumber?: number;
+  createdAt: string;
+  /** Original event occurrence time (preserved across retries/recovery). */
+  occurrenceTime?: string | null;
+  /** Event reception time. */
+  receivedAt?: string;
+  /** Processing start time (monotonic-based wall clock). */
+  processingStartedAt?: string;
+  /** Processing completion time. */
+  processingCompletedAt?: string;
+  /** Elapsed processing duration in milliseconds. */
+  processingDurationMs?: number;
+  /** Inline operands (authorized input values) preserved through assembly. */
+  args?: Record<string, unknown>;
+}
+
+/** Execution intent: explicit authorized request to execute a capability. */
+export interface ExecutionIntent {
+  intentId: string;
+  capabilityRef: string;
+  dataRefs: DataAddress[];
+  tenantRef: string;
+  actorRef: string;
+  authorizationScope: string[];
+  dependencyRefs?: string[];
+  continuationRef?: string;
+  traceRef?: string;
+  idempotencyKey?: string;
+  /** Inline operands (authorized input values) preserved through assembly. */
+  args?: Record<string, unknown>;
+  /** Original event occurrence time (preserved across retries/recovery). */
+  occurrenceTime?: string | null;
+  /** Event reception time. */
+  receivedAt?: string;
+}
+
+/** Result of a scheduling round. */
+export interface ScheduleResult {
+  executed: string[];
+  failed: string[];
+  blocked: string[];
+  terminated: boolean;
+}
+
+/** Execution group for parallel scheduling. */
+export interface ExecutionGroup {
+  depth: number;
+  instructionIds: string[];
 }
 
 // ── Utility ──
