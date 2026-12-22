@@ -104,19 +104,28 @@ if [ -f "$ARCH_BOOK" ]; then
       const unused = book.nodes.filter((n: any) => n.status === "UNUSED");
       const { execFileSync } = require("node:child_process");
 
-      // Current Baseline (single stable ref, not per-HEAD): verify only
-      // changed/relevant items against the last verified baseline instead of
-      // requiring a new baseline blob for every commit.
-      const baselineRef =
-        "refs/dnaos/architecture-baselines/current";
+      // Current Baseline: verify only changed/relevant items against the
+      // last verified baseline taken from the main source on GitHub
+      // (origin/main:registry/architecture-book.json), not a local ref
+      // created by an agent. Fall back to the local current ref only when
+      // the remote is unavailable.
+      let baselineRaw;
+      try {
+        baselineRaw = execFileSync(
+          "git", ["show", "origin/main:registry/architecture-book.json"],
+          { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }
+        );
+      } catch (e) {
+        baselineRaw = execFileSync(
+          "git", ["cat-file", "blob", "refs/dnaos/architecture-baselines/current"],
+          { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }
+        );
+      }
+      const baselineRef = "origin/main:registry/architecture-book.json";
 
       let baseline;
-
       try {
-        baseline = JSON.parse(
-          execFileSync("git", ["cat-file", "blob", baselineRef],
-            { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
-        );
+        baseline = JSON.parse(baselineRaw);
       } catch (error) {
         console.error("BLOCKED: Cannot read verified baseline:", baselineRef);
         console.error(error);
