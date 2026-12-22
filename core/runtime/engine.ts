@@ -11,17 +11,17 @@ import {
   listModules, listDrivers, listEvents, isRegistered,
 } from "@/registry";
 import type { RuntimeCommand, RuntimeResult, RuntimeEvent } from "@/core/shared/types";
-import { getCommandDef, validateInput } from "@/engines/validation/dispatcher";
+import { getCommandDef, validateInput } from "@/gateway/command-def";
 import { currentDataScope } from "@/core/authority/data-scope-context";
 import type { DataScope } from "@/core/authority/data-scope";
-export { getCommandDef, validateInput } from "@/engines/validation/dispatcher";
+export { getCommandDef, validateInput } from "@/gateway/command-def";
 export const validateCommandInput = validateInput;
 import type {
   Instruction, InstructionState, DataAddress, ScheduleResult, ExecutionGroup,
 } from "@/core/shared/types";
 import { startTrace, addStep, completeTrace, getTrace, getRecentTraces, replayTrace } from "@/core/runtime/trace";
 import capabilityRegistry from "@/registry/capability-registry.json";
-import { supabaseAdmin } from "@/services/supabase/queries";
+import { supabaseAdmin } from "@/gateway/supabase";
 import {
   getTrustedTime,
   getTrustedTimeMs,

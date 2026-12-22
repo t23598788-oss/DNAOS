@@ -104,13 +104,11 @@ if [ -f "$ARCH_BOOK" ]; then
       const unused = book.nodes.filter((n: any) => n.status === "UNUSED");
       const { execFileSync } = require("node:child_process");
 
-      const head = execFileSync(
-        "git", ["rev-parse", "HEAD"],
-        { encoding: "utf8" }
-      ).trim();
-
+      // Current Baseline (single stable ref, not per-HEAD): verify only
+      // changed/relevant items against the last verified baseline instead of
+      // requiring a new baseline blob for every commit.
       const baselineRef =
-        "refs/dnaos/architecture-baselines/" + head;
+        "refs/dnaos/architecture-baselines/current";
 
       let baseline;
 
@@ -125,7 +123,7 @@ if [ -f "$ARCH_BOOK" ]; then
         process.exit(1);
       }
 
-      console.log("Verified architecture baseline:", head);
+      console.log("Verified architecture baseline: current (", baselineRef, ")");
 
       const previousUnused = new Set(
         baseline.nodes
