@@ -65,6 +65,7 @@ export interface RecordCompanyExpenseInput {
   tax_invoice_no?: string | null;
   notes?: string | null;
   actor: string;
+  actor_user_id?: string | null;
   provenance?: Record<string, unknown> | null;
 }
 
@@ -109,10 +110,12 @@ export async function recordCompanyExpense(input: RecordCompanyExpenseInput): Pr
     entity_type: "company_expense",
     entity_id: String(data.id),
     actor,
+    actor_user_id: input.actor_user_id ?? null,
     new_value: { amount, document_type: documentType, expense_date: input.expense_date ?? null },
     evidence: {
       vendor_name: input.vendor_name ?? null,
       receipt_document_id: input.receipt_document_id ?? null,
+      submitted_by_line_user_id: input.submitted_by_line_user_id ?? null,
       submitted_by_role: input.submitted_by_role ?? null,
       source: source ?? "line_chat",
       provenance: input.provenance ?? null,
@@ -132,6 +135,7 @@ export interface RequestPartnerPayableInput {
   description?: string | null;
   business_event_id?: string | null;
   actor: string;
+  actor_user_id?: string | null;
   provenance?: Record<string, unknown> | null;
 }
 
@@ -168,6 +172,7 @@ export async function requestPartnerPayable(input: RequestPartnerPayableInput): 
     entity_type: "partner_payable_request",
     entity_id: String(data.id),
     actor,
+    actor_user_id: input.actor_user_id ?? null,
     new_value: { amount, partner_name: partnerName, status: "pending" },
     evidence: {
       business_event_id: input.business_event_id ?? null,
@@ -195,6 +200,7 @@ export interface TransitionPartnerPayableInput {
   /** เฉพาะ completed/paid_confirmed — หลักฐานอีเมลธนาคารจริงเท่านั้น */
   bank_email_verified?: boolean;
   actor: string;
+  actor_user_id?: string | null;
   provenance?: Record<string, unknown> | null;
 }
 
@@ -238,6 +244,7 @@ export async function transitionPartnerPayable(input: TransitionPartnerPayableIn
     entity_type: "partner_payable_request",
     entity_id: input.payable_id,
     actor,
+    actor_user_id: input.actor_user_id ?? null,
     new_value: { status: to },
     evidence: {
       bank_email_verified: to === "owner_acknowledged" ? null : Boolean(input.bank_email_verified),

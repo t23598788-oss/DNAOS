@@ -53,6 +53,7 @@ const middlewareSrc = read("middleware.ts");
 const browserSrc = read("services/supabase/browser.ts");
 const pluginsRouteSrc = read("app/api/admin/plugins/permissions/route.ts");
 const pluginsPageSrc = read("app/workspace/plugins/page.tsx");
+const platformAccountsSrc = read("engines/connect/platformAccounts.ts");
 const autoLoginSrc = read("app/api/auth/auto-login/route.ts");
 const oauthCallbackSrc = read("app/api/connectors/oauth/callback/[slug]/route.ts");
 const oauthAuthorizeSrc = read("app/api/connectors/oauth/authorize/[slug]/route.ts");
@@ -155,8 +156,10 @@ check(
 );
 check(
   "O2 a signed-in non-admin reaches the plugin screen (no role-elevation redirect)",
-  pluginsPageSrc.includes("canManage = ADMIN_TIER.includes(user.role)") &&
-    !pluginsPageSrc.includes("else if (!ADMIN_TIER.includes(user.role))"),
+  pluginsPageSrc.includes("const canEdit = Boolean(user)") &&
+    pluginsPageSrc.includes('db.from("profiles").select("role").eq("id", ownerId)') &&
+    pluginsPageSrc.includes("ADMIN_TIER.includes(profile?.role as AppRole)") &&
+    !/\b(?:redirect|requireAuthPage)\(/.test(pluginsPageSrc),
 );
 check(
   "O3 org decision denies a non-member even with a valid session",
@@ -190,8 +193,11 @@ check(
   "V3 per-account external identities are service-role only, never read by a user-facing route",
   connectIdentityMigration.includes("enable row level security") &&
     connectIdentityMigration.includes("service_role_only") &&
-    !pluginsPageSrc.includes("connect_external_") &&
-    !pluginsRouteSrc.includes("connect_external_"),
+    !/\.from\(["']connect_external_/.test(pluginsPageSrc + pluginsRouteSrc) &&
+    platformAccountsSrc.includes('.eq("owner_user_id", ownerUserId)') &&
+    pluginsPageSrc.includes("account?.ownerUserId !== ownerId || account.provider !== provider") &&
+    pluginsPageSrc.includes('.select("status,enabled,auth_type")') &&
+    pluginsPageSrc.includes('.eq("slug", slug)'),
 );
 check(
   "V4 no ownership key is the email or the transient session id",

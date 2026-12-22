@@ -1,0 +1,55 @@
+{
+    "status": {
+        "code": "1000",
+        "description": "Success"
+    },
+    "data": [
+        {
+            "cd:OrganizationJuristicPerson": {
+                "cd:OrganizationJuristicID": "0405569002851",
+                "cd:OrganizationJuristicNameTH": "บริษัท ดีเอ็นเอ โอเอส จำกัด",
+                "cd:OrganizationJuristicNameEN": "DNA OS CO., LTD.",
+                "cd:OrganizationJuristicType": "บริษัทจำกัด",
+                "cd:OrganizationJuristicRegisterDate": "20260322",
+                "cd:OrganizationJuristicStatus": "ยังดำเนินกิจการอยู่",
+                "cd:OrganizationJuristicObjective": {
+                    "td:JuristicObjective": {
+                        "td:JuristicObjectiveCode": "58202",
+                        "td:JuristicObjectiveTextTH": "การจัดทำซอฟต์แวร์สำเร็จรูป (ยกเว้นซอฟต์แวร์เกมสำเร็จรูป)",
+                        "td:JuristicObjectiveTextEN": "Software publishing (except software games)"
+                    }
+                },
+                "cd:OrganizationJuristicRegisterCapital": "1000000.0",
+                "cd:OrganizationJuristicPaidUpCapital": null,
+                "cd:OrganizationJuristicBranchName": "สำนักงานใหญ่",
+                "cd:OrganizationJuristicAddress": {
+                    "cr:AddressType": {
+                        "cd:Address": "435  หมู่ที่ 8",
+                        "cd:Building": null,
+                        "cd:RoomNo": null,
+                        "cd:Floor": null,
+                        "cd:AddressNo": "435",
+                        "cd:Moo": "8",
+                        "cd:Yaek": null,
+                        "cd:Soi": null,
+                        "cd:Trok": null,
+                        "cd:Village": null,
+                        "cd:Road": null,
+                        "cd:CitySubDivision": {
+                            "cr:CitySubDivisionCode": "40011800",
+                            "cr:CitySubDivisionTextTH": "โนนท่อน"
+                        },
+                        "cd:City": {
+                            "cr:CityCode": "4001",
+                            "cr:CityTextTH": "เมืองขอนแก่น"
+                        },
+                        "cd:CountrySubDivision": {
+                            "cr:CountrySubDivisionCode": "TH-40",
+                            "cr:CountrySubDivisionTextTH": "ขอนแก่น"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -1,0 +1,1 @@
+export { default } from "../../../workers/account-settings-entry/app/account/settings/BusinessSettingsForm";

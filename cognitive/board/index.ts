@@ -4,6 +4,12 @@ import type { ExecutionOutput } from "../evaluation";
 import type { Hypothesis } from "../hypothesis";
 import type { ReflectionOutput } from "../reflection";
 import type { WorldState } from "../state";
+import { formatDebtResults, formatPartnerResults } from "../../presenter/formatter";
+import { detectRankContext, rankResults } from "../../presenter/ranker";
+
+export function isDocumentLookup(tool: string): boolean {
+  return ["document.query", "invoice.query", "quotation.query", "boq.query"].includes(tool);
+}
 
 export interface BoardResponse {
   sender: "ai";
@@ -61,7 +67,24 @@ export function composeBoard(
   const sections: BoardSection[] = [];
 
   const customerEntities = entities.filter((e) => e.type === "customer" || e.type === "partner");
-  if (customerEntities.length === 1) {
+  const partnerLookup = executionResults.find(result => result.tool === "partner.list" || result.tool === "customer.list");
+  const partnerRows = resultRows(partnerLookup);
+  if (partnerLookup) {
+    if (partnerRows.length) {
+      const partners = partnerRows.map(row => ({
+        id: String(row.id),
+        name: String(row.name ?? ""),
+        type: typeof row.partner_type_label === "string" ? row.partner_type_label : undefined,
+      }));
+      const rank = detectRankContext(worldState.context.raw_input);
+      const formatted = formatPartnerResults(rank.policy === "name" ? rankResults(partners, rank) : partners, "ทั้งหมด");
+      sections.push({
+        type: "list",
+        title: formatted.title,
+        items: formatted.items.map(item => ({ title: item.name, subtitle: item.details.join(" · ") })),
+      });
+    }
+  } else if (customerEntities.length === 1) {
     const customer = customerEntities[0];
     sections.push({
       type: "info",
@@ -81,8 +104,37 @@ export function composeBoard(
     });
   }
 
-  addEntityList(sections, "debt", "หนี้", entities);
-  addEntityList(sections, "document", "เอกสาร", entities);
+  const debtLookup = executionResults.find(result => result.tool === "debt.query");
+  const documentLookup = executionResults.find(result => isDocumentLookup(result.tool));
+  const debtRows = resultRows(debtLookup);
+  const documentRows = resultRows(documentLookup);
+
+  if (debtLookup) {
+    if (debtRows.length) {
+      const formatted = formatDebtResults(debtRows, String(debtRows[0].customer_name ?? ""));
+      sections.push({
+        type: "list",
+        title: formatted.title,
+        items: formatted.items.map(item => ({ title: item.name, subtitle: item.details.join(" · ") })),
+      });
+    }
+  } else {
+    addEntityList(sections, "debt", "หนี้", entities);
+  }
+  if (documentLookup) {
+    if (documentRows.length) {
+      sections.push({
+        type: "list",
+        title: "เอกสาร (" + documentRows.length + ")",
+        items: documentRows.map(row => ({
+          title: String(row.document_number || row.document_type || "เอกสาร"),
+          subtitle: String(row.status ?? ""),
+        })),
+      });
+    }
+  } else {
+    addEntityList(sections, "document", "เอกสาร", entities);
+  }
   addEntityList(sections, "job", "งาน", entities);
   addEntityList(sections, "material", "วัสดุ", entities);
 
@@ -105,11 +157,14 @@ export function composeBoard(
     navigatedCount = customerEntities.length;
   } else {
     for (const t of ["job", "material", "debt", "partner", "document"] as const) {
-      const matched = entities.filter((e) => e.type === t);
-      if (matched.length > 0) {
+      const count = t === "debt" && debtLookup ? debtRows.length
+        : t === "document" && documentLookup ? documentRows.length
+        : t === "partner" && partnerLookup ? partnerRows.length
+        : entities.filter((entity) => entity.type === t).length;
+      if (count > 0) {
         navigateUrl = NAV_MAP[t];
         navigatedDomain = t;
-        navigatedCount = matched.length;
+        navigatedCount = count;
         break;
       }
     }
@@ -239,6 +294,10 @@ export function composeBoard(
       turn: turnCount,
     },
   };
+}
+
+function resultRows(result: ExecutionOutput | undefined): Record<string, unknown>[] {
+  return result?.success && Array.isArray(result.data) ? result.data : [];
 }
 
 function addEntityList(

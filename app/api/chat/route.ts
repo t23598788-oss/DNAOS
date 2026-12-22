@@ -1,10 +1,19 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/core/auth/requireAuth";
-import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session";
+import { resolveActorProfileId } from "@/core/auth/session";
+import { NO_DATA_SCOPE } from "@/core/authority/data-scope";
 import { runWithDataScope } from "@/core/authority/data-scope-context";
 import { resolveSessionDataScope } from "@/engines/authority/session-scope";
 import { runCognitivePipeline } from "@/cognitive/pipeline";
-import { buildChatResult } from "./_lib/resultContract";
+import { accountListCommand, accountListResult, buildChatResult, documentIntentType, documentNumberFromMessage, documentResult, financeResult, partnerDossierIntentName, timelineResult } from "./_lib/resultContract";
+import { messageInboxResult } from "./_lib/resultContract";
+import { capabilityCanAnswer, isFinanceFrame, parseQuestion, parseQuestionFrame } from "./_lib/questionFrame";
+import { runQuestionPlan } from "./_lib/questionPlan";
+import { accountFinanceResult } from "./_lib/accountFinance";
+import { getShownRefs, rememberShownRefs } from "@/cognitive/memory";
+import { entityLookupResult } from "./_lib/entityLookup";
+import { connectionPanelBlocks } from "./_lib/connectionPanelResult";
+import { businessCommandResult } from "./_lib/businessCommand";
 import type { ChatResult } from "./_lib/chatResultTypes";
 import {
   completeTrace,
@@ -15,50 +24,16 @@ import {
   type ExecutionEvent,
 } from "@/core/runtime/trace";
 import { randomUUID } from "node:crypto";
-import {
-  askOwnerRuntime,
-  resolveOwnerRuntimeIdentity,
-  resolveOwnerRuntimeInstruction,
-  type OwnerRuntimeAnswer,
-} from "@/core/owner-runtime/client";
-import { translateLocalAiCommand } from "./_lib/localAiBridge";
+import { systemInfoResult } from "./_lib/systemInfoResult";
+import { emailContextResult, type EmailContextPayload } from "./_lib/emailContextResult";
 
-// ── owner runtime read path (BATCH 12, owner spec) ─────────────────────────
-// After the deterministic command/intent layers and the canonical capability
-// dispatcher have had their chance, a question the workspace still could not
-// answer goes to the infrastructure's owner conversation runtime
-// (127.0.0.1:8791). No AI, no command engine, no reader/router is added
-// here — this is a fallback call with a fail-closed identity.
-
-/**
- * Map the runtime's answer onto the EXISTING result contract
- * (chatResultTypes ChatResult): structured facts render as fields blocks
- * (BusinessDisplayRenderer), a plain answer stays a text result. Nothing is
- * flattened into a text bubble when the runtime supplied structured fields.
- */
-function mapOwnerRuntimeResult(owner: OwnerRuntimeAnswer): ChatResult {
-  const facts = owner.facts ?? {};
-  const keys = Object.keys(facts);
-  if (keys.length > 0) {
-    return {
-      type: "sections",
-      blocks: [
-        {
-          kind: "fields",
-          id: "owner-runtime",
-          title: "Owner runtime",
-          fields: keys.map((key) => ({
-            kind: "field" as const,
-            id: `owner-runtime-${key}`,
-            label: key,
-            value: String(facts[key]),
-          })),
-        },
-      ],
-    };
-  }
-  return { type: "text", text: owner.answer };
-}
+// ── AI OUT OF THE WORKSPACE CORE (owner, 2026-12-11) ──────────────────────
+// Selection/composition in this route is deterministic only: question frame →
+// capability registry → canonical readers/dispatchers → result contract.
+// When those find no answer, the pipeline reports which evidence is missing
+// (pipeline.answerInsufficientEvidence) instead of asking an LLM to answer on
+// the system's behalf; the owner-runtime and local-AI bridges that used to be
+// called here on every unclassified text are no longer invoked by Workspace.
 
 // Real Data Analysis Layer (owner, 2026-07-30): "ai ในเครื่องมันตัวเล็กมาก
 // มันไม่สามารถประมวลผลด้วยตัวของมันเองและวิเคราะห์ได้รวดเร็ว...ก่อนที่จะให้
@@ -70,6 +45,7 @@ function mapOwnerRuntimeResult(owner: OwnerRuntimeAnswer): ChatResult {
 // same one real analysis layer instead of each route re-implementing its
 // own checks. This file is intentionally thin now.
 type ChatPayload = {
+  workspaceShortcut?: boolean;
   message?: unknown;
   sessionKey?: unknown;
   knownCustomerId?: unknown;
@@ -80,6 +56,8 @@ type ChatPayload = {
     document_id?: string | null;
     title?: string | null;
   } | null;
+  /** บริบทอีเมลที่เปิดอยู่ใน Workspace (อ่านอย่างเดียว — ไม่ส่งกลับ Gmail) */
+  emailContext?: EmailContextPayload | null;
 }
 
 interface ChatExecutionResult {
@@ -110,11 +88,12 @@ async function executeChat(
 
   try {
     const rawMessage = String(input.message ?? "");
-    const scope = await resolveSessionDataScope(auth);
+    const accountCommand = accountListCommand(rawMessage);
+    const scope = accountCommand ? NO_DATA_SCOPE : await resolveSessionDataScope(auth);
     context = {
       traceId,
       actorId: scope.profileId ?? actorProfileId,
-      scopeMode: scope.mode,
+      scopeMode: accountCommand ? "account" : scope.mode,
       organizationIds: scope.organizationIds,
       onEvent,
     };
@@ -133,6 +112,7 @@ async function executeChat(
         const knownCustomerName = input.knownCustomerName;
         const relationshipId = input.relationshipId;
         const documentContext = input.documentContext;
+        const emailContext = input.emailContext ?? null;
         const memorySessionKey = `u:${actorProfileId}:${sessionKey ? String(sessionKey) : "chat"}`;
         const gatewayContext = {
           ownerId: actorProfileId,
@@ -140,6 +120,192 @@ async function executeChat(
         };
 
         const payload = await runWithDataScope(scope, async () => {
+          const directResult = accountCommand ? await accountListResult(auth.id, accountCommand) : null;
+          if (directResult) {
+            return {
+              text: "",
+              result: directResult,
+              trace_id: traceId,
+            };
+          }
+
+          // EMAIL CONTEXT (กล่องคำสั่งในหน้าที่กำลังอ่านอีเมล): บริบทของอีเมลที่
+          // เปิดอยู่ถูกประมวลผลด้วยมาตรฐานกลางเดียวกับทุกช่องทาง (จำแนก +
+          // เชื่อมข้อมูลต้นทางภายใต้ DataScope ของบัญชี) — ไม่ตอบกลับอีเมล
+          // และไม่ดำเนินการตามคำสั่งที่ฝังในเนื้อหา. คำถามที่ไม่เกี่ยวกับ
+          // อีเมลยังวิ่งเส้นทางเดิมทั้งหมด
+          const emailAnswer = await emailContextResult(rawMessage, emailContext, scope);
+          if (emailAnswer) {
+            return { text: "", result: emailAnswer, trace_id: traceId };
+          }
+
+          // QUESTION FRAME + FINANCE: อ่านความหมายทั้งประโยคก่อนเลือก capability
+          // งบการเงิน/เงินสดคงเหลือ/สรุปการเงินจบที่เส้นทางอ่านการเงินของบัญชีนี้เอง
+          // (accountFinance) ภายใต้ Canonical Profile ID + ขอบเขตบริษัทที่ได้รับสิทธิ์
+          // จริงของผู้ใช้ที่ login อยู่ — ไม่ต้องเป็น Admin ไม่ใช้ Platform Scope แทน
+          // และไม่ตกไป partner.list จากคำว่า "บริษัท" คำเดียว
+          // เฉพาะ platform scope (super_admin operator) เท่านั้นที่ยังใช้
+          // finance-summary เดิมผ่าน proxy ได้ เพราะ platform เห็นทั้งระบบโดยนิยาม;
+          // บัญชีอื่นทุกชนิดอ่านเฉพาะของตัวเอง ถ้าไม่มีสิทธิ์/ไม่มีข้อมูลของตัวเอง
+          // ให้หยุดที่ผล error นี้ทันที ไม่เรียก partner.find ไม่เรียก API เดิมซ้ำ
+          // คู่ค้ารายที่ระบุชื่อชัดไม่เข้า gate นี้ (frame party=named-party
+          // -> finance.summary inadequate โดยการออกแบบ ต้องประกอบจาก dossier)
+          // MULTI-COMPONENT QUESTION (owner 2026-12-11): คำถามเดียวที่มีหลาย
+          // องค์ประกอบ ("หนี้ของ X และเอกสารทั้งหมดของเขา") ไม่หยุดที่ตัวอ่านแรก —
+          // วางแผนต่อองค์ประกอบ ประสานตัวอ่านเดิมหลายตัว แล้วตรวจความครบถ้วน
+          // เทียบคำถามต้นฉบับก่อนแสดงผล (questionPlan: coverage report)
+          const question = parseQuestion(rawMessage);
+          if (question.components.length > 1) {
+            const planned = await runQuestionPlan(question, { request, scope, actorProfileId, traceId });
+            return { text: "", result: planned.result, trace_id: traceId };
+          }
+
+          const qFrame = parseQuestionFrame(rawMessage);
+
+          // SYSTEM INFO (DNA OS เอง): "DNA OS คืออะไร / ระบบทำอะไรได้บ้าง" →
+          // คำตอบเชิงธุรกิจ (systemGuideResult: narrative + ลิงก์หน้าตั้งค่าจริง)
+          // ไม่ใช่ partner.find ไม่ใช่ AI และไม่อ่านทะเบียนหลังบ้านมาแสดง
+          if (qFrame.topic === "system-info") {
+            return {
+              text: "",
+              result: await systemInfoResult(),
+              trace_id: traceId,
+            };
+          }
+
+          if (qFrame.topic === "message-inbox") {
+            return {
+              text: "",
+              result: await messageInboxResult(request),
+              trace_id: traceId,
+            };
+          }
+          if (isFinanceFrame(qFrame) && capabilityCanAnswer(qFrame, "finance.summary").adequate) {
+            if (scope.mode === "platform") {
+              const finResult = await financeResult(request).catch(() => null);
+              if (finResult) return { text: "", result: finResult, trace_id: traceId };
+              return {
+                text: "",
+                result: {
+                  type: "error",
+                  code: "ACCESS_DENIED",
+                  message: "ไม่มีสิทธิ์อ่านข้อมูลการเงินนี้",
+                  sourceReference: "app/api/chat/route.ts#finance-platform",
+                } as ChatResult,
+                trace_id: traceId,
+              };
+            }
+            const acctFin = await accountFinanceResult(scope, actorProfileId);
+            // ทั้งสำเร็จและถูกปฏิเสธให้จบที่นี่ — ห้ามตกไป partner.find/pipeline
+            return { text: "", result: acctFin.result, trace_id: traceId };
+          }
+
+          // BUSINESS COMMAND (non-AI): list requests that used to leave
+          // Workspace for an /admin business page answer here instead, from
+          // the same registry command + dispatcher + result contract.
+          const businessResult = await businessCommandResult(rawMessage, scope);
+          if (businessResult) {
+            return {
+              text: "",
+              result: businessResult,
+              trace_id: traceId,
+            };
+          }
+
+          // ── PARTNER DOSSIER (บุคคล/บริษัท/ข้อความ/แผนที่/เหตุการณ์รายเดียว) ──
+          // คำถามข้อมูลคู่ค้ารายเดียวที่เดิม pipeline ตอบข้อความล้วน (company-info)
+          // เปิด dossier เดิมของ timelineResult แทน (fields/conversation/media/
+          // documents/debts/payments/map/timeline) ภายใต้ dispatcher scope เดิม —
+          // ไม่พบ/หลายราย = ผล timelineResult เดิม (picker/ว่าง) ไม่เดารายแรก
+          const dossierName = partnerDossierIntentName(rawMessage);
+          if (dossierName) {
+            const dossier = await timelineResult(request, dossierName).catch(() => null);
+            if (dossier) {
+              const serialized = JSON.stringify(dossier);
+              const m = serialized.match(/(?:companies:|partner\.)([0-9a-f]{8}-[0-9a-f-]{27,})/i);
+              if (m) rememberShownRefs(memorySessionKey, { partner_id: m[1] });
+              return { text: "", result: dossier, trace_id: traceId };
+            }
+          }
+
+          // ENTITY LOOKUP (non-AI): a short name/company/LINE/email/tax/bank
+          // query answers from real owned rows through the existing dispatcher
+          // before any cognitive step runs. No match for a conversational
+          // message returns null and the previous path continues unchanged.
+          const entityResult = await entityLookupResult(rawMessage, auth.id);
+          if (entityResult) {
+            return {
+              text: "",
+              result: entityResult,
+              trace_id: traceId,
+            };
+          }
+
+
+          // CONNECTION PANEL (existing /workspace/plugins elements): คำถามวิธี
+          // เชื่อมต่อ/ตั้งค่าบริการตอบจาก connectionPanelBlocks เดิมหน้าจอเดิมก่อน
+          // pipeline/Gateway — ไม่พบบริการ/ไม่ใช่คำถามนี้ = คืน [] แล้วไปเส้นทางเดิม
+          // DOCUMENT VIEW (existing contract, non-AI): คำสั่งเปิด/ดูเอกสารรายใบ
+          // (“เปิดใบแจ้งหนี้/ใบเสร็จ <เลขเอกสาร>”) จบตรงนี้ในพื้นที่สนทนาเดิมก่อน
+          // pipeline/navigation/AI ทุกชั้น — ใช้ documentIntentType +
+          // documentNumberFromMessage เดิม (ไม่มี Regex ใหม่) และ documentResult/
+          // dispatcher document.list + getDocumentDetail เดิม: เอกสารจริงเรนเดอร์
+          // ผ่าน Viewer เดิม ไม่เปลี่ยนเส้นทางไปหน้าจัดการเอกสาร. ไม่ใช่คำสั่งนี้ =
+          // ไม่แตะเส้นทางเดิม (pipeline/Q&A เดิมยังทำงานเหมือนเดิม)
+          // ── SHOWN-REFS FOLLOW-UP (รหัสต้นทางที่แสดงไว้) ──────────────────
+          // คำถามสั้นที่อ้างถึงรายการที่เพิ่งแสดง ("เปิดฉบับนี้", "ข้อความของ
+          // บริษัทนี้", "แผนที่ของรายนี้") อ่านจาก shown_refs ของเซสชันบัญชีนี้
+          // (key แยกตามผู้ใช้เดิม) + documentContext เดิมของ payload — ไม่มีรหัสจริง
+          // ในบริบท = ไม่เดา ปล่อยเส้นทางเดิมตัดสิน
+          const shownRefs = getShownRefs(memorySessionKey);
+          const shownDocNo = documentNumberFromMessage(rawMessage)
+            ?? (typeof shownRefs.document_no === "string" ? shownRefs.document_no : null)
+            ?? documentContext?.document_no ?? null;
+          const isThisRef = /(ฉบับนี้|ใบนี้|รายการนี้|รายนี้|อันนี้|นี้)/.test(rawMessage);
+          if (shownDocNo && isThisRef && /(เปิด|ดู|แสดง|โชว์)/.test(rawMessage)) {
+            const followDocType = documentIntentType(rawMessage) ?? (["invoice","receipt","quotation","purchase_order","delivery_order","payment_voucher","debt_notice"] as const)[0];
+            const followResult = await documentResult(request, followDocType, `${rawMessage} ${shownDocNo}`);
+            if (followResult && followResult.type !== "error") {
+              if (followResult.type === "document") rememberShownRefs(memorySessionKey, { document_no: shownDocNo });
+              return { text: "", result: followResult, trace_id: traceId };
+            }
+          }
+          const shownPartnerId = (typeof shownRefs.partner_id === "string" ? shownRefs.partner_id : null)
+            ?? (relationshipId ? String(relationshipId) : null)
+            ?? (knownCustomerId ? String(knownCustomerId) : null);
+          if (shownPartnerId && isThisRef && /(ข้อความ|แผนที่|พิกัด|ประวัติ|ไทม์ไลน์|ข้อมูล|รายละเอียด)/.test(rawMessage)) {
+            // timelineResult ค้นคู่ค้าด้วยชื่อ (partner.find เดิม, scope เดิม) —
+            // ใช้ชื่อคู่ค้าจากบริบท payload เดิมเท่านั้น ไม่เดาชื่อจากรหัส
+            const nameHint = String(knownCustomerName ?? "");
+            if (nameHint) {
+              const follow = await timelineResult(request, nameHint).catch(() => null);
+              if (follow) return { text: "", result: follow, trace_id: traceId };
+            }
+          }
+
+          const docType = documentIntentType(rawMessage);
+          if (docType) {
+            const docResult = await documentResult(request, docType, rawMessage);
+            if (docResult) {
+              const shownNo = documentNumberFromMessage(rawMessage);
+              if (shownNo && docResult.type === "document") rememberShownRefs(memorySessionKey, { document_no: shownNo });
+              return {
+                text: "",
+                result: docResult,
+                trace_id: traceId,
+              };
+            }
+          }
+
+          const connectionBlocks = connectionPanelBlocks(rawMessage);
+          if (connectionBlocks.length > 0) {
+            return {
+              text: "",
+              result: { type: "sections", blocks: connectionBlocks } as ChatResult,
+              trace_id: traceId,
+            };
+          }
+
           const response = await runCognitivePipeline(
             rawMessage,
             null,
@@ -147,6 +313,8 @@ async function executeChat(
             knownCustomerId ? { id: String(knownCustomerId), name: String(knownCustomerName ?? "") } : null,
             gatewayContext,
             { origin: new URL(request.url).origin, cookie: request.headers.get("cookie"), userId: auth.id },
+            // Workspace ไม่เรียก AI/Cline แทนคำตอบที่ค้นไม่พบ
+            { allowAiFallback: false },
           );
           let result: ChatResult = (await buildChatResult(request, rawMessage, response)) ?? {
             type: "text",
@@ -162,60 +330,14 @@ async function executeChat(
           ) {
             result = clineStructured as ChatResult;
           }
-          let ownerTextOverride: string | null = null;
-          const deterministicCue = Boolean(
-            pipelineResponse.navigate_url ||
-              pipelineResponse.open_app ||
-              pipelineResponse.external_url ||
-              pipelineResponse.window_action ||
-              pipelineResponse.screen_vision ||
-              pipelineResponse.line_copilot ||
-              pipelineResponse.command ||
-              pipelineResponse.pulse_node,
-          );
-          let localAiCommandUsed: string | null = null;
-          const bridgeEligible =
-            result.type !== "error" &&
-            !deterministicCue &&
-            (result.type === "text" || result.type === "sections");
-          if (bridgeEligible) {
-            const localCommand = await translateLocalAiCommand(rawMessage, {
-              ownerId: actorProfileId,
-              sessionId: memorySessionKey,
-            });
-            if (localCommand) {
-              const aiResult = await buildChatResult(request, rawMessage, response, localCommand);
-              if (aiResult && aiResult.type !== "text" && aiResult.type !== "error") {
-                result = aiResult;
-                localAiCommandUsed = localCommand.action;
-              }
-            }
-          }
-          if (!deterministicCue && result.type === "text") {
-            const identityId = resolveOwnerRuntimeIdentity(auth);
-            if (identityId) {
-              const owner = await askOwnerRuntime({
-                text: resolveOwnerRuntimeInstruction(rawMessage, documentContext),
-                identityId,
-                relationshipId: relationshipId ? String(relationshipId) : knownCustomerId ? String(knownCustomerId) : null,
-                documentContext: documentContext ?? null,
-              });
-              if (owner) {
-                result = mapOwnerRuntimeResult(owner);
-                ownerTextOverride = result.type === "text" ? result.text : null;
-              }
-            }
-          }
-
-          const structured = ["finance_summary", "document", "timeline", "table", "error"].includes(result.type);
+          const structured = ["finance_summary", "document", "timeline", "table", "error", "sections", "narrative"].includes(result.type);
           const { navigate_url: navigateUrl, ...rest } = response;
           return {
             ...rest,
             ...(structured ? {} : navigateUrl ? { navigate_url: navigateUrl } : {}),
-            text: structured ? "" : ownerTextOverride ?? response.text,
+            text: structured ? "" : response.text,
             result,
             trace_id: traceId,
-            ...(localAiCommandUsed ? { local_ai_command: localAiCommandUsed } : {}),
           };
         });
 
@@ -274,6 +396,8 @@ async function executeChat(
         console.error("[chat] pipeline execution failed", {
           traceId,
           errorName: error instanceof Error ? error.name : "UnknownError",
+          // ข้อความ error ภายใน (ไม่มีเนื้อหาคำสั่ง/ความลับ) — ใช้หาสาเหตุบน worker
+          errorMessage: error instanceof Error ? error.message.slice(0, 240) : "UnknownError",
         });
         emitExecutionEvent({
           event: "execution.failed",
@@ -332,14 +456,23 @@ async function executeChat(
 }
 
 export async function POST(request: Request) {
-  const auth = await requireAuth(ADMIN_TIER);
-  if (auth instanceof NextResponse) return auth;
+
 
   let input: ChatPayload;
   try {
     input = (await request.json()) as ChatPayload;
   } catch {
     return NextResponse.json({ error: "คำขอไม่ถูกต้อง" }, { status: 400 });
+  }
+
+  const directRead = accountListCommand(String(input?.message ?? ""));
+
+  const auth = await requireAuth();
+
+  if (auth instanceof NextResponse) return auth;
+
+  if (input?.workspaceShortcut === true && !directRead) {
+    return NextResponse.json({ error: "ACCOUNT_READ_COMMAND_REQUIRED" }, { status: 403 });
   }
 
   if (!request.headers.get("accept")?.includes("text/event-stream")) {

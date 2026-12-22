@@ -1,0 +1,18 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "dnaos-api-gateway",
+  "main": "index.ts",
+  "compatibility_date": "2026-11-30",
+  "observability": { "enabled": true },
+  // No public workers.dev surface: this worker only exists behind dnaos.dev.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "dnaos.dev/api/*", "zone_name": "dnaos.dev" }],
+  // RUNTIME_ORIGIN is intentionally unset here. Until it is configured the
+  // worker answers 503 RUNTIME_ORIGIN_NOT_CONFIGURED rather than guessing.
+  "services": [{
+    "binding": "CORE_RUNTIME",
+    "service": "dnaos-core-runtime"
+  }],
+  "vars": {}
+}

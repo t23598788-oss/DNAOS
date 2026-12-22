@@ -53,7 +53,10 @@ export default function SettingsDrawer({ onSettingsLoaded }: { onSettingsLoaded?
   // server value. `loadSettings` intentionally excluded from deps here.
   useEffect(() => {
     if (!open) return
-    loadSettings()
+    const timer = window.setTimeout(() => {
+      void loadSettings()
+    }, 0)
+    return () => window.clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
@@ -61,7 +64,10 @@ export default function SettingsDrawer({ onSettingsLoaded }: { onSettingsLoaded?
   // can feed the always-visible automation status pill without requiring the
   // owner to open this drawer first.
   useEffect(() => {
-    loadSettings()
+    const timer = window.setTimeout(() => {
+      void loadSettings()
+    }, 0)
+    return () => window.clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 

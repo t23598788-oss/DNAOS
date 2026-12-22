@@ -5,7 +5,7 @@
 // เยอะ"). Guarded by the same secret as line-profile-reconcile.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4"
-import { getLineChannelAccessToken } from "../_shared/line-client.ts"
+import { sendLinePush } from "../_shared/line-send.ts"
 
 const MISSING_LABEL: Record<string, string> = {
   partner: "ขอชื่อบริษัทหรือชื่อที่ติดต่อด้วยครับ",
@@ -30,10 +30,6 @@ Deno.serve(async (req) => {
   const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 
   const supabase = createClient(supabaseUrl, serviceKey)
-
-  // Canonical credential path (LINE cutover): bridge → Run gate — fail-closed.
-  const lineToken = await getLineChannelAccessToken()
-  if (!lineToken) return Response.json({ error: 'LINE connector ยังไม่พร้อม — bridge คืน token ไม่ได้ (เช็ค lifecycle ที่ /admin/connectors)' }, { status: 500 })
 
   const { data: events, error } = await supabase
     .from('business_events')
@@ -93,12 +89,18 @@ Deno.serve(async (req) => {
       ? `"${ambiguous.input}" เอาชนิดไหนครับ ${ambiguous.candidates.join(' / ')}`
       : missing.map((m) => MISSING_LABEL[m]).filter(Boolean).join(' ')
 
-    const res = await fetch('https://api.line.me/v2/bot/message/push', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${lineToken}` },
-      body: JSON.stringify({ to: ev.source_line_user_id, messages: [{ type: 'text', text }] }),
+    const sent = await sendLinePush(supabase, {
+      to: ev.source_line_user_id,
+      messages: [{ type: 'text', text }],
+      contactUserId: ev.source_line_user_id,
+      rawText: text,
+      source: 'quotation-queue-nudge',
     })
-    results[ev.event_code] = res.ok ? `sent: ${text}` : `failed HTTP ${res.status}`
+    results[ev.event_code] = sent.ok
+      ? `sent: ${text}`
+      : sent.blocked
+        ? `blocked — ${sent.error}`
+        : `failed: ${sent.error}`
   }
 
   return Response.json({ checked: (events ?? []).length, results })

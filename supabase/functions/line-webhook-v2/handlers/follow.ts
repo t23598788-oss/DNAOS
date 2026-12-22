@@ -1,15 +1,30 @@
 import type { HandlerContext } from "../events/types.ts"
 import { saveEvent } from "../events/store.ts"
 import { ResponseGateway } from "../engines/response.ts"
+import { applyContactState } from "../../_shared/contact-state.ts"
 
 export async function handleFollow(ctx: HandlerContext): Promise<void> {
-  await saveEvent(ctx.supabase, {
+  const saved = await saveEvent(ctx.supabase, {
     event:   ctx.event,
     userId:  ctx.userId,
     groupId: ctx.groupId,
     channelDestination: ctx.channelDestination,
+    channelAccessToken: ctx.channelAccessToken,
     rawType: "follow",
     rawText: "follow",
+  })
+
+  // LINE's follow.isUnblocked distinguishes a brand-new friend from a contact
+  // who unblocked this OA. The raw event is already saved above; this only
+  // updates the current projection (full history stays in line_events).
+  const isUnblocked = (ctx.event as any)?.follow?.isUnblocked === true
+  await applyContactState(ctx.supabase, {
+    externalAccountId: ctx.channelDestination ?? null,
+    contactUserId: ctx.userId,
+    eventType: "follow",
+    isUnblocked,
+    eventAt: new Date(ctx.event.timestamp).toISOString(),
+    lineEventId: saved?.id ?? null,
   })
 
   // Community-first greeting (owner, 2026-07-25): "ดึงคนทุกประเภทเข้ามาอยู่
@@ -25,5 +40,7 @@ export async function handleFollow(ctx: HandlerContext): Promise<void> {
     "ยินดีต้อนรับครับ! 🎉\n\n" +
     "มีอะไรต้องการก็พิมพ์บอก หรือส่งรูปมาได้เลยครับ ระบบจะช่วยจัดการให้ทันที"
 
-  await ResponseGateway.pushMessage(ctx.userId, welcome)
+  // If this contact blocked the OA before unblocking, only a real new
+  // following may receive the greeting — the central gate refuses otherwise.
+  await ResponseGateway.pushMessage(ctx.userId, welcome, ctx.channelDestination)
 }

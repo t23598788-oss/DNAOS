@@ -1,3 +1,4 @@
+import { GEMINI_API_URL } from "./geminiEndpoint";
 /**
  * DNA OS — AI adapter implementations (PHASE A4/A5, owner 2026-09-23).
  *
@@ -12,7 +13,7 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import type {
-  AiAdapter, AiAdapterId, AiAdapterInvokeContext, AiAdapterStatus,
+  AiAdapter, AiAdapterId, AiAdapterInvokeContext, AiAdapterStatus, AiProviderUsage,
 } from "./adapterContract";
 
 /** Same timeout the pre-A4 inline ollama provider used. */
@@ -26,6 +27,23 @@ export const GEMINI_DEFAULT_MODEL = "gemini-2.5-flash-lite";
 
 const envOf = (context?: AiAdapterInvokeContext) => context?.env ?? ((name: string) => process.env[name]);
 const fetchOf = (context: AiAdapterInvokeContext) => context.fetchImpl ?? fetch;
+
+/** Provider-reported token counts only: a finite, non-negative integer the
+ *  provider itself sent, or null. Never estimated, never derived. */
+const reportedCount = (value: unknown): number | null =>
+  typeof value === "number" && Number.isFinite(value) && value >= 0 ? Math.trunc(value) : null;
+const reportedCost = (value: unknown): AiProviderUsage["cost"] => {
+  if (!value || typeof value !== "object") return null;
+  const c = value as { amount?: unknown; currency?: unknown };
+  return typeof c.amount === "number" && Number.isFinite(c.amount) && c.amount >= 0 && typeof c.currency === "string" && c.currency.trim()
+    ? { amount: c.amount, currency: c.currency.trim(), source: "PROVIDER_REPORTED" }
+    : null;
+};
+/** Ollama reports durations in nanoseconds; convert the unit only. */
+const nsToMs = (value: unknown): number | null => {
+  const n = reportedCount(value);
+  return n === null ? null : Math.round(n / 1_000_000);
+};
 
 export const ollamaAdapter: AiAdapter = {
   id: "ollama",
@@ -63,9 +81,25 @@ export const ollamaAdapter: AiAdapter = {
       signal: AbortSignal.timeout(OLLAMA_TIMEOUT_MS),
     });
     if (!response.ok) throw new Error(`AI_GATEWAY_OLLAMA_HTTP_${response.status}`);
-    const body = await response.json() as { response?: unknown };
+    const body = await response.json() as {
+      response?: unknown; prompt_eval_count?: unknown; eval_count?: unknown;
+      load_duration?: unknown; prompt_eval_duration?: unknown; eval_duration?: unknown;
+    };
     if (typeof body.response !== "string" || !body.response.trim()) throw new Error("AI_GATEWAY_EMPTY_PROVIDER_RESULT");
-    return body.response.trim();
+    // Ollama /api/generate reports real counts; nothing here is estimated.
+    // /api/generate carries no provider request id or cost -> stays null/UNKNOWN.
+    return {
+      output: body.response.trim(),
+      usage: {
+        inputTokens: reportedCount(body.prompt_eval_count),
+        outputTokens: reportedCount(body.eval_count),
+        providerRequestId: null,
+        cost: null,
+        loadDurationMs: nsToMs(body.load_duration),
+        promptEvalDurationMs: nsToMs(body.prompt_eval_duration),
+        evalDurationMs: nsToMs(body.eval_duration),
+      },
+    };
   },
 };
 
@@ -105,7 +139,15 @@ export const anthropicAdapter: AiAdapter = {
     });
     const block = response.content.find((item) => item.type === "text");
     if (block?.type !== "text" || !block.text.trim()) throw new Error("AI_GATEWAY_EMPTY_PROVIDER_RESULT");
-    return block.text.trim();
+    return {
+      output: block.text.trim(),
+      usage: {
+        inputTokens: reportedCount(response.usage?.input_tokens),
+        outputTokens: reportedCount(response.usage?.output_tokens),
+        providerRequestId: typeof response.id === "string" && response.id ? response.id : null,
+        cost: null,
+      },
+    };
   },
 };
 
@@ -132,7 +174,7 @@ export const geminiAdapter: AiAdapter = {
     if (!apiKey) throw new Error("AI_GATEWAY_GEMINI_NOT_CONFIGURED");
     const model = context.model ?? env("AI_GATEWAY_GEMINI_MODEL") ?? GEMINI_DEFAULT_MODEL;
     const response = await fetchOf(context)(
-      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      `${GEMINI_API_URL}/models/${model}:generateContent`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
@@ -143,10 +185,25 @@ export const geminiAdapter: AiAdapter = {
       },
     );
     if (!response.ok) throw new Error(`AI_GATEWAY_GEMINI_HTTP_${response.status}`);
-    const body = await response.json() as { candidates?: { content?: { parts?: { text?: unknown }[] } }[] };
+    const body = await response.json() as {
+      candidates?: { content?: { parts?: { text?: unknown }[] } }[];
+      usageMetadata?: { promptTokenCount?: unknown; candidatesTokenCount?: unknown; thoughtsTokenCount?: unknown };
+      responseId?: unknown;
+    };
     const text = body.candidates?.[0]?.content?.parts?.[0]?.text;
     if (typeof text !== "string" || !text.trim()) throw new Error("AI_GATEWAY_EMPTY_PROVIDER_RESULT");
-    return text.trim();
+    // usageMetadata is the provider's own count. candidatesTokenCount is taken
+    // verbatim (it may include thoughts tokens when thinking is on) — DNA OS
+    // does not adjust or split it. No cost field is reported here.
+    return {
+      output: text.trim(),
+      usage: {
+        inputTokens: reportedCount(body.usageMetadata?.promptTokenCount),
+        outputTokens: reportedCount(body.usageMetadata?.candidatesTokenCount),
+        providerRequestId: typeof body.responseId === "string" && body.responseId ? body.responseId : null,
+        cost: null,
+      },
+    };
   },
 };
 
@@ -190,10 +247,22 @@ export const openaiAdapter: AiAdapter = {
       signal: AbortSignal.timeout(OLLAMA_TIMEOUT_MS),
     });
     if (!response.ok) throw new Error(`AI_GATEWAY_OPENAI_HTTP_${response.status}`);
-    const body = (await response.json()) as { choices?: { message?: { content?: unknown } }[] };
+    const body = (await response.json()) as {
+      choices?: { message?: { content?: unknown } }[];
+      usage?: { prompt_tokens?: unknown; completion_tokens?: unknown; cost?: unknown };
+      id?: unknown;
+    };
     const text = body.choices?.[0]?.message?.content;
     if (typeof text !== "string" || !text.trim()) throw new Error("AI_GATEWAY_EMPTY_PROVIDER_RESULT");
-    return text.trim();
+    return {
+      output: text.trim(),
+      usage: {
+        inputTokens: reportedCount(body.usage?.prompt_tokens),
+        outputTokens: reportedCount(body.usage?.completion_tokens),
+        providerRequestId: typeof body.id === "string" && body.id ? body.id : null,
+        cost: reportedCost(body.usage?.cost),
+      },
+    };
   },
 };
 

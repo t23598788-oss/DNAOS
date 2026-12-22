@@ -14,6 +14,18 @@
 // (Connect → Register → Test → Enable → Run — registry/connector-lifecycle.json).
 // Fail-closed by design: bridge unreachable / connector not runnable → null —
 // NO env fallback (never silently bypass the lifecycle).
+export interface GmailConnectorProvenance {
+  connectorId: string | null
+  connectorSlug: string | null
+  /** created_by_admin_id ของ connector — null = พิสูจน์ผู้สร้างไม่ได้ (ห้ามเดา) */
+  createdByAdminId: string | null
+}
+let _connectorProvenance: GmailConnectorProvenance = { connectorId: null, connectorSlug: null, createdByAdminId: null }
+
+export function getGmailConnectorProvenance(): GmailConnectorProvenance {
+  return _connectorProvenance
+}
+
 async function fetchAccessTokenViaBridge(): Promise<string | null> {
   const appUrl = Deno.env.get("DNA_OS_APP_URL")
   const internalSecret = Deno.env.get("GMAIL_INTERNAL_SECRET")
@@ -26,6 +38,14 @@ async function fetchAccessTokenViaBridge(): Promise<string | null> {
     })
     if (!res.ok) return null
     const data = await res.json()
+    const connector = (data as { connector?: { id?: string; slug?: string; created_by_admin_id?: string | null } })?.connector
+    if (connector) {
+      _connectorProvenance = {
+        connectorId: connector.id ?? null,
+        connectorSlug: connector.slug ?? null,
+        createdByAdminId: connector.created_by_admin_id ?? null,
+      }
+    }
     return data?.access_token ?? null
   } catch {
     return null
@@ -33,6 +53,7 @@ async function fetchAccessTokenViaBridge(): Promise<string | null> {
 }
 
 export async function getGmailAccessToken(): Promise<string | null> {
+  _connectorProvenance = { connectorId: null, connectorSlug: null, createdByAdminId: null }
   return fetchAccessTokenViaBridge()
 }
 

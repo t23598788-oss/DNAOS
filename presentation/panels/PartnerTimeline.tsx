@@ -131,7 +131,7 @@ function TimelineEntry({ entry }: { entry: PartnerTimelineEntry }) {
           <div className="flex-1 min-w-0">
             {entry.document_id ? (
               <NextLink
-                href={`/admin/${entry.event_type === "invoice" ? "invoice" : entry.event_type === "receipt" ? "receipt" : entry.event_type === "delivery_order" ? "delivery-order" : entry.event_type === "purchase_order" ? "purchase-order" : entry.event_type === "payment_voucher" ? "payment-voucher" : entry.event_type === "debt_notice" ? "debt-notice" : "create-document"}`}
+                href={`/account/documents?documentId=${entry.document_id}`}
                 className={`font-semibold text-sm hover:underline ${style.text}`}
               >
                 {entry.title}
@@ -145,12 +145,13 @@ function TimelineEntry({ entry }: { entry: PartnerTimelineEntry }) {
             {entry.artifacts && entry.artifacts.length > 0 && (
               <div className="flex flex-wrap gap-1.5 mt-2">
                 {entry.artifacts.map((artifact) => (
-                  <span
+                  <NextLink
+                    href={`/account/documents?documentId=${artifact.document_id}`}
                     key={artifact.document_id}
                     className="text-[10px] font-semibold px-2 py-0.5 rounded border border-stone-200 bg-white text-stone-500"
                   >
                     {artifact.document_type} {artifact.document_number}
-                  </span>
+                  </NextLink>
                 ))}
               </div>
             )}

@@ -241,6 +241,24 @@ export function resolveObjective(input: EnrichedInput, session: Session): Object
   const actionKey = input.action ? (ACTION_MAP[input.action] ?? input.action) : null;
 
   // Build objective type
+  // review_capabilities/review_account เป็น intent ที่ลงทะเบียนใน INTENT_CATALOG
+  // ของ pipeline อยู่แล้ว — ใช้ intent_id ตรงเป็น type เพื่อให้ branch ปลายทาง
+  // (workflow_id==="none") จำแนกด้วย objective.type เดิมได้ ไม่ต้องสร้างตัวจำแนกเพิ่ม
+  if (input.intent_id === "review_capabilities" || input.intent_id === "review_account") {
+    return createObjective({
+      type: input.intent_id,
+      scope: "global",
+      priority: 2,
+      businessObjects: [],
+      who: null,
+      who_id: null,
+      expectedOutcome: "answer_provided",
+      raw_input: input.raw_input,
+      context: snapshot,
+      constraints: ["ใช้ Domain Knowledge ก่อน General Knowledge"],
+      success_criteria: ["ตอบคำถามได้"],
+    });
+  }
   let type: string;
   if (actionKey && domain) {
     type = `${actionKey}_${domain}`;

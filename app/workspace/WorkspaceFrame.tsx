@@ -2129,7 +2129,14 @@ export function WorkspaceFrame({
               width: 32,
               height: 32,
               borderRadius: "50%",
-              objectFit: "cover"
+              objectFit: "cover",
+              objectPosition: "center",
+              border: "1px solid #BFC3C9",
+              backgroundColor: "#FFFFFF",
+              boxSizing: "border-box",
+              flexShrink: 0,
+              imageRendering: "auto",
+              display: "block"
             }}
           />
         ) : (

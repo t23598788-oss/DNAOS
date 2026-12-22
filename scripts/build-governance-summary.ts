@@ -13,8 +13,11 @@
  * scripts/sync-registry.ts + scripts/build-arch-book.ts.
  */
 import { writeFileSync } from "fs";
-import { join } from "path";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
 import { stableGeneratedAt } from "./lib/deterministicOutput";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 import {
   computeAllRules, computeCoverageSummary, computeFactoryGovernance, findGhostFindings,
 } from "../app/api/admin/ide/_lib/governanceRuntime";

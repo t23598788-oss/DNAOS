@@ -14,6 +14,7 @@ export async function handlePostback(ctx: HandlerContext): Promise<void> {
     userId:    ctx.userId,
     groupId:   ctx.groupId,
     channelDestination: ctx.channelDestination,
+    channelAccessToken: ctx.channelAccessToken,
     rawType:   "postback",
     rawText:   data,
     extracted: pb.params ? { params: pb.params } : undefined,

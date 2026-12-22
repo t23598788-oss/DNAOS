@@ -18,7 +18,7 @@
 // already sent to manually earlier the same day.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4"
-import { getLineChannelAccessToken } from "../_shared/line-client.ts"
+import { sendLinePush } from "../_shared/line-send.ts"
 import { sendConnectEventCommand, CONNECT_PROVIDER } from "../_shared/connect-event.ts"
 import { calcDebtTrackingSummary, deriveFreezeWindows } from "../../../engines/debt/tracking-calculator.ts"
 
@@ -115,10 +115,6 @@ Deno.serve(async (req) => {
     return Response.json({ skipped: `not the configured hour (now ${bangkokHour}, configured ${configuredHour})` })
   }
 
-  // Canonical credential path (LINE cutover): bridge → Run gate — fail-closed.
-  const lineToken = await getLineChannelAccessToken()
-  if (!lineToken) return Response.json({ error: 'LINE connector ยังไม่พร้อม — bridge คืน token ไม่ได้ (เช็ค lifecycle ที่ /admin/connectors)' }, { status: 500 })
-
   const branding = {
     ourCompanyName: config['company-name'] || undefined,
     ourCompanyTaxId: config['company-tax-id'] || undefined,
@@ -208,45 +204,27 @@ Deno.serve(async (req) => {
       branding,
     })
 
-    const lineRes = await fetch("https://api.line.me/v2/bot/message/push", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${lineToken}` },
-      body: JSON.stringify({ to: lineUserId, messages: [{ type: "flex", altText: "แจ้งยอดค้างชำระ", contents: flex }] }),
+    // One central send path: contact lifecycle + OA status gate, per-OA
+    // credential, and outbound evidence (channel_destination, API_ACCEPTED).
+    // The debt formula above is untouched — only transport changed.
+    const sent = await sendLinePush(supabase, {
+      to: lineUserId,
+      messages: [{
+        type: "flex",
+        altText: "แจ้งยอดค้างชำระ",
+        contents: flex,
+      }],
+      rawText: `💰 แจ้งยอดค้างชำระ ${totalDue.toLocaleString('th-TH')} บาท ส่งอัตโนมัติแล้ว`,
+      extracted: { flex },
+      source: "debt-reminder-cron",
     })
 
-    if (!lineRes.ok) {
-      results[company.name] = `LINE push failed: ${(await lineRes.text()).slice(0, 200)}`
+    if (!sent.ok) {
+      results[company.name] = sent.blocked
+        ? `blocked — ${sent.error} (ไม่ส่งผ่าน OA นี้)`
+        : `LINE push failed: ${sent.error ?? "unknown"}`
       continue
     }
-
-    // Delivery evidence completeness (mission 2026-10-10 §4): the Messaging
-    // API push answers {"sentMessages":[{"id":...}]} — read that real shape
-    // (top-level messageId never occurs here) so this out row carries the
-    // provider id, like every other out writer (BATCH 38 shape).
-    const lineBody = (await lineRes.json().catch(() => ({}))) as {
-      messageId?: unknown
-      sentMessages?: Array<{ id?: unknown }>
-    }
-    const sentId = Array.isArray(lineBody.sentMessages) ? lineBody.sentMessages[0]?.id : undefined
-    const providerMessageId =
-      typeof lineBody.messageId === "string" && lineBody.messageId
-        ? lineBody.messageId
-        : typeof sentId === "string"
-          ? sentId
-          : null
-
-    await supabase.from('line_events').insert({
-      line_user_id: lineUserId,
-      raw_type: 'flex',
-      raw_text: `💰 แจ้งยอดค้างชำระ ${totalDue.toLocaleString('th-TH')} บาท ส่งอัตโนมัติแล้ว`,
-      status: 'processed',
-      direction: 'out',
-      line_message_id: providerMessageId,
-      // Owner request 2026-07-24: admin control room must show the EXACT
-      // card the customer received — the real Flex JSON, same as the manual
-      // send-debt/route.ts path, not a paraphrased summary.
-      extracted: { flex },
-    })
 
     const { count } = await supabase
       .from('business_events').select('id', { count: 'exact', head: true })

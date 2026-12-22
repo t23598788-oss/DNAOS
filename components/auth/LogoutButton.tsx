@@ -6,9 +6,15 @@ export default function LogoutButton() {
   const router = useRouter()
 
   async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" })
-    router.push("/login")
-    router.refresh()
+    const result = await fetch("/api/auth/logout", { method: "POST" })
+    const data = await result.json()
+    if (data.ok) {
+      router.push("/")
+      router.refresh()
+    } else {
+      // Logout failed - stay on page, could show alert
+      console.log('Logout failed:', data)
+    }
   }
 
   return (

@@ -87,7 +87,7 @@ engines    → คำนวณ (ราคา/หนี้/ภาษี) + Valida
 cognitive  → Intent → Plan → Execute → Reflect pipeline
 presenter  → สรุป/อธิบาย/Timeline — ห้าม import engines ตรง
 services   → I/O boundary — DB, Realtime, AI bridge, middleware
-plugins    → App Drivers + macOS/LINE/local agent — ห้ามเรียก core หรือ plugin อื่นตรง
+plugins    → Plugins สำหรับบริการภายนอกและส่วนขยาย — ห้ามเรียก core หรือ plugin อื่นตรง
 registry   → Source of Truth ที่ทุกโมดูลต้อง register (ไฟล์นี้)
 ```
 เดิมคือ V1-Input/V2-Rules/V3-Engines/V4-AI/V5-Presenter/V6-Executor (เลิกใช้ตั้งแต่ folder reorg 2026-07-06) — ห้ามใช้ชื่อเดิมในโค้ดหรือเอกสารใหม่

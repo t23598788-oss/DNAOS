@@ -4,12 +4,12 @@ const DESCRIPTOR: DriverDescriptor = {
   driverKey: "maps",
   targetFile: "plugins/drivers/maps.ts",
   selfDescriptionFile: "plugins/drivers/maps.selfDescription.ts",
-  appLabel: "Google Maps",
+  appLabel: "Maps Driver",
   responsibilities: [
-    "search(query) — opens a real Google Maps search URL via the shared openUrl helper (real bundleId is Google Chrome, since Maps runs inside it)",
+    "search(query) — opens a map search URL via shared runtime helper",
     "click(target) — 'url:<url>' opens that URL directly",
     "type(text) — sends raw keystrokes via System Events",
-    "read() — returns the active Chrome tab's URL (real cross-driver dependency: reads via 'tell application \"Google Chrome\"', not a Maps-specific API)",
+    "read() — returns active browser tab URL via runtime adapter",
   ],
 };
 

@@ -4,7 +4,7 @@
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4"
 import { tryCompleteAwaitingEvent } from "../line-webhook-v2/engines/event-followup.ts"
-import { getLineChannelAccessToken } from "../_shared/line-client.ts"
+import { sendLinePush } from "../_shared/line-send.ts"
 
 Deno.serve(async (req) => {
   const expected = Deno.env.get('RECONCILE_CRON_SECRET')
@@ -17,18 +17,23 @@ Deno.serve(async (req) => {
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
   const reply = await tryCompleteAwaitingEvent(supabase, userId, "")
 
+  let delivery: Record<string, unknown> | null = null
   if (reply) {
-    // Canonical credential path (LINE cutover): skip silently when the
-    // connector isn't runnable (same token-missing skip behavior as before).
-    const token = await getLineChannelAccessToken()
-    if (token) {
-      await fetch('https://api.line.me/v2/bot/message/push', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ to: userId, messages: [{ type: 'text', text: reply }] }),
-      })
+    // Central send: contact lifecycle + OA gate, per-OA credential, evidence.
+    const sent = await sendLinePush(supabase, {
+      to: userId,
+      messages: [{ type: 'text', text: reply }],
+      contactUserId: userId,
+      source: 'trigger-complete',
+    })
+    delivery = {
+      ok: sent.ok,
+      blocked: sent.blocked ?? false,
+      delivery_status: sent.deliveryStatus ?? null,
+      external_account_id: sent.externalAccountId ?? null,
+      error: sent.error ?? null,
     }
   }
 
-  return Response.json({ reply })
+  return Response.json({ reply, delivery })
 })

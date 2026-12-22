@@ -73,6 +73,16 @@ export const KNOWN_PROVIDER_DESCRIPTORS: Record<string, ProviderDescriptor> = {
     permissions: ["send:message"],
     functionGroup: "COMMUNICATION",
   },
+  kodchat: {
+    provider: "kodchat",
+    product: "Kob Chat",
+    model: null,
+    logo: findTool("kodchat")?.logo ?? null,
+    role: "Communication",
+    capabilities: ["webhook.receive", "message.send"],
+    permissions: ["receive:webhook", "send:message"],
+    functionGroup: "COMMUNICATION",
+  },
   tiktok: {
     provider: "tiktok",
     product: "TikTok",

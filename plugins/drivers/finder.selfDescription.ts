@@ -4,7 +4,7 @@ const DESCRIPTOR: DriverDescriptor = {
   driverKey: "finder",
   targetFile: "plugins/drivers/finder.ts",
   selfDescriptionFile: "plugins/drivers/finder.selfDescription.ts",
-  appLabel: "Finder",
+  appLabel: "File Manager Driver",
   responsibilities: [
     "search(query) — opens a POSIX file path directly via AppleScript",
     "click(target) — 'new_folder' sends Cmd+Shift+N",

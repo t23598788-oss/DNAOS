@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-11-09T03:23:41.506Z",
+  "generated_at": "2026-12-11T22:25:06.292Z",
   "note": "Computed live from registry/CONSTITUTION.json + registry/rule-coverage.json + registry/factory-mapping.json by app/api/admin/ide/_lib/governanceRuntime.ts — never hand-edited, never a cached stale number. Re-run via `npm run sync` or `npx tsx scripts/build-governance-summary.ts`.",
   "totalRules": 282,
-  "enforced": 179,
+  "enforced": 178,
   "declaredNotEnforced": 16,
-  "notImplemented": 7,
+  "notImplemented": 8,
   "deprecated": 0,
   "ghost": 74,
   "unknown": 6,
-  "coveragePercent": 63.5,
+  "coveragePercent": 63.1,
   "bySource": {
     "rule-coverage": 182,
     "uncovered": 74,
@@ -24,7 +24,7 @@
       "coveragePercent": 0,
       "missingRuleCount": 0,
       "health": "UNGOVERNED",
-      "unknownFileCount": 6
+      "unknownFileCount": 4
     },
     {
       "factoryId": "architecture-office",
@@ -38,11 +38,11 @@
     {
       "factoryId": "software-factory",
       "factoryName": "Software Factory",
-      "ruleCount": 127,
+      "ruleCount": 125,
       "coveragePercent": 100,
       "missingRuleCount": 0,
       "health": "HEALTHY",
-      "unknownFileCount": 402
+      "unknownFileCount": 255
     },
     {
       "factoryId": "ai-factory",
@@ -51,7 +51,7 @@
       "coveragePercent": 0,
       "missingRuleCount": 0,
       "health": "UNGOVERNED",
-      "unknownFileCount": 66
+      "unknownFileCount": 75
     },
     {
       "factoryId": "business-factory",
@@ -60,7 +60,7 @@
       "coveragePercent": 100,
       "missingRuleCount": 0,
       "health": "HEALTHY",
-      "unknownFileCount": 213
+      "unknownFileCount": 215
     },
     {
       "factoryId": "communication-factory",
@@ -69,7 +69,7 @@
       "coveragePercent": 0,
       "missingRuleCount": 0,
       "health": "UNGOVERNED",
-      "unknownFileCount": 30
+      "unknownFileCount": 31
     },
     {
       "factoryId": "document-factory",
@@ -78,7 +78,7 @@
       "coveragePercent": 100,
       "missingRuleCount": 0,
       "health": "HEALTHY",
-      "unknownFileCount": 28
+      "unknownFileCount": 29
     },
     {
       "factoryId": "runtime-factory",
@@ -87,7 +87,7 @@
       "coveragePercent": 100,
       "missingRuleCount": 0,
       "health": "HEALTHY",
-      "unknownFileCount": 52
+      "unknownFileCount": 46
     },
     {
       "factoryId": "infrastructure-factory",
@@ -96,7 +96,7 @@
       "coveragePercent": 100,
       "missingRuleCount": 0,
       "health": "HEALTHY",
-      "unknownFileCount": 116
+      "unknownFileCount": 144
     },
     {
       "factoryId": "qa-factory",
@@ -105,7 +105,7 @@
       "coveragePercent": 100,
       "missingRuleCount": 0,
       "health": "HEALTHY",
-      "unknownFileCount": 150
+      "unknownFileCount": 156
     },
     {
       "factoryId": "deployment-factory",
@@ -114,7 +114,7 @@
       "coveragePercent": 100,
       "missingRuleCount": 0,
       "health": "HEALTHY",
-      "unknownFileCount": 82
+      "unknownFileCount": 85
     },
     {
       "factoryId": "operations-center",
@@ -123,7 +123,7 @@
       "coveragePercent": 100,
       "missingRuleCount": 0,
       "health": "HEALTHY",
-      "unknownFileCount": 20
+      "unknownFileCount": 18
     }
   ],
   "ghostFindingCount": 96,

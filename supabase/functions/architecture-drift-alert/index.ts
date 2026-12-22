@@ -6,7 +6,7 @@
 // architectureDriftDetector.ts, which needs real filesystem/process access
 // this Edge Function doesn't have).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { getLineChannelAccessToken } from "../_shared/line-client.ts";
+import { sendLinePush } from "../_shared/line-send.ts";
 
 Deno.serve(async (req: Request) => {
   const expectedSecret = Deno.env.get("AI_CALLBACK_SECRET");
@@ -33,15 +33,18 @@ Deno.serve(async (req: Request) => {
   const lines = (findings ?? []).slice(0, 8).map((f) => `- [${f.kind}] ${f.detail}`).join("\n");
   const text = `⚠️ Architecture Drift: พบ Local AI Runtime/Model บนเครื่องพัฒนา\n${lines}${(findings?.length ?? 0) > 8 ? `\n...และอีก ${findings.length - 8} รายการ` : ""}\n\nนโยบาย: เครื่อง Local เก็บเฉพาะ Source Code/Build Tools/Dev Environment — AI Runtime ต้องอยู่บน Cloud เท่านั้น`;
 
-  // Canonical credential path (LINE cutover): bridge → connector lifecycle Run gate.
-  const lineAccessToken = await getLineChannelAccessToken();
-  if (lineAccessToken) {
-    await fetch("https://api.line.me/v2/bot/message/push", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${lineAccessToken}` },
-      body: JSON.stringify({ to: ownerId, messages: [{ type: "text", text }] }),
-    }).catch(() => {});
-  }
+  const sent = await sendLinePush(supabase, {
+    to: ownerId,
+    messages: [{ type: "text", text }],
+    contactUserId: ownerId,
+    rawText: text,
+    source: "architecture-drift-alert",
+  });
 
-  return new Response(JSON.stringify({ ok: true, notified: !!lineAccessToken }), { status: 200 });
+  return new Response(JSON.stringify({
+    ok: true,
+    notified: sent.ok,
+    delivery_status: sent.deliveryStatus ?? null,
+    external_account_id: sent.externalAccountId ?? null,
+  }), { status: 200 });
 });

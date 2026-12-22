@@ -106,12 +106,17 @@ export async function calculateTax(args: {
 export function registerBusinessCommands(): void {
   registerCommand("business.load_rules", async () => loadBusinessRules());
 
+  // F4 Authority Gate: business.calculate_price is a real business command and
+  // may only run inside a verified data scope (owner-approved binding).
   registerCommand("business.calculate_price", async (args) =>
     calculatePrice({
       distance_km: Number(args.distance_km ?? 0),
       quantity: Number(args.quantity ?? 0),
       material_price: Number(args.material_price ?? 0),
-    })
+    }),
+    undefined,
+    false,
+    true,
   );
 
   registerCommand("business.calculate_debt", async (args) =>

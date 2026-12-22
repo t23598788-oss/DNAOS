@@ -19,6 +19,15 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: __dirname,
   },
+  // Local login gate (owner, 2026-12-05): Next 16 dev only boots the client
+  // bundle for origins it treats as its own. Opening the Local workspace at
+  // http://127.0.0.1:3000 served the HTML and every JS chunk (all 200) but the
+  // page never hydrated — the login form fell back to a native GET
+  // (/login?email=…) so signInWithOtp never ran and no OTP request left the
+  // browser. localhost:3000 hydrated and sent the OTP normally. Declaring the
+  // loopback names as allowed dev origins restores hydration on both without
+  // touching the authentication flow. Dev-only; no effect in production.
+  allowedDevOrigins: ["localhost", "127.0.0.1"],
   // Found live 2026-07-31: Vercel rejected api/admin/runtime/document-engine
   // at 3.7GB uncompressed (limit 250MB). Root cause: engines/documents/
   // selfDescription.ts reads registry/*.json via a dynamically-constructed

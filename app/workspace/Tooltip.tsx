@@ -31,7 +31,7 @@ export const TOOLTIP_CSS = `
 `;
 
 type Placement = "top" | "bottom" | "left" | "right";
-type Tip = { text: string; x: number; y: number; placement: Placement };
+type Tip = { text: string; x: number; y: number; placement: Placement; plain: boolean };
 
 /** ระยะห่างจากขอบปุ่ม — กะทัดรัด ไม่ทับปุ่มที่อยู่ติดกัน */
 const GAP = 7;
@@ -58,16 +58,16 @@ function computeTip(el: HTMLElement, text: string): Tip {
     const half = width / 2 + 8;
     const x = Math.min(Math.max(r.left + r.width / 2, half), Math.max(half, vw - half));
     const y = placement === "top" ? r.top - GAP : r.bottom + GAP;
-    return { text, x, y, placement };
+    return { text, x, y, placement, plain: el.matches("#dna-frame > button.corner.right") };
   }
 
   const x = placement === "right" ? r.right + GAP : r.left - GAP;
   const y = Math.min(Math.max(r.top + r.height / 2, 20), vh - 20);
-  return { text, x, y, placement };
+  return { text, x, y, placement, plain: el.matches("#dna-frame > button.corner.right") };
 }
 
 function tipStyle(tip: Tip): CSSProperties {
-  const base: CSSProperties = { left: tip.x, top: tip.y };
+  const base: CSSProperties = { left: tip.x, top: tip.y, ...(tip.plain ? { boxShadow: "none", animation: "none" } : {}) };
   if (tip.placement === "top") return { ...base, transform: "translate(-50%,-100%)" };
   if (tip.placement === "bottom") return { ...base, transform: "translate(-50%,0)" };
   if (tip.placement === "right") return { ...base, transform: "translate(0,-50%)" };

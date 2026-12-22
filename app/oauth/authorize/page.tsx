@@ -17,7 +17,7 @@ interface PageProps {
 }
 
 export default async function AuthorizePage({ searchParams }: PageProps) {
-  const user = await requireAuthPage("/oauth/authorize", ADMIN_TIER)
+  const user = await requireAuthPage("/oauth/authorize")
   const params = await searchParams
 
   const clientId = String(params.client_id ?? "")

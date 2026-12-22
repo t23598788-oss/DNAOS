@@ -4,8 +4,13 @@
  */
 
 export interface DnaOsConfig {
-  baseUrl: string
-  apiToken: string | undefined
+  readonly baseUrl: string
+  readonly apiToken: string | undefined
+  readonly oauthAccessToken?: string
+}
+
+export function createDnaOsConfigFromBrowserAuth(baseUrl: string, oauthAccessToken: string): DnaOsConfig {
+  return { baseUrl: baseUrl.replace(/\/+$/, ""), apiToken: undefined, oauthAccessToken }
 }
 
 export function loadConfig(): DnaOsConfig {

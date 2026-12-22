@@ -8,7 +8,7 @@ import DevicesBoard from "./DevicesBoard";
 // registry authority as every /admin route; no secrets render here (token
 // exists only as sha256 server-side + in the device's OS secret store).
 export default async function DevicesPage() {
-  await requireAuthPage("/admin/devices", ADMIN_TIER);
+  await requireAuthPage("/admin/devices");
   return (
     <div className="min-h-screen bg-[#F0EBE5] p-6">
       <div className="mx-auto max-w-4xl">

@@ -1,4 +1,6 @@
 import { getAuthedUser, ADMIN_TIER } from "@/core/auth/session";
+import { currentDataScope } from "@/core/authority/data-scope-context";
+import { NO_DATA_SCOPE, type DataScope } from "@/core/authority/data-scope";
 import type { DebtSummaryDTO } from "../presenters/debtPresenter";
 import type { PartnerSummaryDTO } from "../presenters/partnerPresenter";
 import type { InvoiceSummaryDTO } from "../presenters/invoicePresenter";
@@ -28,9 +30,13 @@ export interface WorkflowShape {
 }
 
 export interface PresentationGatewayDeps {
-  getOpenDebts: () => Promise<{ id: string; outstanding_amount: number; invoice_status: string }[]>;
-  getPartners: () => Promise<{ id: string; name: string; partner_type_label: string; phone: string }[]>;
-  getDocuments: (docType?: string) => Promise<{
+  // Scope-taking readers: the gateway resolves the caller's DataScope from
+  // the verified session (requireGatewayAuth → resolveSessionDataScope) and
+  // passes it explicitly. The deps therefore accept an optional scope —
+  // services/supabase/queries fail-closes (empty) when none is supplied.
+  getOpenDebts: (scope?: unknown) => Promise<{ id: string; outstanding_amount: number; invoice_status: string }[]>;
+  getPartners: (scope?: unknown) => Promise<{ id: string; name: string; partner_type_label: string; phone: string }[]>;
+  getDocuments: (docType?: string, scope?: unknown) => Promise<{
     id: string;
     document_number: string;
     status: string;
@@ -39,7 +45,7 @@ export interface PresentationGatewayDeps {
     document_type: string;
   }[]>;
   getMaterialTypes: () => Promise<{ id: string; name: string }[]>;
-  getTransactions: () => Promise<{
+  getTransactions: (scope?: unknown) => Promise<{
     id: string;
     title: string;
     state: string;
@@ -57,11 +63,18 @@ export interface PresentationGatewayDeps {
   isPendingEvent(workflow: WorkflowShape, event: string): boolean;
 }
 
-async function requireGatewayAuth() {
+async function requireGatewayAuth(): Promise<DataScope> {
   const user = await getAuthedUser();
   if (!user || !ADMIN_TIER.includes(user.role)) {
     throw new Error("unauthorized");
   }
+  // Prefer the scope already resolved+attached at the HTTP boundary
+  // (runWithDataScope in app/ routes — core may not import engines/ per
+  // registry/dependency-graph.json). If no boundary attached one, DENY:
+  // return NO_DATA_SCOPE so every scoped reader downstream sees an empty
+  // company set and reads nothing. No scope is ever invented here, and a
+  // missing scope never means "unrestricted".
+  return currentDataScope() ?? NO_DATA_SCOPE;
 }
 
 // Presentation Gateway (Phase 4B) — the ONLY place a Presenter's data may
@@ -76,8 +89,8 @@ async function requireGatewayAuth() {
 export function createPresentationGateway(deps: PresentationGatewayDeps) {
   return {
     async getDebtSummary(): Promise<DebtSummaryDTO> {
-      await requireGatewayAuth();
-      const debts = await deps.getOpenDebts();
+      const scope = await requireGatewayAuth();
+      const debts = await deps.getOpenDebts(scope);
 
       return {
         totalOutstanding: debts.reduce((sum, d) => sum + d.outstanding_amount, 0),
@@ -91,8 +104,8 @@ export function createPresentationGateway(deps: PresentationGatewayDeps) {
     },
 
     async getPartnerSummary(): Promise<PartnerSummaryDTO> {
-      await requireGatewayAuth();
-      const partners = await deps.getPartners();
+      const scope = await requireGatewayAuth();
+      const partners = await deps.getPartners(scope);
       return {
         totalCount: partners.length,
         items: partners.map((p) => ({ id: p.id, name: p.name, type: p.partner_type_label, phone: p.phone })),
@@ -100,8 +113,8 @@ export function createPresentationGateway(deps: PresentationGatewayDeps) {
     },
 
     async getInvoiceSummary(): Promise<InvoiceSummaryDTO> {
-      await requireGatewayAuth();
-      const invoices = await deps.getDocuments("invoice");
+      const scope = await requireGatewayAuth();
+      const invoices = await deps.getDocuments("invoice", scope);
       return {
         totalCount: invoices.length,
         totalAmount: invoices.reduce((sum, i) => sum + i.net_amount, 0),
@@ -116,8 +129,8 @@ export function createPresentationGateway(deps: PresentationGatewayDeps) {
     },
 
     async getOrderSummary(): Promise<OrderSummaryDTO> {
-      await requireGatewayAuth();
-      const orders = await deps.getTransactions();
+      const scope = await requireGatewayAuth();
+      const orders = await deps.getTransactions(scope);
       return {
         totalCount: orders.length,
         items: orders.map((o) => ({
@@ -130,8 +143,8 @@ export function createPresentationGateway(deps: PresentationGatewayDeps) {
     },
 
     async getDocumentSummary(): Promise<DocumentSummaryDTO> {
-      await requireGatewayAuth();
-      const documents = await deps.getDocuments();
+      const scope = await requireGatewayAuth();
+      const documents = await deps.getDocuments(undefined, scope);
       return {
         totalCount: documents.length,
         items: documents.map((d) => ({
@@ -167,8 +180,8 @@ export function createPresentationGateway(deps: PresentationGatewayDeps) {
     },
 
     async getWorkflowSummary(): Promise<WorkflowSummaryDTO> {
-      await requireGatewayAuth();
-      const orders = await deps.getTransactions();
+      const scope = await requireGatewayAuth();
+      const orders = await deps.getTransactions(scope);
       return {
         items: orders.map((o) => {
           const workflow = deps.getWorkflow(o.tx_type);

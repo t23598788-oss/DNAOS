@@ -1,0 +1,113 @@
+{
+  "fetched_at": "2026-12-15T07:58:44Z",
+  "source_url": "https://openapi.dbd.go.th/api/v1/juristic_person/0405569002851",
+  "mapped_snapshot": {
+    "provider": "DBD_OPENAPI",
+    "dataset": {
+      "package_id": "dataset_11_03",
+      "resource_id": "bc6ed576-dee1-4b72-b144-e11c8d122e26",
+      "title": "ข้อมูลทะเบียนนิติบุคคล",
+      "source_url": "https://opendata.dbd.go.th/dataset/dataset_11_03",
+      "resource_url": "https://openapi.dbd.go.th/api/v1/juristic_person/{OrganizationJuristicID}"
+    },
+    "source_reference": "https://openapi.dbd.go.th/api/v1/juristic_person/0405569002851",
+    "fetched_at": "2026-12-15T07:58:44Z",
+    "verified_at": null,
+    "verification_status": "UNVERIFIED",
+    "company": {
+      "name": "บริษัท ดีเอ็นเอ โอเอส จำกัด",
+      "name_en": "DNA OS CO., LTD.",
+      "registration_number": "0405569002851",
+      "entity_type": "JURISTIC",
+      "juristic_type": "บริษัทจำกัด",
+      "status": "ยังดำเนินกิจการอยู่",
+      "branch_name": "สำนักงานใหญ่",
+      "registration_date": "20260322",
+      "registered_capital": 1000000,
+      "paid_up_capital": null,
+      "registered_address": "435  หมู่ที่ 8 โนนท่อน เมืองขอนแก่น ขอนแก่น",
+      "address_components": {
+        "address_no": "435",
+        "moo": "8",
+        "subdistrict_code": "40011800",
+        "subdistrict_th": "โนนท่อน",
+        "district_code": "4001",
+        "district_th": "เมืองขอนแก่น",
+        "province_code": "TH-40",
+        "province_th": "ขอนแก่น"
+      },
+      "objectives": [
+        {
+          "code": "58202",
+          "text_th": "การจัดทำซอฟต์แวร์สำเร็จรูป (ยกเว้นซอฟต์แวร์เกมสำเร็จรูป)",
+          "text_en": "Software publishing (except software games)"
+        }
+      ]
+    },
+    "person_identity": {
+      "verified": false,
+      "evidence_ref": null
+    },
+    "linking_authority": {
+      "verified": false,
+      "evidence_ref": null
+    }
+  },
+  "validate_registry_evidence": {
+    "ok": false,
+    "reasons": [
+      "PROVIDER_NOT_ALLOWED",
+      "VERIFIED_AT_INVALID",
+      "SNAPSHOT_VERIFIED_AT_MISMATCH",
+      "PERSON_IDENTITY_EVIDENCE_REQUIRED",
+      "LINKING_AUTHORITY_EVIDENCE_REQUIRED"
+    ],
+    "status": 422
+  },
+  "derived_before_write": {
+    "company_id": "local-synthetic-company",
+    "company_name": "บริษัท ดีเอ็นเอ โอเอส จำกัด",
+    "entity_type": "JURISTIC",
+    "registration_number": "0405569002851",
+    "tax_id": null,
+    "registered_address": null,
+    "verification_status": "PENDING",
+    "verified_at": null,
+    "source_reference": null,
+    "snapshot": null,
+    "person_identity_verified": false,
+    "linking_authority_verified": false,
+    "is_read_only": true,
+    "legacy_unverified": true
+  },
+  "local_db_readback": {
+    "stored_company_name": "บริษัท ดีเอ็นเอ โอเอส จำกัด",
+    "stored_registration_number": "0405569002851",
+    "stored_legal_status": "PENDING",
+    "stored_source_reference": "https://openapi.dbd.go.th/api/v1/juristic_person/0405569002851",
+    "stored_snapshot_registration_number": "0405569002851",
+    "stored_snapshot_name": "บริษัท ดีเอ็นเอ โอเอส จำกัด",
+    "derived": {
+      "company_id": "fa9bdaf3-7c66-4f09-97f3-1f3d4d38e96f",
+      "company_name": "open-dbd-local-test-1797321677098",
+      "entity_type": "JURISTIC",
+      "registration_number": "0405569002851",
+      "tax_id": null,
+      "registered_address": null,
+      "verification_status": "PENDING",
+      "verified_at": null,
+      "source_reference": null,
+      "snapshot": null,
+      "person_identity_verified": false,
+      "linking_authority_verified": false,
+      "is_read_only": true,
+      "legacy_unverified": true
+    }
+  },
+  "cleanup": {
+    "ok": true,
+    "residual_profile_rows": 0,
+    "company_id": "fa9bdaf3-7c66-4f09-97f3-1f3d4d38e96f",
+    "profile_id": "b2381540-310f-4392-9b89-af679dc3bfa6"
+  }
+}

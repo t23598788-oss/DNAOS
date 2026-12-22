@@ -3,6 +3,7 @@ import { type DataScope } from "@/core/authority/data-scope";
 
 let _client: SupabaseClient | null = null;
 let _adminClient: SupabaseClient | null = null;
+let serviceRoleClient: SupabaseClient | null = null;
 
 export function supabase(): SupabaseClient {
   if (_client) return _client;
@@ -22,20 +23,55 @@ export function supabaseAdmin(): SupabaseClient {
   return _adminClient;
 }
 
+/** Server-only client for callers that must never use the public key. */
+export function supabaseServiceRole(): SupabaseClient | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !key || key === process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim()) {
+    return null;
+  }
+  serviceRoleClient ??= createClient(url, key, { auth: { persistSession: false } });
+  return serviceRoleClient;
+}
+
 /**
  * Company ids this read scope may see.
  *   null  = platform scope -> no restriction
- *   Set   = exact tenant companies (empty Set = nothing visible)
- * Never returns null for a non-platform scope: an unknown scope is "none", and
- * "none" must never turn into "no filter".
+ *   Set   = exact companies this account may see (empty Set = nothing visible)
+ *
+ * Two existing ownership axes are honored, never one merged into the other:
+ *   - organization axis: companies.organization_id IN scope.organizationIds
+ *   - account axis:      companies.owner_user_id = scope.profileId
+ * The account axis is what lets a real authenticated user read the records they
+ * already own without being promoted to an admin role and without rewriting all
+ * companies into a single organization id. Never returns null for a
+ * non-platform scope: "none" must never turn into "no filter".
+ *
+ * FAIL-CLOSED (owner directive, no-scope rule): a caller that passes NO scope
+ * at all (undefined) sees NOTHING — an empty Set — exactly like mode "none".
+ * The only way to get null (unrestricted) is an explicit platform scope,
+ * which resolveDataScope() builds only from a verified super_admin session
+ * (or a token/bridge that resolved to platform). Missing scope must never
+ * silently mean "read everything" again.
  */
 async function scopedCompanyIds(scope?: DataScope): Promise<Set<string> | null> {
-  if (!scope || scope.mode === "platform") return null;
-  if (scope.mode !== "organization" || scope.organizationIds.length === 0) return new Set();
-  const { data, error } = await supabaseAdmin()
-    .from("companies")
-    .select("id")
-    .in("organization_id", scope.organizationIds);
+  if (!scope) return new Set();
+  if (scope.mode === "platform") return null;
+  const organizationIds = scope.mode === "organization" ? scope.organizationIds : [];
+  const profileId = scope.profileId;
+  if (organizationIds.length === 0 && !profileId) return new Set();
+
+  let query = supabaseAdmin().from("companies").select("id");
+  if (organizationIds.length > 0 && profileId) {
+    // PostgREST OR across the two real columns; ids are UUIDs (no commas).
+    query = query.or(`organization_id.in.(${organizationIds.join(",")}),owner_user_id.eq.${profileId}`);
+  } else if (organizationIds.length > 0) {
+    query = query.in("organization_id", organizationIds);
+  } else {
+    query = query.eq("owner_user_id", profileId as string);
+  }
+
+  const { data, error } = await query;
   if (error) throw new Error(error.message);
   return new Set((data ?? []).map((row: { id: string }) => String(row.id)));
 }
@@ -86,6 +122,14 @@ function mapCompanyToPartner(c: any) {
     address: c.address ?? "",
     tax_id: c.tax_id ?? "",
     contact_name: c.email ?? "",
+    email: c.email ?? "",
+    // Identity fields already stored on companies — exposed so a lookup can be
+    // answered from the same row instead of a second reader.
+    bank_name: c.bank_name ?? "",
+    bank_account_no: c.bank_account_no ?? "",
+    line_user_id: c.line_user_id ?? "",
+    is_individual: c.is_individual ?? false,
+    status: c.status ?? "",
     pit_profile_id: null,
     created_at: c.created_at,
   };
@@ -491,6 +535,7 @@ export async function getReceipts(scope?: DataScope) {
   return visible.map((d) => ({
     id: d.id,
     document_number: d.receipt_no ?? d.invoice_no,
+    partner_id: d.customer_company_id ?? null,
     status: "paid",
     party_name: d.companies?.name ?? "",
     net_amount: Number(d.total_amount ?? 0),
@@ -590,23 +635,46 @@ type JobRow = {
   required_quantity: number | null;
   delivered_quantity: number | null;
   created_at: string | null;
+  created_by?: string | null;
 };
 
-export async function getJobs(status?: string, scope?: DataScope) {
+export async function getJobs(
+  status?: string,
+  scope?: DataScope | { accountId: string; limit: number },
+) {
+  const accountScope = scope && "accountId" in scope ? scope : null;
   let query = supabaseAdmin()
     .from("jobs")
-    .select("id, project_name, job_status, partner_id, contact_name, distance_km, required_quantity, delivered_quantity, created_at")
+    .select("id, project_name, job_status, partner_id, contact_name, distance_km, required_quantity, delivered_quantity, created_at, created_by")
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
 
   if (status) {
     query = query.eq("job_status", status);
   }
+  if (accountScope) {
+    query = query.eq("created_by", accountScope.accountId).order("id").limit(accountScope.limit);
+  }
   const { data, error } = await query;
   if (error) throw new Error(error.message);
-  const allowed = await scopedCompanyIds(scope);
-  const rows = keepCompanyRows((data ?? []) as JobRow[], allowed);
-  return rows.map((j) => ({
+  const rows = (data ?? []) as JobRow[];
+  let visibleRows: JobRow[];
+  if (scope && "accountId" in scope) {
+    visibleRows = rows;
+  } else {
+    // A job is visible when it is linked to a company in scope OR it was created
+    // by the authenticated account itself. The second axis is the real account
+    // ownership path for historical jobs whose company link is absent.
+    const allowed = await scopedCompanyIds(scope);
+    const accountId = scope?.profileId ?? null;
+    visibleRows = rows.filter((row) => {
+      if (allowed && row.partner_id && allowed.has(String(row.partner_id))) return true;
+      if (!allowed && row.partner_id) return true;
+      if (accountId && row.created_by === accountId) return true;
+      return false;
+    });
+  }
+  return visibleRows.map((j) => ({
     id: j.id,
     project_name: j.project_name ?? "-",
     job_status: j.job_status ?? "-",
@@ -622,14 +690,42 @@ export async function getJobs(status?: string, scope?: DataScope) {
 
 // ---- PARTNERS (companies) ----
 
-export async function getPartners(scope?: DataScope) {
+export async function accountOwnsPartner(
+  accountId: string,
+  partnerId: string
+): Promise<boolean> {
+  if (!accountId || !partnerId) return false;
+
+  const { data, error } = await supabaseAdmin()
+    .from("companies")
+    .select("id")
+    .eq("id", partnerId)
+    .eq("owner_user_id", accountId)
+    .maybeSingle();
+
+  if (error) throw new Error("PARTNER_OWNERSHIP_CHECK_FAILED");
+
+  return Boolean(data);
+}
+
+
+
+export async function getPartners(scope?: DataScope, accountId?: string) {
   const allowed = await scopedCompanyIds(scope);
-  if (allowed && allowed.size === 0) return [];
+  // Explicit account axis: when a caller passes accountId it has already
+  // proven ownership (e.g. accountOwnsPartner / session profile) and the query
+  // below is restricted to owner_user_id = accountId. Scope emptiness must
+  // not widen that — and must not nullify it either: an absent scope with an
+  // accountId means "only this account's companies", never "all companies".
+  if (allowed && allowed.size === 0 && !accountId) return [];
   let query = supabaseAdmin()
     .from("companies")
-    .select("id, name, type, phone, address, tax_id, email, created_at")
+    .select("id, name, type, phone, address, tax_id, email, bank_name, bank_account_no, line_user_id, is_individual, status, created_at")
     .order("name");
-  if (allowed) query = query.in("id", [...allowed]);
+  if (allowed && allowed.size > 0) query = query.in("id", [...allowed]);
+  else if (allowed && allowed.size === 0 && !accountId) return [];
+  if (accountId) query = query.eq("owner_user_id", accountId);
+
   const { data, error } = await query;
   if (error) throw new Error(error.message);
   return (data ?? []).map(mapCompanyToPartner);
@@ -718,30 +814,101 @@ export async function getCustomerGps(customerId: string, scope?: DataScope): Pro
   return null
 }
 
+/**
+ * พิกัดจริงของลูกค้า/คู่ค้าจาก 3 แหล่งเดิมที่มีอยู่แล้ว (ลำดับเดิมของ getCustomerGps):
+ * 1) LINE location pin ล่าสุดผ่าน company_line_links -> line_events.extracted
+ * 2) customer_sites.gps_lat/gps_lng แถว active ล่าสุด
+ * แหล่งที่ 3 (ข้อความ location จากเธรดของคู่ค้า) อ่านจาก line_events ของ
+ * line_user_id ที่ผูกกับบริษัทรายนี้เท่านั้น — ไม่เดาเจ้าของพิกัดจากชื่อ
+ * คืน null เมื่อไม่มีพิกัดจริง (ไม่แต่งตำแหน่ง) — ใช้กับ map block เดิมเท่านั้น
+ */
+export async function getPartnerLocations(
+  customerId: string,
+  scope?: DataScope,
+): Promise<{ id: string; label: string; lat: number; lng: number; ref: string }[]> {
+  if (!customerId) return []
+  const allowed = await scopedCompanyIds(scope)
+  if (allowed && !allowed.has(customerId)) return []
+  const db = supabaseAdmin()
+  const out: { id: string; label: string; lat: number; lng: number; ref: string }[] = []
+  const seen = new Set<string>()
+  const push = (id: string, label: string, lat: unknown, lng: unknown, ref: string) => {
+    const la = Number(lat); const lo = Number(lng)
+    if (!Number.isFinite(la) || !Number.isFinite(lo) || la === 0 || lo === 0) return
+    const key = `${la.toFixed(5)},${lo.toFixed(5)}`
+    if (seen.has(key)) return
+    seen.add(key)
+    out.push({ id, label, lat: la, lng: lo, ref })
+  }
+  const { data: links } = await db.from("company_line_links").select("line_user_id").eq("company_id", customerId)
+  const lineUserIds = [...new Set(((links ?? []) as { line_user_id?: string }[]).map((l) => l.line_user_id).filter(Boolean) as string[])]
+  if (lineUserIds.length) {
+    const { data: rows } = await db.from("line_events")
+      .select("id, extracted, created_at")
+      .in("line_user_id", lineUserIds)
+      .eq("raw_type", "location")
+      .order("created_at", { ascending: false })
+      .limit(10)
+    for (const r of rows ?? []) {
+      const ex = (r as { extracted?: { latitude?: number; longitude?: number; address?: string } | null }).extracted
+      push(String((r as { id?: string }).id ?? `line-${out.length}`), ex?.address ?? "ตำแหน่งจาก LINE", ex?.latitude, ex?.longitude, `line_events:${String((r as { id?: string }).id ?? "")}`)
+    }
+  }
+  const { data: sites } = await db.from("customer_sites")
+    .select("id, gps_lat, gps_lng, site_name, address, created_at")
+    .eq("customer_company_id", customerId)
+    .eq("is_active", true)
+    .not("gps_lat", "is", null)
+    .not("gps_lng", "is", null)
+    .order("created_at", { ascending: false })
+    .limit(10)
+  for (const s of sites ?? []) {
+    const row = s as { id?: string; gps_lat?: unknown; gps_lng?: unknown; site_name?: string | null; address?: string | null }
+    push(String(row.id ?? `site-${out.length}`), row.site_name ?? row.address ?? "ไซต์ลูกค้า", row.gps_lat, row.gps_lng, `customer_sites:${String(row.id ?? "")}`)
+  }
+  return out
+}
+
 // ---- PARTNER TIMELINE ----
 
-export async function getPartnerById(id: string, scope?: DataScope) {
+export async function getPartnerById(id: string, scope?: DataScope, accountId?: string) {
   const allowed = await scopedCompanyIds(scope);
-  if (allowed && !allowed.has(id)) throw new Error("PARTNER_NOT_IN_SCOPE");
-  const { data, error } = await supabaseAdmin()
+  // Scope check applies only when a scope was supplied. A caller that passes
+  // accountId instead (after accountOwnsPartner) relies on the explicit
+  // owner_user_id filter below — absent scope + accountId still restricts to
+  // that account's own row, never to any row.
+  if (scope && allowed && !allowed.has(id)) throw new Error("PARTNER_NOT_IN_SCOPE");
+  let query = supabaseAdmin()
     .from("companies")
     .select("id, name, type, phone, address, tax_id, email, created_at")
-    .eq("id", id)
-    .single();
+    .eq("id", id);
+
+  if (accountId) {
+    query = query.eq("owner_user_id", accountId);
+  }
+
+  const { data, error } = await query.single();
   if (error) throw new Error(error.message);
   return mapCompanyToPartner(data);
 }
 
-export async function getDocumentsByPartner(partnerId: string, scope?: DataScope) {
+export async function getDocumentsByPartner(partnerId: string, scope?: DataScope, accountId?: string) {
   const allowed = await scopedCompanyIds(scope);
-  if (allowed && !allowed.has(partnerId)) return [];
-  const { data, error } = await supabaseAdmin()
+  if (scope && allowed && !allowed.has(partnerId)) return [];
+  let query = supabaseAdmin()
     .from("invoices")
     .select("id, invoice_no, invoice_status, total_amount, invoice_date, created_at, customer_order_id")
     .eq("customer_company_id", partnerId)
     .order("invoice_date", { ascending: false });
+
+  if (accountId) {
+    if (!await accountOwnsPartner(accountId, partnerId)) return [];
+    query = query.eq("owner_user_id", accountId);
+  }
+
+  const { data, error } = await query;
   if (error) throw new Error(error.message);
-  return (data ?? []).map((d: any) => ({
+  const invoices = (data ?? []).map((d: any) => ({
     id: d.id,
     document_type: "invoice",
     document_number: d.invoice_no,
@@ -752,18 +919,69 @@ export async function getDocumentsByPartner(partnerId: string, scope?: DataScope
     transaction_id: d.customer_order_id ?? null,
     business_event_id: null,
   }));
+
+  // เอกสาร standalone ของคู่ค้ารายนี้ต้องกลับเข้ามาในเส้นเหตุการณ์ด้วยเช่นกัน
+  // เดิมฟังก์ชันนี้คืนเฉพาะ invoices เมื่อไม่มี accountId ทำให้เอกสารที่
+  // timeline ควรเห็นหายไปทั้งที่ขอบเขตบริษัทตรวจผ่านไปแล้วตอนต้นฟังก์ชัน
+  // (scopedCompanyIds: platform = null ไม่กรอง / อื่น ๆ ต้องมี partnerId
+  // อยู่ในเซตที่เห็นได้) จึงอ่านโดยผูกกับ partnerId เดิมภายใต้ขอบเขตนั้น
+  // ส่วนเส้นทางที่มี accountId คงเงื่อนไขเจ้าของเอกสาร (owner_user_id)
+  // เดิมทุกประการ ไม่ขยายสิทธิ์เกินขอบเขตที่พิสูจน์แล้ว
+  let standaloneQuery = supabaseAdmin()
+    .from("standalone_documents")
+    .select("id, document_no, document_type, status, total_amount, document_date, created_at, customer_order_id")
+    .or(`customer_company_id.eq.${partnerId},partner_company_id.eq.${partnerId}`);
+  if (accountId) standaloneQuery = standaloneQuery.eq("owner_user_id", accountId);
+
+  const { data: documents, error: documentError } = await standaloneQuery;
+
+  if (documentError) {
+    throw new Error("PARTNER_DOCUMENT_READ_FAILED");
+  }
+
+  const standalone = (documents ?? []).map((d: any) => ({
+    id: d.id,
+    document_type: canonicalDocumentType(d.document_type),
+    document_number: d.document_no,
+    status: String(d.status ?? "unknown").toLowerCase(),
+    net_amount: Number(d.total_amount ?? 0),
+    issue_date: d.document_date,
+    created_at: d.created_at,
+    transaction_id: d.customer_order_id ?? null,
+    business_event_id: null,
+  }));
+
+  return [...invoices, ...standalone].sort((a, b) =>
+    String(b.issue_date ?? b.created_at).localeCompare(
+      String(a.issue_date ?? a.created_at)
+    )
+  );
 }
 
-export async function getBusinessEventsByPartner(partnerId: string, scope?: DataScope) {
+export async function getBusinessEventsByPartner(partnerId: string, scope?: DataScope, accountId?: string) {
   const allowed = await scopedCompanyIds(scope);
-  if (allowed && !allowed.has(partnerId)) return [];
-  const { data, error } = await supabaseAdmin()
+  if (scope && allowed && !allowed.has(partnerId)) return [];
+
+  if (accountId) {
+    if (!await accountOwnsPartner(accountId, partnerId)) return [];
+  }
+
+  let query = supabaseAdmin()
     .from("business_events")
-    .select("id, event_type, event_date, title, description, metadata, created_at, transaction_id")
+    .select(accountId
+      ? "id, event_type, event_date, title, description, metadata, created_at, transaction_id, companies!inner(owner_user_id)"
+      : "id, event_type, event_date, title, description, metadata, created_at, transaction_id")
     .eq("partner_id", partnerId)
     .order("event_date", { ascending: false });
+
+  if (accountId) {
+    query = query.eq("companies.owner_user_id", accountId);
+  }
+
+  const { data, error } = await query;
+
   if (error) throw new Error(error.message);
-  return (data ?? []).map((e: any) => ({
+  const mapped = (data ?? []).map((e: any) => ({
     id: e.id,
     event_type: e.event_type ?? "note",
     event_date: e.event_date ?? e.created_at?.split("T")[0] ?? new Date().toISOString().slice(0, 10),
@@ -773,6 +991,50 @@ export async function getBusinessEventsByPartner(partnerId: string, scope?: Data
     created_at: e.created_at,
     transaction_id: e.transaction_id ?? null,
   }));
+
+  // เหตุการณ์ที่ partner_id ยังว่างแต่ต้นทางผู้ส่ง LINE เดิมโยงได้: ผู้ใช้รายนั้น
+  // มี partner เพียงค่าเดียวในแถว business_events ทั้งหมดที่อ่านได้ ณ เวลานี้
+  // (fail-closed ถ้ามีมากกว่าหนึ่งค่า) เฉพาะเมื่อบริษัทปลายทางอยู่ในขอบเขต
+  // ที่ตรวจแล้วตอนต้นฟังก์ชัน ข้อมูลปัจจุบัน: ว่าง partner 22 รายการ โยงได้ 20
+  const { data: orphanRows, error: orphanError } = await supabaseAdmin()
+    .from("business_events")
+    .select("id, event_type, event_date, title, description, metadata, created_at, transaction_id, source_line_user_id")
+    .is("partner_id", null)
+    .not("source_line_user_id", "is", null)
+    .order("event_date", { ascending: false });
+  if (orphanError) throw new Error(orphanError.message);
+  if ((orphanRows ?? []).length === 0) return mapped;
+  const { data: mapRows, error: mapError } = await supabaseAdmin()
+    .from("business_events")
+    .select("source_line_user_id, partner_id")
+    .not("partner_id", "is", null)
+    .not("source_line_user_id", "is", null)
+    .limit(1000);
+  if (mapError) throw new Error(mapError.message);
+  const byUser = new Map<string, Set<string>>();
+  for (const r of mapRows ?? []) {
+    const u = String((r as any).source_line_user_id);
+    const pp = String((r as any).partner_id);
+    if (!byUser.has(u)) byUser.set(u, new Set());
+    byUser.get(u)!.add(pp);
+  }
+  const uniquePartnerByUser = new Map<string, string>();
+  for (const [u, ps] of byUser) if (ps.size === 1) uniquePartnerByUser.set(u, [...ps][0]);
+  const orphans = (orphanRows ?? [])
+    .filter((e: any) => uniquePartnerByUser.get(String(e.source_line_user_id)) === partnerId)
+    .map((e: any) => ({
+      id: e.id,
+      event_type: e.event_type ?? "note",
+      event_date: e.event_date ?? e.created_at?.split("T")[0] ?? new Date().toISOString().slice(0, 10),
+      title: e.title ?? null,
+      description: e.description ?? null,
+      metadata: e.metadata ?? {},
+      created_at: e.created_at,
+      transaction_id: e.transaction_id ?? null,
+    }));
+  return [...mapped, ...orphans].sort((a, b) =>
+    String(b.event_date ?? b.created_at).localeCompare(String(a.event_date ?? a.created_at))
+  );
 }
 
 // ---- TRANSACTIONS (customer_orders as the state machine equivalent) ----
@@ -782,13 +1044,20 @@ export async function getTransactions(filters?: {
   txType?: string;
   state?: string;
   excludeClosed?: boolean;
-}) {
+}, scope?: DataScope) {
+  // Fail-closed: without an explicit scope this returns nothing (same rule
+  // as scopedCompanyIds). Platform scope (resolved from a verified
+  // super_admin session) is the only unrestricted path.
+  const allowed = await scopedCompanyIds(scope);
+  if (!allowed && scope?.mode !== "platform") return [];
+  if (allowed && allowed.size === 0) return [];
   let query = supabaseAdmin()
     .from("customer_orders")
     .select("id, order_no, status, customer_company_id, project_id, created_at, updated_at, companies!customer_orders_customer_company_id_fkey(id, name, phone)")
     .order("updated_at", { ascending: false });
 
   if (filters?.partnerId) query = query.eq("customer_company_id", filters.partnerId);
+  else if (allowed) query = query.in("customer_company_id", [...allowed]);
   if (filters?.state) query = query.eq("status", filters.state);
   if (filters?.excludeClosed) query = query.neq("status", "PAID");
 
@@ -860,13 +1129,13 @@ export async function getTransactionById(id: string) {
   };
 }
 
-export async function getPartnersWithDocumentSummary(scope?: DataScope) {
+export async function getPartnersWithDocumentSummary(scope?: DataScope, accountId?: string) {
   // PHASE E5.2 — canonical sources: receivables from invoice_payment_summary
   // (persisted net/gross per document) and received amounts from
   // payment_allocations. The old version summed `total_amount` and subtracted the
   // always-zero `paid_amount`, so every partner looked fully outstanding.
   const [partners, summaries, allocations] = await Promise.all([
-    getPartners(scope),
+    getPartners(scope, accountId),
     supabaseAdmin()
       .from("invoice_payment_summary")
       .select("invoice_id, receivable_amount, paid_amount, outstanding")
@@ -884,9 +1153,15 @@ export async function getPartnersWithDocumentSummary(scope?: DataScope) {
       }),
   ])
 
-  const { data: invoiceOwners, error: invoiceOwnersError } = await supabaseAdmin()
+  let invoiceQuery = supabaseAdmin()
     .from("invoices")
-    .select("id, customer_company_id, invoice_date")
+    .select("id, customer_company_id, invoice_date");
+
+  if (accountId) {
+    invoiceQuery = invoiceQuery.eq("owner_user_id", accountId);
+  }
+
+  const { data: invoiceOwners, error: invoiceOwnersError } = await invoiceQuery
   if (invoiceOwnersError) throw new Error(invoiceOwnersError.message);
   const ownerById = new Map((invoiceOwners ?? []).map((i: any) => [String(i.id), i]))
 

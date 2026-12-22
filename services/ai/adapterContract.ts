@@ -95,6 +95,40 @@ export interface AiGatewayResult {
   output: string | null;
   error?: string;
   provenance: AiProvenance;
+  /** Additive (Gateway Usage Meter): usage the provider REALLY reported in its
+   *  response body, when it reported any. Absent/null = provider reported none
+   *  — never estimated by DNA OS. Existing callers reading only `output`
+   *  are unaffected. */
+  usage?: AiProviderUsage | null;
+}
+
+/** Cost evidence ONLY when the provider itself reports a cost in its response.
+ *  DNA OS never derives cost from tokens × a price table in this layer. */
+export interface AiProviderCostReport {
+  amount: number;
+  currency: string;
+  source: "PROVIDER_REPORTED";
+}
+
+/** Provider-reported usage, parsed verbatim from the provider response.
+ *  Every field is null/absent when the provider did not report it. */
+export interface AiProviderUsage {
+  inputTokens: number | null;
+  outputTokens: number | null;
+  providerRequestId?: string | null;
+  cost?: AiProviderCostReport | null;
+  /** Ollama timing fields (ns in the response, converted to ms): real
+   *  reported durations, never token/cost estimates. */
+  loadDurationMs?: number | null;
+  promptEvalDurationMs?: number | null;
+  evalDurationMs?: number | null;
+}
+
+/** Additive adapter result: a bare string (legacy adapters/mocks) or an
+ *  object carrying the same string plus provider-reported usage. */
+export interface AiAdapterInvokeResult {
+  output: string;
+  usage?: AiProviderUsage | null;
 }
 
 export interface AiEvidenceEvent {
@@ -148,7 +182,7 @@ export interface AiAdapter {
   capabilities: AiCapability[];
   runtimes: AiRuntimeKind[];
   status(context?: AiAdapterInvokeContext): AiAdapterStatus;
-  invoke(request: AiAdapterInvokeRequest, context: AiAdapterInvokeContext): Promise<string>;
+  invoke(request: AiAdapterInvokeRequest, context: AiAdapterInvokeContext): Promise<string | AiAdapterInvokeResult>;
 }
 
 /** One machine-readable adapter declaration (registry/ai-adapter-registry.json). */

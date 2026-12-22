@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
-import { ADMIN_TIER } from "@/core/auth/session"
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
 import { resolvePaymentDocumentLink } from "@/engines/transactions/document-link"
 import { recordInboundSource, linkInboundSource, type InboundChannel } from "@/engines/canonical/inbound-write"
-import { denyUnscoped, isCompanyVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
+import { denyUnscoped, isOwnerVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 
 const ALLOWED_CHANNELS: InboundChannel[] = ["line", "upload", "email", "bank", "drive"]
 
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     typeof body.customer_company_id === "string" && body.customer_company_id.trim()
       ? body.customer_company_id.trim()
       : null
-  if (requestedCompanyId && !isCompanyVisible(ctx, requestedCompanyId)) return notFound()
+  if (requestedCompanyId && !isOwnerVisible(ctx, requestedCompanyId)) return notFound()
   if (!requestedCompanyId && ctx.companyIds !== null) {
     return NextResponse.json(
       { error: "ต้องระบุ customer_company_id ในองค์กรของท่าน", code: "INBOUND_COMPANY_REQUIRED" },
@@ -86,6 +86,7 @@ export async function POST(req: Request) {
       description: typeof body.description === "string" && body.description.trim() ? body.description.trim() : null,
       vendor_name: typeof body.vendor_name === "string" && body.vendor_name.trim() ? body.vendor_name.trim() : null,
       actor: auth.email,
+      actor_user_id: resolveActorProfileId(auth),
       provenance: { channel, received_via: "app:receipt-documents" },
     })
 
@@ -96,6 +97,7 @@ export async function POST(req: Request) {
         document_kind: body.link.document_kind,
         document_id: body.link.document_id,
         actor: auth.email,
+        actor_user_id: resolveActorProfileId(auth),
         evidence_ref: body.link.evidence_ref,
       })
     }

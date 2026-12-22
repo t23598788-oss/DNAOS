@@ -1,0 +1,6 @@
+packages:
+  - dna-os-mcp-server
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true

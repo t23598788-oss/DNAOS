@@ -3,7 +3,7 @@ import { requireAuth } from "@/core/auth/requireAuth"
 import { ADMIN_TIER } from "@/core/auth/session"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
 import { resolveExternalIdentity, linkExternalIdentity } from "@/engines/connect/identity"
-import { denyUnscoped, isCompanyVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
+import { denyUnscoped, isOwnerVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 
 type Params = { params: Promise<{ relationshipId: string }> }
 
@@ -32,7 +32,7 @@ export async function POST(req: NextRequest, { params }: Params) {
   if (denied) return denied
 
   let companyId: string | undefined = body.companyId
-  if (companyId && !isCompanyVisible(ctx, companyId)) return notFound()
+  if (companyId && !isOwnerVisible(ctx, companyId)) return notFound()
 
   if (!companyId && body.newCompany?.name) {
     const { data: newCompany, error: createErr } = await db

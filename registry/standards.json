@@ -52,6 +52,11 @@
       "type": "Internal Governance",
       "source": "registry/CONSTITUTION.json",
       "rules": []
+    },
+    "DNA_OS_Unified_Operational_Standard": {
+      "type": "Internal Operational Standard",
+      "source": "docs/DNA_OS_UNIFIED_OPERATIONAL_STANDARD.md",
+      "rules": []
     }
   }
 }

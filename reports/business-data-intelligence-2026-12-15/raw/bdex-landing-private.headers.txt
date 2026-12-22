@@ -1,0 +1,11 @@
+HTTP/2 200 
+last-modified: Thu, 05 Feb 2026 15:07:56 GMT
+accept-ranges: bytes
+content-type: text/html
+set-cookie: dbd_cookie=1532995776.29817.0000; path=/; Httponly; Secure
+set-cookie: TS01e9a4c8=01554f371952979ac073f9bc890fa217b142e8afff20028daa3e406e7765d5434657f566fb47c6a2a62aaf581d9f5032d50b25863c622b9e2c6ad4beadf94bd30eb2aa8f30; Path=/; Domain=.bdex.dbd.go.th
+set-cookie: visid_incap_3110545=d2IL+TN4SZO7P1ISV9Du2uAEIWsAAAAAQUIPAAAAAADRrkYBhd1RdCSGz91xn9dG; expires=Tue, 14 Dec 2027 18:42:05 GMT; HttpOnly; path=/; Domain=.dbd.go.th
+set-cookie: incap_ses_193_3110545=OI2gKHGYvXKKETo7Fq2tAuAEIWsAAAAAcTgTFggekIYqvPrVK8oOow==; path=/; Domain=.dbd.go.th
+x-cdn: Imperva
+x-iinfo: 46-5909283-5909288 NNNN CT(4 6 0) RT(1797326049088 19) q(0 0 0 0) r(0 0) U12
+

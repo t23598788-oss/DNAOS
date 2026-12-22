@@ -4,6 +4,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import "./developers/dna-typography.css";
 import PwaRegistration from "@/components/pwa/PwaRegistration";
+import HostCanonicalizer from "@/components/HostCanonicalizer";
 import { appBaseUrl } from "@/config/system-links";
 
 const geistSans = Geist({
@@ -113,6 +114,7 @@ export default function RootLayout({
           </>
         )}
         <PwaRegistration />
+        <HostCanonicalizer />
         {children}
       </body>
     </html>

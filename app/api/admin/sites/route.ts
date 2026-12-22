@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
 import { ADMIN_TIER } from "@/core/auth/session"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
-import { denyUnscoped, isCompanyVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
+import { denyUnscoped, isOwnerVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 
 // customer_sites — real delivery addresses. This was the missing piece
 // blocking Job creation entirely (customer_orders requires a customer_site_id,
@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
   const ctx = await resolveAdminReadScope(auth)
   const denied = denyUnscoped(ctx)
   if (denied) return denied
-  if (!isCompanyVisible(ctx, companyId)) return notFound()
+  if (!isOwnerVisible(ctx, companyId)) return notFound()
 
   const { data, error } = await supabase()
     .from("customer_sites")

@@ -21,6 +21,8 @@ import { NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
 import { ADMIN_TIER } from "@/core/auth/session"
 import { dispatch } from "@/engines/validation/dispatcher"
+import { resolveSessionDataScope } from "@/engines/authority/session-scope"
+import { runWithDataScope } from "@/core/authority/data-scope-context"
 import { getDocumentDetail } from "@/services/canonical/document-detail"
 import { renderCanonicalDetailHtml } from "@/app/api/chat/_lib/resultContract"
 
@@ -95,7 +97,11 @@ export async function POST(req: Request) {
     )
   }
 
-  const result = await dispatch(command, payload).catch((e: unknown) => ({
+  // ส่ง scope ที่ยืนยันจาก session เดิม (pattern เดียวกับ app/api/chat/route.ts)
+  // เข้า dispatcher เสมอ — คำสั่งอ่าน tenant ที่ไม่มี scope ในบริบทนี้จะถูก
+  // TENANT gate ปฏิเสธ แทนที่จะหลุดอ่านแบบไม่กรองขอบเขต
+  const scope = await resolveSessionDataScope(auth)
+  const result = await runWithDataScope(scope, () => dispatch(command, payload, false, scope)).catch((e: unknown) => ({
     ok: false,
     command,
     data: null,

@@ -1,3 +1,8 @@
+// SYSTEM_ADMIN_SCOPE (2026-12 scope hardening): central/system data under
+// registry ADMIN_TIER only. No tenant business rows are read here, so no
+// tenant company filter applies; super_admin system tier must never be
+// used as a business-data scope on other routes. Writes carry canonical
+// actor via resolveActorProfileId where audit_logs.actor_user_id is written.
 /**
  * GET/POST /api/admin/plugins/permissions — สิทธิ์ระดับเครื่องมือ (3 สถานะ)
  *
@@ -18,12 +23,11 @@
  */
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/core/auth/requireAuth";
-import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session";
-import { isToolPermission, type ToolPermission } from "@/core/plugins/toolPermissionPolicy";
+
+import { type ToolPermission } from "@/core/plugins/toolPermissionPolicy";
 import { listCapabilityCatalog } from "@/plugins/capability-manager";
 import {
   listToolPermissionOverrides,
-  setToolPermissionOverride,
 } from "@/services/plugins/toolPermissions";
 
 // GET = read-only catalog of the platform tool policy. It is readable by any
@@ -59,39 +63,13 @@ export async function GET() {
   });
 }
 
-export async function POST(request: Request) {
-  const auth = await requireAuth(ADMIN_TIER);
+// Platform policy writes are temporarily disabled.
+export async function POST() {
+  const auth = await requireAuth();
   if (auth instanceof NextResponse) return auth;
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "invalid_json" }, { status: 400 });
-  }
-
-  const { tool, permission } = (body ?? {}) as { tool?: unknown; permission?: unknown };
-
-  // เครื่องมือต้องมีอยู่จริงใน registry — ห้ามบันทึกสิทธิ์ให้ id ที่ไม่มีใครเรียกใช้
-  if (typeof tool !== "string") {
-    return NextResponse.json({ error: "unknown_tool" }, { status: 400 });
-  }
-  if (!listCapabilityCatalog().some((entry) => entry.action === tool)) {
-    return NextResponse.json({ error: "unknown_tool" }, { status: 400 });
-  }
-  if (!isToolPermission(permission)) {
-    return NextResponse.json({ error: "invalid_permission" }, { status: 400 });
-  }
-
-  // P0 IDENTITY: updated_by stores the stable canonical profile id — never the
-  // email (a change of email must not orphan the authorization record) and
-  // never the transient session id.
-  const actorProfileId = resolveActorProfileId(auth);
-  const result = await setToolPermissionOverride(tool, permission, actorProfileId);
-  if (!result.ok) {
-    return NextResponse.json({ error: "write_failed", detail: result.error }, { status: 500 });
-  }
-
-  console.log("[TRACE-TOOL-PERMISSION]", { tool, permission, by: actorProfileId });
-  return NextResponse.json({ ok: true, tool, permission });
+  return NextResponse.json(
+    { error: "PLATFORM_POLICY_WRITE_DISABLED" },
+    { status: 503 }
+  );
 }

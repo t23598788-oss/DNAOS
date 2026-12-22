@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
 import { ADMIN_TIER } from "@/core/auth/session"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
-import { denyUnscoped, isCompanyVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
+import { denyUnscoped, isOwnerVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 
 type Params = { params: Promise<{ lineUserId: string }> }
 
@@ -30,7 +30,7 @@ export async function GET(_req: Request, { params }: Params) {
       .select("company_id")
       .eq("line_user_id", lineUserId)
       .maybeSingle()
-    if (!isCompanyVisible(ctx, scopeLink?.company_id)) return notFound()
+    if (!isOwnerVisible(ctx, scopeLink?.company_id)) return notFound()
   }
 
   const { data: rawMessages, error } = await db

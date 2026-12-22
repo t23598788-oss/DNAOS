@@ -1,0 +1,186 @@
+{
+  "name": "account-settings-mapping",
+  "name_th": "แมปฟิลด์ตั้งค่าบัญชีและนิติบุคคล (Workspace)",
+  "purpose": "Internal mapping only. Maps each Account Settings field to existing tables/storage/document engine. No new tables or engines; official VERIFIED legal identity is read-only from registry snapshot, unverified claims are saved as PENDING.",
+  "fields": [
+    {
+      "field": "avatar / logo",
+      "target": "storage:attachments (avatars/{uid}/...)",
+      "table": "auth.users (user_metadata.avatar_url)",
+      "identity": "public.identities (avatar_url)"
+    },
+    {
+      "field": "shop name / display name",
+      "target": "auth.users (user_metadata.full_name)",
+      "table": "public.identities (display_name)"
+    },
+    {
+      "field": "login email",
+      "target": "auth.users (email) — read-only, no auth change"
+    },
+    {
+      "field": "first name / last name",
+      "target": "auth.users (user_metadata.full_name) split; public.identities (display_name)"
+    },
+    {
+      "field": "contact email / phone",
+      "target": "public.companies (email, phone)",
+      "api": "PATCH /api/account/settings"
+    },
+    {
+      "field": "registered name (pending claim)",
+      "target": "public.companies (name); public.business_profiles (company_name)",
+      "api": "PATCH /api/account/settings (PENDING only; VERIFIED rejected LEGAL_IDENTITY_READ_ONLY)",
+      "lookup": "GET /api/business-intelligence/entities/[registrationNumber]"
+    },
+    {
+      "field": "registration number (pending claim)",
+      "target": "public.business_profiles (commercial_registration_no)",
+      "api": "PATCH /api/account/settings (PENDING only)"
+    },
+    {
+      "field": "tax id (pending claim)",
+      "target": "public.companies (tax_id)",
+      "api": "PATCH /api/account/settings (13-digit; PENDING only)",
+      "lookup": "GET /api/business-intelligence/entities/[registrationNumber]"
+    },
+    {
+      "field": "registered address (pending claim)",
+      "target": "public.companies (address)",
+      "api": "PATCH /api/account/settings (PENDING only)"
+    },
+    {
+      "field": "entity / business type (pending claim)",
+      "target": "public.business_profiles (entity_type: INDIVIDUAL | JURISTIC)",
+      "api": "PATCH /api/account/settings (PENDING only)"
+    },
+    {
+      "field": "official legal identity verification",
+      "target": "public.business_profiles (legal_status=VERIFIED, verified_status, registry_source_reference, registry_snapshot, registry_verified_at)",
+      "api": "POST /api/account/company-registry/connect (requires official provider evidence; fail-closed when not configured)"
+    },
+    {
+      "field": "business category / operation type",
+      "target": "public.business_profiles (operation_type)",
+      "moved_to": "/account/operations",
+      "api": "PATCH /api/account/operations"
+    },
+    {
+      "field": "bank account (receiving)",
+      "target": "public.companies (bank_name, bank_account_no)",
+      "moved_to": "/account/finance",
+      "api": "PATCH /api/account/finance/bank-account"
+    },
+    {
+      "field": "business locations",
+      "target": "public.customer_sites",
+      "moved_to": "/account/sites",
+      "api": "PATCH /api/account/sites"
+    },
+    {
+      "field": "business documents / quotations / invoices / receipts",
+      "target": "existing document library",
+      "moved_to": "/workspace/account"
+    },
+    {
+      "field": "business registration / legal documents uploads",
+      "target": "removed from Account Settings; existing documents remain in the document library",
+      "moved_to": "/workspace/account"
+    }
+  ],
+  "storage_buckets": [
+    "attachments",
+    "org-legal-documents"
+  ],
+  "document_engine": "lib/documents/engine.ts",
+  "notes": "Pending claims never clear the official evidence gate and never set VERIFIED. Official verification requires POST /api/account/company-registry/connect with configured DBD/BDEX or authorised-provider evidence (currently NOT_CONFIGURED; real connection not performed). Verify Production schema/migration parity and companies.owner_user_id before release. No production changes; no real money transfer.",
+  "ui_design_lock": {
+    "enabled": true,
+    "route": "/account/settings",
+    "standard_name": "Account Settings UI Design Lock",
+    "standard_name_th": "ล็อกมาตรฐานหน้าจอตั้งค่าบัญชี",
+    "ui_version": "v0.1.0-rc1 (positions 01-09 applied)",
+    "locked_at": "2026-12-17",
+    "locked_by": "owner",
+    "scope": "Layout, borders, colors, font sizes, spacing, ordering of Account Settings page (/account/settings) including AccountSettingsForm and BusinessSettingsForm (individual + registered_individual + juristic DBD box).",
+    "rules": [
+      "Lock all frames, dividers, colors, font sizes, spacing, and ordering as currently rendered.",
+      "Same layout for all accounts and all companies.",
+      "No layout change without owner permission.",
+      "Support variable-length data without breaking page structure.",
+      "Dynamic data from backend remains enabled; lock does not block data updates.",
+      "No hardcode of any company data.",
+      "Preserve change history and source references."
+    ],
+    "screenshot_reference": ".tmp-screens/account-settings-ui-lock-2026-12-17.png",
+    "dynamic_data": {
+      "enabled": true,
+      "note": "All company data (name, capital, address, status, business types, branch) rendered from real backend via existing mechanisms. UI lock must not obstruct backend data updates."
+    },
+    "restrictions": [
+      "No backend, API, database, authentication, or core mechanism changes.",
+      "No build, commit, push, or deploy."
+    ]
+  },
+  "version_lock": {
+    "release_version": "DNA OS v0.1.0-rc1",
+    "ui_version": "v0.1.0-rc1 (positions 01-09)",
+    "source_baseline_commit": "7e501a7def0b059cf8d4386f591a16a6aa906b15",
+    "rollback_commit": "7e501a7def0b059cf8d4386f591a16a6aa906b15",
+    "db_migration_version": "no new migration (existing tables)",
+    "api_version": "existing (unchanged)",
+    "deployment_target": "Cloudflare (worker dnaos-core-runtime; route /account* -> dnaos-core-runtime; domain dnaos.dev) — NOT deployed",
+    "test_evidence": "52/53 pass (1 fail external DBD 502)",
+    "status": "DEPLOYED — commit bd9dd1f6, tag v0.1.0-rc1, deployment 1e836d60, verified on production",
+    "cloudflare_deployment_id": "c59b41f0-fd7b-4b72-ac05-0a8368a6f35f",
+    "rollback_reference": "Captured Cloudflare deployment (ID unverified due to token expiry) — rollback target TBD on token refresh; source baseline commit 7e501a7def0b059cf8d4386f591a16a6aa906b15",
+    "cloudflare_deployment_message": "Show only connected status on the LINE Official Account card",
+    "cloudflare_deployment_created": "2026-12-14T23:32:34.147Z",
+    "rollback_version": "c59b41f0-fd7b-4b72-ac05-0a8368a6f35f",
+    "cloudflare_worker": "dnaos-core-runtime",
+    "cloudflare_route": "/account* -> dnaos-core-runtime",
+    "cloudflare_domain": "dnaos.dev",
+    "release_commit_hash": "bd9dd1f6ba3b99610d34d1e384f9d04bc352e3bf",
+    "release_tag": "v0.1.0-rc1",
+    "cloudflare_deployment_id_new": "1e836d60-8086-4e72-9a2e-69b67b81f281",
+    "cloudflare_deployment_id_rollback": "c59b41f0-fd7b-4b72-ac05-0a8368a6f35f",
+    "verification_production": "https://dnaos.dev/account/settings -> 307 -> /login (auth-gated); login page title 'Sign in to DNA OS'; DNA OS branding present",
+    "owner_acceptance": "PASS",
+    "ui_design_lock": "LOCKED (positions 01-09)",
+    "production_provider": "Cloudflare",
+    "active_cloudflare_version": "1e836d60-8086-4e72-9a2e-69b67b81f281",
+    "governance_commit": "4d098ad37fc2d7627a71923d42b2c7cd21359a69",
+    "merge_commit": "394db1b3a81a02f80418b7e63e706e9694960af6",
+    "guard_result": "PASS (pre-commit guard --mode=full exit 0; 0 unused, 0 unregistered, 0 broken)",
+    "deployment_gate_result": "PASS (architecture_drift=1, type_check=1, pre_commit_guards=1, dependency_graph=1; dead_code_policy=0 pre-existing knip limitation)",
+    "git_synchronization": "MERGED without force push; remote governance commits (c70d8110, 279344e3, 7b40677f) integrated via merge commit 394db1b3",
+    "baseline_integrity": "Tag v0.1.0-rc1 -> bd9dd1f6 (verified); source commit = tag (verified); build artifact = UNVERIFIED (no build evidence in this session); CF active version = 1e836d60 (from historical wrangler output, not re-verified in this session)",
+    "external_dependency_limitations": "DBD (Department of Business Development) API returned HTTP 502 during test run — external source failure, not system error; test result not modified",
+    "closure_status": "COMPLETE",
+    "accepted_production_baseline": {
+      "commit": "bd9dd1f6ba3b99610d34d1e384f9d04bc352e3bf",
+      "tag": "v0.1.0-rc1",
+      "cloudflare_version": "1e836d60-8086-4e72-9a2e-69b67b81f281",
+      "owner_acceptance": "PASS",
+      "ui_design_lock": "LOCKED (positions 01-09)",
+      "status": "ACCEPTED — not to be modified"
+    },
+    "governance_commit_latest": {
+      "commit": "961b727a8de2e1cc7e9891e39718aa8b78c9e717",
+      "branch": "release/reconciliation-20261211",
+      "production_verified": "NO — governance/config changes only, no runtime behavior change",
+      "status": "NOT PRODUCTION-VERIFIED"
+    },
+    "pending_items": [
+      "dead_code_policy (knip): 83 unused files — pre-existing, out of scope, not addressed",
+      "Baseline integrity: build artifact UNVERIFIED (no build evidence); CF active version not re-verified in this session",
+      "External DBD API: HTTP 502 — external dependency limitation, not system error"
+    ],
+    "limitations": [
+      "Governance commit 961b727a contains registry/config/script changes but no UI/API/DB/core mechanism changes",
+      "Pre-commit guard and deployment gate pass on current HEAD (961b727a)",
+      "No redeployment performed — production remains on 1e836d60 (accepted baseline bd9dd1f6)"
+    ],
+    "stop_development": "RECORD → PRESERVE → STOP (owner directive)"
+  }
+}

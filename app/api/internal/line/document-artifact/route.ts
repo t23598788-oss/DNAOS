@@ -33,6 +33,8 @@ export async function POST(req: Request) {
     status: "processed",
     direction: "out",
     line_message_id: lineRes.messageId ?? null,
+    channel_destination: lineRes.externalAccountId ?? null,
+    delivery_status: lineRes.deliveryStatus ?? "API_ACCEPTED",
     extracted: {
       document_kind: body.document.type,
       document_id: body.documentId,

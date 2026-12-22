@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4"
+import { sendLineNotify } from "../_shared/line-send.ts"
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -89,18 +90,9 @@ Deno.serve(async (req) => {
         message += `\n${index + 1}. ${place.name}\n📍 ที่ตั้ง: ${place.address}\n⭐ เรตติ้ง: ${place.rating}\n🔗 แผนที่: https://www.google.com/maps/search/?api=1&query=${place.latitude},${place.longitude}\n`
       })
       
-      const lineUrl = "https://notify-api.line.me/api/notify"
-      const response = await fetch(lineUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/x-www-form-urlencoded",
-          "Authorization": `Bearer ${lineNotifyToken}`
-        },
-        body: new URLSearchParams({ message }).toString()
-      })
-      
-      if (!response.ok) {
-        console.error("Failed to send LINE Notify:", await response.text())
+      const result = await sendLineNotify(message, lineNotifyToken)
+      if (!result.ok) {
+        console.error("Failed to send LINE Notify:", result.error)
       } else {
         console.log("Successfully sent LINE Notify alert to CEO.")
       }

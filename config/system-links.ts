@@ -82,15 +82,6 @@ export const SYSTEM_LINKS: SystemLinkGroup[] = [
     ],
   },
   {
-    id: "railway",
-    title: "Railway — คอนเนกเตอร์โฮสต์ DNA OS",
-    account: "t23598788-oss",
-    items: [
-      { label: "Production site", url: "https://dnaos.dev" },
-      { label: "Service Dashboard", url: "https://railway.com/project/ffe589bf-58fb-4e3e-8969-4a75915fda1a/service/c08254e4-9679-4984-b388-402f7909bf47?environmentId=4d28eafa-9735-4405-a585-55ea354bafab" },
-    ],
-  },
-  {
     id: "vercel",
     title: "Vercel — คอนเนกเตอร์",
     account: "t23598788-3511 (t23598788@gmail.com)",

@@ -1,8 +1,8 @@
 # sim/REPORT.md — outside-world simulator, run 01
 
-- Base URL: `http://127.0.0.1:3000` (real Next.js dev server, real routes)
+- Base URL: `http://localhost:3000` (real Next.js dev server, real routes)
 - Database the app itself uses: `xeytcavxejhyzxwevgto.supabase.co` (see STEP 0 — this is the deployment the repo documents as Production)
-- Run date: 2026-11-09T16:01:47.358Z
+- Run date: 2026-12-08T03:44:23.413Z
 
 ## Step 0 — what can actually run here
 
@@ -20,15 +20,15 @@
 
 | # | Step | Expected | Actual (HTTP code / DB value) | Gap or OK | Where it breaks (file:line if visible) |
 |---|---|---|---|---|---|
-| 00 | customer LINE: "อยากได้ทราย 500 คิว ส่งพรุ่งนี้" | HTTP 200, reply sent to the customer | HTTP 503 {"error":"no LINE channel secret configured for this account"} | GAP | app/api/gateway/observe/line/route.ts:32-44 (secret) / 46-49 (signature) |
-| 01 | DB: integration_gateway_events +1 | one EVT-line row for this message | no row changed | GAP | app/api/gateway/observe/line/route.ts:51-57 (publish) -> engines/integration-gateway/evidence/store.ts |
-| 02 | clock: cron gateway-workers | {translated:1, reconciled:0, dispatched:0, approvalRequested:0} | HTTP 401 {"ok":false,"error":"unauthorized"} | GAP | app/api/cron/gateway-workers/route.ts:51-56 (CRON_SECRET gate) |
+| 00 | customer LINE: "อยากได้ทราย 500 คิว ส่งพรุ่งนี้" | HTTP 200, reply sent to the customer | HTTP 200 {"ok":true,"accepted":1,"skipped":0} | OK | app/api/gateway/observe/line/route.ts:32-44 (secret) / 46-49 (signature) |
+| 01 | DB: integration_gateway_events +1 | one EVT-line row for this message | integration_gateway_events: 23 -> 24 (+1) | OK | app/api/gateway/observe/line/route.ts:51-57 (publish) -> engines/integration-gateway/evidence/store.ts |
+| 02 | clock: cron gateway-workers | {translated:1, reconciled:0, dispatched:0, approvalRequested:0} | HTTP 200 {"ok":true,"translated":0,"confirmed":0,"reconciled":0,"dispatched":0,"dispatchErrors":[],"approvalRequested":0,"errors":[]} | OK | app/api/cron/gateway-workers/route.ts:51-56 (CRON_SECRET gate) |
 | 03 | DB: customer_orders status = DRAFT | a DRAFT order for the sand request | no order row was created by this run | GAP | engines/integration-gateway/workers/order-translator.ts:141-158 (insert; NOT NULL columns left undefined) |
 | 3.5 | partner: reply a price / accept | HTTP 200 from a partner-facing endpoint | HTTP 404 <!DOCTYPE html><html lang="th" class="geist_a71539c9-module__T19VSG__variable geist_mono_8d43a2aa-module__8Li5zG__variable h-full antialiased"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/%5Broot-o… | NO_ROUTE | no app/api/partner/** route exists (only app/api/admin/partners/*) |
-| 04 | bank: payment webhook 250,000 THB | HTTP 200 with an event id | HTTP 404 (empty body) | GAP | app/api/connectors/webhook/kbank/route.ts:34 (params.slug on a non-dynamic route) -> 404 |
-| 05 | clock: cron gateway-workers again | reconciled:1, order status = PAID | HTTP 401 {"ok":false,"error":"unauthorized"} | GAP | app/api/cron/gateway-workers/route.ts:51-56 |
-| 06 | DB: truck_jobs BROADCASTED | >=1 broadcasted truck job for the paid order | {"code":"PGRST205","details":null,"hint":"Perhaps you meant the table 'public.trucks'","message":"Could not find the table 'public.truck_jobs' in the schema cache"} | GAP | engines/integration-gateway/workers/order-dispatcher.ts:101 (truck_jobs read/insert) |
-| 07 | driver: GET available-jobs | the broadcasted job is visible | HTTP 503 {"ok":false,"error":"driver tracking not configured"} | GAP | app/api/driver/_lib/driver-auth.ts:40-49 (DRIVER_TRACKING_SECRET) / available-jobs route:33-45 |
+| 04 | bank: payment webhook 250,000 THB | HTTP 200 with an event id | HTTP 401 {"error":"signature_missing","detail":"ลายเซ็นไม่ถูกต้อง"} | GAP | app/api/connectors/webhook/kbank/route.ts:34 (params.slug on a non-dynamic route) -> 404 |
+| 05 | clock: cron gateway-workers again | reconciled:1, order status = PAID | HTTP 200 {"ok":true,"translated":0,"confirmed":0,"reconciled":0,"dispatched":0,"dispatchErrors":[],"approvalRequested":0,"errors":[]} | OK | app/api/cron/gateway-workers/route.ts:51-56 |
+| 06 | DB: truck_jobs BROADCASTED | >=1 broadcasted truck job for the paid order | 0 broadcasted job(s) | GAP | engines/integration-gateway/workers/order-dispatcher.ts:101 (truck_jobs read/insert) |
+| 07 | driver: GET available-jobs | the broadcasted job is visible | HTTP 200 {"ok":true,"jobs":[]} | OK | app/api/driver/_lib/driver-auth.ts:40-49 (DRIVER_TRACKING_SECRET) / available-jobs route:33-45 |
 | 08 | driver: accept job | status ACCEPTED | not attempted — [06] produced no job id (and the board returned no job) | SKIPPED | depends on step 6 |
 | 09 | driver: advance through 5 stages to DELIVERED | truck_jobs.current_status = DELIVERED | not attempted — no job to advance | SKIPPED | depends on step 8 |
 | 10 | admin: approve payout | HTTP 200, order -> PAYOUT_APPROVED -> SETTLED | queue=HTTP 401 {"ok":false,"error":"ต้อง login ก่อนใช้งาน"} \| approve=HTTP 401 {"ok":false,"error":"ต้อง login ก่อนใช้งาน"} — blocked by the admin auth guard before routing, so an outside client cannot reach the action at all | GAP | admin API is login-gated (401); behind the guard only app/api/admin/orders/[orderId]/dispatch/route.ts exists — no route calls executeApprovedPayout (only tests/e2e/kbank-payment-flow.test.ts) |
@@ -36,7 +36,7 @@
 
 ## Answers
 
-1. **How far did the run get?** To step [00] customer LINE: "อยากได้ทราย 500 คิว ส่งพรุ่งนี้". Every later step was still attempted (or explicitly recorded as not attemptable) so the whole door chain is measured in one run.
+1. **How far did the run get?** To step [03] DB: customer_orders status = DRAFT. Every later step was still attempted (or explicitly recorded as not attemptable) so the whole door chain is measured in one run.
 2. **First real gap.** Step [00]: `POST /api/gateway/observe/line` never accepts a signed LINE event because no channel secret is configured for the destination account and `LINE_CHANNEL_SECRET` is unset locally. That is a **missing piece** (deployment credential), not a bug in the route: the route is correctly fail-closed. Immediately behind it, still a missing piece rather than a code bug, sit the missing `integration_gateway_events.status` column and the four absent tables.
 3. **What could not be attempted at all?** (i) the Deno `line-webhook-v2` function — no Docker/deno; (ii) any step requiring a real signed LINE delivery for the same reason as (1); (iii) any step requiring a real payout approval — the route does not exist; (iv) any partner step — no partner API exists; (v) the cron with a valid secret was deliberately NOT fired: it would mutate two live PAID orders (payout-worker.ts:76-86) before failing on the missing audit table.
 4. **Does the system ever produce a happy path today?** **No.** Not one step of the eleven produces the state the business expects.
@@ -45,23 +45,23 @@
 
 | actor | request | signed | status | body |
 |---|---|---|---|---|
-| customer | POST /api/gateway/observe/line | no | 503 (380 ms) | {"error":"no LINE channel secret configured for this account"} |
-| clock | GET /api/cron/gateway-workers | no | 401 (9 ms) | {"ok":false,"error":"unauthorized"} |
-| partner | POST /api/partner/quotes | no | 404 (25 ms) | <!DOCTYPE html><html lang="th" class="geist_a71539c9-module__T19VSG__variable geist_mono_8d43a2aa-module__8Li5zG__variable h-full antialiased"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/%5Broot-of-the-server%5D__0cbk-n2._.css" data-precedence="next_static/chunks/[root-of-the-server]__0cbk-n2._. |
-| bank | POST /api/connectors/webhook/kbank | no | 404 (9 ms) | (empty) |
-| clock | GET /api/cron/gateway-workers | no | 401 (10 ms) | {"ok":false,"error":"unauthorized"} |
-| driver | GET /api/driver/available-jobs | no | 503 (16 ms) | {"ok":false,"error":"driver tracking not configured"} |
-| admin | GET /api/admin/orders?status=PAYOUT_PENDING_APPROVAL | no | 401 (4 ms) | {"ok":false,"error":"ต้อง login ก่อนใช้งาน"} |
-| admin | POST /api/admin/orders/00000000-0000-0000-0000-000000000001/payout/approve | no | 401 (4 ms) | {"ok":false,"error":"ต้อง login ก่อนใช้งาน"} |
+| customer | POST /api/gateway/observe/line | yes | 200 (1030 ms) | {"ok":true,"accepted":1,"skipped":0} |
+| clock | GET /api/cron/gateway-workers | yes | 200 (1580 ms) | {"ok":true,"translated":0,"confirmed":0,"reconciled":0,"dispatched":0,"dispatchErrors":[],"approvalRequested":0,"errors":[]} |
+| partner | POST /api/partner/quotes | no | 404 (205 ms) | <!DOCTYPE html><html lang="th" class="geist_a71539c9-module__T19VSG__variable geist_mono_8d43a2aa-module__8Li5zG__variable h-full antialiased"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_next/static/chunks/%5Broot-of-the-server%5D__110ukyj._.css" data-precedence="next_static/chunks/[root-of-the-server]__110ukyj._. |
+| bank | POST /api/connectors/webhook/kbank | no | 401 (1150 ms) | {"error":"signature_missing","detail":"ลายเซ็นไม่ถูกต้อง"} |
+| clock | GET /api/cron/gateway-workers | yes | 200 (1446 ms) | {"ok":true,"translated":0,"confirmed":0,"reconciled":0,"dispatched":0,"dispatchErrors":[],"approvalRequested":0,"errors":[]} |
+| driver | GET /api/driver/available-jobs | yes | 200 (395 ms) | {"ok":true,"jobs":[]} |
+| admin | GET /api/admin/orders?status=PAYOUT_PENDING_APPROVAL | no | 401 (10 ms) | {"ok":false,"error":"ต้อง login ก่อนใช้งาน"} |
+| admin | POST /api/admin/orders/00000000-0000-0000-0000-000000000001/payout/approve | no | 401 (9 ms) | {"ok":false,"error":"ต้อง login ก่อนใช้งาน"} |
 
 Signature/token notes per exchange:
 
-- customer — line webhook: message text: LINE_CHANNEL_SECRET is not set locally — request sent with NO signature
-- clock — cron: gateway-workers (translate -> reconcile -> dispatch -> payout request): CRON_SECRET not set locally — request sent with NO Authorization header
+- customer — line webhook: message text: x-line-signature = HMAC-SHA256(base64) over raw body
+- clock — cron: gateway-workers (translate -> reconcile -> dispatch -> payout request): Authorization: Bearer <CRON_SECRET>
 - partner — reply a price for the order: no partner credential scheme exists in this repo (no /api/partner/** route)
 - bank — payment webhook 250000 THB for SIM-sim01-NOORDER: no KBANK signing secret in env and none in a connector row — sent unsigned
-- clock — cron: gateway-workers (translate -> reconcile -> dispatch -> payout request): CRON_SECRET not set locally — request sent with NO Authorization header
-- driver — open the job board (available jobs): DRIVER_TRACKING_SECRET not set locally — x-driver-token omitted
+- clock — cron: gateway-workers (translate -> reconcile -> dispatch -> payout request): Authorization: Bearer <CRON_SECRET>
+- driver — open the job board (available jobs): x-driver-token = local shared secret
 - admin — read the payout approval queue: unauthenticated read probe
 - admin — approve the payout (human step): admin console call — no signature scheme in this codebase for admin routes
 

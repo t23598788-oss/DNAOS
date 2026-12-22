@@ -39,6 +39,7 @@ export async function GET() {
   const tools = Object.entries(commandRegistry.commands)
     .filter(([key, def]) => {
       if (key.startsWith("_")) return false
+      if (key.startsWith("computer.")) return false // ไม่ประกาศคำสั่งควบคุมเครื่องในชั้นสาธารณะ
       const d = def as CommandEntry
       if (d.status === "deprecated") return false
       if (d.requires_confirmation) return false // write commands ไม่เปิดให้ external AI ตรงๆ

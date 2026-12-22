@@ -1,6 +1,7 @@
 "use client";
 
 // Client list for /admin/payouts: keeps the admin secret in memory only, POSTs /api/admin/payouts/[orderId]/approve with the X-Admin-Secret header, and shows the returned HTTP status and JSON.
+// The approver identity is NOT chosen here: the server derives it from the verified admin session (same-origin fetch sends the session cookie). A typed "actor id" would be forgeable, so there is deliberately no such field.
 import { useState } from "react";
 
 type Order = { id: string; orderNo: string; updatedAt: string };
@@ -9,7 +10,6 @@ export function PayoutApprovalList({ orders }: { orders: Order[] }) {
   // The secret is typed once per session and only ever held in memory; it is
   // never rendered into the HTML or persisted.
   const [secret, setSecret] = useState("");
-  const [actorId, setActorId] = useState("admin-ui");
   const [busyId, setBusyId] = useState<string | null>(null);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
@@ -23,11 +23,12 @@ export function PayoutApprovalList({ orders }: { orders: Order[] }) {
     try {
       const res = await fetch(`/api/admin/payouts/${orderId}/approve`, {
         method: "POST",
+        credentials: "same-origin",
         headers: {
           "Content-Type": "application/json",
           "X-Admin-Secret": secret,
         },
-        body: JSON.stringify({ actorId: actorId || "admin-ui" }),
+        body: JSON.stringify({}),
       });
       const json = await res.json().catch(() => ({}));
       setMessage({
@@ -53,15 +54,6 @@ export function PayoutApprovalList({ orders }: { orders: Order[] }) {
               onChange={(e) => setSecret(e.target.value)}
               autoComplete="off"
               style={{ width: "320px" }}
-            />
-          </label>
-          <label>
-            Actor id:{" "}
-            <input
-              type="text"
-              value={actorId}
-              onChange={(e) => setActorId(e.target.value)}
-              style={{ width: "160px" }}
             />
           </label>
         </td>

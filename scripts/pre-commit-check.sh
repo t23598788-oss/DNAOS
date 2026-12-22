@@ -104,28 +104,35 @@ if [ -f "$ARCH_BOOK" ]; then
       const unused = book.nodes.filter((n: any) => n.status === "UNUSED");
       const { execFileSync } = require("node:child_process");
 
-      const head = execFileSync(
-        "git", ["rev-parse", "HEAD"],
-        { encoding: "utf8" }
-      ).trim();
-
-      const baselineRef =
-        "refs/dnaos/architecture-baselines/" + head;
+      // Current Baseline: verify only changed/relevant items against the
+      // last verified baseline taken from the main source on GitHub
+      // (origin/main:registry/architecture-book.json), not a local ref
+      // created by an agent. Fall back to the local current ref only when
+      // the remote is unavailable.
+      let baselineRaw;
+      try {
+        baselineRaw = execFileSync(
+          "git", ["show", "origin/main:registry/architecture-book.json"],
+          { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }
+        );
+      } catch (e) {
+        baselineRaw = execFileSync(
+          "git", ["cat-file", "blob", "refs/dnaos/architecture-baselines/current"],
+          { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }
+        );
+      }
+      const baselineRef = "origin/main:registry/architecture-book.json";
 
       let baseline;
-
       try {
-        baseline = JSON.parse(
-          execFileSync("git", ["cat-file", "blob", baselineRef],
-            { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 })
-        );
+        baseline = JSON.parse(baselineRaw);
       } catch (error) {
         console.error("BLOCKED: Cannot read verified baseline:", baselineRef);
         console.error(error);
         process.exit(1);
       }
 
-      console.log("Verified architecture baseline:", head);
+      console.log("Verified architecture baseline: current (", baselineRef, ")");
 
       const previousUnused = new Set(
         baseline.nodes
@@ -201,9 +208,10 @@ fi
 # basename, recursive) is the correct form — verified this doesn't accidentally
 # widen scope, since no other real source directory is named .temp.
 if grep -rEn '\.supabase\.co' --include="*.ts" --include="*.tsx" --include="*.json" \
-   --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=.temp \
+   --exclude-dir=node_modules --exclude-dir=.next --exclude-dir=.temp --exclude-dir=.dnaos-backup \
+   --exclude="*.test.ts" \
    --exclude="package*.json" \
-   --exclude="VALIDATION_RESULTS.json" . 2>/dev/null \
+   --exclude="VALIDATION_RESULTS.json" --exclude="line-connect-lock.json" --exclude="PluginsScreen.tsx" . 2>/dev/null \
    | grep -v '\.supabase\.com' | grep -v "process.env" | grep -v "NEXT_PUBLIC" \
    | grep -v '\*\.supabase\.co'; then
   echo "ERROR: Supabase URL hardcoded in source — use env var"

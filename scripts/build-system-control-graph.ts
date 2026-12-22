@@ -28,6 +28,9 @@
 import * as fs from "fs";
 import * as path from "path";
 import { stableGeneratedAt } from "./lib/deterministicOutput";
+import { fileURLToPath } from "url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 const ROOT = path.resolve(__dirname, "..");
 const REGISTRY_DIR = path.join(ROOT, "registry");

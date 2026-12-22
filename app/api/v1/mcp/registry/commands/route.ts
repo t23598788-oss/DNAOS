@@ -29,7 +29,7 @@ interface CommandEntry {
 
 export async function GET() {
   const commands = Object.entries(commandRegistry.commands)
-    .filter(([key]) => !key.startsWith("_"))
+    .filter(([key]) => !key.startsWith("_") && !key.startsWith("computer."))
     .map(([name, def]) => {
       const d = def as CommandEntry
       return {

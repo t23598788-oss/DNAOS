@@ -7,6 +7,7 @@ export async function handleFallback(ctx: HandlerContext): Promise<void> {
     userId:  ctx.userId,
     groupId: ctx.groupId,
     channelDestination: ctx.channelDestination,
+    channelAccessToken: ctx.channelAccessToken,
     rawType: ctx.event.type ?? "unknown",
     rawText: "",
     status:  "new",

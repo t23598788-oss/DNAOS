@@ -24,6 +24,7 @@ export async function sendConnectExpenseCommand<T = Record<string, unknown>>(
   command: ConnectExpenseCommand,
   payload: Record<string, unknown>,
   actor: string,
+  actorUserId?: string | null,
 ): Promise<ConnectExpenseResult<T>> {
   const appUrl = Deno.env.get("DNA_OS_APP_URL")
   const secret = Deno.env.get("EXPENSE_INTERNAL_SECRET")
@@ -35,7 +36,7 @@ export async function sendConnectExpenseCommand<T = Record<string, unknown>>(
     const res = await fetch(`${appUrl.replace(/\/+$/, "")}/api/internal/connect/expense`, {
       method: "POST",
       headers: { "content-type": "application/json", "x-expense-internal-secret": secret },
-      body: JSON.stringify({ command, actor, payload }),
+      body: JSON.stringify({ command, actor, ...(actorUserId ? { actor_user_id: actorUserId } : {}), payload }),
       signal: AbortSignal.timeout(8000),
     })
     const body = (await res.json().catch(() => ({}))) as ConnectExpenseResult<T>

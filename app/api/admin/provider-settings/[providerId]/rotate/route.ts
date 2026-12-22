@@ -21,7 +21,8 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/core/auth/requireAuth";
-import { ADMIN_TIER } from "@/core/auth/session";
+import { ADMIN_TIER } from "@/core/auth/session"
+import { resolveAdminReadScope, denyUnscoped, isOwnerVisible } from "@/app/api/admin/_lib/read-scope";
 import { supabaseAdmin } from "@/services/supabase/queries";
 import { getConnectorById, updateConnector, runConnectorTest, redactConnector, findConnectorIdByProvider } from "@/gateway/connectors";
 import { logConnectorLifecycleEvent } from "@/core/connector-loader";
@@ -38,7 +39,23 @@ type Params = { params: Promise<{ providerId: string }> };
 export async function POST(req: NextRequest, { params }: Params) {
   const auth = await requireAuth(ADMIN_TIER);
   if (auth instanceof NextResponse) return auth;
+
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
+
+  // Platform-safe: visible if companyIds is null (super_admin)
+  // org admins must have overlap with visible companies. For routes without a target company column, this passes.
+  if (!isOwnerVisible(ctx, null)) return NextResponse.json({ error: "ไม่มีสิทธิ์เห็นข้อมูลนี้" }, { status: 403 })
   const { providerId } = await params;
+
+  // Account-scoped providers keep one credential per owner
+  // (connect_external_accounts.owner_user_id), so a platform-wide rotate would
+  // silently edit one user's account. They are changed only through their own
+  // account settings route.
+  if (providerId === "kodchat" || providerId === "facebook" || providerId === "tiktok") {
+    return NextResponse.json({ ok: false, code: "ACCOUNT_SCOPED_PROVIDER" }, { status: 409 });
+  }
 
   try {
     const body = (await req.json().catch(() => ({}))) as { fields?: Record<string, unknown> };

@@ -7,7 +7,8 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/core/auth/requireAuth";
-import { ADMIN_TIER } from "@/core/auth/session";
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session"
+import { resolveAdminReadScope, denyUnscoped, isOwnerVisible } from "@/app/api/admin/_lib/read-scope";
 import { supabaseAdmin } from "@/services/supabase/queries";
 import { requeueCommand } from "../../_lib/deviceCommands";
 
@@ -17,6 +18,14 @@ const STATUS_FOR: Record<string, number> = { META_TABLES_MISSING: 409, NOT_FOUND
 export async function POST(req: NextRequest, { params }: Params) {
   const auth = await requireAuth(ADMIN_TIER);
   if (auth instanceof NextResponse) return auth;
+
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
+
+  // Platform-safe: visible if companyIds is null (super_admin)
+  // org admins must have overlap with visible companies. For routes without a target company column, this passes.
+  if (!isOwnerVisible(ctx, null)) return NextResponse.json({ error: "ไม่มีสิทธิ์เห็นข้อมูลนี้" }, { status: 403 })
   const { cmdId } = await params;
   const body = (await req.json().catch(() => ({}))) as { op?: unknown };
   const op = body.op;
@@ -39,7 +48,7 @@ export async function POST(req: NextRequest, { params }: Params) {
       }
       await supabaseAdmin().from("audit_logs").insert({
         entity_type: "device", entity_id: (data as { device_id: string }).device_id,
-        action: "command_cancelled", field: cmdId, actor_user_id: auth.id,
+        action: "command_cancelled", field: cmdId, actor_user_id: resolveActorProfileId(auth),
       });
       return NextResponse.json({ ok: true, command: data });
     }
@@ -49,7 +58,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     }
     await supabaseAdmin().from("audit_logs").insert({
       entity_type: "device", entity_id: result.command.device_id,
-      action: "command_requeued", field: `${cmdId} attempt=${result.command.attempts}`, actor_user_id: auth.id,
+      action: "command_requeued", field: `${cmdId} attempt=${result.command.attempts}`, actor_user_id: resolveActorProfileId(auth),
     });
     return NextResponse.json({ ok: true, command: result.command });
   } catch (err) {

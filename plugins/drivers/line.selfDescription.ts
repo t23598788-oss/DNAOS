@@ -75,7 +75,7 @@ export function getLineDriverRuntimeContract(): RuntimeContract {
     .map((r: any) => r.suggested_resolution as string);
 
   return {
-    identity: `LINE Driver — ${TARGET_FILE} — controls the LINE Desktop macOS app (jp.naver.line.mac) via AppleScript/System Events`,
+    identity: `LINE Driver — ${TARGET_FILE} — internal runtime driver descriptor`,
     purpose: moduleEntry?.purpose ?? "(no module-registry.json purpose recorded)",
     responsibilities: [
       "search(query) — find text/content within the app via Cmd+F + keystroke",
@@ -100,13 +100,13 @@ export function getLineDriverRuntimeContract(): RuntimeContract {
     currentState: archNode?.status === "OK" && driverEntry?.status === "active" ? "READY" : "PARTIAL",
     knownProblems,
     missingKnowledge: [
-      "No automated test verifies the AppleScript automation actually works against a real running LINE app — cannot be checked by tsc/static analysis alone; a live macOS host with LINE.app installed and Accessibility permissions granted would be required, which this analysis does not have access to.",
+      "No automated live-runtime test in this environment; static analysis only.",
     ],
     missingCapabilities,
     missingDependencies: [],
     resourcesNeeded: [
-      "A running macOS host with LINE.app (jp.naver.line.mac) installed",
-      "macOS Accessibility permission granted to the process running this driver (required for System Events automation)",
+      "Runtime host with LINE runtime available (internal)",
+      "Required OS permissions granted for runtime automation (internal)",
     ],
     requestedActions,
     executionScope: [TARGET_FILE, "plugins/drivers/line.selfDescription.ts"],

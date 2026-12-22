@@ -22,9 +22,13 @@
  * Consumer: app/workspace/page.tsx — the ONLY caller (server component). Never
  * import this from a client component (the query layer is server-only).
  */
+import { getAuthedUser } from "@/core/auth/session";
+import { runWithDataScope } from "@/core/authority/data-scope-context";
+import { NO_DATA_SCOPE } from "@/core/authority/data-scope";
+import { resolveSessionDataScope } from "@/engines/authority/session-scope";
 import { getTransactions } from "@/services/supabase/queries";
 import { getTransactionMoneySummaries, type TransactionMoneySummary } from "@/services/canonical/transaction-list";
-import type { BusinessDisplayModel, FieldRow } from "@/app/admin/ui-gallery/_lib/businessDisplayModel";
+import type { BusinessDisplayModel, FieldRow } from "@/presentation/business-display/businessDisplayModel";
 import type { OpenTarget } from "./businessTools";
 
 type TransactionRow = Awaited<ReturnType<typeof getTransactions>>[number];
@@ -205,11 +209,15 @@ export async function loadJobWorkspace(): Promise<{
   listModel: BusinessDisplayModel;
   targets: Record<string, OpenTarget>;
 }> {
-  const rows = await getTransactions();
-  const moneyByOrder = await getTransactionMoneySummaries(rows.map((r) => r.id));
-  return {
-    rowCount: rows.length,
-    listModel: buildJobListModel(rows, moneyByOrder),
-    targets: buildJobTargets(rows, moneyByOrder),
-  };
+  const user = await getAuthedUser();
+  const scope = user ? await resolveSessionDataScope(user).catch(() => NO_DATA_SCOPE) : NO_DATA_SCOPE;
+  return runWithDataScope(scope, async () => {
+    const rows = await getTransactions(undefined, scope);
+    const moneyByOrder = await getTransactionMoneySummaries(rows.map((r) => r.id));
+    return {
+      rowCount: rows.length,
+      listModel: buildJobListModel(rows, moneyByOrder),
+      targets: buildJobTargets(rows, moneyByOrder),
+    };
+  });
 }

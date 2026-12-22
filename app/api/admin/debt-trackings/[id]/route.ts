@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
-import { ADMIN_TIER } from "@/core/auth/session"
+import { ADMIN_TIER, ANY_AUTHENTICATED } from "@/core/auth/session"
 import { getDebtTrackingById, updateDebtTracking, deleteDebtTracking, getFirstInvoiceForPartner } from "@/services/supabase/queries"
 import { calcDebtTrackingSummary, deriveCollectionStatus, sumManualAdjustments, sumManualInterestAdjustments } from "@/engines/debt/tracking"
 import { supabaseAdmin } from "@/services/supabase/queries"
-import { denyUnscoped, isCompanyVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
+import { denyUnscoped, isOwnerVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 
 type Params = { params: Promise<{ id: string }> }
 
 export async function GET(_req: NextRequest, { params }: Params) {
-  const auth = await requireAuth(ADMIN_TIER)
+  const auth = await requireAuth(ANY_AUTHENTICATED)
   if (auth instanceof NextResponse) return auth
 
   const { id } = await params
@@ -22,7 +22,7 @@ export async function GET(_req: NextRequest, { params }: Params) {
 
   try {
     const tracking = await getDebtTrackingById(id)
-    if (!isCompanyVisible(ctx, tracking.partner_id)) return notFound()
+    if (!isOwnerVisible(ctx, tracking.partner_id)) return notFound()
     const firstInvoice = await getFirstInvoiceForPartner(tracking.partner_id, tracking.customer_name)
     const { data: events } = await supabaseAdmin().from("debt_events")
       .select("event_type, occurred_at, amount")
@@ -51,10 +51,20 @@ export async function GET(_req: NextRequest, { params }: Params) {
 const FROZEN_MONETARY_KEYS = ["principalAmount", "principal_amount", "total_outstanding", "overdue_amount"]
 
 export async function PATCH(req: NextRequest, { params }: Params) {
-  const auth = await requireAuth(ADMIN_TIER)
+  const auth = await requireAuth(ANY_AUTHENTICATED)
   if (auth instanceof NextResponse) return auth
 
   const { id } = await params
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
+  try {
+    const existing = await getDebtTrackingById(id)
+    if (!isOwnerVisible(ctx, existing.partner_id)) return notFound()
+  } catch {
+    return notFound()
+  }
+
   const body = await req.json()
   if (FROZEN_MONETARY_KEYS.some((key) => key in body)) {
     return NextResponse.json(
@@ -79,10 +89,19 @@ export async function PATCH(req: NextRequest, { params }: Params) {
 }
 
 export async function DELETE(_req: NextRequest, { params }: Params) {
-  const auth = await requireAuth(ADMIN_TIER)
+  const auth = await requireAuth(ANY_AUTHENTICATED)
   if (auth instanceof NextResponse) return auth
 
   const { id } = await params
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
+  try {
+    const existing = await getDebtTrackingById(id)
+    if (!isOwnerVisible(ctx, existing.partner_id)) return notFound()
+  } catch {
+    return notFound()
+  }
   try {
     await deleteDebtTracking(id)
     return NextResponse.json({ ok: true })

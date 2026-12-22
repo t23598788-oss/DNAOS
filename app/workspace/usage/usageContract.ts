@@ -31,6 +31,29 @@ export const USAGE_CATEGORY_LABEL: Record<UsageServiceCategory, string> = {
   other: "อื่น ๆ",
 };
 
+/** ตัววัดเดี่ยวหนึ่งค่าที่ UI แสดง (บัญชีนี้เท่านั้น; null = วัดไม่ได้) */
+export interface UsageMetric {
+  label: string;
+  value: number | null;
+  unit: string;
+  source: string;
+}
+
+/** ภาพรวมการใช้ของบัญชีจาก accountUsage reader */
+export interface UsageSnapshot {
+  records: UsageRecord[];
+  metrics: UsageMetric[];
+  meterAvailable: boolean;
+}
+
+/** รวมค่าที่วัดได้จริง (null/undefined ถือว่าไม่มีการวัด ไม่ใช่ศูนย์ปลอม) */
+export function sumMeasurements(values: readonly (number | null | undefined)[]): number | null {
+  const measured = values.filter((value): value is number => typeof value === "number" && Number.isFinite(value));
+  if (measured.length === 0) return null;
+  const total = measured.reduce((sum, value) => sum + value, 0);
+  return Number.isFinite(total) ? total : null;
+}
+
 /** หนึ่งแถวในทะเบียนวัดค่าใช้จ่าย — มีเฉพาะตัวชี้วัดปริมาณ */
 export interface UsageRecord {
   id: string;
@@ -59,6 +82,20 @@ export interface UsageRecord {
   unitCostThb: number;
   costThb: number;
   currency: "THB";
+  /** ฟิลด์ตัววัดเสริมจาก meter log (accountUsage reader) — ค่าที่ไม่ได้วัดเป็น null เสมอ */
+  source?: string;
+  quantity?: number | null;
+  databaseReads?: number | null;
+  databaseWrites?: number | null;
+  externalCalls?: number | null;
+  /** มิติที่วัดไม่ได้ในแถว meter (แยกจากฟิลด์หลักของ UI ซึ่งต้องเป็นตัวเลข) */
+  unmeasured?: {
+    requests?: number | null;
+    bytesIn?: number | null;
+    bytesOut?: number | null;
+    durationMs?: number | null;
+    costThb?: number | null;
+  };
 }
 
 export interface UsageColumn {

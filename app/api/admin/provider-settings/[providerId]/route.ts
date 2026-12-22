@@ -14,7 +14,8 @@
  */
 import { NextRequest, NextResponse } from "next/server";
 import { requireAuth } from "@/core/auth/requireAuth";
-import { ADMIN_TIER } from "@/core/auth/session";
+import { ADMIN_TIER } from "@/core/auth/session"
+import { resolveAdminReadScope, denyUnscoped, isOwnerVisible } from "@/app/api/admin/_lib/read-scope";
 import { supabaseAdmin } from "@/services/supabase/queries";
 import { getConnectorById, updateConnector, redactConnector, findConnectorIdByProvider } from "@/gateway/connectors";
 import { logConnectorLifecycleEvent } from "@/core/connector-loader";
@@ -32,6 +33,14 @@ type Params = { params: Promise<{ providerId: string }> };
 export async function PUT(req: NextRequest, { params }: Params) {
   const auth = await requireAuth(ADMIN_TIER);
   if (auth instanceof NextResponse) return auth;
+
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
+
+  // Platform-safe: visible if companyIds is null (super_admin)
+  // org admins must have overlap with visible companies. For routes without a target company column, this passes.
+  if (!isOwnerVisible(ctx, null)) return NextResponse.json({ error: "ไม่มีสิทธิ์เห็นข้อมูลนี้" }, { status: 403 })
   const { providerId } = await params;
 
   try {
@@ -73,6 +82,11 @@ export async function PUT(req: NextRequest, { params }: Params) {
     let fieldKeys: string[] = [];
 
     if (hasFields) {
+      // Account-scoped providers: each user owns exactly one credential row, so
+      // a provider-wide write cannot target one safely (fail closed).
+      if (providerId === "kodchat" || providerId === "facebook" || providerId === "tiktok") {
+        return NextResponse.json({ ok: false, code: "ACCOUNT_SCOPED_PROVIDER" }, { status: 409 });
+      }
       // Locate THIS provider's connector — config.provider is the declared
       // provider identity (createConnector stores it; never guessed).
       const id = await findConnectorIdByProvider(providerId);

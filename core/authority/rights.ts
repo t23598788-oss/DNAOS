@@ -69,7 +69,8 @@ const owns = (actor: RightActor, resource: RightResource): boolean =>
 /* ------------------------------------------------------------------ */
 export function resolveInternalReadRight(actor: RightActor | null, resource: RightResource): RightDecision {
   if (!actor?.profileId) return deny("ACTOR_REQUIRED");
-  if (isPlatform(actor)) return allow("PLATFORM_OPERATOR_READ", "internal");
+  // No platform blanket read: super_admin/system role alone never reads
+  // another account's business record. Owner / verified org membership only.
   if (orgMatches(actor, resource.organizationId)) return allow("ORGANIZATION_MEMBER_READ", "internal");
   if (owns(actor, resource)) return allow("RESOURCE_OWNER_READ", "internal");
   return deny("NO_INTERNAL_READ_SCOPE");

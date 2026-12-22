@@ -1,6 +1,11 @@
+// SYSTEM_ADMIN_SCOPE (2026-12 scope hardening): central/system data under
+// registry ADMIN_TIER only. No tenant business rows are read here, so no
+// tenant company filter applies; super_admin system tier must never be
+// used as a business-data scope on other routes. Writes carry canonical
+// actor via resolveActorProfileId where audit_logs.actor_user_id is written.
 import { NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
-import { ADMIN_TIER } from "@/core/auth/session"
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
 
 // Equipment GPS/Relay Permission System (owner spec, 2026-07-24) — the
@@ -65,6 +70,11 @@ export async function POST(req: Request) {
     .select("id")
     .single()
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
+
+  await db.from("audit_logs").insert({
+    entity_type: "equipment_asset", entity_id: data.id, action: "created",
+    field: assetCode, actor_user_id: resolveActorProfileId(auth),
+  })
 
   return NextResponse.json({ ok: true, id: data.id })
 }

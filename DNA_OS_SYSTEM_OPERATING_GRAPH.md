@@ -132,3 +132,15 @@ AI ทุกตัวเป็น **ผู้รับคำสั่ง + ผ�
 เมื่อ owner ตรวจผ่าน → ค่อยเลือก "smallest complete business slice" จาก `BUSINESS_EXECUTION_PLAN.md` โดยใช้ **เพดานจากกราฟนี้** เป็นข้อบังคับ
 
 
+
+---
+
+## 10. Gmail Workspace Plugin (2026-12-10) — เชื่อมต่อผ่าน OAuth/Connector เดิม
+
+- **หน้า:** `/workspace/plugins?plugin=gmail` → `GmailConnectionForm` (สถานะ, ขอบเขต, กลไก, Silo, ความสามารถปลายน้ำ, ปุ่มอนุญาต)
+- **เส้นทาง:** `POST /api/workspace/connections/gmail` (เตรียม connector รายบัญชี ถ้ามีแล้วใช้เดิม) → `GET /api/connectors/oauth/authorize/<slug>?return=/workspace/plugins?plugin=gmail` → Google consent → `GET /api/connectors/oauth/callback/<slug>` → `users/me/profile` → `connect_external_accounts.owner_user_id` + `audit_logs` → กลับหน้าตั้งค่า
+- **สิทธิ์:** `ADMIN_TIER` เดิม **หรือ** เจ้าของแถว Connect ที่ชี้ connector นั้น (`credential_ref = connectors:<slug>:secret`) — ไม่ลดการตรวจ state/nonce/session และไม่ยกระดับ role
+- **Silo ปลายทาง:** `bank_notifications` · `subscription_services` → `company_expenses` · `connect_external_accounts` (ความสัมพันธ์บัญชี)
+- **ข้อจำกัดที่ยังจริง:** Edge functions ยังอ่านผ่าน connector ส่วนกลาง (`gmail-285298`) ไม่แยกตามบัญชี; OAuth app ยังไม่มี refresh_token; ยังไม่ deploy/ไม่แตะ Production
+- **เอกสารเต็ม:** `GMAIL_WORKSPACE_PLUGIN.md`
+- **ทะเบียนที่ *ไม่* แก้:** `registry/connector-lifecycle.json` (LOCKED — owner เท่านั้น) — งานนี้ทำตาม lifecycle เดิมโดยไม่เพิ่มข้อยกเว้น

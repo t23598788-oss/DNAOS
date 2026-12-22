@@ -92,3 +92,26 @@ _inventory/
 
 # โปรไฟล์ Chromium ที่ sim/_browser สร้างตอนรัน (29 MB, มี JWT ของ Chrome ข้างใน)
 .sim-browser-profile/
+/dist/
+.vinext/
+.cloudflare/
+
+# --- Release scope organization (owner-approved 2026-12-12) ---
+# Local review/backup/checkpoint trees — kept on disk, never part of a Release.
+# Same treatment as /.dna-os and .sim-browser-profile above: local runtime
+# evidence, not source. The files themselves are NOT deleted.
+/.dnaos-backup/
+/.tmp-local-review-profile/
+/.tmp-screens/
+/_release/
+# Editor/backup suffixes produced next to real source during sessions —
+# the editable source is the sibling .ts/.tsx, never the .bak copy.
+*.bak
+*.bak-*
+*.bak.*
+# Local evidence/artifact folders declared in scripts/check-drift.sh as
+# non-source outputs (Test/Artifact/Backup/Evidence), not new layers.
+/audits/
+/preview/
+/registry-backups/
+/sandbox_workspace_events/

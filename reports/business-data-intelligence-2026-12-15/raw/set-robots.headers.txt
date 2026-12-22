@@ -1,0 +1,8 @@
+HTTP/2 403 
+content-type: text/html
+cache-control: no-cache, no-store
+content-length: 883
+x-iinfo: 49-7873047-0 2NNN RT(1797322867616 20) q(0 -1 -1 0) r(0 -1) B15(11,25013501,0) U20
+set-cookie: visid_incap_2046605=xrz+WQ8xTN+PEhCsaBXEPXL4IGsAAAAAQUIPAAAAAABJt5cStV1XmMooWBmi1Nzo; expires=Tue, 14 Dec 2027 19:09:08 GMT; HttpOnly; path=/; Domain=.set.or.th
+set-cookie: incap_ses_392_2046605=6D2oXR2M9BFJ1TUFeKpwBXL4IGsAAAAAxF3EzpkgqYIOUdlMTg9G0Q==; path=/; Domain=.set.or.th
+

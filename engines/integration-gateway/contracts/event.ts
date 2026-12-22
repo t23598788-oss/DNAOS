@@ -31,7 +31,9 @@ export type GatewayProvider =
   | "instagram"
   | "kbank"
   | "kplus"
-  | "truemoney";
+  | "truemoney"
+  | "kodchat"
+  | "gemini";
 
 /**
  * Capability strings are dot-namespaced, provider-agnostic verbs — e.g.

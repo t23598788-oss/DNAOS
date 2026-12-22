@@ -49,6 +49,11 @@ export interface DocItem {
   unit: string;
   unitPrice: number;
   discount?: number;
+  /**
+   * ยอดของแถวที่บันทึกไว้กับ version แล้ว — ใช้เมื่อแสดง “เอกสารที่ออกแล้ว”
+   * ห้ามคำนวณซ้ำ; ถ้าไม่ส่งมา renderer จะคิดจาก qty × unitPrice ตามเดิม
+   */
+  lineTotal?: number;
 }
 
 export interface DocEvent {

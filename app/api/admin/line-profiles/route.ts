@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
 import { ADMIN_TIER } from "@/core/auth/session"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
+import { denyUnscoped, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 
 // LINE Profile — Business Evidence context (owner, 2026-07-18): every
 // distinct LINE contact, cross-referenced with whatever role/trust profile
@@ -14,6 +15,9 @@ import { supabaseAdmin as supabase } from "@/services/supabase/queries"
 export async function GET() {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
 
   const db = supabase()
 
@@ -64,5 +68,11 @@ export async function GET() {
     }
   })
 
-  return NextResponse.json({ contacts: result })
+  // Tenant filter: contact visible only if linked company (profile/link)
+  // is in scope. Unlinked contacts are bridge-platform only (S5).
+  const scopedResult = ctx.companyIds === null ? result : result.filter((c: any) => {
+    const cid = c.profile_company?.id ?? c.matched_company?.id
+    return Boolean(cid && ctx.companyIds!.has(String(cid)))
+  })
+  return NextResponse.json({ contacts: scopedResult })
 }

@@ -22,7 +22,8 @@ import { NextRequest, NextResponse } from "next/server"
 import { revalidatePath } from "next/cache"
 import { randomUUID } from "node:crypto"
 import { requireAuth } from "@/core/auth/requireAuth"
-import { ADMIN_TIER } from "@/core/auth/session"
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session"
+import { denyUnscoped, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 import { supabaseAdmin } from "@/services/supabase/queries"
 import { invalidatePublicCatalog } from "@/services/public-catalog/reader"
 import { PLATFORM_OWNER, pitOwnerKey, type PublicField, type SourceTable } from "@/core/public-catalog/policy"
@@ -125,6 +126,9 @@ function publicationTableMissing(error: { code?: string; message?: string } | nu
 export async function GET() {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
+  const ctx = await resolveAdminReadScope(auth)
+  const deniedPub = denyUnscoped(ctx)
+  if (deniedPub) return deniedPub
 
   const { data, error } = await supabaseAdmin()
     .from("publication_records")
@@ -147,12 +151,25 @@ export async function GET() {
     return NextResponse.json({ ok: false, error: error.message }, { status: 500 })
   }
 
-  return NextResponse.json({ ok: true, publications: data ?? [], known_fields: KNOWN_FIELDS })
+  // Scoped callers see only: platform-owned rows, their own pit rows, or
+  // pit rows whose pit owner is in their company scope. Bridge=null sees all.
+  const allPubs = (data ?? []) as any[]
+  const publications = ctx.companyIds === null ? allPubs : allPubs.filter((r: any) => {
+    if (r.organization_owner === "platform") return true
+    if (typeof r.organization_owner === "string" && r.organization_owner.startsWith("pit:")) {
+      return ctx.companyIds!.has(String(r.organization_owner.slice(4)))
+    }
+    return false
+  })
+  return NextResponse.json({ ok: true, publications, known_fields: KNOWN_FIELDS })
 }
 
 export async function POST(req: NextRequest) {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
+  const ctx = await resolveAdminReadScope(auth)
+  const deniedPub = denyUnscoped(ctx)
+  if (deniedPub) return deniedPub
 
   let body: Record<string, unknown>
   try {
@@ -244,12 +261,22 @@ export async function POST(req: NextRequest) {
         })
       : witnessWithoutOwner(sourceTable, source.source_record_id)
 
-  const decision = resolveWriter({ userId: auth.id, email: auth.email, role: auth.role }, witness)
+  const decision = resolveWriter({ userId: resolveActorProfileId(auth) ?? auth.id, email: auth.email, role: auth.role }, witness)
   if (!decision.allowed || decision.writer !== "publication.admin") {
     return NextResponse.json(
       { ok: false, error: decision.detail, reason: decision.reason },
       { status: 403 },
     )
+  }
+
+  // Scoped caller may publish/withdraw only their own pit rows or
+  // platform-owned rows; another pit owner's row is out of scope (404).
+  if (ctx.companyIds !== null && source.organization_owner !== PLATFORM_OWNER) {
+    const pitId = source.organization_owner.startsWith("pit:") ? source.organization_owner.slice(4) : null
+    const ownPit = source.identity_user_id && source.identity_user_id === resolveActorProfileId(auth)
+    if (!pitId || (!ctx.companyIds.has(pitId) && !ownPit)) {
+      return NextResponse.json({ ok: false, error: "ไม่พบข้อมูล" }, { status: 404 })
+    }
   }
 
   // Publishing facts asserts they were verified — require an explicit ack so the

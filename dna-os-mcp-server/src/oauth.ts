@@ -125,7 +125,7 @@ export function handleAuthorizeRequest(
     // In production, redirect to DNA OS login here.
     // For development, we simulate authentication by assuming user is authenticated.
     // Real implementation would check session cookies or redirect to Supabase Auth.
-    const userId: string | null = req.headers["x-dna-user-id"] ?? null
+    const userId: string | null = typeof req.headers["x-dna-user-id"] === "string" ? req.headers["x-dna-user-id"] : null
 
     // Generate authorization code
     const code = randomUUID()

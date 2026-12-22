@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
-import { ADMIN_TIER } from "@/core/auth/session"
+import { resolveAdminReadScope, denyUnscoped, isOwnerVisible } from "@/app/api/admin/_lib/read-scope"
+import { ADMIN_TIER, resolveActorProfileId } from "@/core/auth/session"
 import { supabaseAdmin as supabase } from "@/services/supabase/queries"
 import { confirmReceiptPayment } from "@/engines/canonical/receipt-confirm-flow"
 import { acknowledgePayment } from "@/gateway/payment-acknowledgement"
@@ -31,6 +32,10 @@ export async function POST(_req: Request, { params }: Params) {
   const auth = await requireAuth(ADMIN_TIER)
   if (auth instanceof NextResponse) return auth
 
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
+
   const { id } = await params
   const db = supabase()
 
@@ -55,6 +60,18 @@ export async function POST(_req: Request, { params }: Params) {
   if (!doc.customer_company_id) {
     return NextResponse.json({ error: "ยังไม่จับคู่บริษัทลูกค้า — ไม่สามารถหักยอดหนี้ได้" }, { status: 400 })
   }
+
+  // --- Tenant isolation check START ---
+  // Verify admin can manage this company (via organization membership scope)
+  // The customer_company_id from receipt documents connects to companies.id
+  // which links to ctx.companyIds from data-scope.
+  if (!isOwnerVisible(ctx, doc.customer_company_id)) {
+    return NextResponse.json(
+      { error: "ไม่มีสิทธิ์ยืนยันการชำระหนี้บริษัทนี้" },
+      { status: 403 }
+    )
+  }
+  // --- Tenant isolation check END ---
   if (!doc.amount || Number(doc.amount) <= 0) {
     return NextResponse.json({ error: "ไม่มีจำนวนเงินที่อ่านได้จากสลิป" }, { status: 400 })
   }
@@ -99,7 +116,7 @@ export async function POST(_req: Request, { params }: Params) {
   // POST .../acknowledge.
   let acknowledgement: Awaited<ReturnType<typeof acknowledgePayment>> | null = null
   try {
-    acknowledgement = await acknowledgePayment({ receipt_document_id: id, actor: auth.email ?? auth.id })
+    acknowledgement = await acknowledgePayment({ receipt_document_id: id, actor: auth.email ?? auth.id, actor_user_id: resolveActorProfileId(auth) })
   } catch (e) {
     acknowledgement = { ok: false, error: e instanceof Error ? e.message.slice(0, 200) : "ack failed" }
   }

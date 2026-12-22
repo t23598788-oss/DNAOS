@@ -213,13 +213,13 @@ async function main(): Promise<void> {
   const collector = collectEvidence();
   const result = await invokeAiGateway(
     { origin: "test", ownerId: "owner", sessionId: "session", capability: "memory.draft", effect: "draft", prompt: "hello" },
-    { registry, implementations: impls, emitEvidence: collector.emit as AiGatewayDependencies["emitEvidence"] } as never,
+    { registry, implementations: impls, emitEvidence: collector.emit as AiGatewayDependencies["emitEvidence"], recordUsage: async () => {} } as never,
   );
   check("T9 gateway returns the selected adapter as provenance", result.ok && (result.provenance.provider as string) === "gamma", JSON.stringify(result.provenance));
   check("T9b evidence carries the real adapter id", collector.events.every((e) => (e.provider as string) === "gamma") && collector.events.length >= 2, JSON.stringify(collector.events));
   const failed = await invokeAiGateway(
     { origin: "test", ownerId: "owner", sessionId: "session", capability: "document.crop", effect: "draft", prompt: "x" },
-    { registry, implementations: impls, emitEvidence: collector.emit as AiGatewayDependencies["emitEvidence"] } as never,
+    { registry, implementations: impls, emitEvidence: collector.emit as AiGatewayDependencies["emitEvidence"], recordUsage: async () => {} } as never,
   );
   check("T9c fail-closed path reports unselected + emits a failed evidence event", !failed.ok && failed.provenance.provider === "unselected" && collector.events.some((e) => e.status === "failed"));
 
@@ -274,6 +274,7 @@ async function main(): Promise<void> {
         }) as typeof fetch,
       },
       emitEvidence: async (event) => { gatewayEvents.push(event); },
+      recordUsage: async () => {},
       requestId: () => "gemini-workspace-regression",
     },
   );
@@ -313,24 +314,28 @@ async function main(): Promise<void> {
         }) as typeof fetch,
       },
       emitEvidence: async () => {},
+      recordUsage: async () => {},
     },
   );
   check("Missing Gemini Connector credential fails closed without Ollama fallback", !noGeminiCredential.ok && noGeminiCredential.error === "AI_GATEWAY_GEMINI_NOT_CONFIGURED" && missingCredentialFetches === 0 && ollamaInvocations === 0);
 
 // T10 — the AI layer has zero canonical-write authority.
 {
-  const aiFiles = ["services/ai/gateway.ts", "services/ai/resolver.ts", "services/ai/adapters.ts", "services/ai/adapterContract.ts", "services/ai/bridge-local.ts", "services/ai/bridge-claude.ts", "services/ai/translator.ts"];
+  const aiFiles = ["services/ai/gateway.ts", "services/ai/resolver.ts", "services/ai/adapters.ts", "services/ai/adapterContract.ts", "services/ai/gatewayUsageMeter.ts", "services/ai/bridge-local.ts", "services/ai/bridge-claude.ts", "services/ai/translator.ts"];
   const sources = aiFiles.map((f) => ({ f, s: read(f) }));
   // Every DB write in the AI layer is enumerated by the table it targets; the only
   // target allowed is the evidence/telemetry table the gateway already used pre-A4.
-  const ALLOWED_WRITE_TABLES = ["system_health_status"];
+  // Owner-approved exception (Gateway Usage Meter): exactly one extra write
+  // target — append-only INSERT into worker_usage_events from the meter core
+  // (services/ai/gatewayUsageMeter.ts). Still no business/canonical table.
+  const ALLOWED_WRITE_TABLES = ["system_health_status", "worker_usage_events"];
   const writes = sources.flatMap(({ f, s }) =>
     [...s.matchAll(/\.from\("([a-z_]+)"\)\s*\.(insert|update|upsert|delete)\(/g)].map((m) => ({ f, table: m[1], op: m[2] })));
   const disallowed = writes.filter((w) => !ALLOWED_WRITE_TABLES.includes(w.table));
   const rpcCalls = sources.filter(({ s }) => /\.rpc\(/.test(s));
   const canonicalImports = sources.filter(({ s }) => /engines\/canonical/.test(s));
   check("T10 AI layer writes no business/canonical table", disallowed.length === 0, disallowed.map((w) => `${w.f}:${w.table}:${w.op}`).join(","));
-  check("T10a evidence telemetry is the only write target", writes.length > 0 && writes.every((w) => w.table === "system_health_status"), JSON.stringify(writes));
+  check("T10a evidence telemetry is the only write target", writes.length > 0 && writes.every((w) => (w.table === "system_health_status" && w.op === "upsert" && w.f === "services/ai/gateway.ts") || (w.table === "worker_usage_events" && w.op === "insert" && w.f === "services/ai/gatewayUsageMeter.ts")), JSON.stringify(writes));
   check("T10b no RPC call in the AI layer", rpcCalls.length === 0, rpcCalls.map((w) => w.f).join(","));
   check("T10c the AI layer imports no canonical writer", canonicalImports.length === 0, canonicalImports.map((w) => w.f).join(","));
   check("T10d the registry declares the same capability vocabulary the contract type has", listDeclaredCapabilities().length === Object.keys(EXPECTED_NEXT_ROUTING).length + 2);

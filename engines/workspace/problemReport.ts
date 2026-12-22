@@ -14,8 +14,10 @@
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { dispatchEvent } from "@/core/runtime/engine";
 
+const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "../..");
 export const DEFAULT_PROBLEM_REPORT_PATH = join(ROOT, "local-runtime", "dev-loop-problem-report.json");
 

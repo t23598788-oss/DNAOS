@@ -4,7 +4,7 @@ const DESCRIPTOR: DriverDescriptor = {
   driverKey: "mail",
   targetFile: "plugins/drivers/mail.ts",
   selfDescriptionFile: "plugins/drivers/mail.selfDescription.ts",
-  appLabel: "Mail",
+  appLabel: "Mail Driver",
   responsibilities: [
     "search(query) — sends Cmd+Option+F (Mail's real search shortcut) then types the query",
     "click(target) — 'compose' sends Cmd+N; 'subject'/'body' sends Tab (key code 48); 'shortcut:<keys>' sends Cmd+Shift+<keys>",

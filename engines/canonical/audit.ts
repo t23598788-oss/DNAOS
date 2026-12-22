@@ -41,6 +41,8 @@ export const CANONICAL_AUDIT_ACTIONS = [
   "price.offer_recorded",
   "price.updated",
   "price.created",
+  "partner.profile_created",
+  "partner.bound",
 ] as const;
 
 export type CanonicalAuditAction = (typeof CANONICAL_AUDIT_ACTIONS)[number];
@@ -49,7 +51,15 @@ export interface CanonicalAuditInput {
   action: CanonicalAuditAction;
   entity_type: string;
   entity_id: string;
+  /** ผู้กระทำการ (text เดิม — อีเมล/ระบบ) · เก็บเข้า evidence.actor เดิม ไม่ใช่คอลัมน์ใหม่ */
   actor: string;
+  /**
+   * รหัสผู้ใช้ที่ยืนยันตัวตนแล้วในระบบ (profiles.id = auth.users.id) — ส่งลง
+   * คอลัมน์ actor_user_id ที่มีอยู่เท่านั้น · ห้ามเดาจากอีเมล/ชื่อ ·
+   * undefined/null = null (พิสูจน์ไม่ได้) · ค่าที่ส่งมาจะถูกยืนยันว่าเป็น UUID
+   * และต้องมีแถว profiles จริงก่อนบันทึก (fail-closed: ไม่ตรง = null + evidence.actor_user_id_rejected)
+   */
+  actor_user_id?: string | null;
   company_id?: string | null;
   field?: string | null;
   old_value?: unknown;
@@ -75,17 +85,38 @@ export async function recordCanonicalAudit(input: CanonicalAuditInput): Promise<
   if (!input.actor || !input.actor.trim()) {
     throw new Error("AUDIT_ACTOR_REQUIRED: every canonical write must carry an actor");
   }
+  // ยืนยัน UUID ผู้ใช้จริงก่อนแตะคอลัมน์ actor_user_id — ห้ามเดาจากข้อความ actor
+  // (อีเมล/ชื่อ/ระบบ) · ไม่มีแถว profiles จริง = null (ไม่บันทึกค่าที่พิสูจน์ไม่ได้)
+  let actorUserId: string | null = null;
+  let actorUserIdRejected: string | null = null;
+  const candidate = input.actor_user_id?.trim() ?? "";
+  if (candidate) {
+    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    if (!UUID_RE.test(candidate)) {
+      actorUserIdRejected = candidate;
+    } else {
+      const { data: profileRow } = await supabaseAdmin()
+        .from("profiles").select("id").eq("id", candidate).maybeSingle();
+      if (profileRow) actorUserId = candidate;
+      else actorUserIdRejected = candidate;
+    }
+  }
+  const evidenceWithActor: Record<string, unknown> = {
+    ...(input.evidence ?? {}),
+    ...((input.evidence as Record<string, unknown> | null)?.actor === undefined ? { actor: input.actor } : {}),
+    ...(actorUserIdRejected ? { actor_user_id_rejected: actorUserIdRejected } : {}),
+  };
   const { data, error } = await supabaseAdmin()
     .from("audit_logs")
     .insert({
-      actor_user_id: null,
+      actor_user_id: actorUserId,
       company_id: input.company_id ?? null,
       entity_type: input.entity_type,
       entity_id: input.entity_id,
       action: input.action,
       field: input.field ?? null,
       old_value: asText(input.old_value),
-      new_value: asText({ value: input.new_value ?? null, evidence: input.evidence ?? null }),
+      new_value: asText({ value: input.new_value ?? null, evidence: evidenceWithActor }),
       created_at: new Date().toISOString(),
     })
     .select("id, action, entity_type, entity_id, created_at")

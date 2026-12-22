@@ -11,6 +11,7 @@ import { createClient } from "@supabase/supabase-js";
 import { runDeviceAiCapability } from "./ai/device-ai-runtime.mjs";
 import { createDeviceEvidence } from "./ai/device-ai-evidence.mjs";
 import { readFileSync, readdirSync, statSync } from "fs";
+import { createHash } from "crypto";
 import { join } from "path";
 import { getReadyOllamaUrl } from "./ollama-cloud-gateway.mjs";
 import { sendConnectInboundSource } from "./connect-inbound.mjs";
@@ -81,8 +82,14 @@ async function main() {
       const mtime = statSync(f).mtime.toISOString().slice(0, 10);
       // Connect inbound bridge (channel "upload", media_path keeps the true
       // local_backfill origin) — failure = counted failed, NO direct fallback.
+      const fileStat = statSync(f);
+      const mediaSha256 = createHash("sha256").update(readFileSync(f)).digest("hex");
+      const mediaMimeType = /\.png$/i.test(f) ? "image/png" : "image/jpeg";
       const created = await sendConnectInboundSource(env, {
         channel: "upload",
+        media_size_bytes: fileStat.size,
+        media_mime_type: mediaMimeType,
+        media_sha256: mediaSha256,
         media_path: `local_backfill:${f}`,
         document_type: "transfer_slip",
         vendor_name: parsed.receiver ?? null,
@@ -92,8 +99,8 @@ async function main() {
         confidence: 0.7,
         status: "ai_read",
         raw_ocr_text: JSON.stringify(parsed),
-        provenance: { origin: "local-runtime/backfill-slips-test.mjs", file: f },
-      }, "local-runtime:backfill-slips-test");
+        provenance: { origin: "local-runtime/backfill-slips-test.mjs", file: f, media_sha256: mediaSha256 },
+      }, "local-runtime:backfill-slips-test", env.DNA_OS_LOCAL_ACTOR_USER_ID ?? null);
       if (!created.ok) throw new Error(created.error ?? "INBOUND_BRIDGE_FAILED");
       console.log(`${label} ✓ ${parsed.sender ?? "?"} -> ${parsed.receiver ?? "?"} : ${parsed.amount} บาท (${f.split("/").pop()})`);
       ok++;

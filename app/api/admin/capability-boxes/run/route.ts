@@ -26,7 +26,19 @@ import type { PresenterId } from "@/core/workspace/application";
 import { resolvePanelRenderModel } from "@/core/workspace/gateway/presenterMap";
 import { presentModuleInstance } from "@/core/workspace/presenter";
 import { EMPTY_RENDER_MODEL } from "@/core/workspace/renderModel";
-import { presentationGatewayDeps } from "@/app/workspace-preview/presentationGatewayDeps";
+import { getOpenDebts, getPartners, getDocuments, getMaterialTypes, getTransactions } from "@/services/supabase/queries";
+import { getWorkflow, isFinalEvent, isPendingEvent } from "@/engines/transactions/state-machine";
+import type { PresentationGatewayDeps } from "@/core/workspace/gateway/presentationGateway";
+const presentationGatewayDeps: PresentationGatewayDeps = {
+  getOpenDebts: (scope) => getOpenDebts(scope as never),
+  getPartners: (scope) => getPartners(scope as never),
+  getDocuments: (docType, scope) => getDocuments(docType, scope as never),
+  getMaterialTypes,
+  getTransactions: (scope) => getTransactions(undefined, scope as never),
+  getWorkflow,
+  isFinalEvent,
+  isPendingEvent,
+};
 import { findBox } from "../_lib/boxCatalog";
 
 interface RunBody {
@@ -88,7 +100,7 @@ export async function POST(req: NextRequest) {
   if (!result.ok) {
     presentationSource = "none";
   } else if (presenterId) {
-    const presented = await resolvePanelRenderModel(presenterId, presentationGatewayDeps);
+    const presented = await runWithDataScope(scope, () => resolvePanelRenderModel(presenterId, presentationGatewayDeps));
     if (presented) {
       renderModel = presented;
       presentationSource = "presenter";

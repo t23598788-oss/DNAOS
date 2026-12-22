@@ -20,7 +20,7 @@ This report is built from real data already gathered and verified across this se
 | `engines/` | 43 | Calculation (price/debt/tax) + Validation + Document/Transaction Workflow |
 | `supabase/` | 33 | Edge functions + migrations |
 | `components/` | 36 | UI components |
-| `plugins/` | 27 | App Drivers + macOS/LINE/local agent |
+| `plugins/` | 27 | Plugins สำหรับบริการภายนอกและส่วนขยาย |
 | `registry/` | 17 | Source of truth JSON/TS |
 | `services/` | 10 | I/O boundary — DB, Realtime, AI bridge, middleware |
 | `presenter/` | 5 | Summarize/explain/timeline (pre-existing, distinct from `core/workspace/presenters/`) |

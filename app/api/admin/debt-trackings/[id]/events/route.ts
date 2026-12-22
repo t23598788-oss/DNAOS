@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
-import { ADMIN_TIER } from "@/core/auth/session"
+import { ANY_AUTHENTICATED } from "@/core/auth/session"
 import { supabaseAdmin } from "@/services/supabase/queries"
+import { denyUnscoped, isOwnerVisible, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 import { appendDebtEvent, refreshDebtSnapshotFromLedger, type DebtEventType } from "@/engines/canonical/debt-write"
 
 type Params = { params: Promise<{ id: string }> }
@@ -18,10 +19,15 @@ const EVENT_TYPES: Record<Action, DebtEventType> = {
 // PHASE D5/D9 — every debt mutation goes through the canonical ledger service and
 // then refreshes the snapshot projection from that ledger (never from invoices).
 export async function POST(req: NextRequest, { params }: Params) {
-  const auth = await requireAuth(ADMIN_TIER)
+  const auth = await requireAuth(ANY_AUTHENTICATED)
   if (auth instanceof NextResponse) return auth
 
   const { id } = await params
+  // Organization scope: event writes must target a debt row the caller owns.
+  // Reuse read-scope by checking the tracking's customer_company_id.
+  const ctx = await resolveAdminReadScope(auth)
+  const denied = denyUnscoped(ctx)
+  if (denied) return denied
   const body = await req.json().catch(() => ({}))
   const action = body.action as Action
   if (!action || !EVENT_TYPES[action]) {
@@ -35,6 +41,7 @@ export async function POST(req: NextRequest, { params }: Params) {
     .eq("id", id)
     .maybeSingle()
   if (trackingError || !tracking) return NextResponse.json({ error: "ไม่พบรายการติดตามหนี้" }, { status: 404 })
+  if (!isOwnerVisible(ctx, String(tracking.customer_company_id))) return NextResponse.json({ error: "ไม่พบรายการติดตามหนี้" }, { status: 404 })
 
   const amount = action === "adjust_fee" || action === "adjust_interest" ? Number(body.amount) : null
   if ((action === "adjust_fee" || action === "adjust_interest") && (!Number.isFinite(amount) || amount === 0)) {

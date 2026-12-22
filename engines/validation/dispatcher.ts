@@ -13,6 +13,7 @@ import {
   getLatestInvoice, getReceipts, getJobs, getPartners, getCustomerGps, getPartnerById,
   getMaterialTypes, getPendingDrafts,
   getPartnersWithDocumentSummary, getDocumentsByPartner, getBusinessEventsByPartner,
+  getVisibleCompanyIds,
 } from "@/services/supabase/queries";
 import { buildPartnerTimeline, buildPartnerSummary } from "@/engines/partner/timeline";
 import { getCurrentDebt, type CurrentDebt } from "@/engines/debt/tracking";
@@ -21,6 +22,7 @@ import { tryQuoteMaterialPrice } from "@/engines/quote-price";
 import { supabaseAdmin } from "@/services/supabase/queries";
 import { calcCapacity } from "@/engines/capacity";
 import { calcCost } from "@/engines/cost";
+import { selectVehicle } from "@/engines/vehicle-selector";
 import { readCommissionRate } from "@/engines/commission";
 import { loadCompanySettings } from "@/core/config/company-settings";
 import registry from "@/registry/command-registry.json";
@@ -55,7 +57,129 @@ interface CommandDef {
 /** Every tenant read receives the request's verified scope; none may widen it. */
 type QueryFn = (payload: Record<string, unknown>, scope: DataScope) => Promise<unknown>;
 
+// ── Origin-evidence derivation (read-side only, existing tables/ids) ──
+// ต้นทางเดิมที่พิสูจน์ได้จาก probe จริง: business_events.source_line_user_id
+// ผูกผู้ส่ง LINE เข้ากับ partner_id ในแถวที่มีอยู่แล้ว และสำหรับผู้ใช้แต่ละราย
+// partner ที่ปรากฏมีเพียงค่าเดียวเสมอในข้อมูลปัจจุบัน (8 ผู้ใช้ unique,
+// 0 multi) จึงโยงแถวที่ partner_id ว่างผ่านผู้ส่งรายนั้นได้โดยไม่เดาเจ้าของ
+// เงื่อนไขแน่น: สร้างแผนที่จากแถวจริง ณ เวลาอ่านทุกครั้ง ถ้าผู้ใช้รายใดมี
+// partner มากกว่าหนึ่งค่าในฐาน แผนที่จะไม่รวมผู้ใช้รายนั้นเลย (fail-closed)
+async function lineUserUniquePartnerMap(): Promise<Map<string, string>> {
+  const { data, error } = await supabaseAdmin()
+    .from("business_events")
+    .select("source_line_user_id, partner_id")
+    .not("partner_id", "is", null)
+    .not("source_line_user_id", "is", null)
+    .limit(1000);
+  if (error) throw new Error(error.message);
+  const byUser = new Map<string, Set<string>>();
+  for (const r of data ?? []) {
+    const u = String((r as any).source_line_user_id);
+    const p = String((r as any).partner_id);
+    if (!byUser.has(u)) byUser.set(u, new Set());
+    byUser.get(u)!.add(p);
+  }
+  const out = new Map<string, string>();
+  for (const [u, ps] of byUser) if (ps.size === 1) out.set(u, [...ps][0]);
+  return out;
+}
+
+/** receipt id -> derived company id ผ่าน line_event_id -> line_user_id -> unique partner (เฉพาะแถวที่ customer_company_id ยังว่าง) */
+async function derivedCompanyByReceiptId(receipts: { id: unknown; line_event_id?: unknown }[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  const lineEventIds = [...new Set(receipts.map((r) => r.line_event_id).filter(Boolean).map(String))];
+  if (lineEventIds.length === 0) return out;
+  const { data, error } = await supabaseAdmin()
+    .from("line_events")
+    .select("id, line_user_id")
+    .in("id", lineEventIds);
+  if (error) throw new Error(error.message);
+  const userPartner = await lineUserUniquePartnerMap();
+  const userByEvent = new Map((data ?? []).map((r: any) => [String(r.id), r.line_user_id ? String(r.line_user_id) : ""]));
+  for (const r of receipts) {
+    if (!r.line_event_id) continue;
+    const uid = userByEvent.get(String(r.line_event_id));
+    const partner = uid ? userPartner.get(uid) : undefined;
+    if (partner) out.set(String(r.id), partner);
+  }
+  return out;
+}
+
 const QUERY_MAP: Record<string, QueryFn> = {
+  // Registry runtime reads — commands already declared in
+  // registry/command-registry.json (owner "runtime/engine") whose real
+  // handlers live in core/runtime/engine.ts. Wiring them here (instead of a
+  // per-sentence producer in the chat route) lets every existing caller —
+  // Workspace chat, executor, MCP tools — reach the same registry through
+  // the one dispatcher. Read-only, no tenant data, no registry file change.
+  "registry.load": async () => {
+    const { loadRegistry } = await import("@/core/runtime/engine");
+    return loadRegistry();
+  },
+  "registry.list_modules": async () => {
+    const { listModules } = await import("@/registry/index");
+    return listModules();
+  },
+  "registry.list_drivers": async () => {
+    const { listDrivers } = await import("@/registry/index");
+    return listDrivers();
+  },
+  "registry.list_events": async () => {
+    const { listEvents } = await import("@/registry/index");
+    return listEvents();
+  },
+  "registry.resolve": async (p) => {
+    const { resolveModule } = await import("@/core/runtime/engine");
+    return resolveModule(String(p.moduleId ?? ""));
+  },
+  "registry.get_module": async (p) => {
+    const { getModule } = await import("@/registry/index");
+    return getModule(String(p.moduleId ?? ""));
+  },
+  "registry.get_driver": async (p) => {
+    const { getDriver } = await import("@/registry/index");
+    return getDriver(String(p.name ?? ""));
+  },
+  "registry.get_service": async (p) => {
+    const { getService } = await import("@/registry/index");
+    return getService(String(p.name ?? ""));
+  },
+  "registry.get_schema": async (p) => {
+    const { getSchema } = await import("@/registry/index");
+    return getSchema(String(p.name ?? ""));
+  },
+  // Runtime event log — handlers เดิมใน core/runtime/engine.ts (getRecentEvents/
+  // getEventsByTrace มีอยู่แล้วที่นั่น) ต่อผ่าน dispatcher ที่นี่ตามแบบ
+  // registry.* ข้างบน ไม่สร้างตัวอ่านเหตุการณ์ใหม่ ไม่แตะ tenant DB
+  "events.recent": async (p) => {
+    const { getRecentEvents } = await import("@/core/runtime/engine");
+    return getRecentEvents(Number(p.count ?? 20));
+  },
+  "events.by_trace": async (p) => {
+    const { getEventsByTrace } = await import("@/core/runtime/engine");
+    return getEventsByTrace(String(p.traceId ?? ""));
+  },
+  // Computer executor (read-only) — bound to existing workflow registry + executor engine.
+  "computer.system.status": async () => {
+    const { execute, getWorkflow } = await import("@/core/executor/engine");
+    const wf = getWorkflow("system.status");
+    if (!wf) throw new Error("workflow not found: system.status");
+    // GET_WINDOW_LIST step does not require an app driver; pass a minimal no-op driver.
+    const noopDriver = {
+      appName: "system", bundleId: "system",
+      launch: async () => ({ ok: true, step: "launch", app: "system", durationMs: 0 }),
+      focus: async () => ({ ok: true, step: "focus", app: "system", durationMs: 0 }),
+      close: async () => ({ ok: true, step: "close", app: "system", durationMs: 0 }),
+      search: async () => ({ ok: true, step: "search", app: "system", durationMs: 0 }),
+      click: async () => ({ ok: true, step: "click", app: "system", durationMs: 0 }),
+      type: async () => ({ ok: true, step: "type", app: "system", durationMs: 0 }),
+      read: async () => ({ ok: true, step: "read", app: "system", durationMs: 0 }),
+      status: async () => "running" as const,
+    };
+    const result = await execute("system.status", { app: "system" }, noopDriver as any);
+    if (!result.ok) throw new Error(result.error ?? "computer.system.status failed");
+    return result;
+  },
   // GetCurrentDebt(partnerId) — the one business capability for a single
   // customer's debt (owner, 2026-07-17, Architecture Correction). AI must
   // call this by name; it must never know getCurrentDebt()/
@@ -96,7 +220,24 @@ const QUERY_MAP: Record<string, QueryFn> = {
     const norm = (s: unknown) => String(s ?? "").toLowerCase().replace(/\s+/g, "");
     const kw = norm(keyword);
     const partners = await getPartners(scope);
-    return partners.filter((x) => norm(x.name).includes(kw));
+    // Identity axes already stored on the company row: name, tax id, phone,
+    // email, bank name/account and the LINE user id. Matching more columns is
+    // the same reader, not a second one — a lookup by a real stored value must
+    // not need a different command.
+    const digits = (s: unknown) => String(s ?? "").replace(/\D/g, "");
+    const kwDigits = digits(keyword);
+    return partners.filter((x) => {
+      const row = x as typeof x & {
+        tax_id?: string; phone?: string; contact_name?: string; email?: string;
+        bank_name?: string; bank_account_no?: string; line_user_id?: string;
+      };
+      const fields = [
+        row.name, row.tax_id, row.phone, row.email, row.contact_name,
+        row.bank_name, row.bank_account_no, row.line_user_id,
+      ];
+      if (fields.some((v) => norm(v).includes(kw))) return true;
+      return kwDigits.length >= 4 && fields.some((v) => digits(v).includes(kwDigits));
+    });
   },
   // GenerateMaterialQuote(raw_input, quantity, customer_id) — was inlined in
   // cognitive/executor's buildMaterialItems() calling getMaterialTypes(),
@@ -120,6 +261,20 @@ const QUERY_MAP: Record<string, QueryFn> = {
     const gps = await getCustomerGps(customerId, scope);
     if (!gps) return { matched: true, material_name: match.matched.name, error: "no_gps" };
 
+    // docs/PRICING_DOMAIN.md §7: the input quantity is in cbm (คิว); the ton
+    // math (price per ton, trips = ceil(qty_ton / load_capacity)) needs the
+    // material's real density only. No valid density → the quote cannot be
+    // priced in tons (fail closed, same rule as the Deno engine).
+    const { data: densityRow } = await supabaseAdmin()
+      .from("material_types")
+      .select("density_ton_per_cbm")
+      .eq("id", match.matched.id)
+      .maybeSingle();
+    const densityTonPerCbm = densityRow?.density_ton_per_cbm != null ? Number(densityRow.density_ton_per_cbm) : null;
+    const densityOk = densityTonPerCbm != null && Number.isFinite(densityTonPerCbm) && densityTonPerCbm >= 0.3 && densityTonPerCbm <= 8;
+    if (!densityOk) return { matched: true, material_name: match.matched.name, error: "no_density" };
+    const quantityTon = quantity * (densityTonPerCbm as number);
+
     const quote = await tryQuoteMaterialPrice(match.matched.name, quantity, gps);
     if (!quote.ok || quote.unitPrice == null) {
       return { matched: true, material_name: match.matched.name, error: quote.text };
@@ -133,16 +288,53 @@ const QUERY_MAP: Record<string, QueryFn> = {
     // engines/cost.ts) — real GPS distance x real pump fuel price, no
     // driver-wage constant (owner correction 2026-07-25: the truck owner is
     // an independent contractor, not a cost DNA OS pays separately).
+    //
+    // Vehicle wiring (fix the unwired point, scope-limited): selectVehicle's
+    // existing distance thresholds (≤30 / 31–100 / >100 km, engines/
+    // vehicle-selector.ts) only choose the recommended TYPE; the actual
+    // vehicle_type_id is then resolved from vehicle_types by matching name
+    // (รถหกล้อ -> รถ 6 ล้อ etc.). That real row is passed into the existing
+    // calcCapacity/calcCost unchanged — no new formula, no hardcoded spec.
+    // If no matching row exists the vehicle is left unspecified and the
+    // additive evidence fields below report it as null (never invented):
+    // the pre-existing fallback behaviour is kept, not hidden.
+    const VEHICLE_NAME_BY_RECOMMENDED = { "รถหกล้อ": "6ล้อ", "รถสิบล้อ": "10ล้อ", "รถพ่วง": "พ่วง" } as const;
+    let vehicleTypeId: string | undefined;
+    let vehicleName: string | undefined;
+    let vehicleLoadCapacity: number | undefined;
+    let vehicleFuelConsumptionRate: number | undefined;
+    let recommendedVehicleType: string | undefined;
+    if (quote.pitProfileId != null && quote.distanceKm != null) {
+      const selection = selectVehicle({ distance_km: quote.distanceKm });
+      recommendedVehicleType = selection.recommended_type;
+      const needle = VEHICLE_NAME_BY_RECOMMENDED[selection.recommended_type];
+      const { data: vehicles, error: vehicleErr } = await supabaseAdmin()
+        .from("vehicle_types")
+        .select("id, name, load_capacity, fuel_consumption_rate")
+        .is("deleted_at", null)
+        .not("load_capacity", "is", null)
+        .not("fuel_consumption_rate", "is", null);
+      if (vehicleErr) throw new Error(vehicleErr.message);
+      const matchedVehicle = (vehicles ?? []).find((v: any) => String(v.name).replace(/\s+/g, "").includes(needle));
+      if (matchedVehicle) {
+        vehicleTypeId = String(matchedVehicle.id);
+        vehicleName = String(matchedVehicle.name);
+        vehicleLoadCapacity = Number(matchedVehicle.load_capacity);
+        vehicleFuelConsumptionRate = Number(matchedVehicle.fuel_consumption_rate);
+      }
+    }
+
     let transportCost = 0;
     let trips: number | undefined;
     if (quote.pitProfileId != null && quote.distanceKm != null) {
-      const capacity = await calcCapacity({ quantity });
+      const capacity = await calcCapacity({ quantity: quantityTon, vehicle_type_id: vehicleTypeId });
       const cost = await calcCost({
         distance_km: quote.distanceKm,
-        quantity,
+        quantity: quantityTon,
         trips: capacity.trips_required,
         material_type_id: match.matched.id,
         pit_profile_id: quote.pitProfileId,
+        vehicle_type_id: vehicleTypeId,
       });
       transportCost = cost.fuel_cost;
       trips = capacity.trips_required;
@@ -159,8 +351,24 @@ const QUERY_MAP: Record<string, QueryFn> = {
     // fallback rate anywhere in this path.
     const rate = await readCommissionRate();
     const unitPriceCustomer = quote.unitPrice * (1 + rate);
-    const materialTotal = quote.unitPrice * quantity * (1 + rate);
+    const materialTotal = quote.unitPrice * quantityTon * (1 + rate);
     const transportTotal = transportCost * (1 + rate);
+    const materialCommission = quote.unitPrice * quantityTon * rate;
+    const transportCommission = transportCost * rate;
+    const commissionTotal = materialCommission + transportCommission;
+
+    // Additive evidence fields (origin-row linked, no new numbers/rules):
+    // density/conversion/pit coordinates are read from the matched origin
+    // rows; the per-ton figures apply docs/PRICING_DOMAIN.md §7/§10 only
+    // (pit_materials.price is THB/ton; cbm->ton via the real density).
+    // The density was already required (fail-closed above), so quantity_ton
+    // is always present here and the legacy material figures use the same
+    // ton quantity.
+    const { data: pitRow } = quote.pitProfileId != null
+      ? await supabaseAdmin().from("pit_profiles").select("id, latitude, longitude").eq("id", quote.pitProfileId).maybeSingle()
+      : { data: null };
+    const unitPricePerTon = quote.unitPrice;
+    const materialTotalPerTonCustomer = quantityTon * quote.unitPrice * (1 + rate);
 
     return {
       matched: true,
@@ -179,17 +387,48 @@ const QUERY_MAP: Record<string, QueryFn> = {
       transport_total: transportTotal,
       material_total: materialTotal,
       total_price: materialTotal + transportTotal,
+      // Additive evidence (origin rows only)
+      pit_profile_id: quote.pitProfileId ?? null,
+      material_type_id: match.matched.id,
+      customer_id: customerId || null,
+      pit_latitude: pitRow?.latitude != null ? Number(pitRow.latitude) : null,
+      pit_longitude: pitRow?.longitude != null ? Number(pitRow.longitude) : null,
+      density_ton_per_cbm: densityTonPerCbm,
+      quantity_ton: quantityTon,
+      unit_price_per_ton_base: unitPricePerTon,
+      unit_price_per_ton_customer: unitPricePerTon * (1 + rate),
+      material_total_per_ton_customer: materialTotalPerTonCustomer,
+      material_commission: materialCommission,
+      transport_commission: transportCommission,
+      commission_total: commissionTotal,
+      vehicle_type_id: vehicleTypeId ?? null,
+      vehicle_name: vehicleName ?? null,
+      vehicle_load_capacity: vehicleLoadCapacity ?? null,
+      vehicle_fuel_consumption_rate: vehicleFuelConsumptionRate ?? null,
+      recommended_vehicle_type: recommendedVehicleType ?? null,
     };
   },
   "partner.timeline": async (p, scope) => {
     const partnerId = String(p.partner_id ?? "");
     if (!partnerId) throw new Error("ต้องระบุ partner_id");
-    const [docs, events] = await Promise.all([
+    // DATA-TO-PRESENTATION ALIGNMENT (2026-12-09): the summary used to be built
+    // with a placeholder identity (name "", no type/phone), so the partner card
+    // above a real timeline rendered blank. The relationship partner_id →
+    // companies row already exists in the reader, so the summary is built from
+    // that real row — and getPartnerById() also proves the partner is inside the
+    // caller's scope before any timeline is built.
+    const [partner, docs, events] = await Promise.all([
+      getPartnerById(partnerId, scope),
       getDocumentsByPartner(partnerId, scope),
       getBusinessEventsByPartner(partnerId, scope),
     ]);
     const summary = buildPartnerSummary(
-      { id: partnerId, name: "", partner_type_label: null, phone: null },
+      {
+        id: partnerId,
+        name: String(partner?.name ?? ""),
+        partner_type_label: partner?.partner_type_label ?? null,
+        phone: partner?.phone ?? null,
+      },
       docs,
     );
     const timeline = buildPartnerTimeline(docs, events);
@@ -202,72 +441,249 @@ const QUERY_MAP: Record<string, QueryFn> = {
   //  invoices/companies แบบ app/api/admin/finance/transactions, company_expenses
   //  แบบ app/api/admin/company-expenses, bank_statement_transactions แบบที่
   //  pipeline bank ใช้) — read-only ล้วน ไม่มีการคำนวณเงินใหม่
-  "invoice.payments": async (p) => {
+  "invoice.payments": async (p, scope) => {
     const documentId = String(p.document_id ?? "");
+    const allowed = await getVisibleCompanyIds(scope);
+    if (allowed && allowed.size === 0) return { allocations: [] };
     let q = supabaseAdmin()
       .from("payment_allocations")
-      .select("id, amount, allocated_at, receipt_document_id, invoices:invoice_id(invoice_no, customer_company_id, companies:customer_company_id(name))")
+      .select("id, amount, allocated_at, invoice_id, receipt_document_id, invoices:invoice_id(invoice_no, customer_company_id, companies:customer_company_id(name))")
       .order("allocated_at", { ascending: false });
     if (documentId) q = q.eq("invoice_id", documentId);
     const { data, error } = await q.limit(100);
     if (error) throw new Error(error.message);
-    return { allocations: data ?? [] };
+    const rows = data ?? [];
+    if (!allowed) return { allocations: rows };
+    // กรองด้วยขอบเขตบัญชีเดิมผ่านหลักฐานต้นทางที่มีอยู่จริงสามทาง: ใบแจ้งหนี้
+    // ที่ผูกอยู่ (invoices.customer_company_id) หรือใบเสร็จที่ผูกอยู่
+    // (receipt_documents.customer_company_id) หรือเหตุการณ์หนี้ที่ผูกอยู่
+    // (debt_events.customer_company_id) — แถวที่ไม่มีหลักฐานโยงถึงบริษัทใน
+    // ขอบเขตเลยจะไม่ถูกแสดงเป็นของบัญชีนี้ ไม่เดาเจ้าของ (platform อ่านเดิม)
+    const receiptIds = [...new Set(rows.map((r: any) => r.receipt_document_id).filter(Boolean).map(String))];
+    const debtIds = [...new Set(rows.map((r: any) => r.debt_event_id).filter(Boolean).map(String))];
+    const linkedCompany = new Map<string, string>();
+    if (receiptIds.length > 0) {
+      const { data: recs, error: recErr } = await supabaseAdmin()
+        .from("receipt_documents")
+        .select("id, customer_company_id")
+        .in("id", receiptIds);
+      if (recErr) throw new Error(recErr.message);
+      for (const r of recs ?? []) if ((r as any).customer_company_id) linkedCompany.set(`receipt:${(r as any).id}`, String((r as any).customer_company_id));
+    }
+    if (debtIds.length > 0) {
+      const { data: debts, error: debtErr } = await supabaseAdmin()
+        .from("debt_events")
+        .select("id, customer_company_id")
+        .in("id", debtIds);
+      if (debtErr) throw new Error(debtErr.message);
+      for (const d of debts ?? []) if ((d as any).customer_company_id) linkedCompany.set(`debt:${(d as any).id}`, String((d as any).customer_company_id));
+    }
+    return {
+      allocations: rows.filter((r: any) => {
+        const inv = Array.isArray(r.invoices) ? r.invoices[0] : r.invoices;
+        if (inv?.customer_company_id && allowed.has(String(inv.customer_company_id))) return true;
+        const viaReceipt = r.receipt_document_id ? linkedCompany.get(`receipt:${r.receipt_document_id}`) : undefined;
+        if (viaReceipt && allowed.has(viaReceipt)) return true;
+        const viaDebt = r.debt_event_id ? linkedCompany.get(`debt:${r.debt_event_id}`) : undefined;
+        return Boolean(viaDebt && allowed.has(viaDebt));
+      }),
+    };
   },
-  "expense.list":     async () => {
+  "expense.list":     async (_p, scope) => {
+    const allowed = await getVisibleCompanyIds(scope);
+    if (allowed && allowed.size === 0) return { expenses: [] };
     const { data, error } = await supabaseAdmin()
       .from("company_expenses")
-      .select("id, expense_date, document_type, vendor_name, tax_invoice_no, amount, quantity, submitted_by_name, created_at")
+      .select("id, expense_date, document_type, vendor_name, tax_invoice_no, amount, quantity, submitted_by_name, created_at, receipt_document_id, submitted_by_line_user_id")
       .order("expense_date", { ascending: false })
       .limit(200);
     if (error) throw new Error(error.message);
-    return { expenses: data ?? [] };
+    const rows = (data ?? []).map((e: any) => { const { receipt_document_id: _rid, submitted_by_line_user_id: _uid, ...rest } = e; return rest; });
+    if (!allowed) return { expenses: rows };
+    // company_expenses ไม่มี organization_id/owner โดยตรง — เจ้าของพิสูจน์ได้
+    // ทาง receipt_document_id -> receipt_documents.customer_company_id ใน
+    // ขอบเขตบัญชีเท่านั้น (แบบเดียวกับ accountFinance เดิม) แถวที่ไม่มี
+    // หลักฐานใบเสร็จผูกบริษัทที่เห็นได้จะไม่ถูกแสดงเป็นของบัญชีนี้
+    const receiptIds = [...new Set((data ?? []).map((e: any) => e.receipt_document_id).filter(Boolean).map(String))];
+    if (receiptIds.length === 0) return { expenses: [] };
+    const { data: receipts, error: receiptErr } = await supabaseAdmin()
+      .from("receipt_documents")
+      .select("id, customer_company_id")
+      .in("id", receiptIds);
+    if (receiptErr) throw new Error(receiptErr.message);
+    const ownReceiptIds = new Set(
+      (receipts ?? [])
+        .filter((r: any) => Boolean(r.customer_company_id) && allowed.has(String(r.customer_company_id)))
+        .map((r: any) => String(r.id)),
+    );
+    // หลักฐานต้นทางที่สอง: ผู้ส่ง LINE ของค่าใช้จ่าย (submitted_by_line_user_id)
+    // โยงถึง partner ที่ไม่ซ้ำของผู้ส่งรายนั้นใน business_events เดิมได้
+    // (เฉพาะค่าใช้จ่ายช่องทาง line_chat ที่มีคอลัมน์นี้) — ไม่มีหลักฐานทั้งสอง
+    // ทางนี้คงเป็น pending-evidence สำหรับบัญชีนี้ ไม่เหมารวมเจ้าของ
+    const userPartner = await lineUserUniquePartnerMap();
+    return { expenses: rows.filter((e: any, i: number) => {
+      const src = (data ?? [])[i];
+      if (src?.receipt_document_id && ownReceiptIds.has(String(src.receipt_document_id))) return true;
+      const derived = src?.submitted_by_line_user_id ? userPartner.get(String(src.submitted_by_line_user_id)) : undefined;
+      return Boolean(derived && allowed.has(derived));
+    }) };
   },
   // ── DNA-000226 RECEIPT EVIDENCE READ PATH ──────────────────────────────────
   // อ่าน receipt_documents (495 แถวรอบ production) ผ่าน dispatcher — รูป query
   // ชุดเดียวกับ GET app/api/admin/receipt-documents (reader เดิม) แต่เปิด
   // ทุกสถานะ + กรองตาม verification + pagination/total ชัดเจน · document.receipt
   // (invoices PAID) ไม่ถูกแตะ — แยกคนละ source ตามเดิม
-  "receipt.list":     async (p) => {
+  "receipt.list":     async (p, scope) => {
+    const allowed = await getVisibleCompanyIds(scope);
+    if (allowed && allowed.size === 0) return { receipts: [], total: 0, limit: Math.min(Number(p.limit ?? 50), 100), offset: Math.max(Number(p.offset ?? 0), 0) };
     const limit = Math.min(Number(p.limit ?? 50), 100);
     const offset = Math.max(Number(p.offset ?? 0), 0);
     const verification = String(p.verification ?? "all");
     let q = supabaseAdmin()
       .from("receipt_documents")
-      .select("id, document_type, vendor_name, sender_name, amount, document_date, transaction_datetime, status, payment_verified, verification_level, source_channel, reference_number, customer_company_id, companies:customer_company_id(name)", { count: "exact" });
+      .select("id, document_type, vendor_name, sender_name, amount, document_date, transaction_datetime, status, payment_verified, verification_level, source_channel, reference_number, customer_company_id, media_path, media_mime_type, media_size_bytes, created_at, companies:customer_company_id(name)", { count: "exact" });
     if (verification === "verified") q = q.eq("payment_verified", true);
     if (verification === "unverified") q = q.eq("payment_verified", false);
+    if (allowed) q = q.in("customer_company_id", [...allowed]);
     const { data, error, count } = await q.order("created_at", { ascending: false }).range(offset, offset + limit - 1);
     if (error) throw new Error(error.message);
-    return { receipts: (data ?? []).map((r) => ({ ...r, partner_name: r.companies?.[0]?.name ?? null, companies: undefined })), total: count ?? (data ?? []).length, limit, offset };
-  },
-  "receipt.latest":    async (p) => {
-    const { data, error } = await supabaseAdmin()
+    const mapped = (data ?? []).map((r) => ({ ...r, partner_name: r.companies?.[0]?.name ?? null, companies: undefined }));
+    if (!allowed) return { receipts: mapped, total: count ?? mapped.length, limit, offset };
+    // หลักฐานต้นทางที่สองภายใต้ขอบเขตเดิม: ใบเสร็จที่ customer_company_id ยัง
+    // ว่างแต่ระบุต้นทาง LINE ได้ (line_event_id) และผู้ส่งรายนั้นโยงถึง
+    // partner ตัวเดียวใน business_events เดิม — เพิ่มเฉพาะที่บริษัทปลายทาง
+    // อยู่ในขอบเขตบัญชีของผู้เรียกเท่านั้น ไม่เติมเจ้าของจากชื่อผู้ส่ง OCR
+    // ผู้สมัครต้องดึงจากต้นทาง LINE ตรง ๆ (ไม่ใช่เฉพาะหน้าที่โหลดมาแล้ว) ไม่งั้น
+    // แถวที่โยงได้ซึ่งอยู่นอกหน้าต่างเวลาของหน้าปัจจุบันจะหายไปเงียบ ๆ
+    const { data: cand, error: candErr } = await supabaseAdmin()
       .from("receipt_documents")
-      .select("id, document_type, vendor_name, sender_name, amount, document_date, transaction_datetime, status, payment_verified, verification_level, source_channel, reference_number, customer_company_id, companies:customer_company_id(name)")
-      .order("created_at", { ascending: false }).limit(1);
+      .select("id, line_event_id, payment_verified, created_at")
+      .is("customer_company_id", null)
+      .not("line_event_id", "is", null);
+    if (candErr) throw new Error(candErr.message);
+    const derived = await derivedCompanyByReceiptId(cand ?? []);
+    const extraIds = [...derived.entries()]
+      .filter(([rid, cid]) => {
+        if (!allowed.has(cid)) return false;
+        if (mapped.some((m) => String(m.id) === rid)) return false;
+        const c = (cand ?? []).find((x: any) => String(x.id) === rid) as any;
+        if (verification === "verified" && !c?.payment_verified) return false;
+        if (verification === "unverified" && c?.payment_verified) return false;
+        return true;
+      })
+      .map(([rid]) => rid);
+    if (extraIds.length === 0) return { receipts: mapped, total: count ?? mapped.length, limit, offset };
+    // เกินหน้าแรกเดิมเฉพาะเมื่อคำขอเริ่มที่ offset 0 เพื่อให้ total สะท้อนชุดที่มองเห็นจริง
+    const { data: extra, error: extraErr } = await supabaseAdmin()
+      .from("receipt_documents")
+      .select("id, document_type, vendor_name, sender_name, amount, document_date, transaction_datetime, status, payment_verified, verification_level, source_channel, reference_number, customer_company_id, media_path, media_mime_type, media_size_bytes, line_event_id, created_at, companies:customer_company_id(name)")
+      .in("id", extraIds)
+      .order("created_at", { ascending: false });
+    if (extraErr) throw new Error(extraErr.message);
+    const extraMapped = (extra ?? []).map((r) => ({ ...r, partner_name: derived.get(String(r.id)) ?? null, companies: undefined }));
+    const merged = [...mapped, ...extraMapped].sort((a, b) => String(b.created_at ?? "").localeCompare(String(a.created_at ?? "")));
+    const visible = offset === 0 ? merged.slice(0, limit) : merged;
+    return { receipts: visible, total: (count ?? mapped.length) + extraMapped.length, limit, offset };
+  },
+  "receipt.latest":    async (_p, scope) => {
+    const allowed = await getVisibleCompanyIds(scope);
+    if (allowed && allowed.size === 0) return { receipt: null };
+    let q = supabaseAdmin()
+      .from("receipt_documents")
+      .select("id, document_type, vendor_name, sender_name, amount, document_date, transaction_datetime, status, payment_verified, verification_level, source_channel, reference_number, customer_company_id, media_path, media_mime_type, media_size_bytes, created_at, companies:customer_company_id(name)")
+      .order("created_at", { ascending: false });
+    if (allowed) q = q.in("customer_company_id", [...allowed]);
+    const { data, error } = await q.limit(1);
     if (error) throw new Error(error.message);
     const r = (data ?? [])[0] ?? null;
-    return { receipt: r ? { ...r, partner_name: r.companies?.[0]?.name ?? null, companies: undefined } : null };
+    if (!allowed) {
+      return { receipt: r ? { ...r, partner_name: r.companies?.[0]?.name ?? null, companies: undefined } : null };
+    }
+    // ใบเสร็จล่าสุดที่มองเห็นได้อาจมาจากสายต้นทาง LINE (customer ว่าง) — เทียบเวลา
+    // สร้างกับแถวตรงล่าสุด เฉพาะเมื่อบริษัทที่โยงได้อยู่ในขอบเขตบัญชีเท่านั้น
+    const { data: cand, error: candErr } = await supabaseAdmin()
+      .from("receipt_documents")
+      .select("id, line_event_id, created_at")
+      .is("customer_company_id", null)
+      .not("line_event_id", "is", null)
+      .order("created_at", { ascending: false })
+      .limit(200);
+    if (candErr) throw new Error(candErr.message);
+    const derived = await derivedCompanyByReceiptId(cand ?? []);
+    const newer = (cand ?? []).find((c: any) => {
+      const cid = derived.get(String(c.id));
+      return Boolean(cid && allowed.has(cid) && (!r || String(c.created_at ?? "") > String((r as any).created_at ?? "")));
+    }) as any;
+    if (!newer) {
+      return { receipt: r ? { ...r, partner_name: r.companies?.[0]?.name ?? null, companies: undefined } : null };
+    }
+    const { data: full, error: fullErr } = await supabaseAdmin()
+      .from("receipt_documents")
+      .select("id, document_type, vendor_name, sender_name, amount, document_date, transaction_datetime, status, payment_verified, verification_level, source_channel, reference_number, customer_company_id, media_path, media_mime_type, media_size_bytes, created_at, companies:customer_company_id(name)")
+      .eq("id", newer.id)
+      .maybeSingle();
+    if (fullErr) throw new Error(fullErr.message);
+    if (!full) return { receipt: r ? { ...r, partner_name: r.companies?.[0]?.name ?? null, companies: undefined } : null };
+    return { receipt: { ...full, partner_name: derived.get(String(full.id)) ?? null, companies: undefined } };
   },
-  "receipt.get":       async (p) => {
+  "receipt.get":       async (p, scope) => {
     const id = String(p.receipt_id ?? "");
     if (!id) throw new Error("ต้องระบุ receipt_id");
+    const allowed = await getVisibleCompanyIds(scope);
+    if (allowed && allowed.size === 0) throw new Error("ไม่พบรหัสหลักฐานนี้");
     const { data, error } = await supabaseAdmin()
       .from("receipt_documents")
-      .select("id, document_type, vendor_name, sender_name, amount, document_date, transaction_datetime, status, payment_verified, verification_level, source_channel, reference_number, customer_company_id, media_mime_type, media_size_bytes, companies:customer_company_id(name)")
+      .select("id, document_type, vendor_name, sender_name, amount, document_date, transaction_datetime, status, payment_verified, verification_level, source_channel, reference_number, customer_company_id, media_path, media_mime_type, media_size_bytes, line_event_id, created_at, companies:customer_company_id(name)")
       .eq("id", id).maybeSingle();
     if (error) throw new Error(error.message);
+    // แถวนอกขอบเขตบัญชีต้องตอบเหมือนไม่มีอยู่จริง (ไม่เปิดเผยการมีอยู่)
     if (!data) throw new Error("ไม่พบรหัสหลักฐานนี้");
+    if (allowed) {
+      const directOk = Boolean(data.customer_company_id) && allowed.has(String(data.customer_company_id));
+      if (!directOk) {
+        // โยงผ่านต้นทาง LINE ได้เฉพาะเมื่อผู้ส่งโยงถึง partner ตัวเดียวและอยู่ในขอบเขต
+        const derived = await derivedCompanyByReceiptId([{ id: data.id, line_event_id: (data as any).line_event_id }]);
+        const cid = derived.get(String(data.id));
+        if (!cid || !allowed.has(cid)) throw new Error("ไม่พบรหัสหลักฐานนี้");
+        return { receipt: { ...data, partner_name: cid, companies: undefined, customer_company_id: data.customer_company_id ?? cid } };
+      }
+    }
     return { receipt: { ...data, partner_name: data.companies?.[0]?.name ?? null, companies: undefined } };
   },
-  "bank.statement":   async () => {
+  "bank.statement":   async (_p, scope) => {
+    const allowed = await getVisibleCompanyIds(scope);
+    if (allowed && allowed.size === 0) return { transactions: [] };
     const { data, error } = await supabaseAdmin()
       .from("bank_statement_transactions")
       .select("*")
       .order("transaction_date", { ascending: false })
       .limit(100);
     if (error) throw new Error(error.message);
-    return { transactions: data ?? [] };
+    const rows = data ?? [];
+    if (!allowed) return { transactions: rows };
+    // เห็นได้เมื่อ organization_id อยู่ใน scope ของผู้ใช้ หรือโยงกับใบเสร็จ
+    // ของบริษัทในขอบเขตผ่าน matched_receipt_document_id เท่านั้น — รายการที่
+    // ไม่มีหลักฐานผูกทั้งสองทางจะไม่เดาเจ้าของให้บัญชีนี้
+    const orgIds = scope.mode === "organization" ? scope.organizationIds : [];
+    const matchedIds = [...new Set(rows.map((r: any) => r.matched_receipt_document_id).filter(Boolean).map(String))];
+    let ownMatched = new Set<string>();
+    if (matchedIds.length > 0) {
+      const { data: receipts, error: receiptErr } = await supabaseAdmin()
+        .from("receipt_documents")
+        .select("id, customer_company_id")
+        .in("id", matchedIds);
+      if (receiptErr) throw new Error(receiptErr.message);
+      ownMatched = new Set(
+        (receipts ?? [])
+          .filter((r: any) => Boolean(r.customer_company_id) && allowed.has(String(r.customer_company_id)))
+          .map((r: any) => String(r.id)),
+      );
+    }
+    return {
+      transactions: rows.filter((r: any) =>
+        Boolean(r.organization_id && orgIds.includes(String(r.organization_id)))
+        || Boolean(r.matched_receipt_document_id && ownMatched.has(String(r.matched_receipt_document_id)))),
+    };
   },
   // PartnerProfile(partnerId) — owner, 2026-07-17, Invoice Preview
   // Redesign. Wraps the existing getPartnerById() (services/supabase/
@@ -358,11 +774,28 @@ export function listCommands(): string[] {
  * string/number payload values before dispatch executes; never blocks — findings are
  * returned on DispatchResult.hardcode_warnings and logged, not enforced, at this phase.
  */
+let hardcodeScanUnavailable = false;
+
 function scanPayloadForHardcodes(command: string, payload: Record<string, unknown>): Classification[] {
   const findings: Classification[] = [];
   for (const [key, value] of Object.entries(payload)) {
     if (typeof value !== "string" && typeof value !== "number") continue;
-    const c = classify({ value: String(value), context_key: key, file: `dispatcher:${command}`, line: 0 });
+    let c: Classification;
+    try {
+      c = classify({ value: String(value), context_key: key, file: `dispatcher:${command}`, line: 0 });
+    } catch (error) {
+      // REPORT_ONLY scan (findings are warnings, never violations). The
+      // classifier loads registry files from disk, which does not exist in the
+      // Cloudflare Worker runtime — that must not abort a real business read
+      // (production: partner.find with any keyword failed with ENOENT).
+      if (!hardcodeScanUnavailable) {
+        hardcodeScanUnavailable = true;
+        console.warn("[hardcode-governance][REPORT_ONLY] scan unavailable in this runtime — reads continue", {
+          errorName: error instanceof Error ? error.name : "UnknownError",
+        });
+      }
+      return findings;
+    }
     if (c.verdict !== "ALLOWED" && c.category !== "UNKNOWN") {
       findings.push(c);
     }

@@ -59,3 +59,28 @@
 - ถ้าจำเป็นต้องเกินเพดาน → **ไม่ใช่การแก้โค้ด** แต่เป็น **owner amendment** (ตาม `CONSTITUTION.json#amendment_policy`)
 - ทุกการซ่อมต้องทิ้งหลักฐาน (test/รายงาน/แถว audit) — ไม่มีหลักฐาน = ยังไม่นับ WORKING
 
+## 5. ขอบเขตระบบเอกสาร — 6 หน้าที่ (ของเดิมเท่านั้น ไม่มีระบบใหม่)
+
+หลักการ: แต่ละด้านมี **เจ้าของข้อมูลเดียว** และคุยกันทาง API ที่มีอยู่แล้วเท่านั้น
+ทิศทางอนุญาต: 1 → 2 · 1 → 3 · 3 → 4 · 4 → 5 · 1 → 6 (ห้ามย้อนทิศ เช่น หน้าจอแสดงไม่เขียนทะเบียน)
+
+| # | หน้าที่ | เส้นทาง/ไฟล์เดิม | อ่าน | เขียน | ห้าม |
+|---|---|---|---|---|---|
+| 1 | **ทะเบียนเอกสาร** — อ่านจากฐานต้นทาง | `app/api/admin/documents/route.ts` (GET, `requireAuth`) · `_lib/listDocuments.ts` · ตาราง `invoices` / `standalone_documents` / `document_canonical` / `document_versions` · ทะเบียน `08-document-registry.json` | ฐานต้นทางเท่านั้น | GET/POST สร้างฉบับร่างผ่าน `createVersion` (ADMIN_TIER) | กำหนดประเภท/ชื่อประเภทตายตัวในโค้ด · คิดยอดเอง |
+| 2 | **หน้าจอแสดงเอกสาร** — A4 Master เดิม ตาม ID + ฉบับที่เลือก | `public/documents/dna-os-a4-master.html` + `engines/documents/a4-master.ts` + `components/documents/DocumentPreview.tsx` · ไฟล์เดิม `app/api/admin/documents/[id]/file/route.ts` (GET `kind=pdf\|png`, `source=auto\|original\|preview`) · Workspace: `/api/workspace/document-library` + `presentation/viewer/Viewer.tsx` | `document_versions` + `document_artifacts` แถวเดียวต่อ ID/version | **ไม่เขียนเลย** | สร้าง version/artifact จากการเปิดดู · render ยอดใหม่ · ใช้แม่แบบอื่น |
+| 3 | **หน้าจอแก้ไข** — แก้ข้อมูลต้นทางผ่าน API เฉพาะผู้มีสิทธิ์ | `app/api/admin/documents/[id]/route.ts` PATCH (`requireAuth(ADMIN_TIER)`) → `updateDocumentDraft` | เอกสารที่ยังไม่ void | แถวต้นทาง + version ใหม่ | แก้ version ที่ออกแล้ว · ข้าม ADMIN_TIER |
+| 4 | **ระบบออกเอกสาร** — รักษาต้นฉบับเมื่อออกสำเร็จ | `app/api/admin/documents/[id]/confirm/route.ts` POST (`ADMIN_TIER`) → `issueDocument` (`engines/canonical/document-write.ts`) | สถานะ + รายการจริง | append-only: version ใหม่ + `previous_version_id` + audit `document.issued` | ลบ/ทับ version เดิม · ออกเอกสารเมื่อไม่มีรายการจริง (`DOCUMENT_ITEMS_MISSING`) · ออกเอกสารที่ VOID |
+| 5 | **คลังไฟล์** — รักษาไฟล์ต้นฉบับและหลักฐานอ้างอิง | `document_artifacts` · `engines/documents/artifact.ts` · `engines/canonical/artifact-write.ts` · `[id]/artifact-recover` · อ่านผ่าน `[id]/file` และ `/api/workspace/account-file` | path ในบัคเก็ต `attachments` | เขียน path ใหม่ต่อ version (recover เท่านั้น) | เขียนทับ path เดิม · ลบหลักฐาน |
+| 6 | **ระบบการเงิน** — ใช้ยอดเงินจริงและความสัมพันธ์เดิม | `app/api/admin/finance/*` · `finance-summary` · `finance-alerts` · `finance/audit` · `document_versions.snapshot.financial` | ยอดที่คำนวณแล้ว | แก้เฉพาะเมื่อได้รับอนุญาต | คิดยอดใหม่ในหน้าจอเอกสาร · แก้การเงินโดยไม่ได้รับอนุญาต |
+
+### บังคับแล้ว (มีหลักฐานในโค้ด)
+- **ห้ามสร้างเอกสารซ้ำจากการเปิดดู**: `[id]/file` โหลด `original` จาก Storage เมื่อมี และ preview เรนเดอร์ในหน่วยความจำ (`createDocumentArtifacts`) โดย "ไม่เขียน storage, ไม่แตะ metadata"; ถ้าไม่มี original คืน `409 ORIGINAL_MISSING` แทนการสร้างใหม่เงียบ ๆ
+- **ห้ามเขียนทับต้นฉบับ**: `issueDocument` = status change + version ใหม่ (append-only, `previous_version_id`), `voidDocument` ไม่ลบแถวใดเลย
+- **แสดงตาม ID + ฉบับที่เลือก**: คลังเอกสารอ่าน `document_versions` แถวเดียว (version_no สูงสุด) แล้วเลือกทั้งภาพและ PDF จาก `document_version_id` เดียวกัน และคืน `documentId/versionId/versionNo/sameVersion` ให้ตรวจย้อน
+
+### ช่องว่างที่พบ (ยังไม่แก้ — ต้อง owner อนุมัติ)
+- `engines/documents/artifact.ts` สร้าง PDF/PNG ด้วยเลย์เอาต์ของตัวเอง (PDFKit + NotoSansThai) แยกจาก A4 Master → **เป็นแม่แบบชุดที่สอง** ขัดหลัก "ห้ามมีรูปแบบที่สอง" และ PDF ที่ออกแล้วมีตัวเลขเป็นกล่องว่าง (หลักฐานใน `REGISTRY_SERVICE_GROUPS.md` 12.1.2)
+- การแก้ต้องเป็นการย้ายมาใช้ A4 Master + regenerate **ฉบับใหม่** (ไม่ทับฉบับที่ออกแล้ว) และต้องได้รับอนุญาตก่อน
+- ระบบยังไม่มี PDF viewer ของ LINE/แชท — Workspace ใช้ `Viewer.kind="pdf"` ฝัง iframe ในหน้าเท่านั้น
+
+

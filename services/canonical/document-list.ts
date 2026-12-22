@@ -76,3 +76,47 @@ export async function getCanonicalDocumentRows(ids: string[]): Promise<Map<strin
   }
   return out;
 }
+
+/** Read documents owned by the authenticated account. */
+export async function getRecentAccountDocuments(accountId: string, limit: number) {
+  if (!accountId) throw new Error("ACCOUNT_REQUIRED");
+
+  const db = supabaseAdmin();
+
+  const [invoices, documents] = await Promise.all([
+    db.from("invoices")
+      .select("id, invoice_no, invoice_status, created_at")
+      .eq("owner_user_id", accountId)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .limit(limit),
+
+    db.from("standalone_documents")
+      .select("id, document_no, status, created_at")
+      .eq("owner_user_id", accountId)
+      .order("created_at", { ascending: false })
+      .order("id")
+      .limit(limit)
+  ]);
+
+  if (invoices.error || documents.error) {
+    throw new Error("ACCOUNT_DOCUMENTS_READ_FAILED");
+  }
+
+  return [
+    ...(invoices.data ?? []).map(row => ({
+      id: row.id,
+      title: row.invoice_no,
+      status: row.invoice_status,
+      createdAt: row.created_at
+    })),
+    ...(documents.data ?? []).map(row => ({
+      id: row.id,
+      title: row.document_no,
+      status: row.status,
+      createdAt: row.created_at
+    }))
+  ].sort((a, b) =>
+    String(b.createdAt).localeCompare(String(a.createdAt))
+  ).slice(0, limit);
+}

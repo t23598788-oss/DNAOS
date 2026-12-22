@@ -1,3 +1,4 @@
+// ACCOUNT_AXIS: tokens are listed/created only for auth.email of the caller (own tokens only) - verified in source.
 /**
  * GET  /api/admin/api-tokens  — list tokens for current user
  * POST /api/admin/api-tokens  — create a new token

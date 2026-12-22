@@ -5,6 +5,7 @@ import { ResponseGateway } from "../engines/response.ts"
 import { classifyReceiptImage } from "../engines/ocr-classify.ts"
 import { processClassifiedImage } from "../engines/process-classified-image.ts"
 import { matchOwnerSlipToPartnerPayable } from "../engines/owner-dispatcher.ts"
+import { resolveExternalIdentity } from "../../_shared/connect-identity.ts"
 
 // Exported for handlers/file.ts (owner, 2026-07-31: PDFs sent via LINE's
 // "file" message type need the exact same classify pipeline this handler
@@ -37,6 +38,7 @@ export async function handleImage(ctx: HandlerContext): Promise<void> {
     userId:  ctx.userId,
     groupId: ctx.groupId,
     channelDestination: ctx.channelDestination,
+    channelAccessToken: ctx.channelAccessToken,
     rawType: "image",
     rawText: messageId,
     status:  "new",
@@ -62,14 +64,18 @@ export async function handleImage(ctx: HandlerContext): Promise<void> {
   // Synchronous now: no ai_tasks queue wait for this task, since Claude's
   // API is directly reachable from this cloud function (unlike the
   // OTP/bank-portal automation, nothing here needs the owner's own Mac).
-  const { data: profile } = await ctx.supabase
-    .from("line_profiles").select("role").eq("line_user_id", ctx.userId).maybeSingle()
+  // Canonical Connect identity (connect_identity_current) — the ONE read
+  // model. Legacy line_profiles is a read-only projection, never authority.
+  const identity = ctx.userId
+    ? await resolveExternalIdentity(ctx.supabase, "line", ctx.userId)
+    : null
+  const profile = identity ? { role: identity.role } : null
 
   const { data: fileData } = await ctx.supabase.storage.from("attachments").download(mediaPath)
   const classified = fileData
     ? await classifyReceiptImage(
         { base64: bytesToBase64(new Uint8Array(await fileData.arrayBuffer())), mediaType: guessMediaType(mediaPath) },
-        profile?.role ?? null,
+        identity?.role ?? null,
       ).catch((e: Error) => { console.error("[handleImage] Claude classify failed:", e.message); return null })
     : null
 

@@ -17,10 +17,6 @@ import {
 } from "@/core/authority/data-scope";
 import { loadAuthorityContext, loadOrganizationMembership } from "./load";
 
-function isPlatformRole(role: string | null | undefined): boolean {
-  return role === "super_admin";
-}
-
 export async function resolveSessionDataScope(user: AuthedUser): Promise<DataScope> {
   const profileId = user.canonicalProfileId ?? user.id;
   const loaded = await loadAuthorityContext({
@@ -30,11 +26,16 @@ export async function resolveSessionDataScope(user: AuthedUser): Promise<DataSco
     resolvedBy: user.resolvedBy ?? null,
     emailConfirmed: user.emailConfirmed ?? null,
   });
+  // B3 eligibility gate (load.ts): unverified/mismatched sessions get NO
+  // data scope at all - never account scope from an unproven profile id.
+  if (!loaded.organizationScope.eligible || loaded.organizationScope.reason === "MEMBERSHIP_LOOKUP_FAILED") {
+    return NO_DATA_SCOPE;
+  }
   return resolveDataScope({
     profileId: loaded.actor.profileId,
     role: user.role,
     organizationIds: loaded.actor.organizationIds,
-    reason: loaded.organizationScope.reason,
+    reason: loaded.organizationScope.eligible ? loaded.organizationScope.reason : undefined,
   });
 }
 
@@ -47,9 +48,8 @@ export async function resolveTokenDataScope(
   profile: { id: string; role: string | null } | null,
 ): Promise<DataScope> {
   if (!profile?.id) return NO_DATA_SCOPE;
-  if (isPlatformRole(profile.role)) {
-    return platformDataScope({ profileId: profile.id, role: profile.role, reason: "TOKEN_PLATFORM_SUPER_ADMIN" });
-  }
+  // Token role never grants platform scope either (super_admin included):
+  // membership -> organization, no membership -> account (own companies).
   const membership = await loadOrganizationMembership(profile.id);
   if (membership.error) return NO_DATA_SCOPE;
   return resolveDataScope({

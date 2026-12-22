@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNA OS — Corporate Portal IA (Local Preview)</title>
+<meta name="description" content="Local UI Preview ของโครงสร้างสารสนเทศเว็บไซต์หลัก DNA OS จัดกลุ่มตามผู้ใช้งานจริง จากผลสำรวจ dnaos.dev 2026-12-02">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">ข้ามไปเนื้อหาหลัก</a>
+
+<div class="preview-bar" role="note">
+  <div class="wrap preview-bar__inner">
+    <span class="preview-bar__dot" aria-hidden="true"></span>
+    <strong>Local Preview</strong>
+    <span>ข้อเสนอโครงสร้างสารสนเทศ — ไม่ใช่ Production และไม่มีการแก้ไขเว็บจริง</span>
+    <span class="preview-bar__spacer"></span>
+    <a href="https://dnaos.dev/" target="_blank" rel="noreferrer">เปิดเว็บจริง ↗</a>
+  </div>
+</div>
+
+<header class="site-head">
+  <div class="wrap site-head__inner">
+    <a class="brand" href="#top">
+      <span class="brand__mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none"><path d="M8 5c0 7 8 7 8 11s-8 4-8 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M24 5c0 7-8 7-8 11s8 4 8 11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M11 9h10M11 23h10M13 16h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </span>
+      <span class="brand__text"><strong>DNA OS</strong><small>Corporate Portal</small></span>
+    </a>
+
+    <nav class="nav" aria-label="เมนูหลัก">
+      <a href="#audiences">กลุ่มผู้ใช้</a>
+      <a href="#catalog">บริการและคู่มือ</a>
+      <a href="#pages">หน้าเว็บ 41 หน้า</a>
+      <a href="#api">API</a>
+      <a href="#status">สถานะและข้อตัดสินใจ</a>
+      <a href="#xsopen">XS OPEN THAILAND</a>
+    </nav>
+
+    <a class="head-cta" href="https://dnaos.dev/login" target="_blank" rel="noreferrer">เข้าสู่ระบบ DNA OS ↗</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow">Corporate Portal · Information Architecture</p>
+        <h1>ทางเข้าเดียวที่ชัดเจน<br>สำหรับทุกบทบาทในระบบนิเวศ DNA OS</h1>
+        <p class="lede">จัดระเบียบเว็บไซต์หลักจากข้อมูลที่ตรวจพบจริง — 41 หน้า, คู่มือเชื่อมต่อ 32 รายการ และทะเบียน API 90 คำสั่ง — แยกทางเข้าสำหรับผู้ใช้งาน นักพัฒนา ผู้ให้บริการเทคโนโลยี บริษัทโครงสร้างพื้นฐาน พันธมิตร นักลงทุน และผู้ลงโฆษณา</p>
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="#audiences">ดูทางเข้าตามกลุ่มผู้ใช้</a>
+          <a class="btn btn--ghost" href="#xsopen">วิสัยทัศน์ XS OPEN THAILAND</a>
+        </div>
+        <p class="hero__note">อ้างอิงผลสำรวจ <time datetime="2026-12-02">2 ธันวาคม 2026</time> · READ ONLY · ไม่สร้างบริการหรือความสามารถใหม่</p>
+      </div>
+
+      <aside class="hero__panel" aria-label="ตัวเลขจากผลสำรวจ">
+        <div class="stat"><strong>41</strong><span>หน้าที่ตอบ 200<br>และอยู่ในโครงเว็บจริง</span></div>
+        <div class="stat"><strong>32</strong><span>คู่มือเชื่อมต่อ<br>ใน 9 หมวดเดิม</span></div>
+        <div class="stat"><strong>90</strong><span>คำสั่ง API<br>ที่ประกาศสาธารณะ</span></div>
+        <div class="stat"><strong>7</strong><span>กลุ่มผู้ใช้<br>ที่ต้องมีทางเข้า</span></div>
+        <p class="hero__panel-note">ตัวเลขทั้งหมดมาจากผลสำรวจ ไม่ใช่ประมาณการ</p>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="audiences">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="kicker">01 · Audience Entrances</p>
+        <h2>เจ็ดกลุ่มผู้ใช้ เจ็ดเส้นทางที่แตกต่าง</h2>
+        <p>เลือกกลุ่มเพื่อดูทางเข้าใช้งาน คำอธิบาย ความสามารถ ช่องทางเชื่อมต่อ และเอกสารอ้างอิง — เฉพาะปลายทางที่ยืนยันแล้วว่ามีจริงในผลสำรวจ</p>
+      </header>
+
+      <div class="audience-grid" id="audienceGrid" role="tablist" aria-label="กลุ่มผู้ใช้"></div>
+      <div class="audience-detail" id="audienceDetail" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section class="section section--vision" id="xsopen">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="kicker">Vision · XS OPEN THAILAND</p>
+        <h2>วิสัยทัศน์ขับเคลื่อนระบบนิเวศทางเศรษฐกิจ</h2>
+        <p>นำเสนอในฐานะโครงการ/วิสัยทัศน์ แยกบทบาทออกจาก DNA OS ซึ่งเป็นโครงสร้างพื้นฐานเทคโนโลยี — ไม่มีหน้า ไม่มี API และไม่มีช่องทางที่ตรวจสอบได้ในผลสำรวจปัจจุบัน</p>
+      </header>
+      <div id="xsOpenContainer"></div>
+    </div>
+  </section>
+
+  <section class="section section--data" id="catalog">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="kicker">02 · Service Catalog</p>
+        <h2>บริการและคู่มือ จัดตามหน้าที่จริง</h2>
+        <p>32 รายการจากคู่มือเชื่อมต่อเดิม จัดกลุ่มใหม่ตามหน้าที่ (ไม่ใช่ตามชื่อหมวดบนเว็บ) พร้อมสถานะการใช้งานและเอกสารผู้ให้บริการตามที่แต่ละหน้าประกาศ</p>
+      </header>
+
+      <div class="catalog-toolbar">
+        <div class="filter" role="group" aria-label="กรองตามกลุ่มผู้ใช้">
+          <button class="chip is-on" data-audience="all" type="button">ทั้งหมด</button>
+          <button class="chip" data-audience="users" type="button">ผู้ใช้งาน</button>
+          <button class="chip" data-audience="developers" type="button">นักพัฒนา</button>
+          <button class="chip" data-audience="providers" type="button">ผู้ให้บริการเทคโนโลยี</button>
+          <button class="chip" data-audience="infra" type="button">โครงสร้างพื้นฐาน</button>
+          <button class="chip" data-audience="partners" type="button">พันธมิตร</button>
+          <button class="chip" data-audience="investors" type="button">นักลงทุน</button>
+          <button class="chip" data-audience="education" type="button">การศึกษาและวิจัย</button>
+        </div>
+        <label class="search">
+          <span class="sr-only">ค้นหาบริการ</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="catalogSearch" type="search" placeholder="ค้นหาชื่อบริการหรือคำอธิบาย" autocomplete="off">
+        </label>
+      </div>
+
+      <p class="catalog-count" id="catalogCount" aria-live="polite"></p>
+      <div id="catalogGroups"></div>
+      <p class="empty" id="catalogEmpty" hidden>ไม่พบบริการที่ตรงกับตัวกรอง — ล้างตัวกรองหรือลองคำค้นอื่น</p>
+    </div>
+  </section>
+
+  <section class="section" id="pages">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="kicker">03 · Page Inventory</p>
+        <h2>41 หน้า แบ่งตามหน้าที่จริง</h2>
+        <p>ทุกหน้าถูกนับหนึ่งครั้ง — ไม่มีหน้าซ้ำในสารบัญ และไม่มีหน้าใหม่ที่ไม่มีอยู่จริง</p>
+      </header>
+
+      <div class="coverage" id="coverage"></div>
+      <div class="page-table-wrap">
+        <table class="page-table">
+          <caption class="sr-only">ทะเบียนหน้าเว็บ 41 หน้าแบ่งตามหน้าที่</caption>
+          <thead>
+            <tr><th scope="col">หมวดหน้าที่</th><th scope="col">หน้า</th><th scope="col">สถานะ</th><th scope="col">เอกสาร/ทางเข้า</th></tr>
+          </thead>
+          <tbody id="pageTableBody"></tbody>
+        </table>
+      </div>
+      <p class="footnote">หน้าแรกเป็น single page ที่มี 4 anchor ภายใน (#top, #domains, #system-map, #rules) — นับเป็น 1 หน้า ไม่ใช่ 4 หน้า</p>
+    </div>
+  </section>
+
+  <section class="section section--dark" id="api">
+    <div class="wrap">
+      <div class="api-grid">
+        <div>
+          <p class="kicker kicker--light">04 · API Registry</p>
+          <h2>ทะเบียน API ที่มีอยู่จริง</h2>
+          <p class="lede">DNA OS เปิด catalog คำสั่งแบบอ่านได้สาธารณะผ่านเอกสารนักพัฒนา และให้เรียกคำสั่งอ่านด้วยบัญชีที่มีสิทธิ์ — ไม่มีการเปิดโครงสร้างพื้นฐานภายในบนพอร์ทัลนี้</p>
+          <div class="api-actions">
+            <a class="btn btn--light" href="https://dnaos.dev/developers/api/spec" target="_blank" rel="noreferrer">รายการคำสั่ง API ↗</a>
+            <a class="btn btn--outline-light" href="https://dnaos.dev/developers/quickstart" target="_blank" rel="noreferrer">เริ่มใช้งาน ↗</a>
+          </div>
+        </div>
+        <dl class="api-facts">
+          <div><dt>คำสั่งที่ประกาศ</dt><dd>90</dd></div>
+          <div><dt>รูปแบบการยืนยันตัวตน</dt><dd>API Token ของบัญชี DNA OS<br><span>ส่งใน header — ตามเอกสาร authentication</span></dd></div>
+          <div><dt>คำสั่งอ่าน</dt><dd>POST <code>/api/v1/query</code><br><span>เฉพาะบัญชีที่มีสิทธิ์และขอบเขตองค์กร</span></dd></div>
+          <div><dt>Catalog สาธารณะ</dt><dd>GET <code>/api/v1/spec</code><br><span>เปิดอ่านได้ก่อนเข้าสู่ระบบ</span></dd></div>
+        </dl>
+      </div>
+      <div class="api-doc-grid" aria-label="เอกสารนักพัฒนา">
+        <a href="https://dnaos.dev/developers" target="_blank" rel="noreferrer"><strong>ภาพรวม</strong><span>เริ่มต้นกับ DNA OS</span></a>
+        <a href="https://dnaos.dev/developers/authentication" target="_blank" rel="noreferrer"><strong>บัญชีและ API Token</strong><span>Sandbox / Production · สิทธิ์บัญชี</span></a>
+        <a href="https://dnaos.dev/developers/api/spec" target="_blank" rel="noreferrer"><strong>รายการคำสั่ง</strong><span>GET · พารามิเตอร์จากทะเบียน</span></a>
+        <a href="https://dnaos.dev/developers/api/query" target="_blank" rel="noreferrer"><strong>เรียกคำสั่งอ่าน</strong><span>POST · คำขอ/ผลตอบกลับ</span></a>
+        <a href="https://dnaos.dev/developers/errors" target="_blank" rel="noreferrer"><strong>สถานะและข้อผิดพลาด</strong><span>400 · 401 · 403 · 503</span></a>
+      </div>
+      <p class="api-warning">Public API spec ยังอ้างปลายทางประกอบบางรายการที่ใช้งานไม่ได้ — รายละเอียดเชิงเทคนิคอยู่ในเอกสารผลสำรวจสำหรับเจ้าของระบบ ไม่แสดงบนพอร์ทัลสาธารณะ</p>
+    </div>
+  </section>
+
+  <section class="section" id="status">
+    <div class="wrap">
+      <header class="section__head">
+        <p class="kicker">05 · Destination Status</p>
+        <h2>ปลายทาง 404 รายการไม่มีลิงก์ และข้อตัดสินใจ</h2>
+        <p>ตรวจจากผลสำรวจ — พอร์ทัลตัวอย่างนี้จะไม่สร้างลิงก์ไปยังปลายทางที่ตอบ 404 และไม่เดาความสามารถที่ยังไม่มี</p>
+      </header>
+
+      <div class="status-grid">
+        <article class="status-card">
+          <header><span class="badge badge--stop">404</span><h3>ปลายทางที่ยังไม่มีจริง</h3></header>
+          <ul class="status-list" id="brokenList"></ul>
+          <p class="status-note">ไม่ถูกทำให้กดได้ในพอร์ทัลนี้ และไม่ถูกนับเป็นทางเข้าใช้งาน</p>
+        </article>
+
+        <article class="status-card">
+          <header><span class="badge badge--warn">ไม่มีลิงก์</span><h3>เนื้อหาที่เป็นข้อความล้วน</h3></header>
+          <ul class="status-list" id="noLinkList"></ul>
+          <p class="status-note">หากต้องการให้กดได้ ต้องมีหน้าใหม่หรือปลายทางจริงก่อน — ยังไม่สร้างในรอบนี้</p>
+        </article>
+
+        <article class="status-card">
+          <header><span class="badge">ซ้ำ</span><h3>รายการซ้ำที่ควรตัดสินใจ</h3></header>
+          <ul class="status-list" id="duplicateList"></ul>
+        </article>
+
+        <article class="status-card status-card--wide">
+          <header><span class="badge badge--decision">รออนุมัติ</span><h3>ข้อตัดสินใจก่อนเริ่มจัดวางไอคอนและปุ่มนำทาง</h3></header>
+          <ol class="decision-list" id="decisionList"></ol>
+        </article>
+      </div>
+
+      <div class="source-box">
+        <h3>แหล่งข้อมูลและขอบเขต</h3>
+        <p>ผลสำรวจ read-only ของ <a href="https://dnaos.dev/" target="_blank" rel="noreferrer">dnaos.dev</a> วันที่ 2 ธันวาคม 2026: หน้าเว็บ 41 หน้า, คู่มือเชื่อมต่อ 32 รายการ, เอกสารนักพัฒนา 7 หน้า, public API spec 90 คำสั่ง และการตรวจสถานะปลายทาง 404 — รายละเอียดเต็มอยู่ใน <code>docs/audits/dnaos-dev-navigation-registry-2026-12-02.md</code></p>
+        <p class="source-box__note">Local Preview นี้เป็นไฟล์ static แยกจากแอป Workspace — ไม่แก้ไข Production และไม่แตะ Workspace UI Baseline <code>ae7eef07</code></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap site-foot__inner">
+    <div>
+      <span class="brand__text"><strong>DNA OS</strong><small>Corporate Portal · Information Architecture</small></span>
+      <p>ข้อเสนอเพื่อการตรวจรับ — ยังไม่มีการจัดวางไอคอนหรือแก้ไขเว็บไซต์จริง</p>
+    </div>
+    <nav aria-label="เมนูท้าย">
+      <a href="#audiences">กลุ่มผู้ใช้</a>
+      <a href="#catalog">บริการ</a>
+      <a href="#pages">หน้าเว็บ</a>
+      <a href="#api">API</a>
+      <a href="#status">สถานะ</a>
+      <a href="#xsopen">XS OPEN</a>
+    </nav>
+  </div>
+</footer>
+
+<noscript><div class="wrap noscript">พอร์ทัลตัวอย่างนี้ต้องใช้ JavaScript ในการสลับกลุ่มผู้ใช้และกรองบริการ (ไฟล์ local ทั้งหมด ไม่มีการส่งข้อมูลออก)</div></noscript>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

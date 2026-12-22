@@ -15,7 +15,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.43.4"
 import { tryAutoConfirmPayment } from "../line-webhook-v2/engines/auto-confirm-payment.ts"
 import { ResponseGateway } from "../line-webhook-v2/engines/response.ts"
-import { getGmailAccessToken, extractBodyText } from "../_shared/gmail-client.ts"
+import { getGmailAccessToken, extractBodyText, getGmailConnectorProvenance } from "../_shared/gmail-client.ts"
 import { sendConnectEventCommand, CONNECT_PROVIDER } from "../_shared/connect-event.ts"
 
 // getAccessToken/base64UrlDecode/htmlToPlainText/findPart/extractBodyText
@@ -277,6 +277,18 @@ Deno.serve(async (req) => {
     if (error) errors.push(`message ${id}: ${error.message}`)
     else {
       inserted++
+      // ส่งต่อรหัสบัญชีต้นทาง (Gmail connector) เข้า audit เดิม — ไม่แตะ raw_subject/raw_body (หลักฐานต้นฉบับ)
+      // actor_user_id = created_by_admin_id ของ connector เท่านั้นเมื่อมีค่าจริง (null = พิสูจน์ไม่ได้ ห้ามเดา)
+      const gmailSrc = getGmailConnectorProvenance()
+      await supabase.from("audit_logs").insert({
+        entity_type: "bank_notification",
+        entity_id: id,
+        action: "document.created",
+        field: "gmail_message_id",
+        actor_user_id: gmailSrc.createdByAdminId ?? null,
+        new_value: JSON.stringify({ value: { gmail_message_id: id, reference_number: parsed.reference_number }, evidence: { actor: "system:bank-email-sync", connector_id: gmailSrc.connectorId, connector_slug: gmailSrc.connectorSlug, created_by_admin_id: gmailSrc.createdByAdminId, gmail_message_id: id } }),
+        created_at: new Date().toISOString(),
+      })
       if (parsed.reference_number && parsed.amount) {
         await matchPendingOnNewEmail(supabase, parsed.reference_number, Number(parsed.amount))
       }

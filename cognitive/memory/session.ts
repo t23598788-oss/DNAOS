@@ -207,11 +207,11 @@ export function whatChanged(sessionKey?: string | null): StateTransition[] {
 }
 
 export function whatIsPending(sessionKey?: string | null): string[] {
-  return getOrCreate(sessionKey).pending_actions;
+  return [...getOrCreate(sessionKey).pending_actions];
 }
 
 export function whatWasCancelled(sessionKey?: string | null): string[] {
-  return getOrCreate(sessionKey).cancelled_actions;
+  return [...getOrCreate(sessionKey).cancelled_actions];
 }
 
 export function whatIsCurrentGoal(sessionKey?: string | null): string | null {
@@ -220,13 +220,42 @@ export function whatIsCurrentGoal(sessionKey?: string | null): string | null {
 
 export function cancelPending(action: string, sessionKey?: string | null): void {
   const mem = getOrCreate(sessionKey);
+  if (!mem.pending_actions.includes(action)) return;
+
   mem.pending_actions = mem.pending_actions.filter(a => a !== action);
   mem.cancelled_actions.push(action);
   mem.updated_at = new Date().toISOString();
 }
 
+/**
+ * รหัสต้นทางของผลลัพธ์ล่าสุดที่แสดงใน Workspace ของเซสชันนี้ (partner_id,
+ * document_no, message ids ฯลฯ) — เก็บใน last_results เดิมของเซสชันที่แยกตาม
+ * ผู้ใช้แล้ว (keyOf บังคับ) เพื่อให้คำถามต่อเนื่อง ("ข้อความของบริษัทนี้",
+ * "สลิปของใบนั้น") อ้างถึงข้อมูลที่เห็นอยู่ได้โดยใช้รหัสจริง ไม่เดาจากชื่อ
+ * และไม่ข้ามบัญชี เพราะ key มาจากบัญชีที่ยืนยันตัวตนแล้วที่ route เท่านั้น
+ */
+export function rememberShownRefs(
+  sessionKey: string | null | undefined,
+  refs: Record<string, unknown>,
+): void {
+  if (!sessionKey || Object.keys(refs).length === 0) return;
+  const mem = getOrCreate(sessionKey);
+  const prev = (mem.last_results.shown_refs ?? null) as Record<string, unknown> | null;
+  mem.last_results.shown_refs = { ...(prev ?? {}), ...refs };
+  mem.updated_at = new Date().toISOString();
+}
+
+export function getShownRefs(sessionKey: string | null | undefined): Record<string, unknown> {
+  if (!sessionKey) return {};
+  const mem = getOrCreate(sessionKey);
+  const refs = mem.last_results.shown_refs;
+  return refs && typeof refs === "object" ? (refs as Record<string, unknown>) : {};
+}
+
 export function executePending(action: string, sessionKey?: string | null): void {
   const mem = getOrCreate(sessionKey);
+  // Mirror cancelPending: only move an action that is actually pending.
+  if (!mem.pending_actions.includes(action)) return;
   mem.pending_actions = mem.pending_actions.filter(a => a !== action);
   mem.previous_actions.push(action);
   mem.updated_at = new Date().toISOString();

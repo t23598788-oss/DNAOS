@@ -1,6 +1,40 @@
 import { getServerSupabaseClient } from "@/gateway/auth";
 import permissions from "@/registry/permissions.json";
 import { isConfirmedEmail, resolveIdentityContext, type ProfileLookup, type LinkedIdentity } from "@/core/identity/identity";
+import { cookies } from "next/headers";
+import { sanitizeOrgCookie } from "./orgContext";
+
+type RoleRow = { role: string | null };
+const ROLE_RANK: Record<string, number> = {
+  customer: 1,
+  partner: 2,
+  employee: 3,
+  admin: 4,
+  super_admin: 5,
+  ai_service: 5,
+};
+const ORG_ROLE_TO_APP: Record<string, AppRole> = {
+  owner: "admin",
+  admin: "admin",
+  employee: "employee",
+  member: "employee",
+};
+function asAppRole(v: string | null | undefined): AppRole | null {
+  if (!v) return null;
+  const r = v.trim().toLowerCase();
+  return (ROLE_RANK[r] ? (r as AppRole) : null);
+}
+function strongestRole(candidates: Array<string | null | undefined>, fallback: AppRole): AppRole {
+  let best: AppRole = fallback;
+  let bestRank = ROLE_RANK[best] ?? 0;
+  for (const c of candidates) {
+    const role = asAppRole(c);
+    if (!role) continue;
+    const rank = ROLE_RANK[role] ?? 0;
+    if (rank > bestRank) { best = role; bestRank = rank; }
+  }
+  return best;
+}
 
 export type AppRole =
   | "super_admin"
@@ -96,10 +130,30 @@ export async function getAuthedUser(): Promise<AuthedUser | null> {
   // email fallback above and this flag can never disagree.
   const emailConfirmed = isConfirmedEmail(user);
 
+  // Role is resolved for the SELECTED organization context only. We never
+  // choose the highest membership across all orgs and reuse it globally.
+  // Account = auth user id; Organization = explicit workspace org cookie;
+  // Resource/event rights remain enforced by owner/org-scoped queries and
+  // tenant scope. Without a valid selected org membership, fall back to the
+  // base profile role (no elevation).
+  const cookieStore = await cookies();
+  const selectedOrg = sanitizeOrgCookie(cookieStore.get("dna_org_context")?.value);
+  let scopedRole: AppRole | null = null;
+  if (selectedOrg) {
+    const { data: membership } = await supabase
+      .from("org_members")
+      .select("role")
+      .eq("user_id", user.id)
+      .eq("organization_id", selectedOrg)
+      .maybeSingle();
+    scopedRole = ORG_ROLE_TO_APP[(membership as RoleRow | null)?.role ?? ""] ?? null;
+  }
+  const effectiveRole = scopedRole ?? (ctx.canonical.role as AppRole);
+
   return {
     id: user.id,
     email: user.email ?? "",
-    role: ctx.canonical.role as AppRole,
+    role: effectiveRole,
     identities: ctx.identities,
     canonicalProfileId: ctx.canonical.profileId,
     resolvedBy: ctx.canonical.resolvedBy,

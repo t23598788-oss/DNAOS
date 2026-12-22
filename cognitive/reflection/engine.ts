@@ -104,22 +104,25 @@ export function reflect(
     // must not say "สำเร็จ" for that case, or a human reading "สำเร็จ" would
     // reasonably believe the document was already saved when it wasn't.
     if (result.tool.includes(".create") && result.data) {
-      const isPreviewOnly = !!result.data._preview_pending
-      transitions.push({
-        entity_id: result.data.id ?? "",
-        field: "document_status",
-        from: "none",
-        to: isPreviewOnly ? "preview" : "created",
-        timestamp: now,
-      });
-      if (!isPreviewOnly) {
-        memoryUpdates.push({
-          action: "add",
-          key: "pending_actions",
-          value: `ส่ง LINE ${worldState.context.who ?? ""}`,
+      const isPreviewOnly = Boolean(result.data._preview_pending);
+      const documentId = result.data.document_id ?? result.data.id;
+      if (isPreviewOnly || (typeof documentId === "string" && documentId.trim())) {
+        transitions.push({
+          entity_id: isPreviewOnly ? "" : documentId,
+          field: "document_status",
+          from: "none",
+          to: isPreviewOnly ? "preview" : "created",
+          timestamp: now,
         });
+        if (!isPreviewOnly) {
+          memoryUpdates.push({
+            action: "add",
+            key: "pending_actions",
+            value: `ส่ง LINE ${worldState.context.who ?? ""}`,
+          });
+        }
+        lessons.push(isPreviewOnly ? `เตรียมพรีวิวแล้ว รอยืนยัน: ${result.tool}` : `สร้างสำเร็จ: ${result.tool}`);
       }
-      lessons.push(isPreviewOnly ? `เตรียมพรีวิวแล้ว รอยืนยัน: ${result.tool}` : `สร้างสำเร็จ: ${result.tool}`);
     }
 
     // ── เก็บ result ล่าสุด ──

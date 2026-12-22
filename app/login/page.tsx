@@ -151,9 +151,9 @@ function LoginForm() {
 
   async function handleVerifyOtp(e: React.FormEvent) {
     e.preventDefault()
-    const token = (otpInputRef.current?.value ?? otp).replace(/\D/g, "").slice(0, 6)
+    const token = (otpInputRef.current?.value ?? otp).replace(/\D/g, "").slice(0, 8)
     if (!/^\d{6}$/.test(token)) {
-      setError("กรอกรหัส OTP 6 หลัก")
+      setError("กรอกรหัส OTP 8 หลัก")
       return
     }
 
@@ -230,7 +230,7 @@ function LoginForm() {
               disabled={loading}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              className="w-full text-base rounded-xl px-4 py-3 bg-[#F7F4EF] border border-[#E3DACE] shadow-[inset_0_1px_2px_rgba(90,72,52,0.06)] transition hover:border-[#D5C8B6] focus:outline-none focus:border-[#B49C7C] focus:bg-white focus:ring-2 focus:ring-[#B49C7C]/25 disabled:opacity-50"
+              className="w-full text-base rounded-xl px-4 py-3 bg-[#F7F7F5] border border-[#D4D4D4] shadow-[inset_0_1px_2px_rgba(90,72,52,0.06)] transition hover:border-[#D5C8B6] focus:outline-none focus:border-[#B49C7C] focus:bg-white focus:ring-2 focus:ring-[#B49C7C]/25 disabled:opacity-50"
               placeholder="you@company.com"
             />
           </div>
@@ -266,13 +266,13 @@ function LoginForm() {
               inputMode="numeric"
               autoComplete="one-time-code"
               pattern="[0-9]{6}"
-              maxLength={6}
+              maxLength={8}
               required
               disabled={loading}
               value={otp}
-              onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 6))}
-              className="w-full text-center text-2xl tracking-[0.5em] font-semibold rounded-xl px-4 py-3 bg-[#F7F4EF] border border-[#E3DACE] focus:outline-none focus:border-[#B49C7C] focus:bg-white focus:ring-2 focus:ring-[#B49C7C]/25 disabled:opacity-50"
-              placeholder="••••••"
+              onChange={(event) => setOtp(event.target.value.replace(/\D/g, "").slice(0, 8))}
+              className="w-full text-center text-2xl tracking-[0.5em] font-semibold rounded-xl px-4 py-3 bg-[#F7F7F5] border border-[#D4D4D4] focus:outline-none focus:border-[#B49C7C] focus:bg-white focus:ring-2 focus:ring-[#B49C7C]/25 disabled:opacity-50"
+              placeholder="••••••••"
               aria-describedby="otp-help"
             />
             <p id="otp-help" className="mt-2 text-xs text-stone-500">
@@ -291,7 +291,7 @@ function LoginForm() {
             disabled={loading || otp.length !== 6}
             className="w-full py-3.5 rounded-xl bg-stone-900 text-white text-base font-semibold shadow-[0_2px_8px_-2px_rgba(70,58,44,0.28)] transition hover:bg-stone-800 hover:shadow-[0_5px_16px_-4px_rgba(70,58,44,0.30)] active:translate-y-[0.5px] disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
           >
-            {loading ? "กำลังตรวจสอบ..." : "ยืนยันและเข้า Workspace"}
+            {loading ? "กำลังตรวจสอบ..." : "ยืนยันและเข้าสู่ระบบ"}
           </button>
 
           <div className="flex items-center justify-between gap-4 text-sm">
@@ -329,9 +329,9 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-[#F0EBE5] flex items-center justify-center p-6">
+    <div className="min-h-screen bg-[#FFFFFF] flex items-center justify-center p-6">
       <div className="w-full max-w-md">
-        <div className="bg-[#FDFBF8] rounded-2xl border border-[#E9E1D6] px-10 py-12 shadow-[0_2px_6px_-2px_rgba(96,78,58,0.10),0_22px_60px_-24px_rgba(96,78,58,0.30)]">
+        <div className="bg-[#FFFFFF] rounded-2xl border border-[#D4D4D4] px-10 py-12 shadow-[0_2px_6px_-2px_rgba(96,78,58,0.10),0_22px_60px_-24px_rgba(96,78,58,0.30)]">
           <div className="mb-10 flex justify-center">
             {/* Official DNA OS master brand mark (D icon + wordmark).
                 Source: DNA-OS-INFRASTRUCTURE connections/connection-registry/
@@ -360,16 +360,6 @@ export default function LoginPage() {
           </Suspense>
         </div>
 
-        <p className="mt-8 text-center text-sm text-stone-400">
-          DNA OS — Single Sign-On
-          <br />
-          <a href="/register" className="mt-1 inline-block text-sm text-[#1e6fa8] hover:underline">
-            ยังไม่มีบัญชี? สมัครสมาชิก
-          </a>
-          <a href="/install" className="mt-1 inline-block text-xs text-[#1e6fa8] hover:underline">
-            วิธีติดตั้งแอปลงเครื่อง (iOS / Android / คอมพิวเตอร์)
-          </a>
-        </p>
       </div>
     </div>
   )

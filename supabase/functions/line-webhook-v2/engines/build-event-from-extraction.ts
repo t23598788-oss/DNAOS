@@ -7,6 +7,7 @@
 // business_events insert + awaiting_info handoff happens, not duplicated.
 import { tryCompleteAwaitingEvent, type FollowupReply } from "./event-followup.ts"
 import { sendConnectEventCommand, CONNECT_PROVIDER } from "../../_shared/connect-event.ts"
+import { resolveExternalIdentity } from "../../_shared/connect-identity.ts"
 
 export interface ExtractedEvent {
   event_type: string
@@ -29,9 +30,12 @@ export async function buildEventFromExtraction(
   if (!extracted?.event_type) return null
   if (extracted.event_type === "อื่นๆ" && !extracted.material_text) return null
 
-  const { data: link } = await supabase
-    .from("company_line_links").select("company_id").eq("line_user_id", userId).maybeSingle()
-  const partnerId = link?.company_id ?? null
+  // Canonical Connect identity — partner is set ONLY when this LINE sender
+  // resolves to exactly one company in connect_identity_current. The legacy
+  // company_line_links projection is HISTORICAL/empty, which silently produced
+  // partner-less events. Unknown identity stays partner-less (never guessed).
+  const identity = await resolveExternalIdentity(supabase, "line", userId)
+  const partnerId = identity?.companyId ?? null
 
   const { count } = await supabase
     .from("business_events").select("id", { count: "exact", head: true })

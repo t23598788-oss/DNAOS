@@ -73,7 +73,7 @@ export function getChromeDriverRuntimeContract(): RuntimeContract {
     .map((r: any) => r.suggested_resolution as string);
 
   return {
-    identity: `Chrome Driver — ${TARGET_FILE} — controls Google Chrome (com.google.Chrome) via AppleScript/System Events`,
+    identity: `Chrome Driver — ${TARGET_FILE} — internal runtime driver descriptor`,
     purpose: moduleEntry?.purpose ?? "(no module-registry.json purpose recorded)",
     responsibilities: [
       "search(query) — opens a Google search URL for the query via AppleScript 'open location'",
@@ -97,13 +97,13 @@ export function getChromeDriverRuntimeContract(): RuntimeContract {
     currentState: archNode?.status === "OK" && driverEntry?.status === "active" ? "READY" : "PARTIAL",
     knownProblems,
     missingKnowledge: [
-      "No automated test verifies the AppleScript automation actually works against a real running Chrome instance — cannot be checked by tsc/static analysis alone.",
+      "No automated live-runtime test in this environment; static analysis only.",
     ],
     missingCapabilities,
     missingDependencies: [],
     resourcesNeeded: [
-      "A running macOS host with Google Chrome (com.google.Chrome) installed",
-      "macOS Accessibility permission granted to the process running this driver (required for System Events automation)",
+      "Runtime host with Chrome runtime available (internal)",
+      "Required OS permissions granted for runtime automation (internal)",
     ],
     requestedActions,
     executionScope: [TARGET_FILE, "plugins/drivers/chrome.selfDescription.ts"],

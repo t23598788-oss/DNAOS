@@ -146,7 +146,11 @@ async function persistLineItems(kind: WriteDocumentKind, documentId: string, ite
 /**
  * Create a document + its line items + version 1 (real snapshot, never a rebuild).
  */
-export async function createDocument(input: WriteDocumentInput): Promise<WriteDocumentResult> {
+export async function createDocument(
+  input: WriteDocumentInput,
+  /** Supplied separately by the trusted route after reading the website session. */
+  ownerAccountId?: string,
+): Promise<WriteDocumentResult> {
   const db = supabaseAdmin();
   const totals = computeCanonicalTotals(input);
   const table = input.kind === "invoice" ? "invoices" : "standalone_documents";
@@ -215,6 +219,7 @@ export async function createDocument(input: WriteDocumentInput): Promise<WriteDo
       p_actor: input.actor,
       p_version_snapshot: buildVersionSnapshot({
         document_kind: "invoice",
+        owner_account_id: ownerAccountId,
         document_no: input.document_no,
         document_type: "invoice",
         issue_date: issueDate,
@@ -297,7 +302,7 @@ export async function createDocument(input: WriteDocumentInput): Promise<WriteDo
       actor: input.actor,
       status: "active",
       line_items: input.items,
-    });
+    }, ownerAccountId);
 
     await recordCanonicalAudit({
       action: "document.created",
@@ -376,6 +381,7 @@ async function rollbackPartialDocument(input: {
  */
 function buildVersionSnapshot(input: {
   document_kind: WriteDocumentKind;
+  owner_account_id?: string;
   document_no: string | null;
   document_type: string;
   issue_date: string | null;
@@ -387,6 +393,7 @@ function buildVersionSnapshot(input: {
 }): Record<string, unknown> {
   return {
     document_kind: input.document_kind,
+    ...(input.owner_account_id ? { owner_account_id: input.owner_account_id } : {}),
     document_no: input.document_no,
     document_type: input.document_type,
     issue_date: input.issue_date,
@@ -411,7 +418,7 @@ export async function createVersion(input: {
   line_items?: DocumentLineItem[];
   data_completeness?: "FULL" | "LEGACY_PARTIAL";
   note?: string | null;
-}): Promise<{ id: string; version_no: number; previous_version_id: string | null; data_completeness: string }> {
+}, ownerAccountId?: string): Promise<{ id: string; version_no: number; previous_version_id: string | null; data_completeness: string }> {
   const db = supabaseAdmin();
   const table = input.document_kind === "invoice" ? "invoices" : "standalone_documents";
   const { data: doc, error: docErr } = await db.from(table).select("*").eq("id", input.document_id).maybeSingle();
@@ -439,6 +446,7 @@ export async function createVersion(input: {
 
   const snapshot = buildVersionSnapshot({
     document_kind: input.document_kind,
+    owner_account_id: versionNo === 1 ? ownerAccountId : undefined,
     document_no: (row.invoice_no ?? row.document_no ?? null) as string | null,
     document_type: input.document_kind === "invoice" ? "invoice" : String(row.document_type ?? "standalone_document"),
     issue_date: (row.invoice_date ?? row.document_date ?? null) as string | null,

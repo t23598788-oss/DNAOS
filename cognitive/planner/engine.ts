@@ -212,11 +212,16 @@ function resolveSteps(
     ? steps.filter(s => s.tool !== "identity.resolve")
     : steps;
 
+  const stepIds = new Map(filtered.map((step, index) => [step.id, index]));
+  const skippedIdentityIds = new Set(
+    steps.filter(step => !stepIds.has(step.id) && step.tool === "identity.resolve").map(step => step.id),
+  );
+
   return filtered.map((s, idx) => ({
     id: idx,
     tool: s.tool,
-    args: resolveArgs(s.args_template, objective, skipResolve, steps),
-    depends_on: remapDependency(s.depends_on, steps, filtered),
+    args: resolveArgs(s.args_template, objective, stepIds, skippedIdentityIds),
+    depends_on: s.depends_on === null ? null : stepIds.get(s.depends_on) ?? null,
     group: -1, // จะ assign ใน assignGroups
     optional: s.optional,
     retryable: s.retryable,
@@ -229,8 +234,8 @@ function resolveSteps(
 function resolveArgs(
   template: Record<string, string>,
   objective: Objective,
-  skipResolve: boolean,
-  _allSteps: WorkflowStep[],
+  stepIds: ReadonlyMap<number, number>,
+  skippedIdentityIds: ReadonlySet<number>,
 ): Record<string, string> {
   const result: Record<string, string> = {};
   for (const [key, val] of Object.entries(template)) {
@@ -242,32 +247,23 @@ function resolveArgs(
       result[key] = objective.raw_input;
     } else if (val === "$pending_action") {
       result[key] = objective.context.pending_actions[0] ?? "";
-    } else if (val.startsWith("$0.") && skipResolve && objective.who_id) {
-      // identity.resolve ถูกข้าม → แทนด้วย who_id
-      if (val === "$0.id") result[key] = objective.who_id;
-      else if (val === "$0.name") result[key] = objective.who ?? "";
-      else if (val === "$0.location") result[key] = ""; // ต้อง resolve จาก DB
-      else result[key] = val;
     } else {
-      result[key] = val; // $0.id, $1.total → Executor จะแทนค่าจริง
+      const reference = val.match(/^\$(\d+)\.(.+)$/);
+      if (!reference) {
+        result[key] = val;
+        continue;
+      }
+      const originalId = Number(reference[1]);
+      const field = reference[2];
+      if (skippedIdentityIds.has(originalId)) {
+        result[key] = field === "id" ? objective.who_id ?? "" : field === "name" ? objective.who ?? "" : "";
+      } else {
+        const stepId = stepIds.get(originalId);
+        result[key] = stepId === undefined ? "" : "$" + stepId + "." + field;
+      }
     }
   }
   return result;
-}
-
-function remapDependency(
-  originalDep: number | null,
-  originalSteps: WorkflowStep[],
-  filteredSteps: { tool: string }[],
-): number | null {
-  if (originalDep === null) return null;
-
-  const originalTool = originalSteps[originalDep]?.tool;
-  if (!originalTool) return null;
-
-  // ถ้า step ที่ depend ถูกลบ (เช่น identity.resolve) → ไม่มี dependency
-  const newIdx = filteredSteps.findIndex(s => s.tool === originalTool);
-  return newIdx >= 0 ? newIdx : null;
 }
 
 function assignGroups(steps: ToolStepPlan[]): ToolStepPlan[] {

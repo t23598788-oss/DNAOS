@@ -17,6 +17,7 @@ export interface SaveEventInput {
   // schema change) so line_events can separate accounts retrospectively.
   // See HandlerContext.channelDestination in types.ts.
   channelDestination?: string | null
+  channelAccessToken?: string | null
 }
 
 export interface SavedEvent {
@@ -64,45 +65,70 @@ export async function saveEvent(
   let linePicture: string | null = null
   let profileError: string | null = null
 
-  if (input.userId) {
-    // Do we already know this contact's identity (name AND picture) from a
-    // previous event? Name-only isn't "fully known" — LINE occasionally
-    // returns a profile with displayName but no pictureUrl yet (propagation
-    // lag), and we don't want that partial result to permanently block future
-    // retries for the picture.
+  if (input.userId && input.channelDestination) {
+
+    // ค้นหาโปรไฟล์เดิมจาก OA และผู้ติดต่อเดิม
     const { data: known } = await supabase
       .from("line_events")
       .select("line_name, line_picture")
       .eq("line_user_id", input.userId)
-      .not("line_name", "is", null)
-      .not("line_picture", "is", null)
+      .eq("extracted->>channel_destination", input.channelDestination)
+      .order("event_timestamp", { ascending: false })
       .limit(1)
       .maybeSingle()
 
-    if (known) {
-      lineName = known.line_name
-      linePicture = known.line_picture
-    } else {
-      // Either never seen this user, or seen them but still missing a
-      // picture — fetch their real profile again.
-      const profile = await fetchLineProfile(input.userId)
-      if (profile) {
-        lineName = profile.displayName
+    lineName = known?.line_name ?? null
+    linePicture = known?.line_picture ?? null
+
+    // ตรวจโปรไฟล์ล่าสุดทุกครั้งที่ได้รับเหตุการณ์ใหม่
+    try {
+      const profile = await fetchLineProfile(input.userId, input.channelAccessToken ?? null)
+
+      if (profile && !profile.error) {
+        if (profile.displayName && profile.displayName !== lineName) {
+          lineName = profile.displayName
+        }
+
+        // A successful LINE profile without a photo clears the previous photo.
+        // Only a failed lookup keeps the last known value.
         linePicture = profile.pictureUrl
-        profileError = profile.error ?? null
+      } else {
+        profileError = profile?.error ?? "Profile unavailable"
       }
+    } catch (err) {
+      profileError = String(err)
     }
   }
 
-  // Channel audit (owner, 2026-10-07): merge the receiving account's id into
-  // extracted as channel_destination — additive jsonb key, existing readers of
-  // extracted (latitude/address/flex) are unaffected. When neither the
-  // handler's extraction nor a destination exists, extracted stays null exactly
-  // as before (no shape change for the old path).
+  // Channel audit (owner, 2026-10-07): the receiving account's id is recorded
+  // explicitly in channel_destination (column) and kept in extracted for old
+  // readers. Identity resolution (owner, 2026-12-07): the owner comes from the
+  // canonical account row, never from the event payload — so the conversation
+  // mirror can scope this event to the real owner.
   const channelDestination = input.channelDestination ?? null
+  let ownerUserId: string | null = null
+  if (input.userId && channelDestination) {
+    const { data: account } = await supabase
+      .from("connect_external_accounts")
+      .select("owner_user_id, config")
+      .eq("provider", "line")
+      .eq("external_account_id", channelDestination)
+      .maybeSingle()
+
+    const configuredOwner = (account?.config as Record<string, unknown> | null)
+      ?.connection_owner_user_id
+    ownerUserId =
+      (account?.owner_user_id as string | undefined) ??
+      (typeof configuredOwner === "string" ? configuredOwner : null)
+  }
+
   const extracted =
-    input.extracted || channelDestination
-      ? { ...(input.extracted ?? {}), ...(channelDestination ? { channel_destination: channelDestination } : {}) }
+    input.extracted || channelDestination || ownerUserId
+      ? {
+          ...(input.extracted ?? {}),
+          ...(channelDestination ? { channel_destination: channelDestination } : {}),
+          ...(ownerUserId ? { owner_user_id: ownerUserId } : {}),
+        }
       : null
 
   const insertRow = {
@@ -116,6 +142,7 @@ export async function saveEvent(
     event_timestamp:  new Date(input.event.timestamp).toISOString(),
     status:           input.status ?? "new",
     extracted,
+    channel_destination: channelDestination,
     raw_json:         input.event as unknown as Record<string, unknown>,
     line_name:        lineName,
     line_picture:     linePicture,

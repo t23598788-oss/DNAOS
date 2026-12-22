@@ -100,12 +100,55 @@ export async function listTokensForEmail(email: string): Promise<ApiToken[]> {
  *   - "read"                 → app/api/v1/mcp/governance/_lib/auth.ts (read tier) + every read-only MCP tool
  *   - "governance:read"      → same auth helper's read tier (accepted synonym)
  *   - "governance:propose"   → session-proposals / registry-proposals / contractor.task.claim / contractor.evidence.submit
+ *   - "machine:status"       → read-only local machine status commands (e.g. computer.system.status) via /api/v1/query.
+ *                              Explicit capability grant; not implied by org role.
+ *   - "machine:control"      → commanding machine actions (computer.* requiring confirmation).
+ *                              Strictly stronger than machine:status; never implied by read/status.
  * Deliberately ABSENT: "write" (supabase/migrations/20260705000006_api_tokens.sql
  * documents it as "ยังไม่รองรับ" — no runtime implements it), any wildcard, and
  * any admin scope. Adding one of those requires the runtime to exist first.
  */
-export const ALLOWED_API_TOKEN_SCOPES = ["read", "governance:read", "governance:propose"] as const;
+export const ALLOWED_API_TOKEN_SCOPES = ["read", "governance:read", "governance:propose", "machine:status", "machine:control"] as const;
 export type ApiTokenScope = (typeof ALLOWED_API_TOKEN_SCOPES)[number];
+
+// Commands that expose local machine control/status. These require an explicit
+// token capability (machine:status) and are never authorized by org role alone.
+export const MACHINE_STATUS_COMMANDS = new Set<string>(["computer.system.status"]);
+
+/**
+ * คำสั่งควบคุมเครื่อง (computer.*) และคำสั่งอ่านทะเบียน Driver ไม่เปิดแก่ token ทั่วไป (read)
+ * แยกสิทธิ์อ่านสถานะออกจากสิทธิ์สั่งงาน:
+ *  - อ่านสถานะ/อ่านทะเบียน (ไม่ต้องยืนยัน) → machine:status
+ *  - สั่งงานที่ต้องยืนยัน (requires_confirmation ในทะเบียน) → machine:control
+ * token เดิมที่ไม่มี scope เหล่านี้จะไม่ถูกขยายสิทธิ์อัตโนมัติ
+ * (validateApiTokenScopes คงพฤติกรรมเดิม: ไม่ขอ scope ย่อย จะได้เฉพาะ ["read"])
+ */
+export function isMachineControlCommand(command: string): boolean {
+  return (
+    MACHINE_STATUS_COMMANDS.has(command) ||
+    command.startsWith("computer.") ||
+    command === "registry.list_drivers" ||
+    command === "registry.get_driver"
+  );
+}
+
+export function requiredScopeForCommand(command: string): ApiTokenScope {
+  if (isMachineControlCommand(command)) {
+    return (command === "computer.system.status" ||
+            command === "registry.list_drivers" ||
+            command === "registry.get_driver")
+      ? "machine:status"
+      : "machine:control";
+  }
+  return "read";
+}
+
+export function tokenHasScope(scopes: string[] | null | undefined, required: ApiTokenScope): boolean {
+  const s = new Set((scopes ?? []).map((x) => String(x)));
+  if (required === "read") return s.has("read") || s.has("governance:read");
+  if (required === "machine:status") return s.has("machine:status") || s.has("machine:control");
+  return s.has(required);
+}
 
 // TODO (contractor/MCP runtime activation — PAUSED, Owner 2026-09-23, TASK-082):
 // Runtime activation intentionally deferred until DNA OS Owner Settings / Credential
@@ -186,4 +229,59 @@ export async function getApiTokenCallerProfile(
 export async function getApiTokenCallerRole(email: string): Promise<string | null> {
   const profile = await getApiTokenCallerProfile(email);
   return profile?.role ?? null;
+}
+
+export type TokenCallerAuthorization = {
+  profile: { id: string; role: string | null } | null;
+  orgRoles: string[];
+  hasAdminTierMembership: boolean;
+  hasAdminTierProfileRole: boolean;
+  // Gateway access requires a real account + admin-tier authority evidence from the same
+  // identity/membership contract. Data access and machine-control capability are checked
+  // separately (tenant scope + token scope/capability) — this flag is NOT sufficient alone.
+  gatewayAccountAllowed: boolean;
+  reason: string;
+};
+
+const ADMIN_TIER_ROLES = new Set(["super_admin", "admin", "employee"]);
+const ORG_ROLE_TO_ADMIN_TIER = new Set(["owner", "admin"]);
+
+export async function resolveApiTokenCallerAuthorization(email: string): Promise<TokenCallerAuthorization> {
+  const profile = await getApiTokenCallerProfile(email);
+  if (!profile?.id) {
+    return {
+      profile: null,
+      orgRoles: [],
+      hasAdminTierMembership: false,
+      hasAdminTierProfileRole: false,
+      gatewayAccountAllowed: false,
+      reason: "PROFILE_NOT_FOUND",
+    };
+  }
+
+  const profileRole = (profile.role ?? "").trim().toLowerCase();
+  const hasAdminTierProfileRole = ADMIN_TIER_ROLES.has(profileRole);
+  const isPlatformSuperAdmin = profileRole === "super_admin";
+
+  const { data: memberships, error } = await serviceClient()
+    .from("org_members")
+    .select("role")
+    .eq("user_id", profile.id);
+  if (error) throw new Error(error.message);
+
+  const orgRoles = Array.from(new Set((memberships ?? []).map((m: any) => String(m.role ?? "").trim().toLowerCase()).filter(Boolean)));
+  const hasAdminTierMembership = orgRoles.some((r) => ORG_ROLE_TO_ADMIN_TIER.has(r));
+
+  // Same identity contract as session: account authority may come from profile role
+  // or from an actual org membership. This does NOT grant data/machine access by itself.
+  const gatewayAccountAllowed = isPlatformSuperAdmin || hasAdminTierProfileRole || hasAdminTierMembership;
+  const reason = isPlatformSuperAdmin
+    ? "PLATFORM_SUPER_ADMIN"
+    : hasAdminTierProfileRole
+      ? "PROFILE_ADMIN_TIER"
+      : hasAdminTierMembership
+        ? "ORG_MEMBERSHIP_ADMIN_TIER"
+        : "NO_ADMIN_TIER_AUTHORITY";
+
+  return { profile, orgRoles, hasAdminTierMembership, hasAdminTierProfileRole, gatewayAccountAllowed, reason };
 }

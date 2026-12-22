@@ -1,0 +1,55 @@
+{
+    "status": {
+        "code": "1000",
+        "description": "Success"
+    },
+    "data": [
+        {
+            "cd:OrganizationJuristicPerson": {
+                "cd:OrganizationJuristicID": "0102569000191",
+                "cd:OrganizationJuristicNameTH": "ห้างหุ้นส่วนสามัญ อิทส์ ดราวี่",
+                "cd:OrganizationJuristicNameEN": "ITS DRAVIE REGISTERED ORDINARY PARTNERSHIP",
+                "cd:OrganizationJuristicType": "ห้างหุ้นส่วนสามัญนิติบุคคล",
+                "cd:OrganizationJuristicRegisterDate": "20261118",
+                "cd:OrganizationJuristicStatus": "ยังดำเนินกิจการอยู่",
+                "cd:OrganizationJuristicObjective": {
+                    "td:JuristicObjective": {
+                        "td:JuristicObjectiveCode": "46414",
+                        "td:JuristicObjectiveTextTH": "การขายส่งเสื้อผ้า",
+                        "td:JuristicObjectiveTextEN": "Wholesale of clothing"
+                    }
+                },
+                "cd:OrganizationJuristicRegisterCapital": "60000.0",
+                "cd:OrganizationJuristicPaidUpCapital": null,
+                "cd:OrganizationJuristicBranchName": "สำนักงานใหญ่",
+                "cd:OrganizationJuristicAddress": {
+                    "cr:AddressType": {
+                        "cd:Address": "418/523  อาคารอาร์ทิมิส สุขุมวิท 77  ห้องเลขที่ 418/523 ถนนอ่อนนุช",
+                        "cd:Building": "อาร์ทิมิส สุขุมวิท 77",
+                        "cd:RoomNo": "418/523",
+                        "cd:Floor": null,
+                        "cd:AddressNo": "418/523",
+                        "cd:Moo": null,
+                        "cd:Yaek": null,
+                        "cd:Soi": null,
+                        "cd:Trok": null,
+                        "cd:Village": null,
+                        "cd:Road": "อ่อนนุช",
+                        "cd:CitySubDivision": {
+                            "cr:CitySubDivisionCode": "10340200",
+                            "cr:CitySubDivisionTextTH": "อ่อนนุช"
+                        },
+                        "cd:City": {
+                            "cr:CityCode": "1034",
+                            "cr:CityTextTH": "เขตสวนหลวง"
+                        },
+                        "cd:CountrySubDivision": {
+                            "cr:CountrySubDivisionCode": "TH-10",
+                            "cr:CountrySubDivisionTextTH": "กรุงเทพมหานคร"
+                        }
+                    }
+                }
+            }
+        }
+    ]
+}

@@ -27,6 +27,8 @@ export interface ActionRequest {
   preview_token?: string;
   /** server context only: requireAuth → auth.email. Never taken from the request body. */
   actor?: string;
+  /** Verified website session account used by canonical document ownership. */
+  ownerAccountId?: string;
 }
 
 export interface ActionResponse {
@@ -462,7 +464,7 @@ export async function executeDocumentCreate(payload: {
   note?: string;
   items?: DocItem[];
   tax?: { subtotal: number; vatRate: number; vat: number; total: number };
-}, actor: string): Promise<ActionResponse> {
+}, actor: string, ownerAccountId?: string): Promise<ActionResponse> {
   if (!actor?.trim()) {
     return { ok: false, mode: "execute", action: "document.create", error: "AUDIT_ACTOR_REQUIRED: ต้องมี actor จาก server context" };
   }
@@ -538,7 +540,7 @@ export async function executeDocumentCreate(payload: {
         })),
         actor,
         status: "DRAFT",
-      });
+      }, ownerAccountId);
       savedId = written.document_id;
       savedStatus = "DRAFT";
     } catch (err) {
@@ -580,7 +582,7 @@ export async function executeDocumentCreate(payload: {
         })),
         actor,
         status: "active",
-      });
+      }, ownerAccountId);
       savedId = written.document_id;
       savedStatus = "saved";
     } catch (err) {
@@ -735,6 +737,8 @@ export async function sendInvoiceToLine(invoiceId: string, actor: string): Promi
     raw_text: `📄 ส่งใบแจ้งหนี้ ${invoice.invoice_no} ให้ ${partyName}`,
     direction: "out",
     line_message_id: lineRes.messageId ?? null,
+    channel_destination: lineRes.externalAccountId ?? null,
+    delivery_status: lineRes.deliveryStatus ?? "API_ACCEPTED",
     extracted: { flex, document_kind: "invoice", document_id: invoiceId, document_no: invoice.invoice_no, provider: "line" },
   });
 
@@ -861,7 +865,7 @@ export async function dispatchAction(req: ActionRequest): Promise<ActionResponse
     case "document.create":
       return mode === "preview"
         ? previewDocumentCreate(payload)
-        : executeDocumentCreate(payload as Parameters<typeof executeDocumentCreate>[0], req.actor ?? "");
+        : executeDocumentCreate(payload as Parameters<typeof executeDocumentCreate>[0], req.actor ?? "", req.ownerAccountId);
 
     case "debt.create":
       return mode === "preview"

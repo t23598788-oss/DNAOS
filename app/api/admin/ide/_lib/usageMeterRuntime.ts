@@ -23,6 +23,7 @@
  * happened. Logged to console, never thrown.
  */
 import { supabaseAdmin } from "@/services/supabase/queries";
+import { recordAiGatewayUsageEvent } from "@/services/ai/gatewayUsageMeter";
 import type { WorkerRequest, WorkerResponse } from "./workerContract";
 
 export interface UsageEventRecord {
@@ -54,7 +55,6 @@ export interface UsageEventRecord {
 export async function recordUsageEvent(request: WorkerRequest, adapterId: string, response: WorkerResponse): Promise<void> {
   const completedAt = new Date(response.finishedAt);
   const startedAt = new Date(completedAt.getTime() - response.durationMs);
-
   const hasRealTokens = response.tokenUsage.input !== null && response.tokenUsage.output !== null;
   const tokenUnknownReason = hasRealTokens
     ? null
@@ -63,28 +63,33 @@ export async function recordUsageEvent(request: WorkerRequest, adapterId: string
       : response.status === "FAILED" || response.status === "TIMEOUT"
         ? "the real provider call did not complete successfully — no usage body was returned"
         : "the real provider response did not include a real, parseable token usage field";
-
-  try {
-    const { error } = await supabaseAdmin().from("worker_usage_events").insert({
-      request_id: request.workerRequestId,
-      provider: response.provider,
-      service: request.capabilityRequired,
-      model: response.model,
-      adapter_id: adapterId,
-      input_tokens: response.tokenUsage.input,
-      output_tokens: response.tokenUsage.output,
-      token_source: hasRealTokens ? "PROVIDER_REPORTED" : "UNKNOWN",
-      token_unknown_reason: tokenUnknownReason,
-      latency_ms: response.durationMs,
-      status: response.status,
-      error: response.error,
-      started_at: startedAt.toISOString(),
-      completed_at: completedAt.toISOString(),
-    });
-    if (error) console.error(`[usageMeterRuntime] real insert failed (table may not be migrated yet in this environment): ${error.message}`);
-  } catch (e) {
-    console.error(`[usageMeterRuntime] real insert threw: ${e instanceof Error ? e.message : String(e)}`);
-  }
+  // Delegate the INSERT (incl. idempotent append-only guard) to the shared
+  // services/ai writer core. Observable behaviour is unchanged: same status /
+  // reason wording passed verbatim, best-effort log-never-throw. Worker actor
+  // is an opaque string here, so it becomes actor_user_id only when a UUID.
+  await recordAiGatewayUsageEvent({
+    requestId: request.workerRequestId,
+    provider: response.provider,
+    service: request.capabilityRequired,
+    model: response.model,
+    adapterId,
+    ownerId: request.actor,
+    usage: {
+      inputTokens: response.tokenUsage.input,
+      outputTokens: response.tokenUsage.output,
+      cost: response.cost.kind === "ACTUAL" && response.cost.amount !== null && response.cost.currency
+        ? { amount: response.cost.amount, currency: response.cost.currency, source: "PROVIDER_REPORTED" }
+        : null,
+    },
+    ok: response.status === "SUCCEEDED" || response.status === "PARTIAL" || response.status === "UNKNOWN",
+    error: response.error,
+    statusOverride: response.status,
+    tokenUnknownReasonOverride: tokenUnknownReason,
+    startedAt: startedAt.toISOString(),
+    completedAt: completedAt.toISOString(),
+    latencyMs: response.durationMs,
+    logPrefix: "usageMeterRuntime",
+  });
 }
 
 export interface UsageEventQuery {
