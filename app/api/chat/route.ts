@@ -314,7 +314,15 @@ async function executeChat(
             gatewayContext,
             { origin: new URL(request.url).origin, cookie: request.headers.get("cookie"), userId: auth.id },
             // Workspace ไม่เรียก AI/Cline แทนคำตอบที่ค้นไม่พบ
-            { allowAiFallback: false },
+            {
+              allowAiFallback: false,
+              allowGroundedWeather:
+                process.env.DNA_LLM_WEATHER_ENABLED === "true" &&
+                !documentContext &&
+                !emailContext &&
+                !relationshipId &&
+                !knownCustomerId,
+            },
           );
           let result: ChatResult = (await buildChatResult(request, rawMessage, response)) ?? {
             type: "text",

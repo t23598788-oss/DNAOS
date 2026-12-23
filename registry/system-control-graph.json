@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T17:35:01.117Z",
+  "generated_at": "2026-12-23T18:00:57.655Z",
   "nodes": [
     {
       "id": "layer:core",
@@ -1832,6 +1832,7 @@
         "module:cognitive/reflection/index.ts",
         "module:cognitive/situation/index.ts",
         "module:cognitive/state/index.ts",
+        "module:cognitive/weather-grounded-answer.ts",
         "module:core/config-loader.ts",
         "module:core/connector-loader.ts",
         "module:core/runtime/time.ts",
@@ -1854,6 +1855,8 @@
         "module:app/api/internal/line/command/route.ts",
         "module:app/api/internal/openclaw/command/route.ts",
         "module:scripts/owner-company-routing-test.ts",
+        "module:tests/llm-full-chain.test.ts",
+        "module:tests/llm-workspace-weather.test.ts",
         "module:tests/weather-location-time.integration.test.ts",
         "module:tests/weather-location-time.test.ts"
       ],
@@ -3653,6 +3656,7 @@
         "module:app/api/v1/query/route.ts",
         "module:cognitive/executor/index.ts",
         "module:cognitive/pipeline.ts",
+        "module:cognitive/weather-evidence.ts",
         "module:engines/events/message-linkage.ts",
         "module:gateway/command-def.ts",
         "module:scripts/ai-data-scope-and-identity.test.ts",
@@ -3663,6 +3667,8 @@
         "module:tests/fuel-dispatch-isolated.test.ts",
         "module:tests/shared-core-diagnostic.test.ts",
         "module:tests/weather-central.test.ts",
+        "module:tests/weather-evidence.test.ts",
+        "module:tests/weather-grounded-answer.test.ts",
         "module:tests/weather-location-time.integration.test.ts",
         "module:tests/weather-location-time.test.ts"
       ],
@@ -5986,6 +5992,7 @@
         "module:tests/fuel-dispatch-isolated.test.ts",
         "module:tests/fuel-live.test.ts",
         "module:tests/gmail-readonly-inbox.test.ts",
+        "module:tests/llm-full-chain.test.ts",
         "module:tests/weather-central.test.ts",
         "module:tests/weather-location-time.integration.test.ts"
       ],
@@ -15620,10 +15627,17 @@
         "module:app/api/admin/screen-vision/route.ts",
         "module:app/api/chat/_lib/localAiBridge.ts",
         "module:app/api/internal/ai/gateway/route.ts",
+        "module:cognitive/llm-interpreter.ts",
         "module:cognitive/pipeline.ts",
+        "module:cognitive/weather-grounded-answer.ts",
         "module:engines/events/event-builder.ts",
         "module:scripts/ai-caller-cutover-test.ts",
-        "module:scripts/ai-resolver-test.ts"
+        "module:scripts/ai-resolver-test.ts",
+        "module:tests/llm-full-chain.test.ts",
+        "module:tests/llm-interpreter.test.ts",
+        "module:tests/llm-workspace-weather.test.ts",
+        "module:tests/weather-evidence.test.ts",
+        "module:tests/weather-grounded-answer.test.ts"
       ],
       "commands": [],
       "events": [],
@@ -24736,6 +24750,8 @@
       "dependents": [
         "module:app/api/admin/ide/_lib/workerAdapters/apiWorkerAdapter.ts",
         "module:app/api/admin/ide/_lib/workerAdapters/localModelWorkerAdapter.ts",
+        "module:cognitive/llm-interpreter.ts",
+        "module:cognitive/weather-grounded-answer.ts",
         "module:scripts/ai-caller-cutover-test.ts",
         "module:scripts/ai-resolver-test.ts",
         "module:services/ai/gateway.ts"
@@ -34558,12 +34574,88 @@
         "module:cognitive/memory/context.ts",
         "module:cognitive/memory/session.ts",
         "module:cognitive/pipeline.ts",
+        "module:cognitive/weather-evidence.ts",
         "module:core/config-loader.ts",
         "module:core/runtime/engine.ts",
         "module:core/runtime/trace.ts",
         "module:engines/validation/dispatcher.ts",
         "module:tests/runtime-time.test.ts",
         "module:tests/weather-location-time.test.ts"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:cognitive/weather-grounded-answer.ts",
+      "name": "cognitive/weather-grounded-answer.ts",
+      "type": "Module",
+      "layer": "cognitive",
+      "source_file": "cognitive/weather-grounded-answer.ts",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:cognitive/llm-interpreter.ts",
+        "module:cognitive/weather-evidence.ts",
+        "module:services/ai/gateway.ts",
+        "module:services/ai/resolver.ts"
+      ],
+      "dependents": [
+        "module:cognitive/pipeline.ts",
+        "module:tests/llm-workspace-weather.test.ts",
+        "module:tests/weather-grounded-answer.test.ts"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:cognitive/weather-evidence.ts",
+      "name": "cognitive/weather-evidence.ts",
+      "type": "Module",
+      "layer": "cognitive",
+      "source_file": "cognitive/weather-evidence.ts",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:cognitive/llm-interpreter.ts",
+        "module:core/runtime/time.ts",
+        "module:engines/validation/dispatcher.ts"
+      ],
+      "dependents": [
+        "module:cognitive/weather-grounded-answer.ts",
+        "module:tests/weather-evidence.test.ts"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:cognitive/llm-interpreter.ts",
+      "name": "cognitive/llm-interpreter.ts",
+      "type": "Module",
+      "layer": "cognitive",
+      "source_file": "cognitive/llm-interpreter.ts",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:services/ai/gateway.ts",
+        "module:services/ai/resolver.ts"
+      ],
+      "dependents": [
+        "module:cognitive/weather-evidence.ts",
+        "module:cognitive/weather-grounded-answer.ts",
+        "module:tests/llm-interpreter.test.ts",
+        "module:tests/weather-evidence.test.ts"
       ],
       "commands": [],
       "events": [],
@@ -44484,6 +44576,11 @@
     },
     {
       "source": "layer:cognitive",
+      "target": "module:cognitive/llm-interpreter.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:cognitive",
       "target": "module:cognitive/memory/context.ts",
       "type": "governed_by"
     },
@@ -44620,6 +44717,16 @@
     {
       "source": "layer:cognitive",
       "target": "module:cognitive/state/world-state.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:cognitive",
+      "target": "module:cognitive/weather-evidence.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:cognitive",
+      "target": "module:cognitive/weather-grounded-answer.ts",
       "type": "governed_by"
     },
     {
@@ -57893,6 +58000,16 @@
       "type": "imports"
     },
     {
+      "source": "module:cognitive/llm-interpreter.ts",
+      "target": "module:services/ai/gateway.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/llm-interpreter.ts",
+      "target": "module:services/ai/resolver.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:cognitive/memory/context.ts",
       "target": "module:core/runtime/time.ts",
       "type": "imports"
@@ -58045,6 +58162,11 @@
     {
       "source": "module:cognitive/pipeline.ts",
       "target": "module:cognitive/state/index.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/pipeline.ts",
+      "target": "module:cognitive/weather-grounded-answer.ts",
       "type": "imports"
     },
     {
@@ -58280,6 +58402,41 @@
     {
       "source": "module:cognitive/state/world-state.ts",
       "target": "module:cognitive/state/types.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-evidence.ts",
+      "target": "module:cognitive/llm-interpreter.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-evidence.ts",
+      "target": "module:core/runtime/time.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-evidence.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-grounded-answer.ts",
+      "target": "module:cognitive/llm-interpreter.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-grounded-answer.ts",
+      "target": "module:cognitive/weather-evidence.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-grounded-answer.ts",
+      "target": "module:services/ai/gateway.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-grounded-answer.ts",
+      "target": "module:services/ai/resolver.ts",
       "type": "imports"
     },
     {
@@ -67718,6 +67875,46 @@
       "type": "imports"
     },
     {
+      "source": "module:tests/llm-full-chain.test.ts",
+      "target": "module:cognitive/pipeline.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/llm-full-chain.test.ts",
+      "target": "module:core/connector-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/llm-full-chain.test.ts",
+      "target": "module:services/ai/gateway.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/llm-interpreter.test.ts",
+      "target": "module:cognitive/llm-interpreter.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/llm-interpreter.test.ts",
+      "target": "module:services/ai/gateway.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/llm-workspace-weather.test.ts",
+      "target": "module:cognitive/pipeline.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/llm-workspace-weather.test.ts",
+      "target": "module:cognitive/weather-grounded-answer.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/llm-workspace-weather.test.ts",
+      "target": "module:services/ai/gateway.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:tests/message-evidence.test.ts",
       "target": "module:app/api/workspace/messages/gmailInboxAdapter.ts",
       "type": "imports"
@@ -67845,6 +68042,41 @@
     {
       "source": "module:tests/weather-central.test.ts",
       "target": "module:engines/weather.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-evidence.test.ts",
+      "target": "module:cognitive/llm-interpreter.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-evidence.test.ts",
+      "target": "module:cognitive/weather-evidence.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-evidence.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-evidence.test.ts",
+      "target": "module:services/ai/gateway.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-grounded-answer.test.ts",
+      "target": "module:cognitive/weather-grounded-answer.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-grounded-answer.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-grounded-answer.test.ts",
+      "target": "module:services/ai/gateway.ts",
       "type": "imports"
     },
     {
@@ -69709,9 +69941,9 @@
     }
   ],
   "summary": {
-    "total_nodes": 1904,
-    "total_edges": 5592,
-    "modules": 1473,
+    "total_nodes": 1907,
+    "total_edges": 5620,
+    "modules": 1476,
     "layers": 9,
     "commands": 118,
     "events": 61,
@@ -69720,8 +69952,8 @@
     "drivers": 11,
     "connector_stages": 5,
     "module_health": {
-      "total": 1473,
-      "ok": 1473,
+      "total": 1476,
+      "ok": 1476,
       "broken": 0,
       "unused": 0,
       "unregistered": 0
@@ -69735,7 +69967,7 @@
     "unknown_field_counts": {
       "nodes_with_unknown_source_file": 83,
       "nodes_with_unknown_status": 179,
-      "nodes_with_unknown_provider": 1880
+      "nodes_with_unknown_provider": 1883
     },
     "unknown_dimensions": [
       "ai_model_registry",

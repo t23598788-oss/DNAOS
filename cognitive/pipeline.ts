@@ -1126,7 +1126,7 @@ export async function runCognitivePipeline(
   // Workspace selection contract: เมื่อ false ระบบจะไม่เรียก Cline/AI ใด ๆ
   // แทนคำตอบที่หาไม่พบ แต่จะรายงานว่าข้อมูลส่วนใดขาด (ค่าเริ่มต้น = พฤติกรรมเดิม
   // สำหรับผู้เรียกอื่น เช่น /ask)
-  opts?: { allowAiFallback?: boolean },
+  opts?: { allowAiFallback?: boolean; allowGroundedWeather?: boolean },
 ): Promise<PipelineResult> {
   // Central Intent Dispatcher, checked first — see classifyClientCommand()'s
   // header comment.
@@ -1195,7 +1195,7 @@ async function runCognitiveCore(
   knownCustomer?: { id: string; name: string } | null,
   gatewayContext?: GatewayContext,
   workerTransport?: ClineWorkerTransport,
-  opts?: { allowAiFallback?: boolean },
+  opts?: { allowAiFallback?: boolean; allowGroundedWeather?: boolean },
 ): Promise<PipelineResult> {
   const allowAiFallback = opts?.allowAiFallback !== false;
   // Owner directive (2026-08-01): "เกี่ยวกับเรื่องการเงินเอกสารไม่ต้องให้ ai
@@ -1228,6 +1228,62 @@ async function runCognitiveCore(
   // AI at all.
   const navIntercept = tryNavigationIntercept(message);
   if (navIntercept) return navIntercept;
+
+  // DNA OS controlled external interpretation.
+  // Independent of unrestricted AI fallback.
+  if (
+    opts?.allowGroundedWeather === true &&
+    gatewayContext?.ownerId &&
+    gatewayContext?.sessionId &&
+    !knownCustomer &&
+    !contactContext &&
+    !/^DELETE:/i.test(message.trim()) &&
+    WEATHER_PATTERN.test(normalizeThaiColloquial(message)) &&
+    !FUEL_PRICE_PATTERN.test(message) &&
+    !EXCHANGE_RATE_PATTERN.test(message)
+  ) {
+    try {
+      const { answerGroundedWeather } =
+        await import("@/cognitive/weather-grounded-answer");
+
+      const grounded = await answerGroundedWeather(
+        message,
+        gatewayContext
+      );
+
+      if (grounded.ok) {
+        return {
+          sender: "ai",
+          type: "text",
+          text: grounded.text
+        };
+      }
+
+      if (
+        grounded.error === "CLARIFICATION_REQUIRED" ||
+        grounded.error === "AMBIGUOUS_LOCATION" ||
+        grounded.error === "LOCATION_NOT_FOUND"
+      ) {
+        return {
+          sender: "ai",
+          type: "text",
+          text: "ต้องการตรวจสอบสภาพอากาศที่จังหวัดหรือเมืองไหน และวันไหนครับ"
+        };
+      }
+
+      return {
+        sender: "ai",
+        type: "text",
+        text: "ยังตรวจสอบข้อมูลพยากรณ์อากาศให้ครบถ้วนไม่ได้ครับ กรุณาลองอีกครั้ง"
+      };
+    } catch {
+      return {
+        sender: "ai",
+        type: "text",
+        text: "ขณะนี้ยังตรวจสอบข้อมูลสภาพอากาศไม่ได้ครับ กรุณาลองอีกครั้ง"
+      };
+    }
+  }
 
   const factReply = await answerExternalFact(message, knownCustomer);
   if (factReply) return factReply;

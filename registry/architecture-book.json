@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T17:36:53.682Z",
+  "generated_at": "2026-12-23T18:00:57.380Z",
   "version": 1,
   "nodes": [
     {
@@ -374,8 +374,8 @@
         {
           "name": "POST",
           "kind": "function",
-          "line_start": 458,
-          "line_end": 509
+          "line_start": 466,
+          "line_end": 517
         }
       ],
       "import_sites": [
@@ -4963,6 +4963,7 @@
         "module:cognitive/reflection/index.ts",
         "module:cognitive/situation/index.ts",
         "module:cognitive/state/index.ts",
+        "module:cognitive/weather-grounded-answer.ts",
         "module:core/config-loader.ts",
         "module:core/connector-loader.ts",
         "module:core/runtime/time.ts",
@@ -4985,6 +4986,8 @@
         "module:app/api/internal/line/command/route.ts",
         "module:app/api/internal/openclaw/command/route.ts",
         "module:scripts/owner-company-routing-test.ts",
+        "module:tests/llm-full-chain.test.ts",
+        "module:tests/llm-workspace-weather.test.ts",
         "module:tests/weather-location-time.integration.test.ts",
         "module:tests/weather-location-time.test.ts"
       ],
@@ -11029,6 +11032,7 @@
         "module:app/api/v1/query/route.ts",
         "module:cognitive/executor/index.ts",
         "module:cognitive/pipeline.ts",
+        "module:cognitive/weather-evidence.ts",
         "module:engines/events/message-linkage.ts",
         "module:gateway/command-def.ts",
         "module:scripts/ai-data-scope-and-identity.test.ts",
@@ -11039,6 +11043,8 @@
         "module:tests/fuel-dispatch-isolated.test.ts",
         "module:tests/shared-core-diagnostic.test.ts",
         "module:tests/weather-central.test.ts",
+        "module:tests/weather-evidence.test.ts",
+        "module:tests/weather-grounded-answer.test.ts",
         "module:tests/weather-location-time.integration.test.ts",
         "module:tests/weather-location-time.test.ts"
       ],
@@ -18330,6 +18336,7 @@
         "module:tests/fuel-dispatch-isolated.test.ts",
         "module:tests/fuel-live.test.ts",
         "module:tests/gmail-readonly-inbox.test.ts",
+        "module:tests/llm-full-chain.test.ts",
         "module:tests/weather-central.test.ts",
         "module:tests/weather-location-time.integration.test.ts"
       ],
@@ -43523,10 +43530,17 @@
         "module:app/api/admin/screen-vision/route.ts",
         "module:app/api/chat/_lib/localAiBridge.ts",
         "module:app/api/internal/ai/gateway/route.ts",
+        "module:cognitive/llm-interpreter.ts",
         "module:cognitive/pipeline.ts",
+        "module:cognitive/weather-grounded-answer.ts",
         "module:engines/events/event-builder.ts",
         "module:scripts/ai-caller-cutover-test.ts",
-        "module:scripts/ai-resolver-test.ts"
+        "module:scripts/ai-resolver-test.ts",
+        "module:tests/llm-full-chain.test.ts",
+        "module:tests/llm-interpreter.test.ts",
+        "module:tests/llm-workspace-weather.test.ts",
+        "module:tests/weather-evidence.test.ts",
+        "module:tests/weather-grounded-answer.test.ts"
       ],
       "data_tables": [
         "system_health_status"
@@ -73850,6 +73864,8 @@
       "dependents": [
         "module:app/api/admin/ide/_lib/workerAdapters/apiWorkerAdapter.ts",
         "module:app/api/admin/ide/_lib/workerAdapters/localModelWorkerAdapter.ts",
+        "module:cognitive/llm-interpreter.ts",
+        "module:cognitive/weather-grounded-answer.ts",
         "module:scripts/ai-caller-cutover-test.ts",
         "module:scripts/ai-resolver-test.ts",
         "module:services/ai/gateway.ts"
@@ -102726,6 +102742,7 @@
         "module:cognitive/memory/context.ts",
         "module:cognitive/memory/session.ts",
         "module:cognitive/pipeline.ts",
+        "module:cognitive/weather-evidence.ts",
         "module:core/config-loader.ts",
         "module:core/runtime/engine.ts",
         "module:core/runtime/trace.ts",
@@ -102865,6 +102882,225 @@
           "kind": "function",
           "line_start": 239,
           "line_end": 248
+        }
+      ]
+    },
+    {
+      "id": "module:cognitive/weather-grounded-answer.ts",
+      "type": "Module",
+      "layer": "cognitive",
+      "name_en": "cognitive/weather-grounded-answer.ts",
+      "purpose_th": "ตรวจสอบแผนการเรียบเรียงจาก AI และประกอบคำตอบสภาพอากาศจากหลักฐานที่ผ่านการตรวจสอบ",
+      "exports": [
+        "WeatherEvidence",
+        "answerGroundedWeather",
+        "renderVerifiedWeatherAnswer"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [
+        "module:cognitive/llm-interpreter.ts",
+        "module:cognitive/weather-evidence.ts",
+        "module:services/ai/gateway.ts",
+        "module:services/ai/resolver.ts"
+      ],
+      "dependents": [
+        "module:cognitive/pipeline.ts",
+        "module:tests/llm-workspace-weather.test.ts",
+        "module:tests/weather-grounded-answer.test.ts"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "cognitive",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "WeatherEvidence",
+          "kind": "type",
+          "line_start": 10,
+          "line_end": 11
+        },
+        {
+          "name": "renderVerifiedWeatherAnswer",
+          "kind": "function",
+          "line_start": 85,
+          "line_end": 153
+        },
+        {
+          "name": "answerGroundedWeather",
+          "kind": "function",
+          "line_start": 155,
+          "line_end": 249
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "@/services/ai/gateway",
+          "line": 1,
+          "resolved_target": "services/ai/gateway.ts"
+        },
+        {
+          "specifier": "@/services/ai/resolver",
+          "line": 2,
+          "resolved_target": "services/ai/resolver.ts"
+        },
+        {
+          "specifier": "./weather-evidence",
+          "line": 3,
+          "resolved_target": "cognitive/weather-evidence.ts"
+        },
+        {
+          "specifier": "./llm-interpreter",
+          "line": 4,
+          "resolved_target": "cognitive/llm-interpreter.ts"
+        }
+      ]
+    },
+    {
+      "id": "module:cognitive/weather-evidence.ts",
+      "type": "Module",
+      "layer": "cognitive",
+      "name_en": "cognitive/weather-evidence.ts",
+      "purpose_th": "รวบรวมหลักฐานพยากรณ์อากาศผ่านคำสั่งกลาง ตรวจสอบพิกัด เขตเวลา วันที่ และค่าตรวจวัด",
+      "exports": [
+        "interpretAndResolveWeather",
+        "resolveWeatherEvidence"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [
+        "module:cognitive/llm-interpreter.ts",
+        "module:core/runtime/time.ts",
+        "module:engines/validation/dispatcher.ts"
+      ],
+      "dependents": [
+        "module:cognitive/weather-grounded-answer.ts",
+        "module:tests/weather-evidence.test.ts"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "cognitive",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "resolveWeatherEvidence",
+          "kind": "function",
+          "line_start": 44,
+          "line_end": 222
+        },
+        {
+          "name": "interpretAndResolveWeather",
+          "kind": "function",
+          "line_start": 224,
+          "line_end": 243
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "@/engines/validation/dispatcher",
+          "line": 1,
+          "resolved_target": "engines/validation/dispatcher.ts"
+        },
+        {
+          "specifier": "@/core/runtime/time",
+          "line": 6,
+          "resolved_target": "core/runtime/time.ts"
+        },
+        {
+          "specifier": "./llm-interpreter",
+          "line": 11,
+          "resolved_target": "cognitive/llm-interpreter.ts"
+        }
+      ]
+    },
+    {
+      "id": "module:cognitive/llm-interpreter.ts",
+      "type": "Module",
+      "layer": "cognitive",
+      "name_en": "cognitive/llm-interpreter.ts",
+      "purpose_th": "ตีความคำถามสภาพอากาศผ่าน AI Gateway กลาง ตรวจสอบเจตนาแบบมีโครงสร้าง โดยไม่มีสิทธิ์ดำเนินคำสั่ง",
+      "exports": [
+        "InterpretedIntent",
+        "InterpreterContext",
+        "interpretWithLlm",
+        "parseInterpretedIntent"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [
+        "module:services/ai/gateway.ts",
+        "module:services/ai/resolver.ts"
+      ],
+      "dependents": [
+        "module:cognitive/weather-evidence.ts",
+        "module:cognitive/weather-grounded-answer.ts",
+        "module:tests/llm-interpreter.test.ts",
+        "module:tests/weather-evidence.test.ts"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "cognitive",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "InterpreterContext",
+          "kind": "interface",
+          "line_start": 4,
+          "line_end": 7
+        },
+        {
+          "name": "InterpretedIntent",
+          "kind": "interface",
+          "line_start": 9,
+          "line_end": 15
+        },
+        {
+          "name": "parseInterpretedIntent",
+          "kind": "function",
+          "line_start": 32,
+          "line_end": 95
+        },
+        {
+          "name": "interpretWithLlm",
+          "kind": "function",
+          "line_start": 97,
+          "line_end": 200
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "@/services/ai/gateway",
+          "line": 1,
+          "resolved_target": "services/ai/gateway.ts"
+        },
+        {
+          "specifier": "@/services/ai/resolver",
+          "line": 2,
+          "resolved_target": "services/ai/resolver.ts"
         }
       ]
     }
@@ -105607,6 +105843,11 @@
     },
     {
       "source": "layer:cognitive",
+      "target": "module:cognitive/llm-interpreter.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:cognitive",
       "target": "module:cognitive/memory/context.ts",
       "label": "contains"
     },
@@ -105743,6 +105984,16 @@
     {
       "source": "layer:cognitive",
       "target": "module:cognitive/state/world-state.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:cognitive",
+      "target": "module:cognitive/weather-evidence.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:cognitive",
+      "target": "module:cognitive/weather-grounded-answer.ts",
       "label": "contains"
     },
     {
@@ -119016,6 +119267,16 @@
       "label": "imports"
     },
     {
+      "source": "module:cognitive/llm-interpreter.ts",
+      "target": "module:services/ai/gateway.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:cognitive/llm-interpreter.ts",
+      "target": "module:services/ai/resolver.ts",
+      "label": "imports"
+    },
+    {
       "source": "module:cognitive/memory/context.ts",
       "target": "module:core/runtime/time.ts",
       "label": "imports"
@@ -119168,6 +119429,11 @@
     {
       "source": "module:cognitive/pipeline.ts",
       "target": "module:cognitive/state/index.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:cognitive/pipeline.ts",
+      "target": "module:cognitive/weather-grounded-answer.ts",
       "label": "imports"
     },
     {
@@ -119403,6 +119669,41 @@
     {
       "source": "module:cognitive/state/world-state.ts",
       "target": "module:cognitive/state/types.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-evidence.ts",
+      "target": "module:cognitive/llm-interpreter.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-evidence.ts",
+      "target": "module:core/runtime/time.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-evidence.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-grounded-answer.ts",
+      "target": "module:cognitive/llm-interpreter.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-grounded-answer.ts",
+      "target": "module:cognitive/weather-evidence.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-grounded-answer.ts",
+      "target": "module:services/ai/gateway.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-grounded-answer.ts",
+      "target": "module:services/ai/resolver.ts",
       "label": "imports"
     },
     {
@@ -128841,6 +129142,46 @@
       "label": "imports"
     },
     {
+      "source": "module:tests/llm-full-chain.test.ts",
+      "target": "module:cognitive/pipeline.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/llm-full-chain.test.ts",
+      "target": "module:core/connector-loader.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/llm-full-chain.test.ts",
+      "target": "module:services/ai/gateway.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/llm-interpreter.test.ts",
+      "target": "module:cognitive/llm-interpreter.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/llm-interpreter.test.ts",
+      "target": "module:services/ai/gateway.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/llm-workspace-weather.test.ts",
+      "target": "module:cognitive/pipeline.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/llm-workspace-weather.test.ts",
+      "target": "module:cognitive/weather-grounded-answer.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/llm-workspace-weather.test.ts",
+      "target": "module:services/ai/gateway.ts",
+      "label": "imports"
+    },
+    {
       "source": "module:tests/message-evidence.test.ts",
       "target": "module:app/api/workspace/messages/gmailInboxAdapter.ts",
       "label": "imports"
@@ -128968,6 +129309,41 @@
     {
       "source": "module:tests/weather-central.test.ts",
       "target": "module:engines/weather.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-evidence.test.ts",
+      "target": "module:cognitive/llm-interpreter.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-evidence.test.ts",
+      "target": "module:cognitive/weather-evidence.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-evidence.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-evidence.test.ts",
+      "target": "module:services/ai/gateway.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-grounded-answer.test.ts",
+      "target": "module:cognitive/weather-grounded-answer.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-grounded-answer.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-grounded-answer.test.ts",
+      "target": "module:services/ai/gateway.ts",
       "label": "imports"
     },
     {
@@ -129177,8 +129553,8 @@
     }
   ],
   "summary": {
-    "total": 1473,
-    "ok": 1473,
+    "total": 1476,
+    "ok": 1476,
     "broken": 0,
     "unused": 0,
     "unregistered": 0

@@ -18493,6 +18493,42 @@
         "toBusinessTimeFormatted"
       ],
       "status": "active"
+    },
+    "cognitive/weather-grounded-answer.ts": {
+      "owner": "cognitive",
+      "layer": "cognitive",
+      "purpose": "Validate AI presentation plans and render weather answers from verified evidence with deterministic measurement integrity.",
+      "purpose_th": "ตรวจสอบแผนการเรียบเรียงจาก AI และประกอบคำตอบสภาพอากาศจากหลักฐานที่ผ่านการตรวจสอบ",
+      "exports": [
+        "WeatherEvidence",
+        "answerGroundedWeather",
+        "renderVerifiedWeatherAnswer"
+      ],
+      "status": "active"
+    },
+    "cognitive/weather-evidence.ts": {
+      "owner": "cognitive",
+      "layer": "cognitive",
+      "purpose": "Resolve weather evidence through registered geocoding and forecast commands using trusted time and validated measurements.",
+      "purpose_th": "รวบรวมหลักฐานพยากรณ์อากาศผ่านคำสั่งกลาง ตรวจสอบพิกัด เขตเวลา วันที่ และค่าตรวจวัด",
+      "exports": [
+        "interpretAndResolveWeather",
+        "resolveWeatherEvidence"
+      ],
+      "status": "active"
+    },
+    "cognitive/llm-interpreter.ts": {
+      "owner": "cognitive",
+      "layer": "cognitive",
+      "purpose": "Interpret weather questions through the existing external AI Gateway and validate structured intent without execution authority.",
+      "purpose_th": "ตีความคำถามสภาพอากาศผ่าน AI Gateway กลาง ตรวจสอบเจตนาแบบมีโครงสร้าง โดยไม่มีสิทธิ์ดำเนินคำสั่ง",
+      "exports": [
+        "InterpretedIntent",
+        "InterpreterContext",
+        "interpretWithLlm",
+        "parseInterpretedIntent"
+      ],
+      "status": "active"
     }
   },
   "excluded": [
