@@ -1140,6 +1140,227 @@
       "description": "Fetch all Bangchak retail fuel prices through the existing Connector Run Gate.",
       "description_th": "ดึงราคาน้ำมันทุกชนิดจากบางจากผ่าน Connector Run Gate",
       "requires_confirmation": false
+    },
+    "weather.forecast": {
+      "owner": "engines/weather.ts",
+      "layer": "engines",
+      "input": {
+        "latitude?": "number",
+        "longitude?": "number",
+        "elevation?": "number",
+        "timezone?": "string",
+        "timeformat?": "string",
+        "forecast_days?": "number",
+        "past_days?": "number",
+        "forecast_hours?": "number",
+        "past_hours?": "number",
+        "start_date?": "string",
+        "end_date?": "string",
+        "cell_selection?": "string",
+        "apikey?": "string",
+        "models?": "string[]",
+        "temperature_unit?": "string",
+        "wind_speed_unit?": "string",
+        "precipitation_unit?": "string",
+        "current?": "string[]",
+        "hourly?": "string[]",
+        "daily?": "string[]",
+        "minutely_15?": "string[]",
+        "tilt?": "number",
+        "azimuth?": "number"
+      },
+      "output": "OpenMeteoResponse",
+      "description": "Forward caller-supplied forecast parameters to Open-Meteo through the existing Connector Run Gate.",
+      "description_th": "เรียกข้อมูลสภาพอากาศผ่านท่อกลางตามพารามิเตอร์ที่ผู้เรียกส่งมา",
+      "requires_confirmation": false
+    },
+    "weather.historical": {
+      "owner": "engines/weather.ts",
+      "layer": "engines",
+      "input": {
+        "latitude?": "number",
+        "longitude?": "number",
+        "elevation?": "number",
+        "timezone?": "string",
+        "timeformat?": "string",
+        "temperature_unit?": "string",
+        "wind_speed_unit?": "string",
+        "precipitation_unit?": "string",
+        "start_date?": "string",
+        "end_date?": "string",
+        "hourly?": "string[]",
+        "daily?": "string[]",
+        "models?": "string[]"
+      },
+      "output": "OpenMeteoResponse",
+      "description": "Fetch Open-Meteo historical weather archive data through the Connector Run Gate using caller-supplied parameters.",
+      "requires_confirmation": false
+    },
+    "weather.historical_forecast": {
+      "owner": "engines/weather.ts",
+      "layer": "engines",
+      "input": {
+        "latitude?": "number",
+        "longitude?": "number",
+        "elevation?": "number",
+        "timezone?": "string",
+        "timeformat?": "string",
+        "temperature_unit?": "string",
+        "wind_speed_unit?": "string",
+        "precipitation_unit?": "string",
+        "start_date?": "string",
+        "end_date?": "string",
+        "hourly?": "string[]",
+        "daily?": "string[]",
+        "models?": "string[]",
+        "forecast_days?": "number",
+        "past_days?": "number"
+      },
+      "output": "OpenMeteoResponse",
+      "description": "Fetch Open-Meteo historical forecast model output through the Connector Run Gate using caller-supplied parameters.",
+      "requires_confirmation": false
+    },
+    "weather.marine": {
+      "owner": "engines/weather.ts",
+      "layer": "engines",
+      "input": {
+        "latitude?": "number",
+        "longitude?": "number",
+        "timezone?": "string",
+        "timeformat?": "string",
+        "forecast_days?": "number",
+        "past_days?": "number",
+        "length_unit?": "string",
+        "hourly?": "string[]",
+        "daily?": "string[]",
+        "current?": "string[]"
+      },
+      "output": "OpenMeteoResponse",
+      "description": "Fetch Open-Meteo marine weather data through the Connector Run Gate using caller-supplied parameters.",
+      "requires_confirmation": false
+    },
+    "weather.air_quality": {
+      "owner": "engines/weather.ts",
+      "layer": "engines",
+      "input": {
+        "latitude?": "number",
+        "longitude?": "number",
+        "timezone?": "string",
+        "timeformat?": "string",
+        "forecast_days?": "number",
+        "past_days?": "number",
+        "hourly?": "string[]",
+        "domains?": "string"
+      },
+      "output": "OpenMeteoResponse",
+      "description": "Fetch Open-Meteo air quality data through the Connector Run Gate using caller-supplied parameters.",
+      "requires_confirmation": false
+    },
+    "weather.flood": {
+      "owner": "engines/weather.ts",
+      "layer": "engines",
+      "input": {
+        "latitude?": "number",
+        "longitude?": "number",
+        "timezone?": "string",
+        "timeformat?": "string",
+        "forecast_days?": "number",
+        "past_days?": "number",
+        "start_date?": "string",
+        "end_date?": "string",
+        "daily?": "string[]",
+        "models?": "string[]"
+      },
+      "output": "OpenMeteoResponse",
+      "description": "Fetch Open-Meteo global flood river discharge data through the Connector Run Gate using caller-supplied parameters.",
+      "requires_confirmation": false
+    },
+    "weather.ensemble": {
+      "owner": "engines/weather.ts",
+      "layer": "engines",
+      "input": {
+        "latitude?": "number",
+        "longitude?": "number",
+        "timezone?": "string",
+        "timeformat?": "string",
+        "forecast_days?": "number",
+        "past_days?": "number",
+        "start_date?": "string",
+        "end_date?": "string",
+        "hourly?": "string[]",
+        "daily?": "string[]",
+        "models?": "string[]",
+        "temperature_unit?": "string",
+        "wind_speed_unit?": "string",
+        "precipitation_unit?": "string"
+      },
+      "output": "OpenMeteoResponse",
+      "description": "Fetch Open-Meteo ensemble forecast data through the Connector Run Gate using caller-supplied parameters.",
+      "requires_confirmation": false
+    },
+    "weather.climate": {
+      "owner": "engines/weather.ts",
+      "layer": "engines",
+      "input": {
+        "latitude?": "number",
+        "longitude?": "number",
+        "timezone?": "string",
+        "timeformat?": "string",
+        "start_date?": "string",
+        "end_date?": "string",
+        "daily?": "string[]",
+        "models?": "string[]",
+        "temperature_unit?": "string",
+        "precipitation_unit?": "string"
+      },
+      "output": "OpenMeteoResponse",
+      "description": "Fetch Open-Meteo climate projection data through the Connector Run Gate using caller-supplied parameters.",
+      "requires_confirmation": false
+    },
+    "weather.seasonal": {
+      "owner": "engines/weather.ts",
+      "layer": "engines",
+      "input": {
+        "latitude?": "number",
+        "longitude?": "number",
+        "timezone?": "string",
+        "timeformat?": "string",
+        "forecast_days?": "number",
+        "daily?": "string[]",
+        "models?": "string[]",
+        "temperature_unit?": "string",
+        "precipitation_unit?": "string"
+      },
+      "output": "OpenMeteoResponse",
+      "description": "Fetch Open-Meteo seasonal forecast data through the Connector Run Gate using caller-supplied parameters.",
+      "requires_confirmation": false
+    },
+    "weather.elevation": {
+      "owner": "engines/weather.ts",
+      "layer": "engines",
+      "input": {
+        "latitude?": "number",
+        "longitude?": "number"
+      },
+      "output": "OpenMeteoResponse",
+      "description": "Fetch Open-Meteo elevation data through the Connector Run Gate using caller-supplied parameters.",
+      "requires_confirmation": false
+    },
+    "weather.geocoding": {
+      "owner": "engines/weather.ts",
+      "layer": "engines",
+      "input": {
+        "name?": "string",
+        "count?": "number",
+        "language?": "string",
+        "format?": "string",
+        "countryCode?": "string",
+        "admin1?": "string",
+        "apikey?": "string"
+      },
+      "output": "OpenMeteoResponse",
+      "description": "Fetch Open-Meteo geocoding data through the Connector Run Gate using caller-supplied parameters.",
+      "requires_confirmation": false
     }
   },
   "query_constraints": {

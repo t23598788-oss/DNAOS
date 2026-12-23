@@ -863,6 +863,7 @@
         "answerAccountQuestion",
         "answerCapabilityQuestion",
         "answerCompanyInfoQuestion",
+        "answerExternalFact",
         "runCognitivePipeline"
       ],
       "status": "active"
@@ -1264,6 +1265,8 @@
         "addStep",
         "completeTrace",
         "emitExecutionEvent",
+        "ensureTraceId",
+        "getCurrentTraceId",
         "getRecentTraces",
         "getTrace",
         "replayTrace",
@@ -1714,10 +1717,18 @@
       "purpose": "Real-time Khon Kaen weather lookup (Open-Meteo, free, no API key) — rain forecast matters for ready-mix delivery timing/site access, not just small talk.",
       "purpose_th": "ดึงสภาพอากาศ/พยากรณ์ฝนจริงของ จ.ขอนแก่น (Open-Meteo ฟรี ไม่ต้องใช้ API key) — มีผลจริงต่อการจัดส่งงานคอนกรีต/เข้าหน้างาน ไม่ใช่แค่คุยเล่น",
       "exports": [
-        "WeatherDay",
-        "WeatherNow",
-        "getKhonKaenWeatherForDay",
-        "getKhonKaenWeatherNow"
+        "WeatherEngineError",
+        "fetchAirQuality",
+        "fetchClimate",
+        "fetchElevation",
+        "fetchEnsemble",
+        "fetchFlood",
+        "fetchGeocoding",
+        "fetchHistoricalForecast",
+        "fetchHistoricalWeather",
+        "fetchMarine",
+        "fetchSeasonal",
+        "fetchWeather"
       ],
       "status": "active"
     },
@@ -1911,6 +1922,17 @@
         "getCommandDef",
         "isRegistered",
         "listCommands",
+        "triggerAirQuality",
+        "triggerClimate",
+        "triggerElevation",
+        "triggerEnsemble",
+        "triggerFlood",
+        "triggerGeocoding",
+        "triggerHistoricalForecast",
+        "triggerHistoricalWeather",
+        "triggerMarineWeather",
+        "triggerSeasonal",
+        "triggerWeather",
         "validateInput"
       ],
       "status": "active"

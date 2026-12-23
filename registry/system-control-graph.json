@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T15:23:19.613Z",
+  "generated_at": "2026-12-23T17:35:01.117Z",
   "nodes": [
     {
       "id": "layer:core",
@@ -1834,13 +1834,14 @@
         "module:cognitive/state/index.ts",
         "module:core/config-loader.ts",
         "module:core/connector-loader.ts",
+        "module:core/runtime/time.ts",
+        "module:core/runtime/trace.ts",
         "module:engines/bot-exchange-rate.ts",
         "module:engines/connect/kodchatAccounts.ts",
         "module:engines/connect/platformAccounts.ts",
         "module:engines/documents/qa.ts",
         "module:engines/fuel-live.ts",
         "module:engines/validation/dispatcher.ts",
-        "module:engines/weather.ts",
         "module:plugins/capabilities.ts",
         "module:services/ai/gateway.ts",
         "module:services/ai/translator.ts",
@@ -1852,7 +1853,9 @@
         "module:app/api/command/route.ts",
         "module:app/api/internal/line/command/route.ts",
         "module:app/api/internal/openclaw/command/route.ts",
-        "module:scripts/owner-company-routing-test.ts"
+        "module:scripts/owner-company-routing-test.ts",
+        "module:tests/weather-location-time.integration.test.ts",
+        "module:tests/weather-location-time.test.ts"
       ],
       "commands": [],
       "events": [],
@@ -2556,7 +2559,8 @@
       "runtime_callable": false,
       "provider": "UNKNOWN",
       "dependencies": [
-        "module:core/runtime/time.ts"
+        "module:core/runtime/time.ts",
+        "module:core/shared/types.ts"
       ],
       "dependents": [
         "module:app/api/chat/_lib/resultContract.ts",
@@ -2564,11 +2568,13 @@
         "module:app/api/dbd/route.ts",
         "module:app/api/traces/route.ts",
         "module:cognitive/executor/index.ts",
+        "module:cognitive/pipeline.ts",
         "module:core/runtime/engine.ts",
         "module:engines/validation/dispatcher.ts",
         "module:scripts/chat-execution-trace.test.ts",
         "module:tests/mission-03b-f1-audit.test.ts",
-        "module:tests/runtime-time.test.ts"
+        "module:tests/runtime-time.test.ts",
+        "module:tests/shared-core-diagnostic.test.ts"
       ],
       "commands": [],
       "events": [],
@@ -2597,6 +2603,7 @@
         "module:core/executor/registry.ts",
         "module:core/runtime/contextBroker.ts",
         "module:core/runtime/engine.ts",
+        "module:core/runtime/trace.ts",
         "module:engines/business.ts",
         "module:engines/debt/calculator.ts",
         "module:engines/debt/engine.ts",
@@ -2611,6 +2618,8 @@
         "module:engines/storage/engine.ts",
         "module:engines/storage/evidenceEngine.ts",
         "module:engines/storage/selfDescription.ts",
+        "module:engines/validation/dispatcher.ts",
+        "module:engines/weather.ts",
         "module:engines/workspace/dependencyDiscovery/common.ts",
         "module:engines/workspace/dependencyDiscovery/diff.ts",
         "module:engines/workspace/dependencyDiscovery/generate.ts",
@@ -3288,13 +3297,42 @@
       "status": "OK",
       "runtime_callable": false,
       "provider": "UNKNOWN",
-      "dependencies": [],
-      "dependents": [
-        "module:cognitive/pipeline.ts"
+      "dependencies": [
+        "module:core/connector-loader.ts",
+        "module:core/shared/types.ts",
+        "module:gateway/supabase.ts"
       ],
-      "commands": [],
+      "dependents": [
+        "module:engines/validation/dispatcher.ts",
+        "module:tests/weather-central.test.ts"
+      ],
+      "commands": [
+        "weather.forecast",
+        "weather.historical",
+        "weather.historical_forecast",
+        "weather.marine",
+        "weather.air_quality",
+        "weather.flood",
+        "weather.ensemble",
+        "weather.climate",
+        "weather.seasonal",
+        "weather.elevation",
+        "weather.geocoding"
+      ],
       "events": [],
-      "capabilities": [],
+      "capabilities": [
+        "gateway.weather.forecast",
+        "gateway.weather.historical",
+        "gateway.weather.historical_forecast",
+        "gateway.weather.marine",
+        "gateway.weather.air_quality",
+        "gateway.weather.flood",
+        "gateway.weather.ensemble",
+        "gateway.weather.climate",
+        "gateway.weather.seasonal",
+        "gateway.weather.elevation",
+        "gateway.weather.geocoding"
+      ],
       "health": "OK",
       "cost_source": "UNKNOWN"
     },
@@ -3588,7 +3626,9 @@
         "module:core/config/company-settings.ts",
         "module:core/executor/engine.ts",
         "module:core/runtime/engine.ts",
+        "module:core/runtime/time.ts",
         "module:core/runtime/trace.ts",
+        "module:core/shared/types.ts",
         "module:engines/capacity.ts",
         "module:engines/commission.ts",
         "module:engines/cost.ts",
@@ -3599,6 +3639,7 @@
         "module:engines/partner/timeline.ts",
         "module:engines/quote-price.ts",
         "module:engines/vehicle-selector.ts",
+        "module:engines/weather.ts",
         "module:registry/command-registry.json.ts",
         "module:registry/index.ts",
         "module:services/supabase/queries.ts"
@@ -3619,7 +3660,11 @@
         "module:scripts/chat-execution-trace.test.ts",
         "module:scripts/core-chain-execution-test.ts",
         "module:scripts/rule72-gate.test.ts",
-        "module:tests/fuel-dispatch-isolated.test.ts"
+        "module:tests/fuel-dispatch-isolated.test.ts",
+        "module:tests/shared-core-diagnostic.test.ts",
+        "module:tests/weather-central.test.ts",
+        "module:tests/weather-location-time.integration.test.ts",
+        "module:tests/weather-location-time.test.ts"
       ],
       "commands": [
         "invoice.items",
@@ -4964,6 +5009,7 @@
         "module:services/supabase/state-cache.ts",
         "module:services/usage/accountMeter.ts",
         "module:tests/e2e/kbank-payment-flow.test.ts",
+        "module:tests/weather-location-time.test.ts",
         "module:workers/account-settings-entry/app/account/settings/page.tsx"
       ],
       "commands": [
@@ -5928,6 +5974,7 @@
         "module:engines/domains/hostinger.ts",
         "module:engines/domains/railway-binding.ts",
         "module:engines/fuel-live.ts",
+        "module:engines/weather.ts",
         "module:gateway/connectors.ts",
         "module:registry/communication.ts",
         "module:registry/line-richmenu.ts",
@@ -5938,7 +5985,9 @@
         "module:services/ai/geminiCredential.ts",
         "module:tests/fuel-dispatch-isolated.test.ts",
         "module:tests/fuel-live.test.ts",
-        "module:tests/gmail-readonly-inbox.test.ts"
+        "module:tests/gmail-readonly-inbox.test.ts",
+        "module:tests/weather-central.test.ts",
+        "module:tests/weather-location-time.integration.test.ts"
       ],
       "commands": [],
       "events": [],
@@ -34167,7 +34216,7 @@
       "type": "Module",
       "layer": "app",
       "source_file": "app/api/account/_lib/phoneFormat.ts",
-      "status": "UNREGISTERED",
+      "status": "OK",
       "runtime_callable": false,
       "provider": "UNKNOWN",
       "dependencies": [],
@@ -34178,7 +34227,7 @@
       "commands": [],
       "events": [],
       "capabilities": [],
-      "health": "UNREGISTERED",
+      "health": "OK",
       "cost_source": "UNKNOWN"
     },
     {
@@ -34187,15 +34236,15 @@
       "type": "Module",
       "layer": "workers",
       "source_file": "workers/account-settings-entry/vite.config.ts",
-      "status": "UNREGISTERED",
-      "runtime_callable": false,
+      "status": "OK",
+      "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [],
       "dependents": [],
       "commands": [],
       "events": [],
       "capabilities": [],
-      "health": "UNREGISTERED",
+      "health": "OK",
       "cost_source": "UNKNOWN"
     },
     {
@@ -34204,15 +34253,15 @@
       "type": "Module",
       "layer": "workers",
       "source_file": "workers/account-settings-entry/next.config.ts",
-      "status": "UNREGISTERED",
-      "runtime_callable": false,
+      "status": "OK",
+      "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [],
       "dependents": [],
       "commands": [],
       "events": [],
       "capabilities": [],
-      "health": "UNREGISTERED",
+      "health": "OK",
       "cost_source": "UNKNOWN"
     },
     {
@@ -34221,8 +34270,8 @@
       "type": "Module",
       "layer": "workers",
       "source_file": "workers/account-settings-entry/middleware.ts",
-      "status": "UNREGISTERED",
-      "runtime_callable": false,
+      "status": "OK",
+      "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [
         "module:middleware.ts"
@@ -34231,7 +34280,7 @@
       "commands": [],
       "events": [],
       "capabilities": [],
-      "health": "UNREGISTERED",
+      "health": "OK",
       "cost_source": "UNKNOWN"
     },
     {
@@ -34257,8 +34306,8 @@
       "type": "Module",
       "layer": "workers",
       "source_file": "workers/account-settings-entry/app/layout.tsx",
-      "status": "UNREGISTERED",
-      "runtime_callable": false,
+      "status": "OK",
+      "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [
         "module:app/layout.tsx"
@@ -34267,7 +34316,7 @@
       "commands": [],
       "events": [],
       "capabilities": [],
-      "health": "UNREGISTERED",
+      "health": "OK",
       "cost_source": "UNKNOWN"
     },
     {
@@ -34297,8 +34346,8 @@
       "type": "Module",
       "layer": "workers",
       "source_file": "workers/account-settings-entry/app/preview/account-settings/page.tsx",
-      "status": "UNUSED",
-      "runtime_callable": false,
+      "status": "OK",
+      "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [
         "module:app/api/account/_lib/companyLegalIdentity.ts",
@@ -34309,7 +34358,7 @@
       "commands": [],
       "events": [],
       "capabilities": [],
-      "health": "UNUSED",
+      "health": "OK",
       "cost_source": "UNKNOWN"
     },
     {
@@ -34367,7 +34416,7 @@
       "type": "Module",
       "layer": "workers",
       "source_file": "workers/account-settings-entry/app/account/settings/AccountSettingsMap.tsx",
-      "status": "UNREGISTERED",
+      "status": "OK",
       "runtime_callable": false,
       "provider": "UNKNOWN",
       "dependencies": [
@@ -34380,7 +34429,7 @@
       "commands": [],
       "events": [],
       "capabilities": [],
-      "health": "UNREGISTERED",
+      "health": "OK",
       "cost_source": "UNKNOWN"
     },
     {
@@ -34464,6 +34513,7 @@
       "dependents": [
         "module:core/runtime/engine.ts",
         "module:engines/fuel-live.ts",
+        "module:engines/weather.ts",
         "module:tests/fuel-dispatch-isolated.test.ts",
         "module:tests/fuel-live.test.ts"
       ],
@@ -34507,10 +34557,13 @@
       "dependents": [
         "module:cognitive/memory/context.ts",
         "module:cognitive/memory/session.ts",
+        "module:cognitive/pipeline.ts",
         "module:core/config-loader.ts",
         "module:core/runtime/engine.ts",
         "module:core/runtime/trace.ts",
-        "module:tests/runtime-time.test.ts"
+        "module:engines/validation/dispatcher.ts",
+        "module:tests/runtime-time.test.ts",
+        "module:tests/weather-location-time.test.ts"
       ],
       "commands": [],
       "events": [],
@@ -36326,6 +36379,193 @@
       "type": "Command",
       "layer": "engines",
       "source_file": "engines/fuel-live.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.forecast",
+      "name": "weather.forecast",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.historical",
+      "name": "weather.historical",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.historical_forecast",
+      "name": "weather.historical_forecast",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.marine",
+      "name": "weather.marine",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.air_quality",
+      "name": "weather.air_quality",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.flood",
+      "name": "weather.flood",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.ensemble",
+      "name": "weather.ensemble",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.climate",
+      "name": "weather.climate",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.seasonal",
+      "name": "weather.seasonal",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.elevation",
+      "name": "weather.elevation",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.geocoding",
+      "name": "weather.geocoding",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
       "status": "UNKNOWN",
       "runtime_callable": "UNKNOWN",
       "provider": "UNKNOWN",
@@ -40814,6 +41054,193 @@
       "type": "Capability",
       "layer": "gateway",
       "source_file": "engines/fuel-live.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.forecast",
+      "name": "gateway.weather.forecast",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.historical",
+      "name": "gateway.weather.historical",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.historical_forecast",
+      "name": "gateway.weather.historical_forecast",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.marine",
+      "name": "gateway.weather.marine",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.air_quality",
+      "name": "gateway.weather.air_quality",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.flood",
+      "name": "gateway.weather.flood",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.ensemble",
+      "name": "gateway.weather.ensemble",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.climate",
+      "name": "gateway.weather.climate",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.seasonal",
+      "name": "gateway.weather.seasonal",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.elevation",
+      "name": "gateway.weather.elevation",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.geocoding",
+      "name": "gateway.weather.geocoding",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
       "status": "v1.0.0",
       "runtime_callable": "UNKNOWN",
       "provider": "UNKNOWN",
@@ -57632,6 +58059,16 @@
     },
     {
       "source": "module:cognitive/pipeline.ts",
+      "target": "module:core/runtime/time.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/pipeline.ts",
+      "target": "module:core/runtime/trace.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/pipeline.ts",
       "target": "module:engines/bot-exchange-rate.ts",
       "type": "imports"
     },
@@ -57662,7 +58099,7 @@
     },
     {
       "source": "module:cognitive/pipeline.ts",
-      "target": "module:engines/weather.ts",
+      "target": "module:engines/validation/dispatcher.ts",
       "type": "imports"
     },
     {
@@ -58493,6 +58930,11 @@
     {
       "source": "module:core/runtime/trace.ts",
       "target": "module:core/runtime/time.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:core/runtime/trace.ts",
+      "target": "module:core/shared/types.ts",
       "type": "imports"
     },
     {
@@ -61037,7 +61479,22 @@
     },
     {
       "source": "module:engines/validation/dispatcher.ts",
+      "target": "module:core/runtime/time.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/validation/dispatcher.ts",
       "target": "module:core/runtime/trace.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/validation/dispatcher.ts",
+      "target": "module:core/shared/types.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/validation/dispatcher.ts",
+      "target": "module:core/shared/types.ts",
       "type": "imports"
     },
     {
@@ -61092,6 +61549,11 @@
     },
     {
       "source": "module:engines/validation/dispatcher.ts",
+      "target": "module:engines/weather.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/validation/dispatcher.ts",
       "target": "module:registry/command-registry.json.ts",
       "type": "imports"
     },
@@ -61113,6 +61575,21 @@
     {
       "source": "module:engines/vehicle-selector.ts",
       "target": "module:core/config-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/weather.ts",
+      "target": "module:core/connector-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/weather.ts",
+      "target": "module:core/shared/types.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/weather.ts",
+      "target": "module:gateway/supabase.ts",
       "type": "imports"
     },
     {
@@ -67346,6 +67823,66 @@
       "type": "imports"
     },
     {
+      "source": "module:tests/shared-core-diagnostic.test.ts",
+      "target": "module:core/runtime/trace.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/shared-core-diagnostic.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-central.test.ts",
+      "target": "module:core/connector-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-central.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-central.test.ts",
+      "target": "module:engines/weather.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.integration.test.ts",
+      "target": "module:cognitive/pipeline.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.integration.test.ts",
+      "target": "module:core/connector-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.integration.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.test.ts",
+      "target": "module:cognitive/pipeline.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.test.ts",
+      "target": "module:core/runtime/time.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.test.ts",
+      "target": "module:services/supabase/queries.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx",
       "target": "module:app/api/account/_lib/phoneFormat.ts",
       "type": "imports"
@@ -67723,6 +68260,61 @@
     {
       "source": "command:fuel.price.live",
       "target": "module:engines/fuel-live.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.forecast",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.historical",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.historical_forecast",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.marine",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.air_quality",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.flood",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.ensemble",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.climate",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.seasonal",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.elevation",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.geocoding",
+      "target": "module:engines/weather.ts",
       "type": "calls"
     },
     {
@@ -68751,6 +69343,61 @@
       "type": "governed_by"
     },
     {
+      "source": "capability:gateway.weather.forecast",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.historical",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.historical_forecast",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.marine",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.air_quality",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.flood",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.ensemble",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.climate",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.seasonal",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.elevation",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.geocoding",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
       "source": "module:middleware.ts",
       "target": "service:supabase",
       "type": "connected_to"
@@ -69062,22 +69709,22 @@
     }
   ],
   "summary": {
-    "total_nodes": 1882,
-    "total_edges": 5548,
+    "total_nodes": 1904,
+    "total_edges": 5592,
     "modules": 1473,
     "layers": 9,
-    "commands": 107,
+    "commands": 118,
     "events": 61,
-    "capabilities": 203,
+    "capabilities": 214,
     "services": 13,
     "drivers": 11,
     "connector_stages": 5,
     "module_health": {
       "total": 1473,
-      "ok": 1466,
+      "ok": 1473,
       "broken": 0,
-      "unused": 1,
-      "unregistered": 6
+      "unused": 0,
+      "unregistered": 0
     },
     "registry_completeness_pct": 0.92,
     "circular_dependencies": {
@@ -69087,8 +69734,8 @@
     "duplicate_registrations": 0,
     "unknown_field_counts": {
       "nodes_with_unknown_source_file": 83,
-      "nodes_with_unknown_status": 168,
-      "nodes_with_unknown_provider": 1858
+      "nodes_with_unknown_status": 179,
+      "nodes_with_unknown_provider": 1880
     },
     "unknown_dimensions": [
       "ai_model_registry",

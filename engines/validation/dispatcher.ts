@@ -110,6 +110,51 @@ async function derivedCompanyByReceiptId(receipts: { id: unknown; line_event_id?
 }
 
 const QUERY_MAP: Record<string, QueryFn> = {
+  "weather.forecast": async (params) => {
+    const { fetchWeather } = await import("@/engines/weather");
+    return fetchWeather(params);
+  },
+  "weather.historical": async (params) => {
+    const { fetchHistoricalWeather } = await import("@/engines/weather");
+    return fetchHistoricalWeather(params);
+  },
+  "weather.historical_forecast": async (params) => {
+    const { fetchHistoricalForecast } = await import("@/engines/weather");
+    return fetchHistoricalForecast(params);
+  },
+  "weather.marine": async (params) => {
+    const { fetchMarine } = await import("@/engines/weather");
+    return fetchMarine(params);
+  },
+  "weather.air_quality": async (params) => {
+    const { fetchAirQuality } = await import("@/engines/weather");
+    return fetchAirQuality(params);
+  },
+  "weather.flood": async (params) => {
+    const { fetchFlood } = await import("@/engines/weather");
+    return fetchFlood(params);
+  },
+  "weather.ensemble": async (params) => {
+    const { fetchEnsemble } = await import("@/engines/weather");
+    return fetchEnsemble(params);
+  },
+  "weather.climate": async (params) => {
+    const { fetchClimate } = await import("@/engines/weather");
+    return fetchClimate(params);
+  },
+  "weather.seasonal": async (params) => {
+    const { fetchSeasonal } = await import("@/engines/weather");
+    return fetchSeasonal(params);
+  },
+  "weather.elevation": async (params) => {
+    const { fetchElevation } = await import("@/engines/weather");
+    return fetchElevation(params);
+  },
+  "weather.geocoding": async (params) => {
+    const { fetchGeocoding } = await import("@/engines/weather");
+    return fetchGeocoding(params);
+  },
+
   "fuel.price.live": async (params) => {
     const { fetchFuelPrices } = await import("@/engines/fuel-live");
     return fetchFuelPrices(params);
@@ -1056,4 +1101,70 @@ export async function dispatch(
       retryEligible: false,
     },
   };
+}
+
+export async function triggerWeather(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.forecast", params);
+}
+
+export async function triggerHistoricalWeather(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.historical", params);
+}
+
+export async function triggerHistoricalForecast(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.historical_forecast", params);
+}
+
+export async function triggerMarineWeather(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.marine", params);
+}
+
+export async function triggerAirQuality(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.air_quality", params);
+}
+
+export async function triggerFlood(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.flood", params);
+}
+
+export async function triggerEnsemble(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.ensemble", params);
+}
+
+export async function triggerClimate(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.climate", params);
+}
+
+export async function triggerSeasonal(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.seasonal", params);
+}
+
+export async function triggerElevation(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.elevation", params);
+}
+
+export async function triggerGeocoding(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.geocoding", params);
 }

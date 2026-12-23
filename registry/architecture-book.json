@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T15:25:26.787Z",
+  "generated_at": "2026-12-23T17:36:53.682Z",
   "version": 1,
   "nodes": [
     {
@@ -4939,6 +4939,7 @@
         "answerAccountQuestion",
         "answerCapabilityQuestion",
         "answerCompanyInfoQuestion",
+        "answerExternalFact",
         "runCognitivePipeline"
       ],
       "status": "OK",
@@ -4964,13 +4965,14 @@
         "module:cognitive/state/index.ts",
         "module:core/config-loader.ts",
         "module:core/connector-loader.ts",
+        "module:core/runtime/time.ts",
+        "module:core/runtime/trace.ts",
         "module:engines/bot-exchange-rate.ts",
         "module:engines/connect/kodchatAccounts.ts",
         "module:engines/connect/platformAccounts.ts",
         "module:engines/documents/qa.ts",
         "module:engines/fuel-live.ts",
         "module:engines/validation/dispatcher.ts",
-        "module:engines/weather.ts",
         "module:plugins/capabilities.ts",
         "module:services/ai/gateway.ts",
         "module:services/ai/translator.ts",
@@ -4982,7 +4984,9 @@
         "module:app/api/command/route.ts",
         "module:app/api/internal/line/command/route.ts",
         "module:app/api/internal/openclaw/command/route.ts",
-        "module:scripts/owner-company-routing-test.ts"
+        "module:scripts/owner-company-routing-test.ts",
+        "module:tests/weather-location-time.integration.test.ts",
+        "module:tests/weather-location-time.test.ts"
       ],
       "data_tables": [
         "line_channels"
@@ -5002,40 +5006,46 @@
       "related_services": "UNKNOWN",
       "symbols": [
         {
+          "name": "answerExternalFact",
+          "kind": "function",
+          "line_start": 381,
+          "line_end": 642
+        },
+        {
           "name": "ClientDirective",
           "kind": "type",
-          "line_start": 514,
-          "line_end": 552
+          "line_start": 663,
+          "line_end": 701
         },
         {
           "name": "answerCompanyInfoQuestion",
           "kind": "function",
-          "line_start": 677,
-          "line_end": 785
+          "line_start": 826,
+          "line_end": 934
         },
         {
           "name": "answerCapabilityQuestion",
           "kind": "function",
-          "line_start": 794,
-          "line_end": 808
+          "line_start": 943,
+          "line_end": 957
         },
         {
           "name": "answerAccountQuestion",
           "kind": "function",
-          "line_start": 834,
-          "line_end": 869
+          "line_start": 983,
+          "line_end": 1018
         },
         {
           "name": "answerAccountConnectionsQuestion",
           "kind": "function",
-          "line_start": 885,
-          "line_end": 968
+          "line_start": 1034,
+          "line_end": 1117
         },
         {
           "name": "runCognitivePipeline",
           "kind": "function",
-          "line_start": 970,
-          "line_end": 1005
+          "line_start": 1119,
+          "line_end": 1154
         }
       ],
       "import_sites": [
@@ -5075,29 +5085,29 @@
           "resolved_target": "core/config-loader.ts"
         },
         {
-          "specifier": "@/engines/weather",
-          "line": 8,
-          "resolved_target": "engines/weather.ts"
-        },
-        {
           "specifier": "@/engines/fuel-live",
-          "line": 9,
+          "line": 8,
           "resolved_target": "engines/fuel-live.ts"
         },
         {
           "specifier": "@/engines/bot-exchange-rate",
-          "line": 10,
+          "line": 9,
           "resolved_target": "engines/bot-exchange-rate.ts"
         },
         {
           "specifier": "@/cognitive/normalize",
-          "line": 11,
+          "line": 10,
           "resolved_target": "cognitive/normalize.ts"
         },
         {
           "specifier": "@/services/ai/translator",
-          "line": 12,
+          "line": 11,
           "resolved_target": "services/ai/translator.ts"
+        },
+        {
+          "specifier": "@/engines/validation/dispatcher",
+          "line": 12,
+          "resolved_target": "engines/validation/dispatcher.ts"
         },
         {
           "specifier": "@/engines/validation/dispatcher",
@@ -5105,93 +5115,103 @@
           "resolved_target": "engines/validation/dispatcher.ts"
         },
         {
-          "specifier": "@/app/api/chat/_lib/systemGuideResult",
+          "specifier": "@/core/runtime/time",
           "line": 14,
+          "resolved_target": "core/runtime/time.ts"
+        },
+        {
+          "specifier": "@/core/runtime/trace",
+          "line": 15,
+          "resolved_target": "core/runtime/trace.ts"
+        },
+        {
+          "specifier": "@/app/api/chat/_lib/systemGuideResult",
+          "line": 16,
           "resolved_target": "app/api/chat/_lib/systemGuideResult.ts"
         },
         {
           "specifier": "@/cognitive/board",
-          "line": 15,
+          "line": 17,
           "resolved_target": "cognitive/board/index.ts"
         },
         {
           "specifier": "@/cognitive/evaluation",
-          "line": 16,
+          "line": 18,
           "resolved_target": "cognitive/evaluation/index.ts"
         },
         {
           "specifier": "@/cognitive/executor",
-          "line": 17,
+          "line": 19,
           "resolved_target": "cognitive/executor/index.ts"
         },
         {
           "specifier": "@/cognitive/hypothesis",
-          "line": 18,
+          "line": 20,
           "resolved_target": "cognitive/hypothesis/index.ts"
         },
         {
           "specifier": "@/cognitive/learning",
-          "line": 19,
+          "line": 21,
           "resolved_target": "cognitive/learning/index.ts"
         },
         {
           "specifier": "@/cognitive/memory",
-          "line": 20,
+          "line": 22,
           "resolved_target": "cognitive/memory/index.ts"
         },
         {
           "specifier": "@/cognitive/objective",
-          "line": 26,
+          "line": 28,
           "resolved_target": "cognitive/objective/index.ts"
         },
         {
           "specifier": "@/cognitive/planner",
-          "line": 27,
+          "line": 29,
           "resolved_target": "cognitive/planner/index.ts"
         },
         {
           "specifier": "@/cognitive/reasoning",
-          "line": 28,
+          "line": 30,
           "resolved_target": "cognitive/reasoning/index.ts"
         },
         {
           "specifier": "@/cognitive/reflection",
-          "line": 29,
+          "line": 31,
           "resolved_target": "cognitive/reflection/index.ts"
         },
         {
           "specifier": "@/cognitive/situation",
-          "line": 30,
+          "line": 32,
           "resolved_target": "cognitive/situation/index.ts"
         },
         {
           "specifier": "@/engines/documents/qa",
-          "line": 31,
+          "line": 33,
           "resolved_target": "engines/documents/qa.ts"
         },
         {
           "specifier": "@/app/api/chat/_lib/clineWorker",
-          "line": 32,
+          "line": 34,
           "resolved_target": "app/api/chat/_lib/clineWorker.ts"
         },
         {
           "specifier": "@/app/api/chat/_lib/connectionPanelResult",
-          "line": 33,
+          "line": 35,
           "resolved_target": "app/api/chat/_lib/connectionPanelResult.ts"
         },
         {
           "specifier": "@/app/api/chat/_lib/clineTaskQueue",
-          "line": 34,
+          "line": 36,
           "resolved_target": "app/api/chat/_lib/clineTaskQueue.ts"
         },
         {
           "specifier": "@/app/api/chat/_lib/questionFrame",
-          "line": 35,
+          "line": 37,
           "resolved_target": "app/api/chat/_lib/questionFrame.ts"
         },
         {
           "specifier": "@/cognitive/state",
-          "line": 36,
+          "line": 38,
           "resolved_target": "cognitive/state/index.ts"
         }
       ]
@@ -7144,6 +7164,8 @@
         "addStep",
         "completeTrace",
         "emitExecutionEvent",
+        "ensureTraceId",
+        "getCurrentTraceId",
         "getRecentTraces",
         "getTrace",
         "replayTrace",
@@ -7155,7 +7177,8 @@
       "status": "OK",
       "runtime_entry_point": false,
       "internal_dependencies": [
-        "module:core/runtime/time.ts"
+        "module:core/runtime/time.ts",
+        "module:core/shared/types.ts"
       ],
       "dependents": [
         "module:app/api/chat/_lib/resultContract.ts",
@@ -7163,11 +7186,13 @@
         "module:app/api/dbd/route.ts",
         "module:app/api/traces/route.ts",
         "module:cognitive/executor/index.ts",
+        "module:cognitive/pipeline.ts",
         "module:core/runtime/engine.ts",
         "module:engines/validation/dispatcher.ts",
         "module:scripts/chat-execution-trace.test.ts",
         "module:tests/mission-03b-f1-audit.test.ts",
-        "module:tests/runtime-time.test.ts"
+        "module:tests/runtime-time.test.ts",
+        "module:tests/shared-core-diagnostic.test.ts"
       ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
@@ -7185,104 +7210,116 @@
         {
           "name": "DataSource",
           "kind": "interface",
-          "line_start": 11,
-          "line_end": 15
+          "line_start": 12,
+          "line_end": 16
         },
         {
           "name": "TraceStep",
           "kind": "interface",
-          "line_start": 17,
-          "line_end": 29
+          "line_start": 18,
+          "line_end": 30
         },
         {
           "name": "ExecutionEventName",
           "kind": "type",
-          "line_start": 31,
-          "line_end": 38
+          "line_start": 32,
+          "line_end": 39
         },
         {
           "name": "ExecutionEventStatus",
           "kind": "type",
-          "line_start": 40,
-          "line_end": 47
+          "line_start": 41,
+          "line_end": 48
         },
         {
           "name": "ExecutionEvent",
           "kind": "interface",
-          "line_start": 49,
-          "line_end": 62
+          "line_start": 50,
+          "line_end": 64
         },
         {
           "name": "ExecutionEventInput",
           "kind": "type",
-          "line_start": 64,
-          "line_end": 67
+          "line_start": 66,
+          "line_end": 69
         },
         {
           "name": "RequestTrace",
           "kind": "interface",
-          "line_start": 69,
-          "line_end": 79
+          "line_start": 71,
+          "line_end": 81
         },
         {
           "name": "startTrace",
           "kind": "function",
-          "line_start": 96,
-          "line_end": 114
+          "line_start": 98,
+          "line_end": 116
         },
         {
           "name": "withExecutionContext",
           "kind": "function",
-          "line_start": 116,
-          "line_end": 121
+          "line_start": 118,
+          "line_end": 123
         },
         {
           "name": "emitExecutionEvent",
           "kind": "function",
-          "line_start": 123,
-          "line_end": 140
+          "line_start": 125,
+          "line_end": 142
         },
         {
           "name": "addStep",
           "kind": "function",
-          "line_start": 142,
-          "line_end": 151
+          "line_start": 144,
+          "line_end": 153
         },
         {
           "name": "setIntent",
           "kind": "function",
-          "line_start": 153,
-          "line_end": 156
+          "line_start": 155,
+          "line_end": 158
         },
         {
           "name": "completeTrace",
           "kind": "function",
-          "line_start": 158,
-          "line_end": 166
+          "line_start": 160,
+          "line_end": 168
         },
         {
           "name": "getTrace",
           "kind": "function",
-          "line_start": 168,
-          "line_end": 170
+          "line_start": 170,
+          "line_end": 172
+        },
+        {
+          "name": "getCurrentTraceId",
+          "kind": "function",
+          "line_start": 174,
+          "line_end": 176
+        },
+        {
+          "name": "ensureTraceId",
+          "kind": "function",
+          "line_start": 178,
+          "line_end": 184
         },
         {
           "name": "getRecentTraces",
           "kind": "function",
-          "line_start": 172,
-          "line_end": 174
+          "line_start": 186,
+          "line_end": 188
         },
         {
           "name": "traceLineage",
           "kind": "function",
-          "line_start": 176,
-          "line_end": 202
+          "line_start": 190,
+          "line_end": 216
         },
         {
           "name": "replayTrace",
           "kind": "function",
-          "line_start": 204,
-          "line_end": 226
+          "line_start": 218,
+          "line_end": 240
         }
       ],
       "import_sites": [
@@ -7290,6 +7327,11 @@
           "specifier": "./time",
           "line": 2,
           "resolved_target": "core/runtime/time.ts"
+        },
+        {
+          "specifier": "@/core/shared/types",
+          "line": 3,
+          "resolved_target": "core/shared/types.ts"
         }
       ]
     },
@@ -7414,6 +7456,7 @@
         "module:core/executor/registry.ts",
         "module:core/runtime/contextBroker.ts",
         "module:core/runtime/engine.ts",
+        "module:core/runtime/trace.ts",
         "module:engines/business.ts",
         "module:engines/debt/calculator.ts",
         "module:engines/debt/engine.ts",
@@ -7428,6 +7471,8 @@
         "module:engines/storage/engine.ts",
         "module:engines/storage/evidenceEngine.ts",
         "module:engines/storage/selfDescription.ts",
+        "module:engines/validation/dispatcher.ts",
+        "module:engines/weather.ts",
         "module:engines/workspace/dependencyDiscovery/common.ts",
         "module:engines/workspace/dependencyDiscovery/diff.ts",
         "module:engines/workspace/dependencyDiscovery/generate.ts",
@@ -9906,19 +9951,44 @@
       "name_en": "engines/weather.ts",
       "purpose_th": "ดึงสภาพอากาศ/พยากรณ์ฝนจริงของ จ.ขอนแก่น (Open-Meteo ฟรี ไม่ต้องใช้ API key) — มีผลจริงต่อการจัดส่งงานคอนกรีต/เข้าหน้างาน ไม่ใช่แค่คุยเล่น",
       "exports": [
-        "WeatherDay",
-        "WeatherNow",
-        "getKhonKaenWeatherForDay",
-        "getKhonKaenWeatherNow"
+        "WeatherEngineError",
+        "fetchAirQuality",
+        "fetchClimate",
+        "fetchElevation",
+        "fetchEnsemble",
+        "fetchFlood",
+        "fetchGeocoding",
+        "fetchHistoricalForecast",
+        "fetchHistoricalWeather",
+        "fetchMarine",
+        "fetchSeasonal",
+        "fetchWeather"
       ],
       "status": "OK",
       "runtime_entry_point": false,
-      "internal_dependencies": [],
+      "internal_dependencies": [
+        "module:core/connector-loader.ts",
+        "module:core/shared/types.ts",
+        "module:gateway/supabase.ts"
+      ],
       "dependents": [
-        "module:cognitive/pipeline.ts"
+        "module:engines/validation/dispatcher.ts",
+        "module:tests/weather-central.test.ts"
       ],
       "data_tables": "UNKNOWN",
-      "business_capabilities": "UNKNOWN",
+      "business_capabilities": [
+        "gateway.weather.forecast",
+        "gateway.weather.historical",
+        "gateway.weather.historical_forecast",
+        "gateway.weather.marine",
+        "gateway.weather.air_quality",
+        "gateway.weather.flood",
+        "gateway.weather.ensemble",
+        "gateway.weather.climate",
+        "gateway.weather.seasonal",
+        "gateway.weather.elevation",
+        "gateway.weather.geocoding"
+      ],
       "domain_owner": "engines",
       "lifecycle_status": "active",
       "deprecated": false,
@@ -9931,28 +10001,83 @@
       "related_services": "UNKNOWN",
       "symbols": [
         {
-          "name": "WeatherNow",
-          "kind": "interface",
-          "line_start": 50,
-          "line_end": 56
+          "name": "WeatherEngineError",
+          "kind": "class",
+          "line_start": 7,
+          "line_end": 12
         },
         {
-          "name": "WeatherDay",
-          "kind": "interface",
-          "line_start": 58,
-          "line_end": 65
-        },
-        {
-          "name": "getKhonKaenWeatherNow",
+          "name": "fetchWeather",
           "kind": "function",
-          "line_start": 67,
-          "line_end": 94
+          "line_start": 131,
+          "line_end": 135
         },
         {
-          "name": "getKhonKaenWeatherForDay",
+          "name": "fetchHistoricalWeather",
           "kind": "function",
-          "line_start": 99,
-          "line_end": 131
+          "line_start": 137,
+          "line_end": 141
+        },
+        {
+          "name": "fetchHistoricalForecast",
+          "kind": "function",
+          "line_start": 143,
+          "line_end": 147
+        },
+        {
+          "name": "fetchMarine",
+          "kind": "function",
+          "line_start": 149,
+          "line_end": 153
+        },
+        {
+          "name": "fetchAirQuality",
+          "kind": "function",
+          "line_start": 155,
+          "line_end": 159
+        },
+        {
+          "name": "fetchFlood",
+          "kind": "function",
+          "line_start": 161,
+          "line_end": 165
+        },
+        {
+          "name": "fetchEnsemble",
+          "kind": "function",
+          "line_start": 167,
+          "line_end": 171
+        },
+        {
+          "name": "fetchClimate",
+          "kind": "function",
+          "line_start": 173,
+          "line_end": 177
+        },
+        {
+          "name": "fetchSeasonal",
+          "kind": "function",
+          "line_start": 179,
+          "line_end": 183
+        },
+        {
+          "name": "fetchElevation",
+          "kind": "function",
+          "line_start": 185,
+          "line_end": 189
+        },
+        {
+          "name": "fetchGeocoding",
+          "kind": "function",
+          "line_start": 191,
+          "line_end": 195
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "@/core/shared/types",
+          "line": 1,
+          "resolved_target": "core/shared/types.ts"
         }
       ]
     },
@@ -10856,6 +10981,17 @@
         "getCommandDef",
         "isRegistered",
         "listCommands",
+        "triggerAirQuality",
+        "triggerClimate",
+        "triggerElevation",
+        "triggerEnsemble",
+        "triggerFlood",
+        "triggerGeocoding",
+        "triggerHistoricalForecast",
+        "triggerHistoricalWeather",
+        "triggerMarineWeather",
+        "triggerSeasonal",
+        "triggerWeather",
         "validateInput"
       ],
       "status": "OK",
@@ -10866,7 +11002,9 @@
         "module:core/config/company-settings.ts",
         "module:core/executor/engine.ts",
         "module:core/runtime/engine.ts",
+        "module:core/runtime/time.ts",
         "module:core/runtime/trace.ts",
+        "module:core/shared/types.ts",
         "module:engines/capacity.ts",
         "module:engines/commission.ts",
         "module:engines/cost.ts",
@@ -10877,6 +11015,7 @@
         "module:engines/partner/timeline.ts",
         "module:engines/quote-price.ts",
         "module:engines/vehicle-selector.ts",
+        "module:engines/weather.ts",
         "module:registry/command-registry.json.ts",
         "module:registry/index.ts",
         "module:services/supabase/queries.ts"
@@ -10897,7 +11036,11 @@
         "module:scripts/chat-execution-trace.test.ts",
         "module:scripts/core-chain-execution-test.ts",
         "module:scripts/rule72-gate.test.ts",
-        "module:tests/fuel-dispatch-isolated.test.ts"
+        "module:tests/fuel-dispatch-isolated.test.ts",
+        "module:tests/shared-core-diagnostic.test.ts",
+        "module:tests/weather-central.test.ts",
+        "module:tests/weather-location-time.integration.test.ts",
+        "module:tests/weather-location-time.test.ts"
       ],
       "data_tables": [
         "bank_statement_transactions",
@@ -10932,38 +11075,104 @@
         {
           "name": "DispatchResult",
           "kind": "interface",
-          "line_start": 36,
-          "line_end": 43
+          "line_start": 39,
+          "line_end": 47
         },
         {
           "name": "isRegistered",
           "kind": "function",
-          "line_start": 764,
-          "line_end": 766
+          "line_start": 813,
+          "line_end": 815
         },
         {
           "name": "getCommandDef",
           "kind": "function",
-          "line_start": 768,
-          "line_end": 770
+          "line_start": 817,
+          "line_end": 819
         },
         {
           "name": "listCommands",
           "kind": "function",
-          "line_start": 772,
-          "line_end": 774
+          "line_start": 821,
+          "line_end": 823
         },
         {
           "name": "validateInput",
           "kind": "function",
-          "line_start": 817,
-          "line_end": 829
+          "line_start": 866,
+          "line_end": 878
         },
         {
           "name": "dispatch",
           "kind": "function",
-          "line_start": 831,
-          "line_end": 932
+          "line_start": 880,
+          "line_end": 1104
+        },
+        {
+          "name": "triggerWeather",
+          "kind": "function",
+          "line_start": 1106,
+          "line_end": 1110
+        },
+        {
+          "name": "triggerHistoricalWeather",
+          "kind": "function",
+          "line_start": 1112,
+          "line_end": 1116
+        },
+        {
+          "name": "triggerHistoricalForecast",
+          "kind": "function",
+          "line_start": 1118,
+          "line_end": 1122
+        },
+        {
+          "name": "triggerMarineWeather",
+          "kind": "function",
+          "line_start": 1124,
+          "line_end": 1128
+        },
+        {
+          "name": "triggerAirQuality",
+          "kind": "function",
+          "line_start": 1130,
+          "line_end": 1134
+        },
+        {
+          "name": "triggerFlood",
+          "kind": "function",
+          "line_start": 1136,
+          "line_end": 1140
+        },
+        {
+          "name": "triggerEnsemble",
+          "kind": "function",
+          "line_start": 1142,
+          "line_end": 1146
+        },
+        {
+          "name": "triggerClimate",
+          "kind": "function",
+          "line_start": 1148,
+          "line_end": 1152
+        },
+        {
+          "name": "triggerSeasonal",
+          "kind": "function",
+          "line_start": 1154,
+          "line_end": 1158
+        },
+        {
+          "name": "triggerElevation",
+          "kind": "function",
+          "line_start": 1160,
+          "line_end": 1164
+        },
+        {
+          "name": "triggerGeocoding",
+          "kind": "function",
+          "line_start": 1166,
+          "line_end": 1170
         }
       ],
       "import_sites": [
@@ -11043,8 +11252,23 @@
           "resolved_target": "core/authority/data-scope-context.ts"
         },
         {
-          "specifier": "@/core/runtime/trace",
+          "specifier": "@/core/shared/types",
           "line": 32,
+          "resolved_target": "core/shared/types.ts"
+        },
+        {
+          "specifier": "@/core/shared/types",
+          "line": 33,
+          "resolved_target": "core/shared/types.ts"
+        },
+        {
+          "specifier": "@/core/runtime/time",
+          "line": 34,
+          "resolved_target": "core/runtime/time.ts"
+        },
+        {
+          "specifier": "@/core/runtime/trace",
+          "line": 35,
           "resolved_target": "core/runtime/trace.ts"
         }
       ]
@@ -14443,6 +14667,7 @@
         "module:services/supabase/state-cache.ts",
         "module:services/usage/accountMeter.ts",
         "module:tests/e2e/kbank-payment-flow.test.ts",
+        "module:tests/weather-location-time.test.ts",
         "module:workers/account-settings-entry/app/account/settings/page.tsx"
       ],
       "data_tables": [
@@ -18093,6 +18318,7 @@
         "module:engines/domains/hostinger.ts",
         "module:engines/domains/railway-binding.ts",
         "module:engines/fuel-live.ts",
+        "module:engines/weather.ts",
         "module:gateway/connectors.ts",
         "module:registry/communication.ts",
         "module:registry/line-richmenu.ts",
@@ -18103,7 +18329,9 @@
         "module:services/ai/geminiCredential.ts",
         "module:tests/fuel-dispatch-isolated.test.ts",
         "module:tests/fuel-live.test.ts",
-        "module:tests/gmail-readonly-inbox.test.ts"
+        "module:tests/gmail-readonly-inbox.test.ts",
+        "module:tests/weather-central.test.ts",
+        "module:tests/weather-location-time.integration.test.ts"
       ],
       "data_tables": [
         "audit_logs",
@@ -102415,6 +102643,7 @@
       "dependents": [
         "module:core/runtime/engine.ts",
         "module:engines/fuel-live.ts",
+        "module:engines/weather.ts",
         "module:tests/fuel-dispatch-isolated.test.ts",
         "module:tests/fuel-live.test.ts"
       ],
@@ -102496,10 +102725,13 @@
       "dependents": [
         "module:cognitive/memory/context.ts",
         "module:cognitive/memory/session.ts",
+        "module:cognitive/pipeline.ts",
         "module:core/config-loader.ts",
         "module:core/runtime/engine.ts",
         "module:core/runtime/trace.ts",
-        "module:tests/runtime-time.test.ts"
+        "module:engines/validation/dispatcher.ts",
+        "module:tests/runtime-time.test.ts",
+        "module:tests/weather-location-time.test.ts"
       ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
@@ -118950,6 +119182,16 @@
     },
     {
       "source": "module:cognitive/pipeline.ts",
+      "target": "module:core/runtime/time.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:cognitive/pipeline.ts",
+      "target": "module:core/runtime/trace.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:cognitive/pipeline.ts",
       "target": "module:engines/bot-exchange-rate.ts",
       "label": "imports"
     },
@@ -118980,7 +119222,7 @@
     },
     {
       "source": "module:cognitive/pipeline.ts",
-      "target": "module:engines/weather.ts",
+      "target": "module:engines/validation/dispatcher.ts",
       "label": "imports"
     },
     {
@@ -119811,6 +120053,11 @@
     {
       "source": "module:core/runtime/trace.ts",
       "target": "module:core/runtime/time.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:core/runtime/trace.ts",
+      "target": "module:core/shared/types.ts",
       "label": "imports"
     },
     {
@@ -122355,7 +122602,22 @@
     },
     {
       "source": "module:engines/validation/dispatcher.ts",
+      "target": "module:core/runtime/time.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:engines/validation/dispatcher.ts",
       "target": "module:core/runtime/trace.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:engines/validation/dispatcher.ts",
+      "target": "module:core/shared/types.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:engines/validation/dispatcher.ts",
+      "target": "module:core/shared/types.ts",
       "label": "imports"
     },
     {
@@ -122410,6 +122672,11 @@
     },
     {
       "source": "module:engines/validation/dispatcher.ts",
+      "target": "module:engines/weather.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:engines/validation/dispatcher.ts",
       "target": "module:registry/command-registry.json.ts",
       "label": "imports"
     },
@@ -122431,6 +122698,21 @@
     {
       "source": "module:engines/vehicle-selector.ts",
       "target": "module:core/config-loader.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:engines/weather.ts",
+      "target": "module:core/connector-loader.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:engines/weather.ts",
+      "target": "module:core/shared/types.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:engines/weather.ts",
+      "target": "module:gateway/supabase.ts",
       "label": "imports"
     },
     {
@@ -128661,6 +128943,66 @@
     {
       "source": "module:tests/runtime-time.test.ts",
       "target": "module:core/runtime/trace.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/shared-core-diagnostic.test.ts",
+      "target": "module:core/runtime/trace.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/shared-core-diagnostic.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-central.test.ts",
+      "target": "module:core/connector-loader.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-central.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-central.test.ts",
+      "target": "module:engines/weather.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.integration.test.ts",
+      "target": "module:cognitive/pipeline.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.integration.test.ts",
+      "target": "module:core/connector-loader.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.integration.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.test.ts",
+      "target": "module:cognitive/pipeline.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.test.ts",
+      "target": "module:core/runtime/time.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.test.ts",
+      "target": "module:services/supabase/queries.ts",
       "label": "imports"
     },
     {
