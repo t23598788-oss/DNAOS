@@ -180,6 +180,40 @@ function extractImportsFromFile(absPath: string): string[] {
       if (!imports.includes(imp)) imports.push(imp);
     }
   }
+
+  // Detect literal dynamic imports through TypeScript AST.
+  const dynamicSource = ts.createSourceFile(
+    absPath,
+    rawContent,
+    ts.ScriptTarget.Latest,
+    true,
+    absPath.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS
+  );
+
+  function visitDynamicImport(node: ts.Node): void {
+    if (
+      ts.isCallExpression(node) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword &&
+      node.arguments.length >= 1
+    ) {
+      const arg = node.arguments[0];
+      if (ts.isStringLiteralLike(arg)) {
+        const imp = arg.text;
+        if (
+          (imp.startsWith("@/") ||
+           imp.startsWith("./") ||
+           imp.startsWith("../")) &&
+          !imports.includes(imp)
+        ) {
+          imports.push(imp);
+        }
+      }
+    }
+    ts.forEachChild(node, visitDynamicImport);
+  }
+
+  visitDynamicImport(dynamicSource);
+
   return imports;
 }
 

@@ -106,6 +106,11 @@ async function derivedCompanyByReceiptId(receipts: { id: unknown; line_event_id?
 }
 
 const QUERY_MAP: Record<string, QueryFn> = {
+  "fuel.price.live": async (params) => {
+    const { fetchFuelPrices } = await import("@/engines/fuel-live");
+    return fetchFuelPrices(params);
+  },
+
   // Registry runtime reads — commands already declared in
   // registry/command-registry.json (owner "runtime/engine") whose real
   // handlers live in core/runtime/engine.ts. Wiring them here (instead of a

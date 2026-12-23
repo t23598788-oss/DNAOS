@@ -364,8 +364,7 @@
       "purpose": "API รายชื่อ partners ทั้งหมด",
       "purpose_th": "API รายชื่อ partners ทั้งหมด",
       "exports": [
-        "GET",
-        "POST"
+        "GET"
       ],
       "status": "active"
     },
@@ -1168,14 +1167,59 @@
       "purpose": "Runtime Engine — โหลด Registry, resolve module, execute command, dispatch event",
       "purpose_th": "เครื่องยนต์ Runtime — โหลดทะเบียน, ค้นหาโมดูล, รันคำสั่ง, และกระจายเหตุการณ์",
       "exports": [
+        "CoreSignal",
+        "EventSubscriber",
+        "checkAmbiguousDestination",
+        "checkIdempotency",
+        "checkIdempotencyFromDb",
+        "clearInstructionQueue",
+        "composeCommand",
+        "createInstructionFromSignal",
         "createResult",
         "dispatchEvent",
+        "emitEvent",
+        "enqueueInstruction",
         "executeCommand",
+        "generateIntentFromSignal",
+        "getCapabilityBinding",
+        "getCommandDef",
+        "getEventCapabilities",
         "getEventsByTrace",
+        "getInstruction",
         "getRecentEvents",
+        "getSubscriberCount",
+        "hasAuthorityRequirement",
+        "hasConfirmationRequirement",
+        "hasOkStatusContract",
+        "hasResult",
+        "identifyParallelGroups",
+        "listCapabilityBindings",
+        "listInstructions",
         "loadRegistry",
+        "persistInstructionToDb",
+        "persistResultToDb",
+        "recordIdempotency",
+        "recoverUnfinishedInstructions",
+        "registerCapabilityBinding",
         "registerCommand",
-        "resolveModule"
+        "registerEventCapabilities",
+        "registerSubscriber",
+        "resolveDependencies",
+        "resolveModule",
+        "retrieveResult",
+        "retrieveResultAsync",
+        "retrieveResultFromDb",
+        "scheduleInstructions",
+        "storeResult",
+        "submitAndExecuteIntent",
+        "submitExecutionIntent",
+        "topologicalSort",
+        "unregisterCapabilityBinding",
+        "unregisterEventCapabilities",
+        "unregisterSubscriber",
+        "updateInstructionStateInDb",
+        "validateCommandInput",
+        "validateInput"
       ],
       "status": "active"
     },
@@ -1242,12 +1286,17 @@
         "AuditTrail",
         "BusinessEvent",
         "BusinessEventType",
+        "CapabilityBinding",
         "Command",
         "CommandEntry",
         "CommandMatch",
         "CommandResult",
         "ConfidenceLevel",
         "ContextBudget",
+        "CoreMissingResponseError",
+        "CoreTimeoutError",
+        "DataAddress",
+        "DataAddressId",
         "DebtStatus",
         "DeltaContext",
         "DependencyDiscoveryReport",
@@ -1260,6 +1309,13 @@
         "DestructiveAction",
         "DestructiveActionPreview",
         "DestructiveActionResult",
+        "DiagnosticErrorCode",
+        "DiagnosticFailureSource",
+        "DiagnosticFailureStage",
+        "EngineDiagnostic",
+        "EngineExecutionError",
+        "ExecutionGroup",
+        "ExecutionIntent",
         "ExecutionPlan",
         "ExecutionReadiness",
         "FileDuplicateClass",
@@ -1268,6 +1324,8 @@
         "FileRecoverability",
         "FileRegistrationState",
         "FileSnapshotRecord",
+        "Instruction",
+        "InstructionState",
         "LockAcquireResult",
         "MeasurementReport",
         "MigrationPlanStatus",
@@ -1285,6 +1343,7 @@
         "RuntimeRejection",
         "RuntimeResult",
         "RuntimeVersion",
+        "ScheduleResult",
         "SelfDescription",
         "SelfDescriptionStatus",
         "StepResult",
@@ -1318,6 +1377,7 @@
         "deriveExecutionPlan",
         "deriveVerificationContract",
         "deriveWorkOrder",
+        "isEngineExecutionError",
         "round"
       ],
       "status": "active"
@@ -1638,7 +1698,12 @@
       "purpose": "Real-time full fuel-price list (all types) from Bangchak's public API — separate from fuel-price-sync's single-value diesel sync used by engines/fuel.ts's cost calc.",
       "purpose_th": "ดึงราคาน้ำมันทุกชนิดแบบ real-time จาก Bangchak — คนละจุดประสงค์กับ fuel-price-sync ที่ sync ค่าดีเซลค่าเดียวไว้ให้ engines/fuel.ts คำนวณต้นทุน",
       "exports": [
+        "BangchakFuelPriceResponse",
+        "BangchakOilListItem",
+        "FuelPriceAdapterError",
+        "FuelPriceResult",
         "FuelPriceRow",
+        "fetchFuelPrices",
         "getAllBangchakFuelPrices"
       ],
       "status": "active"
@@ -1710,6 +1775,7 @@
         "loadBusinessRules",
         "loadConfigs",
         "nextStatus",
+        "registerBusinessCommands",
         "selectVehicle"
       ],
       "status": "active",
@@ -15416,7 +15482,6 @@
         "A4_PAGE",
         "a4ItemRowHtml",
         "a4ValuesFromDoc",
-        "amountInWords",
         "countA4Sheets",
         "fillA4Master",
         "loadA4Master",
@@ -18185,693 +18250,6 @@
       ],
       "status": "active"
     },
-    "core/analytics.ts": {
-      "owner": "core",
-      "layer": "core",
-      "purpose": "Client-side analytics helper.",
-      "purpose_th": "Client-side analytics helper.",
-      "exports": [
-        "trackEvent"
-      ],
-      "status": "active"
-    },
-    "dna-os-mcp-server/src/index-cloudflare.ts": {
-      "owner": "dna-os-mcp-server",
-      "layer": "dna-os-mcp-server",
-      "purpose": "Cloudflare Worker entry point for DNA OS MCP Server.",
-      "purpose_th": "Cloudflare Worker entry point for DNA OS MCP Server.",
-      "exports": [
-        "Env",
-        "generateAuthorizationUrl",
-        "handleNativeMode",
-        "handleOAuthAuthorize",
-        "handleOAuthDiscovery",
-        "handleOAuthToken",
-        "handleProxyMode",
-        "loadOAuthConfig",
-        "validateAccessToken"
-      ],
-      "status": "active",
-      "entry_point": true
-    },
-    "components/public/PublicPriceTable.tsx": {
-      "owner": "components",
-      "layer": "components",
-      "purpose": "Public price table (2026-10-24) — columns required by the owner:",
-      "purpose_th": "Public price table (2026-10-24) — columns required by the owner:",
-      "exports": [
-        "PublicPriceTable",
-        "PublicPriceTableProps"
-      ],
-      "status": "active",
-      "entry_point": true
-    },
-    "components/public/LineContactButtonClient.tsx": {
-      "owner": "components",
-      "layer": "components",
-      "purpose": "Thin click-tracking wrapper for the SERVER-rendered LINE CTA.",
-      "purpose_th": "Thin click-tracking wrapper for the SERVER-rendered LINE CTA.",
-      "exports": [
-        "LineContactButtonClient",
-        "LineContactButtonClientProps"
-      ],
-      "status": "active"
-    },
-    "components/public/LineContactButton.tsx": {
-      "owner": "components",
-      "layer": "components",
-      "purpose": "LINE OA contact button (2026-10-24 public entry pass).",
-      "purpose_th": "LINE OA contact button (2026-10-24 public entry pass).",
-      "exports": [
-        "LineContactButton",
-        "LineContactButtonProps"
-      ],
-      "status": "active"
-    },
-    "app/workspace-preview/presentationGatewayDeps.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Phase 2.3A: core/workspace/gateway/presentationGateway.ts no longer",
-      "purpose_th": "Phase 2.3A: core/workspace/gateway/presentationGateway.ts no longer",
-      "exports": [
-        "presentationGatewayDeps"
-      ],
-      "status": "active"
-    },
-    "app/workspace-preview/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Preview Environment for validating the Visual Workspace architecture",
-      "purpose_th": "Preview Environment for validating the Visual Workspace architecture",
-      "exports": [
-        "WorkspacePreviewPage"
-      ],
-      "status": "active"
-    },
-    "app/workspace-preview/WorkspacePreviewClient.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Preview Environment entry point. Loads the most recently used Workspace",
-      "purpose_th": "Preview Environment entry point. Loads the most recently used Workspace",
-      "exports": [
-        "WorkspacePreviewClient"
-      ],
-      "status": "active"
-    },
-    "app/observer.json/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /observer.json",
-      "purpose_th": "GET /observer.json",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/observer/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "DNA OS — Architecture Observer",
-      "purpose_th": "DNA OS — Architecture Observer",
-      "exports": [
-        "ObserverPage"
-      ],
-      "status": "active"
-    },
-    "app/observer/layout.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/observer/layout.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/observer/layout.tsx",
-      "exports": [
-        "ObserverLayout",
-        "metadata"
-      ],
-      "status": "unregistered"
-    },
-    "app/examples/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "/examples — Screen-to-Command mapping",
-      "purpose_th": "/examples — Screen-to-Command mapping",
-      "exports": [
-        "ExamplesPage",
-        "metadata"
-      ],
-      "status": "active"
-    },
-    "app/business-workspace-template/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "entry ของ Business Workspace Template — redirect ไป /business-workspace-template/overview",
-      "purpose_th": "entry ของ Business Workspace Template — redirect ไป /business-workspace-template/overview",
-      "exports": [
-        "BusinessWorkspaceTemplatePage"
-      ],
-      "status": "active"
-    },
-    "app/business-workspace-template/layout.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Business Workspace Template — auth boundary ของพื้นที่ template/review (owner, 2026-09-23)",
-      "purpose_th": "Business Workspace Template — auth boundary ของพื้นที่ template/review (owner, 2026-09-23)",
-      "exports": [
-        "BusinessWorkspaceTemplateLayout"
-      ],
-      "status": "active"
-    },
-    "app/playground/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "/playground — Conversational Command Surface (default) + Developer Mode (raw)",
-      "purpose_th": "/playground — Conversational Command Surface (default) + Developer Mode (raw)",
-      "exports": [
-        "PlaygroundPage"
-      ],
-      "status": "active"
-    },
-    "app/playground/layout.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Server-only metadata for this segment: the page file is \"use client\" and",
-      "purpose_th": "Server-only metadata for this segment: the page file is \"use client\" and",
-      "exports": [
-        "SegmentLayout",
-        "metadata"
-      ],
-      "status": "active"
-    },
-    "app/workspace-preview/workflow/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/workspace-preview/workflow/page.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace-preview/workflow/page.tsx",
-      "exports": [
-        "WorkflowWidgetPage"
-      ],
-      "status": "unregistered"
-    },
-    "app/workspace-preview/material/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/workspace-preview/material/page.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace-preview/material/page.tsx",
-      "exports": [
-        "MaterialWidgetPage"
-      ],
-      "status": "unregistered"
-    },
-    "app/workspace-preview/invoice/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/workspace-preview/invoice/page.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace-preview/invoice/page.tsx",
-      "exports": [
-        "InvoiceWidgetPage"
-      ],
-      "status": "unregistered"
-    },
-    "app/workspace-preview/order/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/workspace-preview/order/page.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace-preview/order/page.tsx",
-      "exports": [
-        "OrderWidgetPage"
-      ],
-      "status": "unregistered"
-    },
-    "app/workspace-preview/document/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/workspace-preview/document/page.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace-preview/document/page.tsx",
-      "exports": [
-        "DocumentWidgetPage"
-      ],
-      "status": "unregistered"
-    },
-    "app/workspace-preview/document/DocumentEngineRuntimeRegistration.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "SDRN-P3 (registry/CHANGELOG.json DNA-000032) — the first real call to",
-      "purpose_th": "SDRN-P3 (registry/CHANGELOG.json DNA-000032) — the first real call to",
-      "exports": [
-        "DocumentEngineRuntimeRegistration"
-      ],
-      "status": "active"
-    },
-    "app/workspace-preview/partner/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/workspace-preview/partner/page.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace-preview/partner/page.tsx",
-      "exports": [
-        "PartnerWidgetPage"
-      ],
-      "status": "unregistered"
-    },
-    "app/workspace-preview/transport/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/workspace-preview/transport/page.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace-preview/transport/page.tsx",
-      "exports": [
-        "TransportWidgetPage"
-      ],
-      "status": "unregistered"
-    },
-    "app/workspace-preview/debt-widget/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Debt Widget — the first real vertical slice (Phase 4B):",
-      "purpose_th": "Debt Widget — the first real vertical slice (Phase 4B):",
-      "exports": [
-        "DebtWidgetPage"
-      ],
-      "status": "active"
-    },
-    "app/business-workspace-template/workspace/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Business Workspace Template — พื้นที่ทำงาน (Workspace)",
-      "purpose_th": "Business Workspace Template — พื้นที่ทำงาน (Workspace)",
-      "exports": [
-        "BusinessWorkspacePage"
-      ],
-      "status": "active"
-    },
-    "app/business-workspace-template/tasks/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Business Workspace Template — งาน (Tasks)",
-      "purpose_th": "Business Workspace Template — งาน (Tasks)",
-      "exports": [
-        "BusinessWorkspaceTasksPage"
-      ],
-      "status": "active"
-    },
-    "app/business-workspace-template/documents/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Business Workspace Template — เอกสาร (Documents)",
-      "purpose_th": "Business Workspace Template — เอกสาร (Documents)",
-      "exports": [
-        "BusinessWorkspaceDocumentsPage"
-      ],
-      "status": "active"
-    },
-    "app/business-workspace-template/login/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "หน้าจอ template login (static prototype — ไม่ผูก Supabase Auth; พื้นที่นี้เป็น dev/review surface)",
-      "purpose_th": "หน้าจอ template login (static prototype — ไม่ผูก Supabase Auth; พื้นที่นี้เป็น dev/review surface)",
-      "exports": [
-        "BusinessWorkspaceLoginPage"
-      ],
-      "status": "active"
-    },
-    "app/business-workspace-template/overview/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Business Workspace Template — ภาพรวม (Overview)",
-      "purpose_th": "Business Workspace Template — ภาพรวม (Overview)",
-      "exports": [
-        "BusinessWorkspaceOverviewPage"
-      ],
-      "status": "active"
-    },
-    "app/playground/_lib/resultFormatters.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Single registry for turning a /api/v1/query result into human-readable",
-      "purpose_th": "Single registry for turning a /api/v1/query result into human-readable",
-      "exports": [
-        "formatResult"
-      ],
-      "status": "active"
-    },
-    "app/playground/_lib/intentRouter.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Intent routing: deterministic alias/description matching FIRST, ai.translate",
-      "purpose_th": "Intent routing: deterministic alias/description matching FIRST, ai.translate",
-      "exports": [
-        "RouteOptions",
-        "RoutedIntent",
-        "routeIntent"
-      ],
-      "status": "active"
-    },
-    "app/playground/_lib/entityResolver.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Resolves a free-text name into a real ID by calling the same *.find",
-      "purpose_th": "Resolves a free-text name into a real ID by calling the same *.find",
-      "exports": [
-        "EntityResolution",
-        "resolveEntity"
-      ],
-      "status": "active"
-    },
-    "app/playground/_lib/conversationState.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Types + pure helpers for the console's per-session state. The actual",
-      "purpose_th": "Types + pure helpers for the console's per-session state. The actual",
-      "exports": [
-        "ChatMessage",
-        "PendingAwaitEntityKeyword",
-        "PendingAwaitKeyword",
-        "PendingClarifyCommand",
-        "PendingClarifyEntity",
-        "PendingState",
-        "ResolvedEntity"
-      ],
-      "status": "active"
-    },
-    "app/playground/_lib/commandCorpus.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "The three command buckets the Conversational Command Surface is allowed",
-      "purpose_th": "The three command buckets the Conversational Command Surface is allowed",
-      "exports": [
-        "EXECUTABLE_READ_COMMANDS",
-        "EntityType",
-        "RECOGNITION_ONLY_WRITE_INTENTS",
-        "ReadCommandEntry",
-        "WriteIntentEntry"
-      ],
-      "status": "active"
-    },
-    "app/playground/_lib/apiClient.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "The ONLY place this console calls POST /api/v1/query. Every step of",
-      "purpose_th": "The ONLY place this console calls POST /api/v1/query. Every step of",
-      "exports": [
-        "QueryResult",
-        "callQuery"
-      ],
-      "status": "active"
-    },
-    "app/admin/ui-gallery/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "UI Gallery — INDEX (/admin/ui-gallery)",
-      "purpose_th": "UI Gallery — INDEX (/admin/ui-gallery)",
-      "exports": [
-        "UiGalleryIndexPage"
-      ],
-      "status": "active"
-    },
-    "app/admin/traces/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "── Types (mirrors lib/runtime/trace.ts) ───────────────────────────",
-      "purpose_th": "── Types (mirrors lib/runtime/trace.ts) ───────────────────────────",
-      "exports": [
-        "TracesPage"
-      ],
-      "status": "active"
-    },
-    "app/admin/system-config/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "System Configuration Center (owner, 2026-08-05) — single screen for every",
-      "purpose_th": "System Configuration Center (owner, 2026-08-05) — single screen for every",
-      "exports": [
-        "SystemConfigPage"
-      ],
-      "status": "active"
-    },
-    "app/admin/storage/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/admin/storage/page.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/admin/storage/page.tsx",
-      "exports": [
-        "StorageIntelligencePage"
-      ],
-      "status": "unregistered"
-    },
-    "app/admin/schema-audit/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/admin/schema-audit/page.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/admin/schema-audit/page.tsx",
-      "exports": [
-        "SchemaAuditPage"
-      ],
-      "status": "unregistered"
-    },
-    "app/admin/infrastructure/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Cost/infrastructure dashboard (owner, 2026-08-03): \"หน้าจอค่าใช้จ่าย...",
-      "purpose_th": "Cost/infrastructure dashboard (owner, 2026-08-03): \"หน้าจอค่าใช้จ่าย...",
-      "exports": [
-        "InfrastructurePage"
-      ],
-      "status": "active"
-    },
-    "app/admin/ide/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "/admin/ide — the Software Factory workspace (owner, 2026-08-07,",
-      "purpose_th": "/admin/ide — the Software Factory workspace (owner, 2026-08-07,",
-      "exports": [
-        "IDEPage"
-      ],
-      "status": "active"
-    },
-    "app/admin/engine-explorer/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Renders a colored pill for the module status.",
-      "purpose_th": "Renders a colored pill for the module status.",
-      "exports": [
-        "EngineExplorerPage"
-      ],
-      "status": "active"
-    },
-    "app/admin/deploy/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/admin/deploy/page.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/admin/deploy/page.tsx",
-      "exports": [
-        "DeployPage"
-      ],
-      "status": "unregistered"
-    },
-    "app/admin/dev-loop/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "/admin/dev-loop — Dev Loop Pipeline dashboard (owner, 2026-08-05).",
-      "purpose_th": "/admin/dev-loop — Dev Loop Pipeline dashboard (owner, 2026-08-05).",
-      "exports": [
-        "DevLoopPage"
-      ],
-      "status": "active"
-    },
-    "app/admin/dev-loop/DevLoopDashboard.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Realtime client for the Dev Loop pipeline. Subscribes to",
-      "purpose_th": "Realtime client for the Dev Loop pipeline. Subscribes to",
-      "exports": [
-        "DevLoopDashboard"
-      ],
-      "status": "active"
-    },
-    "app/admin/backup/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/admin/backup/page.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/admin/backup/page.tsx",
-      "exports": [
-        "BackupPage"
-      ],
-      "status": "unregistered"
-    },
-    "app/admin/api-explorer/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/admin/api-explorer/page.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/admin/api-explorer/page.tsx",
-      "exports": [
-        "ApiExplorerPage"
-      ],
-      "status": "unregistered"
-    },
-    "app/workspace-preview/apps/[appId]/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Application Composition demonstration (Phase 5): Application Registry ->",
-      "purpose_th": "Application Composition demonstration (Phase 5): Application Registry ->",
-      "exports": [
-        "ApplicationPage"
-      ],
-      "status": "active"
-    },
-    "app/workspace-preview/apps/[appId]/OpenInCanvasButton.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Closes the Step 24 loop: generates (or reuses) this Application's real",
-      "purpose_th": "Closes the Step 24 loop: generates (or reuses) this Application's real",
-      "exports": [
-        "OpenInCanvasButton"
-      ],
-      "status": "active"
-    },
-    "app/api/v1/drivers/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/v1/drivers",
-      "purpose_th": "GET /api/v1/drivers",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/system-config/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/system-config — single real aggregation for the System",
-      "purpose_th": "GET /api/admin/system-config — single real aggregation for the System",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/schema-audit/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Every schema change (CREATE/ALTER/DROP TABLE etc.) logged by the Postgres",
-      "purpose_th": "Every schema change (CREATE/ALTER/DROP TABLE etc.) logged by the Postgres",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/infrastructure/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Cost/infrastructure dashboard (owner, 2026-08-03): \"หน้าจอค่าใช้จ่าย...",
-      "purpose_th": "Cost/infrastructure dashboard (owner, 2026-08-03): \"หน้าจอค่าใช้จ่าย...",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/backup/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/api/admin/backup/route.ts",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/api/admin/backup/route.ts",
-      "exports": [
-        "GET",
-        "POST"
-      ],
-      "status": "unregistered"
-    },
-    "app/admin/ui-gallery/preview/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "UI Gallery — PREVIEW (/admin/ui-gallery/preview?id=<itemId>)",
-      "purpose_th": "UI Gallery — PREVIEW (/admin/ui-gallery/preview?id=<itemId>)",
-      "exports": [
-        "UiGalleryPreviewPage"
-      ],
-      "status": "active"
-    },
-    "app/admin/ui-gallery/lab/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "UI Gallery — LAB (/admin/ui-gallery/lab)",
-      "purpose_th": "UI Gallery — LAB (/admin/ui-gallery/lab)",
-      "exports": [
-        "UiGalleryLabPage"
-      ],
-      "status": "active"
-    },
-    "app/admin/ui-gallery/business-display/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "BUSINESS DISPLAY — REVIEW (/admin/ui-gallery/business-display)",
-      "purpose_th": "BUSINESS DISPLAY — REVIEW (/admin/ui-gallery/business-display)",
-      "exports": [
-        "BusinessDisplayReviewPage"
-      ],
-      "status": "active"
-    },
-    "app/admin/ui-gallery/assistants/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Saved character study; protected by the existing admin layout.",
-      "purpose_th": "Saved character study; protected by the existing admin layout.",
-      "exports": [
-        "AssistantGalleryPage"
-      ],
-      "status": "active"
-    },
-    "app/admin/ui-gallery/compare/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "UI Gallery — COMPARE (/admin/ui-gallery/compare?ids=a,b,c  |  ?preset=<presetId>)",
-      "purpose_th": "UI Gallery — COMPARE (/admin/ui-gallery/compare?ids=a,b,c  |  ?preset=<presetId>)",
-      "exports": [
-        "UiGalleryComparePage"
-      ],
-      "status": "active"
-    },
-    "app/admin/ui-gallery/_lib/uiIndex.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "UI Gallery — uiIndex.ts",
-      "purpose_th": "UI Gallery — uiIndex.ts",
-      "exports": [
-        "PRESENTATION_COUNTS",
-        "PRESENTATION_GROUP_ORDER",
-        "UI_CATEGORY_ORDER",
-        "UI_COMPARE_PRESETS",
-        "UI_COUNTS",
-        "UiCounts",
-        "UiFilter",
-        "computeUiCounts",
-        "filterUiItems",
-        "getUiItem",
-        "getUiItems",
-        "listUiItems",
-        "presentationItemsByGroup",
-        "shellSignature",
-        "uiBadges",
-        "uiItemsByCategory"
-      ],
-      "status": "active"
-    },
-    "app/admin/ui-gallery/_lib/uiCatalog.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "UI Gallery — uiCatalog.ts",
-      "purpose_th": "UI Gallery — uiCatalog.ts",
-      "exports": [
-        "PRESENTATION_CATALOG",
-        "PRESENTATION_GROUP_ORDER",
-        "PresentationEntry",
-        "PresentationGroup",
-        "UI_CATALOG",
-        "UI_CATEGORY_ORDER",
-        "UI_COMPARE_PRESETS",
-        "UiBranch",
-        "UiCategory",
-        "UiComparePreset",
-        "UiItem",
-        "UiRenderMode"
-      ],
-      "status": "active"
-    },
     "app/admin/ui-gallery/_lib/iconRegistry.ts": {
       "owner": "app",
       "layer": "app",
@@ -18883,1841 +18261,49 @@
       ],
       "status": "active"
     },
-    "app/admin/ui-gallery/_lib/componentHost.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "UI Gallery — componentHost.tsx",
-      "purpose_th": "UI Gallery — componentHost.tsx",
-      "exports": [
-        "HOST_KEYS",
-        "HostProps",
-        "REAL_NAV_ITEMS",
-        "REAL_RAIL_ITEMS",
-        "hasHost",
-        "renderHost"
-      ],
-      "status": "active"
-    },
-    "app/admin/ui-gallery/_lib/businessDisplayModel.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "BUSINESS DISPLAY MODEL — DATA → DISPLAY MODEL → RENDER",
-      "purpose_th": "BUSINESS DISPLAY MODEL — DATA → DISPLAY MODEL → RENDER",
-      "exports": [
-        "BadgeItem",
-        "BusinessDisplayModel",
-        "DISPLAY_PRIMITIVE_MAPPING",
-        "DiffItem",
-        "DisplayBlock",
-        "DisplayItem",
-        "FieldRow",
-        "GroupItem",
-        "MAPPING_SUMMARY",
-        "MappingState",
-        "PrimitiveMapping",
-        "ProblemItem",
-        "ReferenceItem",
-        "SAMPLE_DISPLAY_MODELS",
-        "SearchHitItem",
-        "SeparatorItem",
-        "TextLine",
-        "Tone",
-        "TreeItem"
-      ],
-      "status": "active"
-    },
-    "app/admin/ui-gallery/_lib/assemblyHost.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "UI Gallery — assemblyHost.tsx",
-      "purpose_th": "UI Gallery — assemblyHost.tsx",
-      "exports": [
-        "AsmAdminOwnerWorkspace",
-        "AsmAiWorkspace",
-        "AsmApplicationShell",
-        "AsmCanvasWorkspace",
-        "AsmDocumentWorkspace",
-        "AsmFormWorkspace",
-        "AsmPortalCapability",
-        "AsmTableWorkspace",
-        "AsmTemplateSuite",
-        "AsmViewerWorkspace",
-        "AsmWorkspaceBoard",
-        "AssemblyFrame",
-        "AssemblyHost"
-      ],
-      "status": "active"
-    },
-    "app/admin/ui-gallery/_lib/assemblies.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "UI Gallery — assemblies.ts",
-      "purpose_th": "UI Gallery — assemblies.ts",
-      "exports": [
-        "ASSEMBLIES",
-        "AssemblySpec",
-        "getAssembly"
-      ],
-      "status": "active"
-    },
-    "app/admin/ui-gallery/_lib/BusinessDisplayRenderer.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "BUSINESS DISPLAY RENDERER — renderer ตัวเดียวสำหรับ display model ทุกชนิด",
-      "purpose_th": "BUSINESS DISPLAY RENDERER — renderer ตัวเดียวสำหรับ display model ทุกชนิด",
-      "exports": [
-        "BusinessDisplayRenderer"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/workers/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/workers — real Universal Worker Adapter Registry",
-      "purpose_th": "GET /api/admin/ide/workers — real Universal Worker Adapter Registry",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/tree/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/tree?path=<relative path, omit for workspace root>",
-      "purpose_th": "GET /api/admin/ide/tree?path=<relative path, omit for workspace root>",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/standards/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/standards — lists the real External Standards Registry",
-      "purpose_th": "GET /api/admin/ide/standards — lists the real External Standards Registry",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/settings/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET/PUT /api/admin/ide/settings — real IDE editor-preferences settings",
-      "purpose_th": "GET/PUT /api/admin/ide/settings — real IDE editor-preferences settings",
-      "exports": [
-        "GET",
-        "PUT"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/search/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/search?q=<text>&path=<relative, optional>",
-      "purpose_th": "GET /api/admin/ide/search?q=<text>&path=<relative, optional>",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/problems/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/problems — lists the real Problem Registry",
-      "purpose_th": "GET /api/admin/ide/problems — lists the real Problem Registry",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/owner-command/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/owner-command — the real Owner Command Surface",
-      "purpose_th": "POST /api/admin/ide/owner-command — the real Owner Command Surface",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/global-factory/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/global-factory — real, live-computed Global Factory",
-      "purpose_th": "GET /api/admin/ide/global-factory — real, live-computed Global Factory",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/file/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/file?path=<relative path> — real file content.",
-      "purpose_th": "GET /api/admin/ide/file?path=<relative path> — real file content.",
-      "exports": [
-        "GET",
-        "PUT"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-readiness/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/factory-readiness — real, live Factory Readiness",
-      "purpose_th": "GET /api/admin/ide/factory-readiness — real, live Factory Readiness",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/execution-context/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET/POST /api/admin/ide/execution-context — real, persisted Software",
-      "purpose_th": "GET/POST /api/admin/ide/execution-context — real, persisted Software",
-      "exports": [
-        "GET",
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-completion/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/factory-completion — real, live-computed Factory",
-      "purpose_th": "GET /api/admin/ide/factory-completion — real, live-computed Factory",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/decisions/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/decisions — lists the real Decision Registry",
-      "purpose_th": "GET /api/admin/ide/decisions — lists the real Decision Registry",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/command/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/command — { text } — the Owner Command Surface",
-      "purpose_th": "POST /api/admin/ide/command — { text } — the Owner Command Surface",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/classification/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/classification?path=<dir> — real semantic",
-      "purpose_th": "GET /api/admin/ide/classification?path=<dir> — real semantic",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/dev-loop/problem-report/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "Read-only owner-alert surface for the existing Dev Loop dashboard.",
-      "purpose_th": "Read-only owner-alert surface for the existing Dev Loop dashboard.",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/dev-loop/approve/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/dev-loop/approve — Owner approves or rejects a PROPOSED",
-      "purpose_th": "POST /api/admin/dev-loop/approve — Owner approves or rejects a PROPOSED",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/workers/settings/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET/POST /api/admin/ide/workers/settings — real, Owner-only Worker",
-      "purpose_th": "GET/POST /api/admin/ide/workers/settings — real, Owner-only Worker",
-      "exports": [
-        "GET",
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/workers/select/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/workers/select — real, deterministic Worker",
-      "purpose_th": "POST /api/admin/ide/workers/select — real, deterministic Worker",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/workers/execute/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/workers/execute — real, generic Worker execution",
-      "purpose_th": "POST /api/admin/ide/workers/execute — real, generic Worker execution",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/workers/executions/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/workers/executions — real, owner-scoped Worker",
-      "purpose_th": "GET /api/admin/ide/workers/executions — real, owner-scoped Worker",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/workers/budget/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET/POST /api/admin/ide/workers/budget — real Execution Budget",
-      "purpose_th": "GET/POST /api/admin/ide/workers/budget — real Execution Budget",
-      "exports": [
-        "GET",
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/workers/[id]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/workers/[id] — real, single Worker Adapter detail",
-      "purpose_th": "GET /api/admin/ide/workers/[id] — real, single Worker Adapter detail",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/ui-inspection/capability/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/ui-inspection/capability — real, live-computed",
-      "purpose_th": "GET /api/admin/ide/ui-inspection/capability — real, live-computed",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/ui-inspection/[inspectionId]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/ui-inspection/[inspectionId] — real scan detail.",
-      "purpose_th": "GET /api/admin/ide/ui-inspection/[inspectionId] — real scan detail.",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/ui-inspection/list/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/ui-inspection/list — owner-scoped real UI Inspection",
-      "purpose_th": "GET /api/admin/ide/ui-inspection/list — owner-scoped real UI Inspection",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/ui-inspection/run/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/ui-inspection/run — { targetType, route?, url?,",
-      "purpose_th": "POST /api/admin/ide/ui-inspection/run — { targetType, route?, url?,",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/security/knowledge/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/security/knowledge — real, read-only Security",
-      "purpose_th": "GET /api/admin/ide/security/knowledge — real, read-only Security",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/security/defense/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/security/defense — real, read-only Defense summary",
-      "purpose_th": "GET /api/admin/ide/security/defense — real, read-only Defense summary",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/security/capabilities/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/security/capabilities — real Restricted Capability",
-      "purpose_th": "GET /api/admin/ide/security/capabilities — real Restricted Capability",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/security/execution-gate/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/security/execution-gate — real Owner-only",
-      "purpose_th": "POST /api/admin/ide/security/execution-gate — real Owner-only",
-      "exports": [
-        "GET",
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/review/change-sets/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/review/change-sets — real Change Set creation from",
-      "purpose_th": "POST /api/admin/ide/review/change-sets — real Change Set creation from",
-      "exports": [
-        "GET",
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/test/runs/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/test/runs — real Test Run creation, running every",
-      "purpose_th": "POST /api/admin/ide/test/runs — real Test Run creation, running every",
-      "exports": [
-        "GET",
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/release/packages/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/release/packages — real, standalone Capability",
-      "purpose_th": "GET /api/admin/ide/release/packages — real, standalone Capability",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/owner-command/approve/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/owner-command/approve — real Owner approval of a",
-      "purpose_th": "POST /api/admin/ide/owner-command/approve — real Owner approval of a",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/status/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/status — real, top-level Operations",
-      "purpose_th": "GET /api/admin/ide/operations/status — real, top-level Operations",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/release/registry/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/release/registry — real Release Stage Registry",
-      "purpose_th": "GET /api/admin/ide/release/registry — real Release Stage Registry",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/restore-tests/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/restore-tests — owner-scoped real",
-      "purpose_th": "GET /api/admin/ide/operations/restore-tests — owner-scoped real",
-      "exports": [
-        "GET",
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/release/runs/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/release/runs — real Release Request against a real,",
-      "purpose_th": "POST /api/admin/ide/release/runs — real Release Request against a real,",
-      "exports": [
-        "GET",
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/readiness/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/readiness — real, live-computed",
-      "purpose_th": "GET /api/admin/ide/operations/readiness — real, live-computed",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/events/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/events — real, bounded Monitoring +",
-      "purpose_th": "GET /api/admin/ide/operations/events — real, bounded Monitoring +",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/incidents/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/incidents — owner-scoped real Incident",
-      "purpose_th": "GET /api/admin/ide/operations/incidents — owner-scoped real Incident",
-      "exports": [
-        "GET",
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/inspection/run/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/inspection/run — { inspectionType, targetPath, jobId? }",
-      "purpose_th": "POST /api/admin/ide/inspection/run — { inspectionType, targetPath, jobId? }",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/inspection/list/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/inspection/list — owner-scoped real Inspection Record",
-      "purpose_th": "GET /api/admin/ide/inspection/list — owner-scoped real Inspection Record",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/alerts/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/alerts — owner-scoped real Alert list",
-      "purpose_th": "GET /api/admin/ide/operations/alerts — owner-scoped real Alert list",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/backups/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/backups — real, discovered backup list",
-      "purpose_th": "GET /api/admin/ide/operations/backups — real, discovered backup list",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/inspection/[inspectionId]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/inspection/[inspectionId] — real Inspection Record +",
-      "purpose_th": "GET /api/admin/ide/inspection/[inspectionId] — real Inspection Record +",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/governance/verify/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/governance/verify — real Live Governance",
-      "purpose_th": "POST /api/admin/ide/governance/verify — real Live Governance",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/governance/rules/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/governance/rules — real, live-computed list of every",
-      "purpose_th": "GET /api/admin/ide/governance/rules — real, live-computed list of every",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/governance/events/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/governance/events — real Governance Runtime events",
-      "purpose_th": "GET /api/admin/ide/governance/events — real Governance Runtime events",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/queue/types/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/queue/types — lists the real Job Type Registry",
-      "purpose_th": "GET /api/admin/ide/queue/types — lists the real Job Type Registry",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/governance/summary/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/governance/summary — real, live-computed Governance",
-      "purpose_th": "GET /api/admin/ide/governance/summary — real, live-computed Governance",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/governance/factories/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/governance/factories — real Factory Governance join",
-      "purpose_th": "GET /api/admin/ide/governance/factories — real Factory Governance join",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/queue/jobs/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/queue/jobs — lists this session's own real Jobs",
-      "purpose_th": "GET /api/admin/ide/queue/jobs — lists this session's own real Jobs",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/queue/clear/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/queue/clear — clears this owner's own FINISHED jobs",
-      "purpose_th": "POST /api/admin/ide/queue/clear — clears this owner's own FINISHED jobs",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/git/tags/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/git/tags — real, read-only Tag Information (owner,",
-      "purpose_th": "GET /api/admin/ide/git/tags — real, read-only Tag Information (owner,",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/git/status/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/git/status — real, read-only git status for",
-      "purpose_th": "GET /api/admin/ide/git/status — real, read-only git status for",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/git/merge-status/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/git/merge-status — real, read-only Merge Status",
-      "purpose_th": "GET /api/admin/ide/git/merge-status — real, read-only Merge Status",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/git/history/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/git/history?path=<relative>&limit=<n> — real,",
-      "purpose_th": "GET /api/admin/ide/git/history?path=<relative>&limit=<n> — real,",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/git/diff/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/git/diff?path=<relative>&staged=true|false — real,",
-      "purpose_th": "GET /api/admin/ide/git/diff?path=<relative>&staged=true|false — real,",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/git/conflicts/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/git/conflicts — real, read-only Conflict Detection",
-      "purpose_th": "GET /api/admin/ide/git/conflicts — real, read-only Conflict Detection",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/git/blame/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/git/blame?path=<relative> — real, read-only Blame for",
-      "purpose_th": "GET /api/admin/ide/git/blame?path=<relative> — real, read-only Blame for",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/git/branches/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/git/branches — real, read-only Branch Information",
-      "purpose_th": "GET /api/admin/ide/git/branches — real, read-only Branch Information",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/fs/restore/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/fs/restore — { id } — restores a trashed item to its",
-      "purpose_th": "POST /api/admin/ide/fs/restore — { id } — restores a trashed item to its",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/fs/trash/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/fs/trash — { path } — moves a real file/folder into",
-      "purpose_th": "POST /api/admin/ide/fs/trash — { path } — moves a real file/folder into",
-      "exports": [
-        "GET",
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/fs/rename/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/fs/rename — { path, newName }",
-      "purpose_th": "POST /api/admin/ide/fs/rename — { path, newName }",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/fs/create/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/fs/create — { path, type: \"file\" | \"folder\" }",
-      "purpose_th": "POST /api/admin/ide/fs/create — { path, type: \"file\" | \"folder\" }",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/workers/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/factory-workspace/workers — real Worker Registry",
-      "purpose_th": "GET /api/admin/ide/factory-workspace/workers — real Worker Registry",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/factory-workspace/sessions — real Workspace",
-      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions — real Workspace",
-      "exports": [
-        "GET",
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/fs/move/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/fs/move — { path, destinationDir }",
-      "purpose_th": "POST /api/admin/ide/fs/move — { path, destinationDir }",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/execution-context/approve/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/execution-context/approve — { step, approved } —",
-      "purpose_th": "POST /api/admin/ide/execution-context/approve — { step, approved } —",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/execution-context/gate/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/execution-context/gate?step=14 — real, deterministic",
-      "purpose_th": "GET /api/admin/ide/execution-context/gate?step=14 — real, deterministic",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/execution/runs/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/execution/runs — lists runs owned by the current auth",
-      "purpose_th": "GET /api/admin/ide/execution/runs — lists runs owned by the current auth",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/execution/run/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/execution/run — { commandId, args?, ownerConfirmation? }",
-      "purpose_th": "POST /api/admin/ide/execution/run — { commandId, args?, ownerConfirmation? }",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/deployment/plans/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/deployment/plans — real Deployment Plan against a",
-      "purpose_th": "POST /api/admin/ide/deployment/plans — real Deployment Plan against a",
-      "exports": [
-        "GET",
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/execution/commands/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/execution/commands — lists the real, fixed set of",
-      "purpose_th": "GET /api/admin/ide/execution/commands — lists the real, fixed set of",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/build/runs/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/build/runs — real Build Request + Build Run (owner,",
-      "purpose_th": "POST /api/admin/ide/build/runs — real Build Request + Build Run (owner,",
-      "exports": [
-        "GET",
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/build/environment-profiles/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/build/environment-profiles — real Environment",
-      "purpose_th": "GET /api/admin/ide/build/environment-profiles — real Environment",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/artifact/list/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/artifact/list — owner-scoped real Artifact list",
-      "purpose_th": "GET /api/admin/ide/artifact/list — owner-scoped real Artifact list",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/artifact/integrity/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/artifact/integrity — real Artifact Integrity findings",
-      "purpose_th": "GET /api/admin/ide/artifact/integrity — real Artifact Integrity findings",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/build/registry/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/build/registry — real Build Type Registry (owner,",
-      "purpose_th": "GET /api/admin/ide/build/registry — real Build Type Registry (owner,",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/artifact/events/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/artifact/events — real Artifact Runtime events",
-      "purpose_th": "GET /api/admin/ide/artifact/events — real Artifact Runtime events",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/artifact/[artifactId]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/artifact/[artifactId] — real Artifact detail,",
-      "purpose_th": "GET /api/admin/ide/artifact/[artifactId] — real Artifact detail,",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/workers/executions/[id]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/workers/executions/[id] — real, single Worker",
-      "purpose_th": "GET /api/admin/ide/workers/executions/[id] — real, single Worker",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/workers/[id]/health/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/workers/[id]/health — real, live Worker Adapter",
-      "purpose_th": "GET /api/admin/ide/workers/[id]/health — real, live Worker Adapter",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/ui-inspection/[inspectionId]/viewports/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/ui-inspection/[inspectionId]/viewports — real",
-      "purpose_th": "GET /api/admin/ide/ui-inspection/[inspectionId]/viewports — real",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/ui-inspection/[inspectionId]/rerun/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/ui-inspection/[inspectionId]/rerun — real rerun,",
-      "purpose_th": "POST /api/admin/ide/ui-inspection/[inspectionId]/rerun — real rerun,",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/ui-inspection/[inspectionId]/cancel/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/ui-inspection/[inspectionId]/cancel — real cancel",
-      "purpose_th": "POST /api/admin/ide/ui-inspection/[inspectionId]/cancel — real cancel",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/ui-inspection/[inspectionId]/artifacts/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/ui-inspection/[inspectionId]/artifacts — real",
-      "purpose_th": "GET /api/admin/ide/ui-inspection/[inspectionId]/artifacts — real",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/ui-inspection/[inspectionId]/findings/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/ui-inspection/[inspectionId]/findings — real, real",
-      "purpose_th": "GET /api/admin/ide/ui-inspection/[inspectionId]/findings — real, real",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/security/external-surface/domains/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST/GET /api/admin/ide/security/external-surface/domains — real,",
-      "purpose_th": "POST/GET /api/admin/ide/security/external-surface/domains — real,",
-      "exports": [
-        "GET",
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/security/external-surface/discover/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/security/external-surface/discover — real,",
-      "purpose_th": "POST /api/admin/ide/security/external-surface/discover — real,",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/review/change-sets/[changeSetId] — real Change Set",
-      "purpose_th": "GET /api/admin/ide/review/change-sets/[changeSetId] — real Change Set",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/test/runs/[testRunId]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/test/runs/[testRunId] — real Test Run detail, owner-",
-      "purpose_th": "GET /api/admin/ide/test/runs/[testRunId] — real Test Run detail, owner-",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/restore-tests/[id]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/restore-tests/[id] — real Restore Test",
-      "purpose_th": "GET /api/admin/ide/operations/restore-tests/[id] — real Restore Test",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/release/runs/[releaseRunId]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/release/runs/[releaseRunId] — real Release Run",
-      "purpose_th": "GET /api/admin/ide/release/runs/[releaseRunId] — real Release Run",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/recovery/plans/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/recovery/plans — owner-scoped real",
-      "purpose_th": "GET /api/admin/ide/operations/recovery/plans — owner-scoped real",
-      "exports": [
-        "GET",
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/monitoring/summary/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/monitoring/summary — real, live-computed",
-      "purpose_th": "GET /api/admin/ide/operations/monitoring/summary — real, live-computed",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/monitoring/signals/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/monitoring/signals — owner-scoped real",
-      "purpose_th": "GET /api/admin/ide/operations/monitoring/signals — owner-scoped real",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/monitoring/collect/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/operations/monitoring/collect — real Signal",
-      "purpose_th": "POST /api/admin/ide/operations/monitoring/collect — real Signal",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/loop/runs/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/loop/runs — owner-scoped real Operations",
-      "purpose_th": "GET /api/admin/ide/operations/loop/runs — owner-scoped real Operations",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/loop/run/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/operations/loop/run — real, manual-trigger",
-      "purpose_th": "POST /api/admin/ide/operations/loop/run — real, manual-trigger",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/incidents/[incidentId]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/incidents/[incidentId] — real Incident",
-      "purpose_th": "GET /api/admin/ide/operations/incidents/[incidentId] — real Incident",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/inspection/job/[jobId]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/inspection/job/[jobId] — real Inspection Records bound",
-      "purpose_th": "GET /api/admin/ide/inspection/job/[jobId] — real Inspection Records bound",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/alerts/[id]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/alerts/[id] — real Alert detail,",
-      "purpose_th": "GET /api/admin/ide/operations/alerts/[id] — real Alert detail,",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/backups/[id]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/backups/[id] — real backup detail",
-      "purpose_th": "GET /api/admin/ide/operations/backups/[id] — real backup detail",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/inspection/[inspectionId]/cancel/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/inspection/[inspectionId]/cancel — owner-only",
-      "purpose_th": "POST /api/admin/ide/inspection/[inspectionId]/cancel — owner-only",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/governance/rules/[ruleId]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/governance/rules/[ruleId] — real detail for one rule",
-      "purpose_th": "GET /api/admin/ide/governance/rules/[ruleId] — real detail for one rule",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/queue/retry/[id]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/queue/retry/[id] — creates a real NEW Job that",
-      "purpose_th": "POST /api/admin/ide/queue/retry/[id] — creates a real NEW Job that",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/queue/job/[id]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/queue/job/[id] — a single Job's current record, plus",
-      "purpose_th": "GET /api/admin/ide/queue/job/[id] — a single Job's current record, plus",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/queue/cancel/[id]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/queue/cancel/[id] — cancels a real QUEUED/RUNNING",
-      "purpose_th": "POST /api/admin/ide/queue/cancel/[id] — cancels a real QUEUED/RUNNING",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/factory-workspace/sessions/[id] — real, owner-scoped",
-      "purpose_th": "GET /api/admin/ide/factory-workspace/sessions/[id] — real, owner-scoped",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/capabilities/search/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/factory-workspace/capabilities/search?q=... — real,",
-      "purpose_th": "GET /api/admin/ide/factory-workspace/capabilities/search?q=... — real,",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/execution/stream/[id]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/execution/stream/[id] — Server-Sent Events stream of a",
-      "purpose_th": "GET /api/admin/ide/execution/stream/[id] — Server-Sent Events stream of a",
-      "exports": [
-        "GET",
-        "runtime"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/execution/run/[id]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/execution/run/[id] — a single run's current record",
-      "purpose_th": "GET /api/admin/ide/execution/run/[id] — a single run's current record",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/deployment/plans/[deploymentPlanId]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/deployment/plans/[deploymentPlanId] — real",
-      "purpose_th": "GET /api/admin/ide/deployment/plans/[deploymentPlanId] — real",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/execution/cancel/[id]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/execution/cancel/[id] — cancels a real running/queued",
-      "purpose_th": "POST /api/admin/ide/execution/cancel/[id] — cancels a real running/queued",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/build/runs/[buildRunId] — real Build Run detail,",
-      "purpose_th": "GET /api/admin/ide/build/runs/[buildRunId] — real Build Run detail,",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/artifact/[artifactId]/regenerate/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/artifact/[artifactId]/regenerate — owner-only",
-      "purpose_th": "POST /api/admin/ide/artifact/[artifactId]/regenerate — owner-only",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/artifact/[artifactId]/lineage/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/artifact/[artifactId]/lineage — real full ancestor +",
-      "purpose_th": "GET /api/admin/ide/artifact/[artifactId]/lineage — real full ancestor +",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/artifact/[artifactId]/parents/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/artifact/[artifactId]/parents — real direct parents",
-      "purpose_th": "GET /api/admin/ide/artifact/[artifactId]/parents — real direct parents",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/artifact/[artifactId]/children/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/artifact/[artifactId]/children — real direct children",
-      "purpose_th": "GET /api/admin/ide/artifact/[artifactId]/children — real direct children",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/artifact/[artifactId]/evidence/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/artifact/[artifactId]/evidence — real Evidence",
-      "purpose_th": "GET /api/admin/ide/artifact/[artifactId]/evidence — real Evidence",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/ui-inspection/[inspectionId]/snapshot/[artifactId]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/ui-inspection/[inspectionId]/snapshot/[artifactId] —",
-      "purpose_th": "GET /api/admin/ide/ui-inspection/[inspectionId]/snapshot/[artifactId] —",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/security/forensics/[artifactId]/timeline/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/security/forensics/[artifactId]/timeline — real,",
-      "purpose_th": "GET /api/admin/ide/security/forensics/[artifactId]/timeline — real,",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/review/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/review/change-sets/[changeSetId]/review — runs the",
-      "purpose_th": "POST /api/admin/ide/review/change-sets/[changeSetId]/review — runs the",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/refresh/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/review/change-sets/[changeSetId]/refresh — real",
-      "purpose_th": "POST /api/admin/ide/review/change-sets/[changeSetId]/refresh — real",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/impact/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/review/change-sets/[changeSetId]/impact — real",
-      "purpose_th": "GET /api/admin/ide/review/change-sets/[changeSetId]/impact — real",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/evidence/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/review/change-sets/[changeSetId]/evidence — real,",
-      "purpose_th": "GET /api/admin/ide/review/change-sets/[changeSetId]/evidence — real,",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/diff/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/review/change-sets/[changeSetId]/diff — real per-file",
-      "purpose_th": "GET /api/admin/ide/review/change-sets/[changeSetId]/diff — real per-file",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/decision/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/review/change-sets/[changeSetId]/decision —",
-      "purpose_th": "POST /api/admin/ide/review/change-sets/[changeSetId]/decision —",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/artifacts/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/review/change-sets/[changeSetId]/artifacts — real",
-      "purpose_th": "GET /api/admin/ide/review/change-sets/[changeSetId]/artifacts — real",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/test/runs/[testRunId]/rerun/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/test/runs/[testRunId]/rerun — re-executes a real",
-      "purpose_th": "POST /api/admin/ide/test/runs/[testRunId]/rerun — re-executes a real",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/review/change-sets/[changeSetId]/findings/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/review/change-sets/[changeSetId]/findings — real",
-      "purpose_th": "GET /api/admin/ide/review/change-sets/[changeSetId]/findings — real",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/restore-tests/[id]/verify/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/operations/restore-tests/[id]/verify — re-runs the",
-      "purpose_th": "POST /api/admin/ide/operations/restore-tests/[id]/verify — re-runs the",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/release/runs/[releaseRunId]/rerun/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/release/runs/[releaseRunId]/rerun — re-executes a",
-      "purpose_th": "POST /api/admin/ide/release/runs/[releaseRunId]/rerun — re-executes a",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/recovery/plans/[planId]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/recovery/plans/[planId] — real Recovery",
-      "purpose_th": "GET /api/admin/ide/operations/recovery/plans/[planId] — real Recovery",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/monitoring/signals/[signalId]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/monitoring/signals/[signalId] — real",
-      "purpose_th": "GET /api/admin/ide/operations/monitoring/signals/[signalId] — real",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/loop/runs/[id]/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/operations/loop/runs/[id] — real Operations Loop",
-      "purpose_th": "GET /api/admin/ide/operations/loop/runs/[id] — real Operations Loop",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/incidents/[incidentId]/status/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/operations/incidents/[incidentId]/status — real,",
-      "purpose_th": "POST /api/admin/ide/operations/incidents/[incidentId]/status — real,",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/alerts/[id]/acknowledge/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/operations/alerts/[id]/acknowledge — real,",
-      "purpose_th": "POST /api/admin/ide/operations/alerts/[id]/acknowledge — real,",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/backups/[id]/verify/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/operations/backups/[id]/verify — real, deterministic",
-      "purpose_th": "POST /api/admin/ide/operations/backups/[id]/verify — real, deterministic",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/vscode-dependency/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/factory-workspace/sessions/[id]/vscode-dependency —",
-      "purpose_th": "GET /api/admin/ide/factory-workspace/sessions/[id]/vscode-dependency —",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/resolve-capabilities/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/factory-workspace/sessions/[id]/resolve-capabilities",
-      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/resolve-capabilities",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/result/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/factory-workspace/sessions/[id]/result — real,",
-      "purpose_th": "GET /api/admin/ide/factory-workspace/sessions/[id]/result — real,",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/prepare-context/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/factory-workspace/sessions/[id]/prepare-context —",
-      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/prepare-context —",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/generate-proposal/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/factory-workspace/sessions/[id]/generate-proposal",
-      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/generate-proposal",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/intent/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/factory-workspace/sessions/[id]/intent — real Intent",
-      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/intent — real Intent",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/release/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/factory-workspace/sessions/[id]/release — real",
-      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/release — real",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/execute/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/factory-workspace/sessions/[id]/execute — real",
-      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/execute — real",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/decide/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/factory-workspace/sessions/[id]/decide — real Owner",
-      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/decide — real Owner",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/create-plan/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/factory-workspace/sessions/[id]/create-plan — real",
-      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/create-plan — real",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/approve-review/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/factory-workspace/sessions/[id]/approve-review —",
-      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/approve-review —",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/approve-plan/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/factory-workspace/sessions/[id]/approve-plan — real",
-      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/approve-plan — real",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/approve-proposal/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/factory-workspace/sessions/[id]/approve-proposal —",
-      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/approve-proposal —",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/build/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/factory-workspace/sessions/[id]/build — real Build",
-      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/build — real Build",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/factory-workspace/sessions/[id]/approve-context/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/factory-workspace/sessions/[id]/approve-context —",
-      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/approve-context —",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/rerun/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/build/runs/[buildRunId]/rerun — re-executes a real",
-      "purpose_th": "POST /api/admin/ide/build/runs/[buildRunId]/rerun — re-executes a real",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/outputs/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/build/runs/[buildRunId]/outputs — real Build Output",
-      "purpose_th": "GET /api/admin/ide/build/runs/[buildRunId]/outputs — real Build Output",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/manifest/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/build/runs/[buildRunId]/manifest — real Build",
-      "purpose_th": "GET /api/admin/ide/build/runs/[buildRunId]/manifest — real Build",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/compare/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/build/runs/[buildRunId]/compare — real",
-      "purpose_th": "POST /api/admin/ide/build/runs/[buildRunId]/compare — real",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/evidence/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/build/runs/[buildRunId]/evidence — real, aggregated",
-      "purpose_th": "GET /api/admin/ide/build/runs/[buildRunId]/evidence — real, aggregated",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/cancel/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/build/runs/[buildRunId]/cancel — real cancel of an",
-      "purpose_th": "POST /api/admin/ide/build/runs/[buildRunId]/cancel — real cancel of an",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/findings/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/build/runs/[buildRunId]/findings — real Build",
-      "purpose_th": "GET /api/admin/ide/build/runs/[buildRunId]/findings — real Build",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/build/runs/[buildRunId]/artifacts/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "GET /api/admin/ide/build/runs/[buildRunId]/artifacts — real Artifacts a",
-      "purpose_th": "GET /api/admin/ide/build/runs/[buildRunId]/artifacts — real Artifacts a",
-      "exports": [
-        "GET"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/security/external-surface/domains/[id]/verify/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/security/external-surface/domains/[id]/verify —",
-      "purpose_th": "POST /api/admin/ide/security/external-surface/domains/[id]/verify —",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/recovery/plans/[planId]/verify/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/operations/recovery/plans/[planId]/verify — real",
-      "purpose_th": "POST /api/admin/ide/operations/recovery/plans/[planId]/verify — real",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/api/admin/ide/operations/recovery/plans/[planId]/approve/route.ts": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "POST /api/admin/ide/operations/recovery/plans/[planId]/approve — real,",
-      "purpose_th": "POST /api/admin/ide/operations/recovery/plans/[planId]/approve — real,",
-      "exports": [
-        "POST"
-      ],
-      "status": "active"
-    },
-    "app/admin/partners/PartnerCreate.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/admin/partners/PartnerCreate.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/admin/partners/PartnerCreate.tsx",
-      "exports": [
-        "PartnerCreate"
-      ],
-      "status": "unregistered"
-    },
     "app/api/account/_lib/phoneFormat.ts": {
       "owner": "app",
       "layer": "app",
-      "purpose": "[Auto-detected] app/api/account/_lib/phoneFormat.ts",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/api/account/_lib/phoneFormat.ts",
+      "purpose": "ตรวจสอบรูปแบบหมายเลขโทรศัพท์มือถือและโทรศัพท์พื้นฐานของประเทศไทย รองรับรหัสประเทศ +66",
+      "purpose_th": "ตรวจสอบรูปแบบหมายเลขโทรศัพท์มือถือและโทรศัพท์พื้นฐานของประเทศไทย รองรับรหัสประเทศ +66",
       "exports": [
         "isValidPhoneFormat"
       ],
-      "status": "unregistered"
+      "status": "active"
     },
     "workers/account-settings-entry/vite.config.ts": {
       "owner": "workers",
       "layer": "workers",
-      "purpose": "[Auto-detected] workers/account-settings-entry/vite.config.ts",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] workers/account-settings-entry/vite.config.ts",
+      "purpose": "กำหนดการประกอบหน้าตั้งค่าบัญชีด้วย Vite, Vinext และ Cloudflare Worker",
+      "purpose_th": "กำหนดการประกอบหน้าตั้งค่าบัญชีด้วย Vite, Vinext และ Cloudflare Worker",
       "exports": [
         "default"
       ],
-      "status": "unregistered"
+      "status": "active",
+      "entry_point": true
     },
     "workers/account-settings-entry/next.config.ts": {
       "owner": "workers",
       "layer": "workers",
-      "purpose": "[Auto-detected] workers/account-settings-entry/next.config.ts",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] workers/account-settings-entry/next.config.ts",
+      "purpose": "กำหนดเส้นทางไฟล์ทรัพยากรของหน้าตั้งค่าบัญชีและข้อมูลธุรกิจ",
+      "purpose_th": "กำหนดเส้นทางไฟล์ทรัพยากรของหน้าตั้งค่าบัญชีและข้อมูลธุรกิจ",
       "exports": [
         "default"
       ],
-      "status": "unregistered"
+      "status": "active",
+      "entry_point": true
     },
     "workers/account-settings-entry/middleware.ts": {
       "owner": "workers",
       "layer": "workers",
-      "purpose": "[Auto-detected] workers/account-settings-entry/middleware.ts",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] workers/account-settings-entry/middleware.ts",
+      "purpose": "ส่งออก Middleware และการตั้งค่าจากระบบส่วนกลางสำหรับ Worker หน้าตั้งค่าบัญชี",
+      "purpose_th": "ส่งออก Middleware และการตั้งค่าจากระบบส่วนกลางสำหรับ Worker หน้าตั้งค่าบัญชี",
       "exports": [
         "config",
         "middleware"
       ],
-      "status": "unregistered"
+      "status": "active",
+      "entry_point": true
     },
     "workers/account-settings-entry/cloudflare.config.ts": {
       "owner": "workers",
@@ -20730,70 +18316,30 @@
       "status": "active",
       "entry_point": true
     },
-    "app/workspace/GovernmentServicesSidebar.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/workspace/GovernmentServicesSidebar.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace/GovernmentServicesSidebar.tsx",
-      "exports": [
-        "GovernmentServicesSidebar"
-      ],
-      "status": "unregistered"
-    },
     "workers/account-settings-entry/app/layout.tsx": {
       "owner": "workers",
       "layer": "workers",
-      "purpose": "[Auto-detected] workers/account-settings-entry/app/layout.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] workers/account-settings-entry/app/layout.tsx",
+      "purpose": "ใช้โครงหน้าจอและข้อมูลกำกับจากแอปพลิเคชันส่วนกลาง",
+      "purpose_th": "ใช้โครงหน้าจอและข้อมูลกำกับจากแอปพลิเคชันส่วนกลาง",
       "exports": [
         "default",
         "metadata"
       ],
-      "status": "unregistered"
-    },
-    "app/workspace/government-services/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/workspace/government-services/page.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace/government-services/page.tsx",
-      "exports": [
-        "GovernmentServicesPage",
-        "dynamic"
-      ],
-      "status": "unregistered"
-    },
-    "app/workspace/government-services/GovernmentServicesScreen.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/workspace/government-services/GovernmentServicesScreen.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace/government-services/GovernmentServicesScreen.tsx",
-      "exports": [
-        "GovernmentServicesScreen"
-      ],
-      "status": "unregistered"
-    },
-    "app/preview/account-settings/page.tsx": {
-      "owner": "app",
-      "layer": "app",
-      "purpose": "[Auto-detected] app/preview/account-settings/page.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/preview/account-settings/page.tsx",
-      "exports": [
-        "default"
-      ],
-      "status": "unregistered"
+      "status": "active",
+      "entry_point": true
     },
     "app/api/account/_lib/accountMap.ts": {
       "owner": "app",
       "layer": "app",
-      "purpose": "[Auto-detected] app/api/account/_lib/accountMap.ts",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] app/api/account/_lib/accountMap.ts",
+      "purpose": "จัดเตรียมคำค้นจากที่อยู่จดทะเบียน ค้นหาพิกัดแผนที่ และตรวจสอบความถูกต้องของพิกัดสำหรับข้อมูลบัญชีและนิติบุคคล",
+      "purpose_th": "จัดเตรียมคำค้นจากที่อยู่จดทะเบียน ค้นหาพิกัดแผนที่ และตรวจสอบความถูกต้องของพิกัดสำหรับข้อมูลบัญชีและนิติบุคคล",
       "exports": [
         "MapPoint",
         "findAccountMapPoint",
         "isMapPoint",
         "registeredAddressQuery"
       ],
-      "status": "unregistered"
+      "status": "active"
     },
     "workers/account-settings-entry/app/preview/account-settings/page.tsx": {
       "owner": "workers",
@@ -20803,7 +18349,8 @@
       "exports": [
         "PreviewAccountSettingsPage"
       ],
-      "status": "active"
+      "status": "active",
+      "entry_point": true
     },
     "workers/account-settings-entry/app/account/settings/page.tsx": {
       "owner": "workers",
@@ -20830,12 +18377,12 @@
     "workers/account-settings-entry/app/account/settings/AccountSettingsMap.tsx": {
       "owner": "workers",
       "layer": "workers",
-      "purpose": "[Auto-detected] workers/account-settings-entry/app/account/settings/AccountSettingsMap.tsx",
-      "purpose_th": "[ตรวจพบอัตโนมัติ] workers/account-settings-entry/app/account/settings/AccountSettingsMap.tsx",
+      "purpose": "แสดงแผนที่ ค้นหาตำแหน่งจากที่อยู่ และให้ผู้ใช้ตรวจสอบพิกัดสถานประกอบการ",
+      "purpose_th": "แสดงแผนที่ ค้นหาตำแหน่งจากที่อยู่ และให้ผู้ใช้ตรวจสอบพิกัดสถานประกอบการ",
       "exports": [
         "AccountSettingsMap"
       ],
-      "status": "unregistered"
+      "status": "active"
     },
     "workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx": {
       "owner": "workers",
@@ -20872,6 +18419,56 @@
       "purpose_th": "Shared presentation for Account & Business Registration.",
       "exports": [
         "AccountSettingsScreen"
+      ],
+      "status": "active"
+    },
+    "gateway/supabase.ts": {
+      "owner": "gateway",
+      "layer": "gateway",
+      "purpose": "TASK-033 (registry/CHANGELOG.json DNA-000067): thin Gateway wrapper so",
+      "purpose_th": "TASK-033 (registry/CHANGELOG.json DNA-000067): thin Gateway wrapper so",
+      "exports": [
+        "supabaseAdmin"
+      ],
+      "status": "active"
+    },
+    "gateway/command-def.ts": {
+      "owner": "gateway",
+      "layer": "gateway",
+      "purpose": "TASK-033 (registry/CHANGELOG.json DNA-000067): thin Gateway wrapper so",
+      "purpose_th": "TASK-033 (registry/CHANGELOG.json DNA-000067): thin Gateway wrapper so",
+      "exports": [
+        "getCommandDef",
+        "validateInput"
+      ],
+      "status": "active"
+    },
+    "core/runtime/time.ts": {
+      "owner": "core",
+      "layer": "core",
+      "purpose": "DNA OS Shared Runtime Time",
+      "purpose_th": "DNA OS Shared Runtime Time",
+      "exports": [
+        "DEFAULT_BUSINESS_TIMEZONE",
+        "createDurationTimer",
+        "getBusinessTimezone",
+        "getMonotonicNow",
+        "getTrustedDate",
+        "getTrustedTime",
+        "getTrustedTimeMs",
+        "getUtcTimestamp",
+        "getUtcTimestampMs",
+        "isActive",
+        "isAtOrPastDeadline",
+        "isExpired",
+        "isLeaseActive",
+        "isLeaseExpired",
+        "isWithinTtl",
+        "measureDuration",
+        "preserveOccurrenceTime",
+        "remainingUntil",
+        "toBusinessTime",
+        "toBusinessTimeFormatted"
       ],
       "status": "active"
     }
@@ -22965,6 +20562,1693 @@
       "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
       "last_status": "active",
       "purpose_th": "Client-side analytics helper."
+    },
+    {
+      "path": "core/analytics.ts",
+      "retired_at": "2026-12-23T15:23:17.208Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Client-side analytics helper."
+    },
+    {
+      "path": "dna-os-mcp-server/src/index-cloudflare.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Cloudflare Worker entry point for DNA OS MCP Server."
+    },
+    {
+      "path": "components/public/PublicPriceTable.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Public price table (2026-10-24) — columns required by the owner:"
+    },
+    {
+      "path": "components/public/LineContactButtonClient.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Thin click-tracking wrapper for the SERVER-rendered LINE CTA."
+    },
+    {
+      "path": "components/public/LineContactButton.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "LINE OA contact button (2026-10-24 public entry pass)."
+    },
+    {
+      "path": "app/workspace-preview/presentationGatewayDeps.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Phase 2.3A: core/workspace/gateway/presentationGateway.ts no longer"
+    },
+    {
+      "path": "app/workspace-preview/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Preview Environment for validating the Visual Workspace architecture"
+    },
+    {
+      "path": "app/workspace-preview/WorkspacePreviewClient.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Preview Environment entry point. Loads the most recently used Workspace"
+    },
+    {
+      "path": "app/observer.json/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /observer.json"
+    },
+    {
+      "path": "app/observer/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "DNA OS — Architecture Observer"
+    },
+    {
+      "path": "app/observer/layout.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/observer/layout.tsx"
+    },
+    {
+      "path": "app/examples/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "/examples — Screen-to-Command mapping"
+    },
+    {
+      "path": "app/business-workspace-template/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "entry ของ Business Workspace Template — redirect ไป /business-workspace-template/overview"
+    },
+    {
+      "path": "app/business-workspace-template/layout.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Business Workspace Template — auth boundary ของพื้นที่ template/review (owner, 2026-09-23)"
+    },
+    {
+      "path": "app/playground/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "/playground — Conversational Command Surface (default) + Developer Mode (raw)"
+    },
+    {
+      "path": "app/playground/layout.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Server-only metadata for this segment: the page file is \"use client\" and"
+    },
+    {
+      "path": "app/workspace-preview/workflow/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace-preview/workflow/page.tsx"
+    },
+    {
+      "path": "app/workspace-preview/material/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace-preview/material/page.tsx"
+    },
+    {
+      "path": "app/workspace-preview/invoice/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace-preview/invoice/page.tsx"
+    },
+    {
+      "path": "app/workspace-preview/order/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace-preview/order/page.tsx"
+    },
+    {
+      "path": "app/workspace-preview/document/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace-preview/document/page.tsx"
+    },
+    {
+      "path": "app/workspace-preview/document/DocumentEngineRuntimeRegistration.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "SDRN-P3 (registry/CHANGELOG.json DNA-000032) — the first real call to"
+    },
+    {
+      "path": "app/workspace-preview/partner/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace-preview/partner/page.tsx"
+    },
+    {
+      "path": "app/workspace-preview/transport/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace-preview/transport/page.tsx"
+    },
+    {
+      "path": "app/workspace-preview/debt-widget/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Debt Widget — the first real vertical slice (Phase 4B):"
+    },
+    {
+      "path": "app/business-workspace-template/workspace/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Business Workspace Template — พื้นที่ทำงาน (Workspace)"
+    },
+    {
+      "path": "app/business-workspace-template/tasks/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Business Workspace Template — งาน (Tasks)"
+    },
+    {
+      "path": "app/business-workspace-template/documents/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Business Workspace Template — เอกสาร (Documents)"
+    },
+    {
+      "path": "app/business-workspace-template/login/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "หน้าจอ template login (static prototype — ไม่ผูก Supabase Auth; พื้นที่นี้เป็น dev/review surface)"
+    },
+    {
+      "path": "app/business-workspace-template/overview/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Business Workspace Template — ภาพรวม (Overview)"
+    },
+    {
+      "path": "app/playground/_lib/resultFormatters.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Single registry for turning a /api/v1/query result into human-readable"
+    },
+    {
+      "path": "app/playground/_lib/intentRouter.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Intent routing: deterministic alias/description matching FIRST, ai.translate"
+    },
+    {
+      "path": "app/playground/_lib/entityResolver.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Resolves a free-text name into a real ID by calling the same *.find"
+    },
+    {
+      "path": "app/playground/_lib/conversationState.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Types + pure helpers for the console's per-session state. The actual"
+    },
+    {
+      "path": "app/playground/_lib/commandCorpus.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "The three command buckets the Conversational Command Surface is allowed"
+    },
+    {
+      "path": "app/playground/_lib/apiClient.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "The ONLY place this console calls POST /api/v1/query. Every step of"
+    },
+    {
+      "path": "app/admin/ui-gallery/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "UI Gallery — INDEX (/admin/ui-gallery)"
+    },
+    {
+      "path": "app/admin/traces/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "── Types (mirrors lib/runtime/trace.ts) ───────────────────────────"
+    },
+    {
+      "path": "app/admin/system-config/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "System Configuration Center (owner, 2026-08-05) — single screen for every"
+    },
+    {
+      "path": "app/admin/storage/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/admin/storage/page.tsx"
+    },
+    {
+      "path": "app/admin/schema-audit/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/admin/schema-audit/page.tsx"
+    },
+    {
+      "path": "app/admin/infrastructure/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Cost/infrastructure dashboard (owner, 2026-08-03): \"หน้าจอค่าใช้จ่าย..."
+    },
+    {
+      "path": "app/admin/ide/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "/admin/ide — the Software Factory workspace (owner, 2026-08-07,"
+    },
+    {
+      "path": "app/admin/engine-explorer/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Renders a colored pill for the module status."
+    },
+    {
+      "path": "app/admin/deploy/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/admin/deploy/page.tsx"
+    },
+    {
+      "path": "app/admin/dev-loop/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "/admin/dev-loop — Dev Loop Pipeline dashboard (owner, 2026-08-05)."
+    },
+    {
+      "path": "app/admin/dev-loop/DevLoopDashboard.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Realtime client for the Dev Loop pipeline. Subscribes to"
+    },
+    {
+      "path": "app/admin/backup/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/admin/backup/page.tsx"
+    },
+    {
+      "path": "app/admin/api-explorer/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/admin/api-explorer/page.tsx"
+    },
+    {
+      "path": "app/workspace-preview/apps/[appId]/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Application Composition demonstration (Phase 5): Application Registry ->"
+    },
+    {
+      "path": "app/workspace-preview/apps/[appId]/OpenInCanvasButton.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Closes the Step 24 loop: generates (or reuses) this Application's real"
+    },
+    {
+      "path": "app/api/v1/drivers/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/v1/drivers"
+    },
+    {
+      "path": "app/api/admin/system-config/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/system-config — single real aggregation for the System"
+    },
+    {
+      "path": "app/api/admin/schema-audit/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Every schema change (CREATE/ALTER/DROP TABLE etc.) logged by the Postgres"
+    },
+    {
+      "path": "app/api/admin/infrastructure/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Cost/infrastructure dashboard (owner, 2026-08-03): \"หน้าจอค่าใช้จ่าย..."
+    },
+    {
+      "path": "app/api/admin/backup/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/api/admin/backup/route.ts"
+    },
+    {
+      "path": "app/admin/ui-gallery/preview/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "UI Gallery — PREVIEW (/admin/ui-gallery/preview?id=<itemId>)"
+    },
+    {
+      "path": "app/admin/ui-gallery/lab/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "UI Gallery — LAB (/admin/ui-gallery/lab)"
+    },
+    {
+      "path": "app/admin/ui-gallery/business-display/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "BUSINESS DISPLAY — REVIEW (/admin/ui-gallery/business-display)"
+    },
+    {
+      "path": "app/admin/ui-gallery/assistants/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Saved character study; protected by the existing admin layout."
+    },
+    {
+      "path": "app/admin/ui-gallery/compare/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "UI Gallery — COMPARE (/admin/ui-gallery/compare?ids=a,b,c  |  ?preset=<presetId>)"
+    },
+    {
+      "path": "app/admin/ui-gallery/_lib/uiIndex.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "UI Gallery — uiIndex.ts"
+    },
+    {
+      "path": "app/admin/ui-gallery/_lib/uiCatalog.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "UI Gallery — uiCatalog.ts"
+    },
+    {
+      "path": "app/admin/ui-gallery/_lib/componentHost.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "UI Gallery — componentHost.tsx"
+    },
+    {
+      "path": "app/admin/ui-gallery/_lib/businessDisplayModel.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "BUSINESS DISPLAY MODEL — DATA → DISPLAY MODEL → RENDER"
+    },
+    {
+      "path": "app/admin/ui-gallery/_lib/assemblyHost.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "UI Gallery — assemblyHost.tsx"
+    },
+    {
+      "path": "app/admin/ui-gallery/_lib/assemblies.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "UI Gallery — assemblies.ts"
+    },
+    {
+      "path": "app/admin/ui-gallery/_lib/BusinessDisplayRenderer.tsx",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "BUSINESS DISPLAY RENDERER — renderer ตัวเดียวสำหรับ display model ทุกชนิด"
+    },
+    {
+      "path": "app/api/admin/ide/workers/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/workers — real Universal Worker Adapter Registry"
+    },
+    {
+      "path": "app/api/admin/ide/tree/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/tree?path=<relative path, omit for workspace root>"
+    },
+    {
+      "path": "app/api/admin/ide/standards/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/standards — lists the real External Standards Registry"
+    },
+    {
+      "path": "app/api/admin/ide/settings/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET/PUT /api/admin/ide/settings — real IDE editor-preferences settings"
+    },
+    {
+      "path": "app/api/admin/ide/search/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/search?q=<text>&path=<relative, optional>"
+    },
+    {
+      "path": "app/api/admin/ide/problems/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/problems — lists the real Problem Registry"
+    },
+    {
+      "path": "app/api/admin/ide/owner-command/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/owner-command — the real Owner Command Surface"
+    },
+    {
+      "path": "app/api/admin/ide/global-factory/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/global-factory — real, live-computed Global Factory"
+    },
+    {
+      "path": "app/api/admin/ide/file/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/file?path=<relative path> — real file content."
+    },
+    {
+      "path": "app/api/admin/ide/factory-readiness/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/factory-readiness — real, live Factory Readiness"
+    },
+    {
+      "path": "app/api/admin/ide/execution-context/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET/POST /api/admin/ide/execution-context — real, persisted Software"
+    },
+    {
+      "path": "app/api/admin/ide/factory-completion/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/factory-completion — real, live-computed Factory"
+    },
+    {
+      "path": "app/api/admin/ide/decisions/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/decisions — lists the real Decision Registry"
+    },
+    {
+      "path": "app/api/admin/ide/command/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/command — { text } — the Owner Command Surface"
+    },
+    {
+      "path": "app/api/admin/ide/classification/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/classification?path=<dir> — real semantic"
+    },
+    {
+      "path": "app/api/admin/dev-loop/problem-report/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Read-only owner-alert surface for the existing Dev Loop dashboard."
+    },
+    {
+      "path": "app/api/admin/dev-loop/approve/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/dev-loop/approve — Owner approves or rejects a PROPOSED"
+    },
+    {
+      "path": "app/api/admin/ide/workers/settings/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET/POST /api/admin/ide/workers/settings — real, Owner-only Worker"
+    },
+    {
+      "path": "app/api/admin/ide/workers/select/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/workers/select — real, deterministic Worker"
+    },
+    {
+      "path": "app/api/admin/ide/workers/execute/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/workers/execute — real, generic Worker execution"
+    },
+    {
+      "path": "app/api/admin/ide/workers/executions/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/workers/executions — real, owner-scoped Worker"
+    },
+    {
+      "path": "app/api/admin/ide/workers/budget/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET/POST /api/admin/ide/workers/budget — real Execution Budget"
+    },
+    {
+      "path": "app/api/admin/ide/workers/[id]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/workers/[id] — real, single Worker Adapter detail"
+    },
+    {
+      "path": "app/api/admin/ide/ui-inspection/capability/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/ui-inspection/capability — real, live-computed"
+    },
+    {
+      "path": "app/api/admin/ide/ui-inspection/[inspectionId]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/ui-inspection/[inspectionId] — real scan detail."
+    },
+    {
+      "path": "app/api/admin/ide/ui-inspection/list/route.ts",
+      "retired_at": "2026-12-23T15:23:17.209Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/ui-inspection/list — owner-scoped real UI Inspection"
+    },
+    {
+      "path": "app/api/admin/ide/ui-inspection/run/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/ui-inspection/run — { targetType, route?, url?,"
+    },
+    {
+      "path": "app/api/admin/ide/security/knowledge/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/security/knowledge — real, read-only Security"
+    },
+    {
+      "path": "app/api/admin/ide/security/defense/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/security/defense — real, read-only Defense summary"
+    },
+    {
+      "path": "app/api/admin/ide/security/capabilities/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/security/capabilities — real Restricted Capability"
+    },
+    {
+      "path": "app/api/admin/ide/security/execution-gate/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/security/execution-gate — real Owner-only"
+    },
+    {
+      "path": "app/api/admin/ide/review/change-sets/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/review/change-sets — real Change Set creation from"
+    },
+    {
+      "path": "app/api/admin/ide/test/runs/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/test/runs — real Test Run creation, running every"
+    },
+    {
+      "path": "app/api/admin/ide/release/packages/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/release/packages — real, standalone Capability"
+    },
+    {
+      "path": "app/api/admin/ide/owner-command/approve/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/owner-command/approve — real Owner approval of a"
+    },
+    {
+      "path": "app/api/admin/ide/operations/status/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/status — real, top-level Operations"
+    },
+    {
+      "path": "app/api/admin/ide/release/registry/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/release/registry — real Release Stage Registry"
+    },
+    {
+      "path": "app/api/admin/ide/operations/restore-tests/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/restore-tests — owner-scoped real"
+    },
+    {
+      "path": "app/api/admin/ide/release/runs/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/release/runs — real Release Request against a real,"
+    },
+    {
+      "path": "app/api/admin/ide/operations/readiness/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/readiness — real, live-computed"
+    },
+    {
+      "path": "app/api/admin/ide/operations/events/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/events — real, bounded Monitoring +"
+    },
+    {
+      "path": "app/api/admin/ide/operations/incidents/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/incidents — owner-scoped real Incident"
+    },
+    {
+      "path": "app/api/admin/ide/inspection/run/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/inspection/run — { inspectionType, targetPath, jobId? }"
+    },
+    {
+      "path": "app/api/admin/ide/inspection/list/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/inspection/list — owner-scoped real Inspection Record"
+    },
+    {
+      "path": "app/api/admin/ide/operations/alerts/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/alerts — owner-scoped real Alert list"
+    },
+    {
+      "path": "app/api/admin/ide/operations/backups/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/backups — real, discovered backup list"
+    },
+    {
+      "path": "app/api/admin/ide/inspection/[inspectionId]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/inspection/[inspectionId] — real Inspection Record +"
+    },
+    {
+      "path": "app/api/admin/ide/governance/verify/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/governance/verify — real Live Governance"
+    },
+    {
+      "path": "app/api/admin/ide/governance/rules/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/governance/rules — real, live-computed list of every"
+    },
+    {
+      "path": "app/api/admin/ide/governance/events/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/governance/events — real Governance Runtime events"
+    },
+    {
+      "path": "app/api/admin/ide/queue/types/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/queue/types — lists the real Job Type Registry"
+    },
+    {
+      "path": "app/api/admin/ide/governance/summary/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/governance/summary — real, live-computed Governance"
+    },
+    {
+      "path": "app/api/admin/ide/governance/factories/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/governance/factories — real Factory Governance join"
+    },
+    {
+      "path": "app/api/admin/ide/queue/jobs/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/queue/jobs — lists this session's own real Jobs"
+    },
+    {
+      "path": "app/api/admin/ide/queue/clear/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/queue/clear — clears this owner's own FINISHED jobs"
+    },
+    {
+      "path": "app/api/admin/ide/git/tags/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/git/tags — real, read-only Tag Information (owner,"
+    },
+    {
+      "path": "app/api/admin/ide/git/status/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/git/status — real, read-only git status for"
+    },
+    {
+      "path": "app/api/admin/ide/git/merge-status/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/git/merge-status — real, read-only Merge Status"
+    },
+    {
+      "path": "app/api/admin/ide/git/history/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/git/history?path=<relative>&limit=<n> — real,"
+    },
+    {
+      "path": "app/api/admin/ide/git/diff/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/git/diff?path=<relative>&staged=true|false — real,"
+    },
+    {
+      "path": "app/api/admin/ide/git/conflicts/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/git/conflicts — real, read-only Conflict Detection"
+    },
+    {
+      "path": "app/api/admin/ide/git/blame/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/git/blame?path=<relative> — real, read-only Blame for"
+    },
+    {
+      "path": "app/api/admin/ide/git/branches/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/git/branches — real, read-only Branch Information"
+    },
+    {
+      "path": "app/api/admin/ide/fs/restore/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/fs/restore — { id } — restores a trashed item to its"
+    },
+    {
+      "path": "app/api/admin/ide/fs/trash/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/fs/trash — { path } — moves a real file/folder into"
+    },
+    {
+      "path": "app/api/admin/ide/fs/rename/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/fs/rename — { path, newName }"
+    },
+    {
+      "path": "app/api/admin/ide/fs/create/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/fs/create — { path, type: \"file\" | \"folder\" }"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/workers/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/factory-workspace/workers — real Worker Registry"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions — real Workspace"
+    },
+    {
+      "path": "app/api/admin/ide/fs/move/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/fs/move — { path, destinationDir }"
+    },
+    {
+      "path": "app/api/admin/ide/execution-context/approve/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/execution-context/approve — { step, approved } —"
+    },
+    {
+      "path": "app/api/admin/ide/execution-context/gate/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/execution-context/gate?step=14 — real, deterministic"
+    },
+    {
+      "path": "app/api/admin/ide/execution/runs/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/execution/runs — lists runs owned by the current auth"
+    },
+    {
+      "path": "app/api/admin/ide/execution/run/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/execution/run — { commandId, args?, ownerConfirmation? }"
+    },
+    {
+      "path": "app/api/admin/ide/deployment/plans/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/deployment/plans — real Deployment Plan against a"
+    },
+    {
+      "path": "app/api/admin/ide/execution/commands/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/execution/commands — lists the real, fixed set of"
+    },
+    {
+      "path": "app/api/admin/ide/build/runs/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/build/runs — real Build Request + Build Run (owner,"
+    },
+    {
+      "path": "app/api/admin/ide/build/environment-profiles/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/build/environment-profiles — real Environment"
+    },
+    {
+      "path": "app/api/admin/ide/artifact/list/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/artifact/list — owner-scoped real Artifact list"
+    },
+    {
+      "path": "app/api/admin/ide/artifact/integrity/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/artifact/integrity — real Artifact Integrity findings"
+    },
+    {
+      "path": "app/api/admin/ide/build/registry/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/build/registry — real Build Type Registry (owner,"
+    },
+    {
+      "path": "app/api/admin/ide/artifact/events/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/artifact/events — real Artifact Runtime events"
+    },
+    {
+      "path": "app/api/admin/ide/artifact/[artifactId]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/artifact/[artifactId] — real Artifact detail,"
+    },
+    {
+      "path": "app/api/admin/ide/workers/executions/[id]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/workers/executions/[id] — real, single Worker"
+    },
+    {
+      "path": "app/api/admin/ide/workers/[id]/health/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/workers/[id]/health — real, live Worker Adapter"
+    },
+    {
+      "path": "app/api/admin/ide/ui-inspection/[inspectionId]/viewports/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/ui-inspection/[inspectionId]/viewports — real"
+    },
+    {
+      "path": "app/api/admin/ide/ui-inspection/[inspectionId]/rerun/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/ui-inspection/[inspectionId]/rerun — real rerun,"
+    },
+    {
+      "path": "app/api/admin/ide/ui-inspection/[inspectionId]/cancel/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/ui-inspection/[inspectionId]/cancel — real cancel"
+    },
+    {
+      "path": "app/api/admin/ide/ui-inspection/[inspectionId]/artifacts/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/ui-inspection/[inspectionId]/artifacts — real"
+    },
+    {
+      "path": "app/api/admin/ide/ui-inspection/[inspectionId]/findings/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/ui-inspection/[inspectionId]/findings — real, real"
+    },
+    {
+      "path": "app/api/admin/ide/security/external-surface/domains/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST/GET /api/admin/ide/security/external-surface/domains — real,"
+    },
+    {
+      "path": "app/api/admin/ide/security/external-surface/discover/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/security/external-surface/discover — real,"
+    },
+    {
+      "path": "app/api/admin/ide/review/change-sets/[changeSetId]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/review/change-sets/[changeSetId] — real Change Set"
+    },
+    {
+      "path": "app/api/admin/ide/test/runs/[testRunId]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/test/runs/[testRunId] — real Test Run detail, owner-"
+    },
+    {
+      "path": "app/api/admin/ide/operations/restore-tests/[id]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/restore-tests/[id] — real Restore Test"
+    },
+    {
+      "path": "app/api/admin/ide/release/runs/[releaseRunId]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/release/runs/[releaseRunId] — real Release Run"
+    },
+    {
+      "path": "app/api/admin/ide/operations/recovery/plans/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/recovery/plans — owner-scoped real"
+    },
+    {
+      "path": "app/api/admin/ide/operations/monitoring/summary/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/monitoring/summary — real, live-computed"
+    },
+    {
+      "path": "app/api/admin/ide/operations/monitoring/signals/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/monitoring/signals — owner-scoped real"
+    },
+    {
+      "path": "app/api/admin/ide/operations/monitoring/collect/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/operations/monitoring/collect — real Signal"
+    },
+    {
+      "path": "app/api/admin/ide/operations/loop/runs/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/loop/runs — owner-scoped real Operations"
+    },
+    {
+      "path": "app/api/admin/ide/operations/loop/run/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/operations/loop/run — real, manual-trigger"
+    },
+    {
+      "path": "app/api/admin/ide/operations/incidents/[incidentId]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/incidents/[incidentId] — real Incident"
+    },
+    {
+      "path": "app/api/admin/ide/inspection/job/[jobId]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/inspection/job/[jobId] — real Inspection Records bound"
+    },
+    {
+      "path": "app/api/admin/ide/operations/alerts/[id]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/alerts/[id] — real Alert detail,"
+    },
+    {
+      "path": "app/api/admin/ide/operations/backups/[id]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/backups/[id] — real backup detail"
+    },
+    {
+      "path": "app/api/admin/ide/inspection/[inspectionId]/cancel/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/inspection/[inspectionId]/cancel — owner-only"
+    },
+    {
+      "path": "app/api/admin/ide/governance/rules/[ruleId]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/governance/rules/[ruleId] — real detail for one rule"
+    },
+    {
+      "path": "app/api/admin/ide/queue/retry/[id]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/queue/retry/[id] — creates a real NEW Job that"
+    },
+    {
+      "path": "app/api/admin/ide/queue/job/[id]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/queue/job/[id] — a single Job's current record, plus"
+    },
+    {
+      "path": "app/api/admin/ide/queue/cancel/[id]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/queue/cancel/[id] — cancels a real QUEUED/RUNNING"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/[id]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/factory-workspace/sessions/[id] — real, owner-scoped"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/capabilities/search/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/factory-workspace/capabilities/search?q=... — real,"
+    },
+    {
+      "path": "app/api/admin/ide/execution/stream/[id]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/execution/stream/[id] — Server-Sent Events stream of a"
+    },
+    {
+      "path": "app/api/admin/ide/execution/run/[id]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/execution/run/[id] — a single run's current record"
+    },
+    {
+      "path": "app/api/admin/ide/deployment/plans/[deploymentPlanId]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/deployment/plans/[deploymentPlanId] — real"
+    },
+    {
+      "path": "app/api/admin/ide/execution/cancel/[id]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/execution/cancel/[id] — cancels a real running/queued"
+    },
+    {
+      "path": "app/api/admin/ide/build/runs/[buildRunId]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/build/runs/[buildRunId] — real Build Run detail,"
+    },
+    {
+      "path": "app/api/admin/ide/artifact/[artifactId]/regenerate/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/artifact/[artifactId]/regenerate — owner-only"
+    },
+    {
+      "path": "app/api/admin/ide/artifact/[artifactId]/lineage/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/artifact/[artifactId]/lineage — real full ancestor +"
+    },
+    {
+      "path": "app/api/admin/ide/artifact/[artifactId]/parents/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/artifact/[artifactId]/parents — real direct parents"
+    },
+    {
+      "path": "app/api/admin/ide/artifact/[artifactId]/children/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/artifact/[artifactId]/children — real direct children"
+    },
+    {
+      "path": "app/api/admin/ide/artifact/[artifactId]/evidence/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/artifact/[artifactId]/evidence — real Evidence"
+    },
+    {
+      "path": "app/api/admin/ide/ui-inspection/[inspectionId]/snapshot/[artifactId]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/ui-inspection/[inspectionId]/snapshot/[artifactId] —"
+    },
+    {
+      "path": "app/api/admin/ide/security/forensics/[artifactId]/timeline/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/security/forensics/[artifactId]/timeline — real,"
+    },
+    {
+      "path": "app/api/admin/ide/review/change-sets/[changeSetId]/review/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/review/change-sets/[changeSetId]/review — runs the"
+    },
+    {
+      "path": "app/api/admin/ide/review/change-sets/[changeSetId]/refresh/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/review/change-sets/[changeSetId]/refresh — real"
+    },
+    {
+      "path": "app/api/admin/ide/review/change-sets/[changeSetId]/impact/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/review/change-sets/[changeSetId]/impact — real"
+    },
+    {
+      "path": "app/api/admin/ide/review/change-sets/[changeSetId]/evidence/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/review/change-sets/[changeSetId]/evidence — real,"
+    },
+    {
+      "path": "app/api/admin/ide/review/change-sets/[changeSetId]/diff/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/review/change-sets/[changeSetId]/diff — real per-file"
+    },
+    {
+      "path": "app/api/admin/ide/review/change-sets/[changeSetId]/decision/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/review/change-sets/[changeSetId]/decision —"
+    },
+    {
+      "path": "app/api/admin/ide/review/change-sets/[changeSetId]/artifacts/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/review/change-sets/[changeSetId]/artifacts — real"
+    },
+    {
+      "path": "app/api/admin/ide/test/runs/[testRunId]/rerun/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/test/runs/[testRunId]/rerun — re-executes a real"
+    },
+    {
+      "path": "app/api/admin/ide/review/change-sets/[changeSetId]/findings/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/review/change-sets/[changeSetId]/findings — real"
+    },
+    {
+      "path": "app/api/admin/ide/operations/restore-tests/[id]/verify/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/operations/restore-tests/[id]/verify — re-runs the"
+    },
+    {
+      "path": "app/api/admin/ide/release/runs/[releaseRunId]/rerun/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/release/runs/[releaseRunId]/rerun — re-executes a"
+    },
+    {
+      "path": "app/api/admin/ide/operations/recovery/plans/[planId]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/recovery/plans/[planId] — real Recovery"
+    },
+    {
+      "path": "app/api/admin/ide/operations/monitoring/signals/[signalId]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/monitoring/signals/[signalId] — real"
+    },
+    {
+      "path": "app/api/admin/ide/operations/loop/runs/[id]/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/operations/loop/runs/[id] — real Operations Loop"
+    },
+    {
+      "path": "app/api/admin/ide/operations/incidents/[incidentId]/status/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/operations/incidents/[incidentId]/status — real,"
+    },
+    {
+      "path": "app/api/admin/ide/operations/alerts/[id]/acknowledge/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/operations/alerts/[id]/acknowledge — real,"
+    },
+    {
+      "path": "app/api/admin/ide/operations/backups/[id]/verify/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/operations/backups/[id]/verify — real, deterministic"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/[id]/vscode-dependency/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/factory-workspace/sessions/[id]/vscode-dependency —"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/[id]/resolve-capabilities/route.ts",
+      "retired_at": "2026-12-23T15:23:17.210Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/resolve-capabilities"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/[id]/result/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/factory-workspace/sessions/[id]/result — real,"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/[id]/prepare-context/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/prepare-context —"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/[id]/generate-proposal/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/generate-proposal"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/[id]/intent/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/intent — real Intent"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/[id]/release/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/release — real"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/[id]/execute/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/execute — real"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/[id]/decide/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/decide — real Owner"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/[id]/create-plan/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/create-plan — real"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/[id]/approve-review/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/approve-review —"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/[id]/approve-plan/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/approve-plan — real"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/[id]/approve-proposal/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/approve-proposal —"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/[id]/build/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/build — real Build"
+    },
+    {
+      "path": "app/api/admin/ide/factory-workspace/sessions/[id]/approve-context/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/factory-workspace/sessions/[id]/approve-context —"
+    },
+    {
+      "path": "app/api/admin/ide/build/runs/[buildRunId]/rerun/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/build/runs/[buildRunId]/rerun — re-executes a real"
+    },
+    {
+      "path": "app/api/admin/ide/build/runs/[buildRunId]/outputs/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/build/runs/[buildRunId]/outputs — real Build Output"
+    },
+    {
+      "path": "app/api/admin/ide/build/runs/[buildRunId]/manifest/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/build/runs/[buildRunId]/manifest — real Build"
+    },
+    {
+      "path": "app/api/admin/ide/build/runs/[buildRunId]/compare/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/build/runs/[buildRunId]/compare — real"
+    },
+    {
+      "path": "app/api/admin/ide/build/runs/[buildRunId]/evidence/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/build/runs/[buildRunId]/evidence — real, aggregated"
+    },
+    {
+      "path": "app/api/admin/ide/build/runs/[buildRunId]/cancel/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/build/runs/[buildRunId]/cancel — real cancel of an"
+    },
+    {
+      "path": "app/api/admin/ide/build/runs/[buildRunId]/findings/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/build/runs/[buildRunId]/findings — real Build"
+    },
+    {
+      "path": "app/api/admin/ide/build/runs/[buildRunId]/artifacts/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "GET /api/admin/ide/build/runs/[buildRunId]/artifacts — real Artifacts a"
+    },
+    {
+      "path": "app/api/admin/ide/security/external-surface/domains/[id]/verify/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/security/external-surface/domains/[id]/verify —"
+    },
+    {
+      "path": "app/api/admin/ide/operations/recovery/plans/[planId]/verify/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/operations/recovery/plans/[planId]/verify — real"
+    },
+    {
+      "path": "app/api/admin/ide/operations/recovery/plans/[planId]/approve/route.ts",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "POST /api/admin/ide/operations/recovery/plans/[planId]/approve — real,"
+    },
+    {
+      "path": "app/admin/partners/PartnerCreate.tsx",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/admin/partners/PartnerCreate.tsx"
+    },
+    {
+      "path": "app/workspace/GovernmentServicesSidebar.tsx",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace/GovernmentServicesSidebar.tsx"
+    },
+    {
+      "path": "app/workspace/government-services/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace/government-services/page.tsx"
+    },
+    {
+      "path": "app/workspace/government-services/GovernmentServicesScreen.tsx",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/workspace/government-services/GovernmentServicesScreen.tsx"
+    },
+    {
+      "path": "app/preview/account-settings/page.tsx",
+      "retired_at": "2026-12-23T15:23:17.211Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "unregistered",
+      "purpose_th": "[ตรวจพบอัตโนมัติ] app/preview/account-settings/page.tsx"
     }
   ]
 }

@@ -6224,6 +6224,39 @@
         "classifierVersion": "v2-phase7.3a",
         "granularity": "per-export"
       }
+    },
+    {
+      "CapabilityId": "gateway.fuel.livePrices",
+      "OwnerModule": "engines/fuel-live.ts",
+      "ExportName": "fetchFuelPrices",
+      "Category": "gateway",
+      "Description": "Fetch all Bangchak retail fuel prices through the central Gateway and Connector Run Gate.",
+      "Version": "1.0.0",
+      "InputContract": "language?:string (en|th)",
+      "OutputContract": "BangchakFuelPriceResponse: oilPriceId, banner, bannerUrl, bannerPoint, bannerUrlPoint, oilDateNow, oilPriceDate, oilPriceTime, oilMessageDate, oilMessageTime, screenType, oilRemark, oilRemark2, oilList[]{oilName, priceYesterday, priceToday, priceTomorrow, priceDifYesterday, priceDifTomorrow, icon, iconWeb, iconWeb2, iconWeb3, iconWeb4, iconWeb5}, gasList[]|null; units THB/liter; ACCESS: public Bangchak API, connector-gated",
+      "ExecutionType": "sync",
+      "Mutability": "read-only",
+      "StatePolicy": "stateless",
+      "MultipleInstanceSupport": true,
+      "Dependencies": [],
+      "Tags": [
+        "fuel",
+        "gateway",
+        "engines"
+      ],
+      "Status": "active",
+      "DiscoveryMetadata": {
+        "discoveredFrom": "registry/module-registry.json",
+        "discoveredAt": "2026-12-23T00:00:00.000Z",
+        "classifierVersion": "v2-phase7.3a",
+        "granularity": "per-export"
+      },
+      "layer": "tool",
+      "axis": "job",
+      "trigger": "user",
+      "cost_bearing": false,
+      "ui_group": "fuelliveprices",
+      "ui_mode": null
     }
   ],
   "componentIdentityAudit": {

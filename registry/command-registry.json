@@ -1129,6 +1129,17 @@
       "output": "{receipt}",
       "description": "ReceiptEvidenceGet — read-only รายละเอียดหลักฐานรับเงิน1 รายการ — DNA-000226",
       "requires_confirmation": false
+    },
+    "fuel.price.live": {
+      "owner": "engines/fuel-live.ts",
+      "layer": "engines",
+      "input": {
+        "language?": "string"
+      },
+      "output": "BangchakFuelPriceResponse",
+      "description": "Fetch all Bangchak retail fuel prices through the existing Connector Run Gate.",
+      "description_th": "ดึงราคาน้ำมันทุกชนิดจากบางจากผ่าน Connector Run Gate",
+      "requires_confirmation": false
     }
   },
   "query_constraints": {

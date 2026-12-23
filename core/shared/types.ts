@@ -56,6 +56,8 @@ export interface RuntimeResult {
   resultRef?: string;
   /** Tenant identifier for isolation. */
   tenantRef?: string;
+  /** Shared machine-readable diagnostic contract. */
+  diagnostic?: EngineDiagnostic;
 }
 
 export interface RuntimeEvent {
@@ -65,6 +67,89 @@ export interface RuntimeEvent {
   timestamp: string;
   traceId: string;
   data?: unknown;
+}
+
+// ── Engine Diagnostic Contract (shared, machine-readable) ──
+
+export type DiagnosticFailureStage =
+  | "command_reception"
+  | "input_validation"
+  | "engine_execution"
+  | "connector_authorization"
+  | "network_connection"
+  | "provider_response"
+  | "response_validation"
+  | "result_delivery";
+
+export type DiagnosticErrorCode =
+  | "COMMAND_NOT_REGISTERED"
+  | "INPUT_INVALID"
+  | "CONFIRMATION_REQUIRED"
+  | "SCOPE_DENIED"
+  | "CONNECTOR_REJECTED"
+  | "CONNECTOR_DATABASE_UNAVAILABLE"
+  | "ENGINE_EXECUTION_FAILED"
+  | "INVALID_PARAMETER"
+  | "NETWORK_FAILURE"
+  | "TIMEOUT"
+  | "PROVIDER_ERROR"
+  | "INVALID_RESPONSE"
+  | "MISSING_RESPONSE"
+  | "RESULT_DELIVERY_FAILED"
+  | "HANDLER_NOT_IMPLEMENTED"
+  | "UNKNOWN";
+
+export type DiagnosticFailureSource = "engine" | "core";
+
+export class EngineExecutionError extends Error {
+  readonly stage: DiagnosticFailureStage;
+  readonly code: DiagnosticErrorCode;
+  readonly retryEligible: boolean;
+  constructor(stage: DiagnosticFailureStage, code: DiagnosticErrorCode, message: string, retryEligible = false) {
+    super(message);
+    this.name = "EngineExecutionError";
+    this.stage = stage;
+    this.code = code;
+    this.retryEligible = retryEligible;
+  }
+}
+
+export function isEngineExecutionError(value: unknown): value is EngineExecutionError {
+  if (value instanceof EngineExecutionError) return true;
+  if (!value || typeof value !== "object") return false;
+  const v = value as Record<string, unknown>;
+  return (
+    typeof v.stage === "string" &&
+    typeof v.code === "string" &&
+    typeof v.retryEligible === "boolean"
+  );
+}
+
+export interface EngineDiagnostic {
+  engineId: string;
+  commandId: string;
+  traceId: string;
+  status: "success" | "failed";
+  failureStage?: DiagnosticFailureStage;
+  errorCode?: DiagnosticErrorCode;
+  failureSource?: DiagnosticFailureSource;
+  timestamp: string;
+  durationMs: number;
+  retryEligible: boolean;
+}
+
+export class CoreTimeoutError extends Error {
+  constructor(message = "CORE_TIMEOUT") {
+    super(message);
+    this.name = "CoreTimeoutError";
+  }
+}
+
+export class CoreMissingResponseError extends Error {
+  constructor(message = "CORE_MISSING_RESPONSE") {
+    super(message);
+    this.name = "CoreMissingResponseError";
+  }
 }
 
 // ── Workflow Types ──
