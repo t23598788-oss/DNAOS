@@ -98,6 +98,42 @@ Weather-specific external AI entry points (gated, commit `2fb334f6`):
 4. Root-cause analysis of the routing mismatch is **out of scope** of this report and must not assume a cause; it requires production evidence first.
 5. No code, configuration, or deployment changes were made. Any fix requires owner approval and a separate change record.
 
+## 7a. Owner-observed production evidence (recorded 2026-12-24)
+
+Evidence source: owner-observed production tests. These are not independently reproduced by this agent.
+No root cause is assumed. Capability discovery, intent resolution, routing, and reference resolution are listed as follow-up investigation targets only.
+
+### TEST 01
+
+- Input: `สภาพอากาศขอนแก่นวันนี้`
+- Response: `ขณะนี้ยังตรวจสอบข้อมูลสภาพอากาศไม่ได้ครับ กรุณาลองอีกครั้ง`
+- Observed routing: `partner.find`, `job.list`
+- Result: FAIL
+
+### TEST 02
+
+- Input: Combined tomorrow and day-after-tomorrow weather questions for Khon Kaen.
+- Response: Same weather unavailable message (`ขณะนี้ยังตรวจสอบข้อมูลสภาพอากาศไม่ได้ครับ กรุณาลองอีกครั้ง`).
+- Result: FAIL
+
+### TEST 03
+
+- Input: Production verification recording instructions for commit `2fb334f6`.
+- Resolved intent: `general_question`
+- Observed routing: `job.list`
+- Intent resolution: FAIL
+- Unsupported-command response: PASS
+- External AI execution: UNVERIFIED
+
+### Follow-up investigation targets (not confirmed root causes)
+
+1. Capability discovery — whether the weather capability is registered and discoverable at runtime.
+2. Intent resolution — whether `general_question` resolution for the recording input is correct.
+3. Routing — why `partner.find` and `job.list` appear on the weather and recording paths.
+4. Reference resolution — whether the external AI interpretation references resolve to the intended commands.
+
+Existing source and line references in Sections 4 and 5 are preserved unchanged.
+
 ## 8. Dimension status (reconciliation with Knip audit)
 
 - Source existence: EXISTS (all referenced files present at commit `2fb334f6`).
