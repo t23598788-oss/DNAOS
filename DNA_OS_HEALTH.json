@@ -1,22 +1,22 @@
 {
-  "generated_at": "2026-12-17T05:11:58Z",
-  "governance_score": 95,
+  "generated_at": "2026-12-24T22:05:35Z",
+  "governance_score": 65,
   "checks": {
     "type_check": 1,
-    "pre_commit_guards": 1,
+    "pre_commit_guards": 0,
     "dead_code_policy": 0,
     "duplicate_detector": 1,
     "shadow_system": 1,
     "command_registry": 1,
     "dependency_graph": 1,
-    "architecture_drift": 1
+    "architecture_drift": 0
   },
   "metrics": {
-    "total_modules": 1003,
-    "unused_files": 83,
-    "unused_exports": 556,
+    "total_modules": 1017,
+    "unused_files": 90,
+    "unused_exports": 582,
     "ghost_rules": 0,
-    "code_clones": 303,
+    "code_clones": 309,
     "layer_violations": 0,
     "shadow_files": 0,
     "dependency_cycles": 0,
@@ -25,8 +25,8 @@
     "business_coverage_pct": 70
   },
   "summary": {
-    "passed": 7,
-    "failed": 1,
+    "passed": 5,
+    "failed": 3,
     "total": 8
   }
 }

@@ -64395,5 +64395,22 @@
       }
     ],
     "notes": "Implemented and verified on Local only with local Supabase dnaos-clean-v2 (55421) and local next dev (38123) isolated from Production env; no Production DB/API write, no push, no deploy, no commit. Test fixture cleanup performed after browser run; evidence stored under .dnaos-backup/account-settings-20261216/. Stop Conditions remain open (Production source mapping, schema parity, real DBD/BDEX connection, dirty-worktree isolation)."
+  },
+  {
+    "id": "VR-003897",
+    "timestamp": "2026-12-24T18:41:28.067887+00:00",
+    "module": "workspace-account-lifecycle-line-inbox",
+    "command": "Workspace development checkpoint",
+    "validator": "TypeScript, Git diff, owner browser acceptance",
+    "result": "PARTIAL",
+    "root_cause": "Repeated account lifecycle initialization during workspace navigation and aggregate inbox loading.",
+    "evidence": "Owner-confirmed local browser acceptance: LINE messages progressively displayed and refreshed; Account Settings stable; Workspace avatar stable during screen navigation. Observed TYPE_CHECK_EXIT=0, DIFF_CHECK_EXIT=0, STAGED_DIFF_EXIT=0. 21 staged source/assets files, 2072 insertions, 113 deletions.",
+    "suggested_fix": "Account switching, logout isolation, avatar mutation propagation, cross-worker lifecycle, isolated build, production runtime and full governance gate not yet verified. Exact production source mapping pending. Debt changes and LINE Rich Menu excluded.",
+    "fixed_by": "Staged source; commit pending",
+    "fixed_by_verified": "Owner-confirmed local browser acceptance: LINE messages progressively displayed and refreshed; Account Settings stable; Workspace avatar stable during screen navigation. Observed TYPE_CHECK_EXIT=0, DIFF_CHECK_EXIT=0, STAGED_DIFF_EXIT=0. 21 staged source/assets files, 2072 insertions, 113 deletions.",
+    "verification_result": "PARTIAL",
+    "knowledge_ref": "registry/CHANGELOG.json#DNA-000236",
+    "trace_ref": "registry/trace/trace.registry.json#trace_schema.spans.validation_result",
+    "event_ref": "DNA-000236"
   }
 ]

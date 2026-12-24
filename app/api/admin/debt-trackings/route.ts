@@ -3,7 +3,7 @@ import { requireAuth } from "@/core/auth/requireAuth"
 import { ADMIN_TIER, ANY_AUTHENTICATED } from "@/core/auth/session"
 import { getDebtTrackings, createDebtTracking } from "@/services/supabase/queries"
 import { supabaseAdmin } from "@/services/supabase/queries"
-import { calcDebtTrackingSummary, deriveCollectionStatus, deriveFreezeWindows, sumManualAdjustments, sumManualInterestAdjustments } from "@/engines/debt/tracking"
+import { prepareDebtTrackingCalculation } from "@/engines/debt/tracking"
 import { denyUnscoped, isOwnerVisible, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 
 export async function GET() {
@@ -24,11 +24,12 @@ export async function GET() {
     // for the whole list (not per-row), same pattern as every other list-view
     // route (e.g. app/api/admin/relationships/route.ts).
     const companyIds = trackings.map((t) => t.partner_id).filter(Boolean)
-    const { data: debtEvents } = companyIds.length
+    const { data: debtEvents, error: eventsError } = companyIds.length
       ? await supabaseAdmin().from("debt_events").select("customer_company_id, event_type, occurred_at, amount")
           .in("customer_company_id", companyIds)
           .in("event_type", ["collection_paused", "collection_resumed", "manual_adjustment", "manual_interest_adjustment", "debt_closed"])
-      : { data: [] }
+      : { data: [], error: null }
+    if (eventsError) throw new Error(eventsError.message)
     const eventsByCompanyId = new Map<string, { event_type: string; occurred_at: string; amount?: number | null }[]>()
     for (const e of debtEvents ?? []) {
       const arr = eventsByCompanyId.get(e.customer_company_id) ?? []
@@ -36,20 +37,29 @@ export async function GET() {
       eventsByCompanyId.set(e.customer_company_id, arr)
     }
 
-    const withSummary = trackings.map((t) => ({
-      ...t,
-      collectionStatus: deriveCollectionStatus(eventsByCompanyId.get(t.partner_id) ?? []),
-      summary: calcDebtTrackingSummary({
-        principalAmount: Number(t.principal_amount ?? 0),
-        feeRate: Number(t.fee_rate ?? 0),
-        interestStartAt: t.interest_start_at,
-        freezeFrom: t.freeze_from ?? null,
-        freezeUntil: t.freeze_until ?? null,
-        freezeWindows: deriveFreezeWindows(eventsByCompanyId.get(t.partner_id) ?? []),
-        manualAdjustmentAmount: sumManualAdjustments(eventsByCompanyId.get(t.partner_id) ?? []),
-        manualInterestAdjustmentAmount: sumManualInterestAdjustments(eventsByCompanyId.get(t.partner_id) ?? []),
-      }),
-    }))
+    const calculationTimestamp = new Date().toISOString()
+    const withSummary = trackings.map((t) => {
+      const events = eventsByCompanyId.get(t.partner_id) ?? []
+      const prepared = prepareDebtTrackingCalculation({
+        snapshot: {
+          total_outstanding: t.principal_amount,
+          fee_rate: t.fee_rate,
+          debt_start_at: t.interest_start_at,
+          created_at: t.created_at,
+          freeze_from: t.freeze_from,
+          freeze_until: t.freeze_until,
+          last_refreshed_at: t.last_refreshed_at,
+        },
+        events,
+        asOfDate: calculationTimestamp,
+      })
+      return {
+        ...t,
+        collectionStatus: prepared.collectionStatus,
+        summary: prepared.summary,
+        calculatedAt: prepared.calculatedAt,
+      }
+    })
     return NextResponse.json({ debtTrackings: withSummary })
   } catch (e: unknown) {
     console.error("[debt-trackings] list query failed:", e instanceof Error ? e.message : e)

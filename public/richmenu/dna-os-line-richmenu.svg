@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2500" height="1686" viewBox="0 0 2500 1686">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <style>
+      .title { font-family: "Noto Sans Thai", sans-serif; font-size: 52px; font-weight: 700; fill: #f8fafc; }
+      .label { font-family: "Noto Sans Thai", sans-serif; font-size: 46px; font-weight: 600; fill: #e2e8f0; }
+      .sub { font-family: "Noto Sans Thai", sans-serif; font-size: 30px; fill: #94a3b8; }
+      .icon { fill: none; stroke: #f8fafc; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .tile { fill: #111827; stroke: #334155; stroke-width: 2; rx: 48; }
+    </style>
+  </defs>
+  <rect width="2500" height="1686" fill="url(#bg)"/>
+  <text x="1250" y="110" text-anchor="middle" class="title">DNA OS</text>
+  <text x="1250" y="165" text-anchor="middle" class="sub">พื้นที่ทำงานธุรกิจ</text>
+
+  <!-- Row 1 -->
+  <g transform="translate(90,260)">
+    <rect class="tile" width="740" height="620" rx="48"/>
+    <g transform="translate(274,150) scale(8)">
+      <circle class="icon" cx="12" cy="8" r="5"/>
+      <path class="icon" d="M20 21a8 8 0 0 0-16 0"/>
+    </g>
+    <text x="370" y="500" text-anchor="middle" class="label">บัญชี</text>
+    <text x="370" y="560" text-anchor="middle" class="sub">ตั้งค่าและสิทธิ์</text>
+  </g>
+
+  <g transform="translate(880,260)">
+    <rect class="tile" width="740" height="620" rx="48"/>
+    <g transform="translate(274,150) scale(8)">
+      <path class="icon" d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+      <path class="icon" d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/>
+    </g>
+    <text x="370" y="500" text-anchor="middle" class="label">ข้อความ</text>
+    <text x="370" y="560" text-anchor="middle" class="sub">ทุกช่องทาง</text>
+  </g>
+
+  <g transform="translate(1670,260)">
+    <rect class="tile" width="740" height="620" rx="48"/>
+    <g transform="translate(274,150) scale(8)">
+      <path class="icon" d="M10 12h4"/>
+      <path class="icon" d="M10 8h4"/>
+      <path class="icon" d="M14 21v-3a2 2 0 0 0-4 0v3"/>
+      <path class="icon" d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/>
+      <path class="icon" d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>
+    </g>
+    <text x="370" y="500" text-anchor="middle" class="label">ธุรกิจ</text>
+    <text x="370" y="560" text-anchor="middle" class="sub">ทรัพยากรและเอกสาร</text>
+  </g>
+
+  <!-- Row 2 -->
+  <g transform="translate(90,960)">
+    <rect class="tile" width="740" height="620" rx="48"/>
+    <g transform="translate(274,150) scale(8)">
+      <path class="icon" d="M12 22v-5"/>
+      <path class="icon" d="M15 8V2"/>
+      <path class="icon" d="M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/>
+      <path class="icon" d="M9 8V2"/>
+    </g>
+    <text x="370" y="500" text-anchor="middle" class="label">เชื่อมต่อ</text>
+    <text x="370" y="560" text-anchor="middle" class="sub">ปลั๊กอิน</text>
+  </g>
+
+  <g transform="translate(880,960)">
+    <rect class="tile" width="740" height="620" rx="48"/>
+    <g transform="translate(274,150) scale(8)">
+      <circle class="icon" cx="12" cy="12" r="10"/>
+      <path class="icon" d="M12 6v6l4 2"/>
+    </g>
+    <text x="370" y="500" text-anchor="middle" class="label">ประวัติ</text>
+    <text x="370" y="560" text-anchor="middle" class="sub">การใช้งาน</text>
+  </g>
+</svg>

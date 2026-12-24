@@ -1,3 +1,4 @@
+import { AccountAvatarLifecycle } from "./AccountAvatarLifecycle";
 import type { Metadata } from "next";
 import Script from "next/script";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -115,7 +116,9 @@ export default function RootLayout({
         )}
         <PwaRegistration />
         <HostCanonicalizer />
-        {children}
+        <AccountAvatarLifecycle>
+          {children}
+        </AccountAvatarLifecycle>
       </body>
     </html>
   );

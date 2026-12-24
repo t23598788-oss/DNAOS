@@ -6,8 +6,7 @@ import { isValidPhoneFormat } from "@/app/api/account/_lib/phoneFormat"
 import {
   invalidateWorkspaceAvatar,
   markWorkspaceAvatarDirty,
-  readWorkspaceAvatar,
-  writeWorkspaceAvatar,
+  resolveWorkspaceAvatar,
 } from "./avatarCache"
 import { useEffect, useRef, useState } from 'react'
 
@@ -56,21 +55,12 @@ export default function AccountSettingsForm({
   const [success, setSuccess] = useState<string | null>(null)
 
   async function resolvePreview(path: string) {
-    if (!path) { setAvatarPreview(null); return }
-    if (initialEmail) {
-      const cached = readWorkspaceAvatar(initialEmail, path)
-      if (cached) { setAvatarPreview(cached.url); return }
-    }
-    try {
-      const res = await fetch(`/api/account/avatar?path=${encodeURIComponent(path)}`)
-      const json = await res.json()
-      if (res.ok && json.url) {
-        if (initialEmail) writeWorkspaceAvatar(initialEmail, path, json.url)
-        setAvatarPreview(json.url)
-      } else setAvatarPreview(null)
-    } catch {
+    if (!path || !initialEmail) {
       setAvatarPreview(null)
+      return
     }
+    const entry = await resolveWorkspaceAvatar(initialEmail, path)
+    setAvatarPreview(entry?.url ?? null)
   }
 
   useEffect(() => {

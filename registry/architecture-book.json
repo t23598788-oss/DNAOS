@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T09:49:36.881Z",
+  "generated_at": "2026-12-24T22:39:21.831Z",
   "version": 1,
   "nodes": [
     {
@@ -753,6 +753,7 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [
+        "module:app/AccountAvatarLifecycle.tsx",
         "module:app/developers/dna-typography.css.ts",
         "module:app/globals.css.ts",
         "module:components/HostCanonicalizer.tsx",
@@ -778,40 +779,45 @@
         {
           "name": "metadata",
           "kind": "const",
-          "line_start": 44,
-          "line_end": 56
+          "line_start": 45,
+          "line_end": 57
         },
         {
           "name": "RootLayout",
           "kind": "function",
-          "line_start": 77,
-          "line_end": 122
+          "line_start": 78,
+          "line_end": 125
         }
       ],
       "import_sites": [
         {
+          "specifier": "./AccountAvatarLifecycle",
+          "line": 1,
+          "resolved_target": "app/AccountAvatarLifecycle.tsx"
+        },
+        {
           "specifier": "./globals.css",
-          "line": 4,
+          "line": 5,
           "resolved_target": "app/globals.css.ts"
         },
         {
           "specifier": "./developers/dna-typography.css",
-          "line": 5,
+          "line": 6,
           "resolved_target": "app/developers/dna-typography.css.ts"
         },
         {
           "specifier": "@/components/pwa/PwaRegistration",
-          "line": 6,
+          "line": 7,
           "resolved_target": "components/pwa/PwaRegistration.tsx"
         },
         {
           "specifier": "@/components/HostCanonicalizer",
-          "line": 7,
+          "line": 8,
           "resolved_target": "components/HostCanonicalizer.tsx"
         },
         {
           "specifier": "@/config/system-links",
-          "line": 8,
+          "line": 9,
           "resolved_target": "config/system-links.ts"
         }
       ]
@@ -2264,13 +2270,13 @@
           "name": "GET",
           "kind": "function",
           "line_start": 9,
-          "line_end": 58
+          "line_end": 68
         },
         {
           "name": "POST",
           "kind": "function",
-          "line_start": 60,
-          "line_end": 91
+          "line_start": 70,
+          "line_end": 101
         }
       ],
       "import_sites": [
@@ -2474,19 +2480,19 @@
           "name": "GET",
           "kind": "function",
           "line_start": 11,
-          "line_end": 41
+          "line_end": 50
         },
         {
           "name": "PATCH",
           "kind": "function",
-          "line_start": 53,
-          "line_end": 89
+          "line_start": 62,
+          "line_end": 98
         },
         {
           "name": "DELETE",
           "kind": "function",
-          "line_start": 91,
-          "line_end": 111
+          "line_start": 100,
+          "line_end": 120
         }
       ],
       "import_sites": [
@@ -8891,10 +8897,13 @@
         "DEBT_TRACKING_INTEREST_RATE",
         "DEBT_TRACKING_PENALTY_PER_DAY",
         "DEBT_TYPE_DOCUMENT_TYPE",
+        "DebtTrackingPreparationSnapshot",
+        "PreparedDebtTracking",
         "calcDebtTrackingSummary",
         "deriveCollectionStatus",
         "deriveFreezeWindows",
         "getCurrentDebt",
+        "prepareDebtTrackingCalculation",
         "sumManualAdjustments",
         "sumManualInterestAdjustments"
       ],
@@ -8975,7 +8984,25 @@
           "name": "getCurrentDebt",
           "kind": "function",
           "line_start": 118,
-          "line_end": 170
+          "line_end": 176
+        },
+        {
+          "name": "DebtTrackingPreparationSnapshot",
+          "kind": "interface",
+          "line_start": 179,
+          "line_end": 187
+        },
+        {
+          "name": "PreparedDebtTracking",
+          "kind": "interface",
+          "line_start": 189,
+          "line_end": 197
+        },
+        {
+          "name": "prepareDebtTrackingCalculation",
+          "kind": "function",
+          "line_start": 199,
+          "line_end": 243
         }
       ],
       "import_sites": [
@@ -14589,7 +14616,7 @@
         "module:app/api/workspace/system-runs/_lib/runQuotationProcess.ts",
         "module:app/api/workspace/system-runs/_lib/systemRunStore.ts",
         "module:app/workspace/_lib/jobDisplayModel.ts",
-        "module:app/workspace/page.tsx",
+        "module:app/workspace/loadWorkspaceProfile.ts",
         "module:app/workspace/plugins/page.tsx",
         "module:app/workspace/usage/accountUsage.ts",
         "module:cognitive/pipeline.ts",
@@ -14742,170 +14769,170 @@
         {
           "name": "getDebtTrackings",
           "kind": "function",
-          "line_start": 252,
-          "line_end": 281
+          "line_start": 253,
+          "line_end": 283
         },
         {
           "name": "createDebtTracking",
           "kind": "function",
-          "line_start": 283,
-          "line_end": 305
+          "line_start": 285,
+          "line_end": 307
         },
         {
           "name": "getDebtTrackingById",
           "kind": "function",
-          "line_start": 307,
-          "line_end": 325
+          "line_start": 309,
+          "line_end": 330
         },
         {
           "name": "updateDebtTracking",
           "kind": "function",
-          "line_start": 333,
-          "line_end": 351
+          "line_start": 338,
+          "line_end": 356
         },
         {
           "name": "deleteDebtTracking",
           "kind": "function",
-          "line_start": 353,
-          "line_end": 359
+          "line_start": 358,
+          "line_end": 364
         },
         {
           "name": "canonicalDocumentType",
           "kind": "function",
-          "line_start": 373,
-          "line_end": 375
+          "line_start": 378,
+          "line_end": 380
         },
         {
           "name": "documentTypeVariants",
           "kind": "function",
-          "line_start": 377,
-          "line_end": 379
+          "line_start": 382,
+          "line_end": 384
         },
         {
           "name": "getDocumentTypeCounts",
           "kind": "function",
-          "line_start": 383,
-          "line_end": 405
+          "line_start": 388,
+          "line_end": 410
         },
         {
           "name": "getDocuments",
           "kind": "function",
-          "line_start": 409,
-          "line_end": 449
+          "line_start": 414,
+          "line_end": 454
         },
         {
           "name": "getLatestInvoice",
           "kind": "function",
-          "line_start": 451,
-          "line_end": 472
+          "line_start": 456,
+          "line_end": 477
         },
         {
           "name": "getFirstInvoiceForPartner",
           "kind": "function",
-          "line_start": 474,
-          "line_end": 507
+          "line_start": 479,
+          "line_end": 512
         },
         {
           "name": "getReceipts",
           "kind": "function",
-          "line_start": 523,
-          "line_end": 545
+          "line_start": 528,
+          "line_end": 550
         },
         {
           "name": "getPartnerByName",
           "kind": "function",
-          "line_start": 558,
-          "line_end": 572
+          "line_start": 563,
+          "line_end": 577
         },
         {
           "name": "getDebtsByCustomerName",
           "kind": "function",
-          "line_start": 576,
-          "line_end": 600
+          "line_start": 581,
+          "line_end": 605
         },
         {
           "name": "getJobs",
           "kind": "function",
-          "line_start": 641,
-          "line_end": 689
+          "line_start": 646,
+          "line_end": 694
         },
         {
           "name": "accountOwnsPartner",
           "kind": "function",
-          "line_start": 693,
-          "line_end": 709
+          "line_start": 698,
+          "line_end": 714
         },
         {
           "name": "getPartners",
           "kind": "function",
-          "line_start": 713,
-          "line_end": 732
+          "line_start": 718,
+          "line_end": 737
         },
         {
           "name": "getDebtorPartners",
           "kind": "function",
-          "line_start": 734,
-          "line_end": 744
+          "line_start": 739,
+          "line_end": 749
         },
         {
           "name": "getMaterialTypes",
           "kind": "function",
-          "line_start": 748,
-          "line_end": 759
+          "line_start": 753,
+          "line_end": 764
         },
         {
           "name": "getCustomerGps",
           "kind": "function",
-          "line_start": 766,
-          "line_end": 815
+          "line_start": 771,
+          "line_end": 820
         },
         {
           "name": "getPartnerLocations",
           "kind": "function",
-          "line_start": 825,
-          "line_end": 870
+          "line_start": 830,
+          "line_end": 875
         },
         {
           "name": "getPartnerById",
           "kind": "function",
-          "line_start": 874,
-          "line_end": 893
+          "line_start": 879,
+          "line_end": 898
         },
         {
           "name": "getDocumentsByPartner",
           "kind": "function",
-          "line_start": 895,
-          "line_end": 959
+          "line_start": 900,
+          "line_end": 964
         },
         {
           "name": "getBusinessEventsByPartner",
           "kind": "function",
-          "line_start": 961,
-          "line_end": 1038
+          "line_start": 966,
+          "line_end": 1043
         },
         {
           "name": "getTransactions",
           "kind": "function",
-          "line_start": 1042,
-          "line_end": 1082
+          "line_start": 1047,
+          "line_end": 1087
         },
         {
           "name": "getTransactionById",
           "kind": "function",
-          "line_start": 1084,
-          "line_end": 1130
+          "line_start": 1089,
+          "line_end": 1135
         },
         {
           "name": "getPartnersWithDocumentSummary",
           "kind": "function",
-          "line_start": 1132,
-          "line_end": 1201
+          "line_start": 1137,
+          "line_end": 1206
         },
         {
           "name": "getPendingDrafts",
           "kind": "function",
-          "line_start": 1205,
-          "line_end": 1207
+          "line_start": 1210,
+          "line_end": 1212
         }
       ],
       "import_sites": [
@@ -19165,6 +19192,7 @@
       "runtime_entry_point": false,
       "internal_dependencies": [],
       "dependents": [
+        "module:app/AccountAvatarLifecycle.tsx",
         "module:app/OperationalWorkspace.tsx",
         "module:app/account/change-password/ChangePasswordForm.tsx",
         "module:app/admin/relationships/workspace.tsx",
@@ -19391,7 +19419,7 @@
         "module:app/workspace/account/page.tsx",
         "module:app/workspace/business-intelligence/page.tsx",
         "module:app/workspace/capability/page.tsx",
-        "module:app/workspace/page.tsx",
+        "module:app/workspace/loadWorkspaceProfile.ts",
         "module:app/workspace/plugins/page.tsx",
         "module:app/workspace/usage/page.tsx",
         "module:core/auth/index.ts",
@@ -19436,43 +19464,43 @@
           "name": "AuthedUser",
           "kind": "interface",
           "line_start": 47,
-          "line_end": 65
+          "line_end": 66
         },
         {
           "name": "resolveActorProfileId",
           "kind": "function",
-          "line_start": 73,
-          "line_end": 75
+          "line_start": 74,
+          "line_end": 76
         },
         {
           "name": "ADMIN_TIER",
-          "kind": "const",
-          "line_start": 77,
-          "line_end": 77
-        },
-        {
-          "name": "SUPER_ADMIN_ONLY",
           "kind": "const",
           "line_start": 78,
           "line_end": 78
         },
         {
-          "name": "ANY_AUTHENTICATED",
+          "name": "SUPER_ADMIN_ONLY",
           "kind": "const",
           "line_start": 79,
           "line_end": 79
         },
         {
+          "name": "ANY_AUTHENTICATED",
+          "kind": "const",
+          "line_start": 80,
+          "line_end": 80
+        },
+        {
           "name": "getAuthedUser",
           "kind": "function",
-          "line_start": 84,
-          "line_end": 162
+          "line_start": 85,
+          "line_end": 166
         },
         {
           "name": "getAccessToken",
           "kind": "function",
-          "line_start": 167,
-          "line_end": 173
+          "line_start": 171,
+          "line_end": 177
         }
       ],
       "import_sites": [
@@ -22153,7 +22181,7 @@
           "name": "LogoutButton",
           "kind": "function",
           "line_start": 5,
-          "line_end": 28
+          "line_end": 32
         }
       ]
     },
@@ -30486,15 +30514,9 @@
       ],
       "status": "OK",
       "runtime_entry_point": true,
-      "internal_dependencies": [
-        "module:app/workspace/WorkspaceFrame.tsx",
-        "module:core/auth/session.ts",
-        "module:services/supabase/queries.ts"
-      ],
+      "internal_dependencies": [],
       "dependents": [],
-      "data_tables": [
-        "identities"
-      ],
+      "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "app",
       "lifecycle_status": "active",
@@ -30510,25 +30532,8 @@
         {
           "name": "WorkspacePage",
           "kind": "function",
-          "line_start": 5,
-          "line_end": 28
-        }
-      ],
-      "import_sites": [
-        {
-          "specifier": "@/core/auth/session",
-          "line": 1,
-          "resolved_target": "core/auth/session.ts"
-        },
-        {
-          "specifier": "./WorkspaceFrame",
-          "line": 2,
-          "resolved_target": "app/workspace/WorkspaceFrame.tsx"
-        },
-        {
-          "specifier": "@/services/supabase/queries",
-          "line": 3,
-          "resolved_target": "services/supabase/queries.ts"
+          "line_start": 1,
+          "line_end": 3
         }
       ]
     },
@@ -77321,6 +77326,7 @@
         "module:app/api/chat/_lib/chatResultTypes.ts",
         "module:app/plugins/workspaceTools.ts",
         "module:app/workspace/BusinessSidebar.tsx",
+        "module:app/workspace/GovernmentServicesSidebar.tsx",
         "module:app/workspace/InboxSidebar.tsx",
         "module:app/workspace/OrgContextControl.tsx",
         "module:app/workspace/SettingsSidebar.tsx",
@@ -77336,13 +77342,14 @@
         "module:presentation/panels/PartnerTimeline.tsx",
         "module:presentation/viewer/FlexPreview.tsx",
         "module:presentation/viewer/Viewer.tsx",
-        "module:services/supabase/browser.ts"
+        "module:services/supabase/browser.ts",
+        "module:workers/account-settings-entry/app/account/settings/avatarCache.ts"
       ],
       "dependents": [
         "module:app/admin/relationships/workspace.tsx",
+        "module:app/workspace/WorkspaceHost.tsx",
         "module:app/workspace/business-intelligence/page.tsx",
         "module:app/workspace/capability/page.tsx",
-        "module:app/workspace/page.tsx",
         "module:app/workspace/usage/page.tsx",
         "module:scripts/relationships-ui-test.ts"
       ],
@@ -77362,20 +77369,20 @@
         {
           "name": "WorkspaceFrame",
           "kind": "function",
-          "line_start": 985,
-          "line_end": 2521
+          "line_start": 1083,
+          "line_end": 2803
         },
         {
           "name": "validateChatResult",
           "kind": "function",
-          "line_start": 2854,
-          "line_end": 2976
+          "line_start": 3136,
+          "line_end": 3258
         },
         {
           "name": "WorkspaceToolNavigation",
           "kind": "function",
-          "line_start": 3152,
-          "line_end": 3192
+          "line_start": 3434,
+          "line_end": 3474
         }
       ],
       "import_sites": [
@@ -77400,83 +77407,93 @@
           "resolved_target": "app/workspace/InboxSidebar.tsx"
         },
         {
-          "specifier": "./BusinessSidebar",
+          "specifier": "../../workers/account-settings-entry/app/account/settings/avatarCache",
           "line": 29,
+          "resolved_target": "workers/account-settings-entry/app/account/settings/avatarCache.ts"
+        },
+        {
+          "specifier": "./BusinessSidebar",
+          "line": 36,
           "resolved_target": "app/workspace/BusinessSidebar.tsx"
         },
         {
+          "specifier": "./GovernmentServicesSidebar",
+          "line": 37,
+          "resolved_target": "app/workspace/GovernmentServicesSidebar.tsx"
+        },
+        {
           "specifier": "./SettingsSidebar",
-          "line": 30,
+          "line": 38,
           "resolved_target": "app/workspace/SettingsSidebar.tsx"
         },
         {
           "specifier": "./Tooltip",
-          "line": 31,
+          "line": 39,
           "resolved_target": "app/workspace/Tooltip.tsx"
         },
         {
           "specifier": "./inbox",
-          "line": 32,
+          "line": 40,
           "resolved_target": "app/workspace/inbox.ts"
         },
         {
           "specifier": "./systemRuns",
-          "line": 47,
+          "line": 55,
           "resolved_target": "app/workspace/systemRuns.ts"
         },
         {
           "specifier": "@/components/admin/openExternal",
-          "line": 48,
+          "line": 56,
           "resolved_target": "components/admin/openExternal.ts"
         },
         {
           "specifier": "./OrgContextControl",
-          "line": 49,
+          "line": 57,
           "resolved_target": "app/workspace/OrgContextControl.tsx"
         },
         {
           "specifier": "@/presentation/viewer/FlexPreview",
-          "line": 50,
+          "line": 58,
           "resolved_target": "presentation/viewer/FlexPreview.tsx"
         },
         {
           "specifier": "@/presentation/viewer/Viewer",
-          "line": 51,
+          "line": 59,
           "resolved_target": "presentation/viewer/Viewer.tsx"
         },
         {
           "specifier": "@/presentation/ai/RichText",
-          "line": 52,
+          "line": 60,
           "resolved_target": "presentation/ai/RichText.tsx"
         },
         {
           "specifier": "@/presentation/panels/PartnerTimeline",
-          "line": 53,
+          "line": 61,
           "resolved_target": "presentation/panels/PartnerTimeline.tsx"
         },
         {
           "specifier": "@/presentation/business-display/BusinessDisplayRenderer",
-          "line": 54,
+          "line": 62,
           "resolved_target": "presentation/business-display/BusinessDisplayRenderer.tsx"
         },
         {
           "specifier": "@/presentation/business-display/businessDisplayModel",
-          "line": 55,
+          "line": 63,
           "resolved_target": "presentation/business-display/businessDisplayModel.ts"
         },
         {
           "specifier": "@/app/api/chat/_lib/chatResultTypes",
-          "line": 56,
+          "line": 64,
           "resolved_target": "app/api/chat/_lib/chatResultTypes.ts"
         },
         {
           "specifier": "@/components/admin/ttsSpeak",
-          "line": 57,
+          "line": 65,
           "resolved_target": "components/admin/ttsSpeak.ts"
         },
         {
           "specifier": "@/services/supabase/browser",
-          "line": 58,
+          "line": 66,
           "resolved_target": "services/supabase/browser.ts"
         }
       ]
@@ -87893,7 +87910,7 @@
           "name": "PluginsScreen",
           "kind": "function",
           "line_start": 147,
-          "line_end": 280
+          "line_end": 283
         }
       ],
       "import_sites": [
@@ -90662,8 +90679,8 @@
         {
           "name": "BusinessDisplayRenderer",
           "kind": "function",
-          "line_start": 459,
-          "line_end": 472
+          "line_start": 457,
+          "line_end": 470
         }
       ],
       "import_sites": [
@@ -91703,6 +91720,7 @@
         "module:app/api/workspace/account-file/route.ts",
         "module:app/api/workspace/document-library/route.ts",
         "module:app/api/workspace/messages/legacyLineArchive.ts",
+        "module:app/api/workspace/messages/route.ts",
         "module:app/api/workspace/send/route.ts",
         "module:registry/communication.ts",
         "module:scripts/channel-identity-lifecycle-test.ts",
@@ -92756,7 +92774,9 @@
       "runtime_entry_point": false,
       "internal_dependencies": [],
       "dependents": [
-        "module:app/workspace/WorkspaceFrame.tsx"
+        "module:app/AccountAvatarLifecycle.tsx",
+        "module:app/workspace/WorkspaceFrame.tsx",
+        "module:app/workspace/loadWorkspaceProfile.ts"
       ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
@@ -92775,13 +92795,13 @@
           "name": "WorkspaceAccountProfile",
           "kind": "interface",
           "line_start": 6,
-          "line_end": 11
+          "line_end": 12
         },
         {
           "name": "SettingsSidebar",
           "kind": "function",
-          "line_start": 22,
-          "line_end": 70
+          "line_start": 23,
+          "line_end": 71
         }
       ]
     },
@@ -92904,8 +92924,8 @@
         {
           "name": "BusinessSidebar",
           "kind": "function",
-          "line_start": 39,
-          "line_end": 129
+          "line_start": 23,
+          "line_end": 56
         }
       ]
     },
@@ -95570,6 +95590,7 @@
         "module:app/api/workspace/messages/legacyLineArchive.ts",
         "module:core/auth/requireAuth.ts",
         "module:core/auth/session.ts",
+        "module:engines/connect/contactState.ts",
         "module:engines/connect/platformAccounts.ts",
         "module:services/supabase/queries.ts",
         "module:services/usage/accountMeter.ts"
@@ -95596,20 +95617,20 @@
         {
           "name": "dynamic",
           "kind": "const",
-          "line_start": 9,
-          "line_end": 9
+          "line_start": 18,
+          "line_end": 18
         },
         {
           "name": "runtime",
           "kind": "const",
-          "line_start": 10,
-          "line_end": 10
+          "line_start": 19,
+          "line_end": 19
         },
         {
           "name": "GET",
           "kind": "function",
-          "line_start": 249,
-          "line_end": 449
+          "line_start": 258,
+          "line_end": 689
         }
       ],
       "import_sites": [
@@ -95620,28 +95641,33 @@
         },
         {
           "specifier": "@/services/usage/accountMeter",
-          "line": 3,
+          "line": 4,
           "resolved_target": "services/usage/accountMeter.ts"
         },
         {
           "specifier": "@/services/supabase/queries",
-          "line": 4,
+          "line": 8,
           "resolved_target": "services/supabase/queries.ts"
         },
         {
           "specifier": "@/core/auth/session",
-          "line": 5,
+          "line": 9,
           "resolved_target": "core/auth/session.ts"
         },
         {
           "specifier": "@/engines/connect/platformAccounts",
-          "line": 6,
+          "line": 10,
           "resolved_target": "engines/connect/platformAccounts.ts"
         },
         {
           "specifier": "./legacyLineArchive",
-          "line": 7,
+          "line": 11,
           "resolved_target": "app/api/workspace/messages/legacyLineArchive.ts"
+        },
+        {
+          "specifier": "@/engines/connect/contactState",
+          "line": 16,
+          "resolved_target": "engines/connect/contactState.ts"
         }
       ]
     },
@@ -95709,7 +95735,7 @@
           "name": "readLegacyLineArchive",
           "kind": "function",
           "line_start": 186,
-          "line_end": 350
+          "line_end": 369
         }
       ],
       "import_sites": [
@@ -96836,8 +96862,8 @@
         {
           "name": "businessCommandResult",
           "kind": "function",
-          "line_start": 151,
-          "line_end": 181
+          "line_start": 152,
+          "line_end": 182
         }
       ],
       "import_sites": [
@@ -102489,8 +102515,8 @@
         {
           "name": "AccountSettingsForm",
           "kind": "function",
-          "line_start": 33,
-          "line_end": 352
+          "line_start": 32,
+          "line_end": 342
         }
       ],
       "import_sites": [
@@ -102520,6 +102546,7 @@
         "markWorkspaceAvatarDirty",
         "readWorkspaceAvatar",
         "removeWorkspaceAvatar",
+        "resolveWorkspaceAvatar",
         "retainWorkspaceAvatarAccount",
         "writeWorkspaceAvatar"
       ],
@@ -102527,6 +102554,8 @@
       "runtime_entry_point": false,
       "internal_dependencies": [],
       "dependents": [
+        "module:app/AccountAvatarLifecycle.tsx",
+        "module:app/workspace/WorkspaceFrame.tsx",
         "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx"
       ],
       "data_tables": "UNKNOWN",
@@ -102570,31 +102599,37 @@
           "name": "invalidateWorkspaceAvatar",
           "kind": "function",
           "line_start": 84,
-          "line_end": 92
+          "line_end": 97
         },
         {
           "name": "retainWorkspaceAvatarAccount",
           "kind": "function",
-          "line_start": 95,
-          "line_end": 100
+          "line_start": 100,
+          "line_end": 111
         },
         {
           "name": "clearWorkspaceAvatarCache",
           "kind": "function",
-          "line_start": 102,
-          "line_end": 105
+          "line_start": 113,
+          "line_end": 117
         },
         {
           "name": "markWorkspaceAvatarDirty",
           "kind": "function",
-          "line_start": 108,
-          "line_end": 110
+          "line_start": 120,
+          "line_end": 122
         },
         {
           "name": "consumeWorkspaceAvatarDirty",
           "kind": "function",
-          "line_start": 112,
-          "line_end": 116
+          "line_start": 124,
+          "line_end": 128
+        },
+        {
+          "name": "resolveWorkspaceAvatar",
+          "kind": "function",
+          "line_start": 135,
+          "line_end": 168
         }
       ]
     },
@@ -103117,6 +103152,311 @@
           "resolved_target": "services/ai/resolver.ts"
         }
       ]
+    },
+    {
+      "id": "module:app/AccountAvatarLifecycle.tsx",
+      "type": "Module",
+      "layer": "app",
+      "name_en": "app/AccountAvatarLifecycle.tsx",
+      "purpose_th": "จัดการวงจรชีวิตภาพโปรไฟล์บัญชี",
+      "exports": [
+        "AccountAvatarLifecycle",
+        "useAccountLifecycle"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [
+        "module:app/workspace/SettingsSidebar.tsx",
+        "module:app/workspace/loadWorkspaceProfile.ts",
+        "module:services/supabase/browser.ts",
+        "module:workers/account-settings-entry/app/account/settings/avatarCache.ts"
+      ],
+      "dependents": [
+        "module:app/layout.tsx",
+        "module:app/workspace/WorkspaceHost.tsx"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "useAccountLifecycle",
+          "kind": "function",
+          "line_start": 31,
+          "line_end": 39
+        },
+        {
+          "name": "AccountAvatarLifecycle",
+          "kind": "function",
+          "line_start": 41,
+          "line_end": 152
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "@/services/supabase/browser",
+          "line": 11,
+          "resolved_target": "services/supabase/browser.ts"
+        },
+        {
+          "specifier": "../workers/account-settings-entry/app/account/settings/avatarCache",
+          "line": 13,
+          "resolved_target": "workers/account-settings-entry/app/account/settings/avatarCache.ts"
+        },
+        {
+          "specifier": "./workspace/loadWorkspaceProfile",
+          "line": 18,
+          "resolved_target": "app/workspace/loadWorkspaceProfile.ts"
+        },
+        {
+          "specifier": "./workspace/SettingsSidebar",
+          "line": 19,
+          "resolved_target": "app/workspace/SettingsSidebar.tsx"
+        }
+      ]
+    },
+    {
+      "id": "module:app/workspace/loadWorkspaceProfile.ts",
+      "type": "Module",
+      "layer": "app",
+      "name_en": "app/workspace/loadWorkspaceProfile.ts",
+      "purpose_th": "โหลดโปรไฟล์พื้นที่ทำงาน",
+      "exports": [
+        "loadWorkspaceProfile"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [
+        "module:app/workspace/SettingsSidebar.tsx",
+        "module:core/auth/session.ts",
+        "module:services/supabase/queries.ts"
+      ],
+      "dependents": [
+        "module:app/AccountAvatarLifecycle.tsx"
+      ],
+      "data_tables": [
+        "identities"
+      ],
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "loadWorkspaceProfile",
+          "kind": "function",
+          "line_start": 7,
+          "line_end": 29
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "@/core/auth/session",
+          "line": 3,
+          "resolved_target": "core/auth/session.ts"
+        },
+        {
+          "specifier": "@/services/supabase/queries",
+          "line": 4,
+          "resolved_target": "services/supabase/queries.ts"
+        },
+        {
+          "specifier": "./SettingsSidebar",
+          "line": 5,
+          "resolved_target": "app/workspace/SettingsSidebar.tsx"
+        }
+      ]
+    },
+    {
+      "id": "module:app/workspace/layout.tsx",
+      "type": "Module",
+      "layer": "app",
+      "name_en": "app/workspace/layout.tsx",
+      "purpose_th": "เค้าโครงพื้นที่ทำงาน",
+      "exports": [
+        "WorkspaceLayout"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:app/workspace/WorkspaceHost.tsx"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "WorkspaceLayout",
+          "kind": "function",
+          "line_start": 4,
+          "line_end": 15
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "./WorkspaceHost",
+          "line": 2,
+          "resolved_target": "app/workspace/WorkspaceHost.tsx"
+        }
+      ]
+    },
+    {
+      "id": "module:app/workspace/WorkspaceHost.tsx",
+      "type": "Module",
+      "layer": "app",
+      "name_en": "app/workspace/WorkspaceHost.tsx",
+      "purpose_th": "โฮสต์พื้นที่ทำงาน",
+      "exports": [
+        "WorkspaceHost"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [
+        "module:app/AccountAvatarLifecycle.tsx",
+        "module:app/workspace/WorkspaceFrame.tsx"
+      ],
+      "dependents": [
+        "module:app/workspace/layout.tsx"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "WorkspaceHost",
+          "kind": "function",
+          "line_start": 9,
+          "line_end": 40
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "../AccountAvatarLifecycle",
+          "line": 3,
+          "resolved_target": "app/AccountAvatarLifecycle.tsx"
+        },
+        {
+          "specifier": "./WorkspaceFrame",
+          "line": 7,
+          "resolved_target": "app/workspace/WorkspaceFrame.tsx"
+        }
+      ]
+    },
+    {
+      "id": "module:app/workspace/GovernmentServicesSidebar.tsx",
+      "type": "Module",
+      "layer": "app",
+      "name_en": "app/workspace/GovernmentServicesSidebar.tsx",
+      "purpose_th": "แถบด้านข้างบริการภาครัฐ",
+      "exports": [
+        "GovernmentServicesSidebar"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [
+        "module:app/workspace/government-services/GovernmentServicesScreen.tsx"
+      ],
+      "dependents": [
+        "module:app/workspace/WorkspaceFrame.tsx"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "GovernmentServicesSidebar",
+          "kind": "function",
+          "line_start": 6,
+          "line_end": 29
+        }
+      ],
+      "import_sites": [
+        {
+          "specifier": "./government-services/GovernmentServicesScreen",
+          "line": 4,
+          "resolved_target": "app/workspace/government-services/GovernmentServicesScreen.tsx"
+        }
+      ]
+    },
+    {
+      "id": "module:app/workspace/government-services/GovernmentServicesScreen.tsx",
+      "type": "Module",
+      "layer": "app",
+      "name_en": "app/workspace/government-services/GovernmentServicesScreen.tsx",
+      "purpose_th": "หน้าจอบริการภาครัฐ",
+      "exports": [
+        "GovernmentServicesScreen"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [],
+      "dependents": [
+        "module:app/workspace/GovernmentServicesSidebar.tsx"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "app",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "GovernmentServicesScreen",
+          "kind": "function",
+          "line_start": 11,
+          "line_end": 67
+        }
+      ]
     }
   ],
   "edges": [
@@ -103348,6 +103688,11 @@
     {
       "source": "layer:app",
       "target": "module:app/.well-known/oauth-protected-resource/route.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:app",
+      "target": "module:app/AccountAvatarLifecycle.tsx",
       "label": "contains"
     },
     {
@@ -105617,6 +105962,11 @@
     },
     {
       "source": "layer:app",
+      "target": "module:app/workspace/GovernmentServicesSidebar.tsx",
+      "label": "contains"
+    },
+    {
+      "source": "layer:app",
       "target": "module:app/workspace/InboxSidebar.tsx",
       "label": "contains"
     },
@@ -105648,6 +105998,11 @@
     {
       "source": "layer:app",
       "target": "module:app/workspace/WorkspaceFrame.tsx",
+      "label": "contains"
+    },
+    {
+      "source": "layer:app",
+      "target": "module:app/workspace/WorkspaceHost.tsx",
       "label": "contains"
     },
     {
@@ -105702,7 +106057,22 @@
     },
     {
       "source": "layer:app",
+      "target": "module:app/workspace/government-services/GovernmentServicesScreen.tsx",
+      "label": "contains"
+    },
+    {
+      "source": "layer:app",
       "target": "module:app/workspace/inbox.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:app",
+      "target": "module:app/workspace/layout.tsx",
+      "label": "contains"
+    },
+    {
+      "source": "layer:app",
+      "target": "module:app/workspace/loadWorkspaceProfile.ts",
       "label": "contains"
     },
     {
@@ -110499,6 +110869,26 @@
       "source": "layer:workers",
       "target": "module:workers/www-redirect/index.ts",
       "label": "contains"
+    },
+    {
+      "source": "module:app/AccountAvatarLifecycle.tsx",
+      "target": "module:app/workspace/SettingsSidebar.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/AccountAvatarLifecycle.tsx",
+      "target": "module:app/workspace/loadWorkspaceProfile.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/AccountAvatarLifecycle.tsx",
+      "target": "module:services/supabase/browser.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/AccountAvatarLifecycle.tsx",
+      "target": "module:workers/account-settings-entry/app/account/settings/avatarCache.ts",
+      "label": "imports"
     },
     {
       "source": "module:app/OperationalWorkspace.tsx",
@@ -118117,6 +118507,11 @@
     },
     {
       "source": "module:app/api/workspace/messages/route.ts",
+      "target": "module:engines/connect/contactState.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/messages/route.ts",
       "target": "module:engines/connect/platformAccounts.ts",
       "label": "imports"
     },
@@ -118353,6 +118748,11 @@
     {
       "source": "module:app/download/page.tsx",
       "target": "module:registry/CONSTITUTION.json.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/layout.tsx",
+      "target": "module:app/AccountAvatarLifecycle.tsx",
       "label": "imports"
     },
     {
@@ -118706,6 +119106,11 @@
       "label": "imports"
     },
     {
+      "source": "module:app/workspace/GovernmentServicesSidebar.tsx",
+      "target": "module:app/workspace/government-services/GovernmentServicesScreen.tsx",
+      "label": "imports"
+    },
+    {
       "source": "module:app/workspace/InboxSidebar.tsx",
       "target": "module:app/workspace/inbox.ts",
       "label": "imports"
@@ -118728,6 +119133,11 @@
     {
       "source": "module:app/workspace/WorkspaceFrame.tsx",
       "target": "module:app/workspace/BusinessSidebar.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/workspace/WorkspaceFrame.tsx",
+      "target": "module:app/workspace/GovernmentServicesSidebar.tsx",
       "label": "imports"
     },
     {
@@ -118813,6 +119223,21 @@
     {
       "source": "module:app/workspace/WorkspaceFrame.tsx",
       "target": "module:services/supabase/browser.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/workspace/WorkspaceFrame.tsx",
+      "target": "module:workers/account-settings-entry/app/account/settings/avatarCache.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/workspace/WorkspaceHost.tsx",
+      "target": "module:app/AccountAvatarLifecycle.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/workspace/WorkspaceHost.tsx",
+      "target": "module:app/workspace/WorkspaceFrame.tsx",
       "label": "imports"
     },
     {
@@ -118956,17 +119381,22 @@
       "label": "imports"
     },
     {
-      "source": "module:app/workspace/page.tsx",
-      "target": "module:app/workspace/WorkspaceFrame.tsx",
+      "source": "module:app/workspace/layout.tsx",
+      "target": "module:app/workspace/WorkspaceHost.tsx",
       "label": "imports"
     },
     {
-      "source": "module:app/workspace/page.tsx",
+      "source": "module:app/workspace/loadWorkspaceProfile.ts",
+      "target": "module:app/workspace/SettingsSidebar.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/workspace/loadWorkspaceProfile.ts",
       "target": "module:core/auth/session.ts",
       "label": "imports"
     },
     {
-      "source": "module:app/workspace/page.tsx",
+      "source": "module:app/workspace/loadWorkspaceProfile.ts",
       "target": "module:services/supabase/queries.ts",
       "label": "imports"
     },
@@ -129572,8 +130002,8 @@
     }
   ],
   "summary": {
-    "total": 1476,
-    "ok": 1476,
+    "total": 1482,
+    "ok": 1482,
     "broken": 0,
     "unused": 0,
     "unregistered": 0

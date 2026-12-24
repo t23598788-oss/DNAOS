@@ -6,6 +6,8 @@ export default function LogoutButton() {
   const router = useRouter()
 
   async function handleLogout() {
+    window.dispatchEvent(new Event("dna:logout-start"))
+
     const result = await fetch("/api/auth/logout", { method: "POST" })
     const data = await result.json()
     if (data.ok) {
@@ -14,6 +16,8 @@ export default function LogoutButton() {
     } else {
       // Logout failed - stay on page, could show alert
       console.log('Logout failed:', data)
+      window.location.reload()
+
     }
   }
 

@@ -82,6 +82,11 @@ export function removeWorkspaceAvatar(email: string, path: string): void {
 }
 
 export function invalidateWorkspaceAvatar(path?: string | null): void {
+  for (const key of pendingAvatarRequests.keys()) {
+    if (!path || JSON.parse(key)[1] === path) {
+      pendingAvatarRequests.delete(key);
+    }
+  }
   if (!path) {
     cache.clear();
     return;
@@ -94,12 +99,19 @@ export function invalidateWorkspaceAvatar(path?: string | null): void {
 /** Keep only the active account's entries so account switching never reuses another account's URL. */
 export function retainWorkspaceAvatarAccount(email: string): void {
   const target = normalizeEmail(email);
+  for (const key of pendingAvatarRequests.keys()) {
+    if (JSON.parse(key)[0] !== target) {
+      pendingAvatarRequests.delete(key);
+    }
+  }
+
   for (const [key, entry] of cache) {
     if (normalizeEmail(entry.email) !== target) cache.delete(key);
   }
 }
 
 export function clearWorkspaceAvatarCache(): void {
+  pendingAvatarRequests.clear();
   cache.clear();
   dirtyAccounts.clear();
 }
@@ -113,4 +125,44 @@ export function consumeWorkspaceAvatarDirty(email: string): boolean {
   const target = normalizeEmail(email);
   if (dirtyAccounts.delete(target)) return true;
   return dirtyAccounts.delete("*");
+}
+
+
+const pendingAvatarRequests = new Map<
+  string, Promise<WorkspaceAvatarEntry | null>
+>();
+
+export function resolveWorkspaceAvatar(
+  email: string,
+  path: string,
+): Promise<WorkspaceAvatarEntry | null> {
+  const cached = readWorkspaceAvatar(email, path);
+  if (cached) return Promise.resolve(cached);
+
+  const key = cacheKey(email, path);
+  const pending = pendingAvatarRequests.get(key);
+  if (pending) return pending;
+
+  const request = Promise.resolve().then(async () => {
+    try {
+      const res = await fetch(
+        `/api/account/avatar?path=${encodeURIComponent(path)}`,
+        { credentials: "same-origin", cache: "no-store" },
+      );
+      if (!res.ok) return null;
+      const json = await res.json();
+      if (typeof json.url !== "string") return null;
+      if (pendingAvatarRequests.get(key) !== request) return null;
+      return writeWorkspaceAvatar(email, path, json.url);
+    } catch {
+      return null;
+    }
+  }).finally(() => {
+    if (pendingAvatarRequests.get(key) === request) {
+      pendingAvatarRequests.delete(key);
+    }
+  });
+
+  pendingAvatarRequests.set(key, request);
+  return request;
 }

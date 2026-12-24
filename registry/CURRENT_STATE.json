@@ -1,10 +1,10 @@
 {
   "protocol": "DNA OS Unified AI Runtime v1",
-  "change_id": "DNA-000235",
+  "change_id": "DNA-000236",
   "status": "READY",
-  "current_task": "RULESET ADJUSTMENT EXECUTED (DNA-000235, 2026-12-12): GitHub ruleset main (27864094) required_status_checks/governance REMOVED under owner approval and verified by re-GET; original export preserved at .github/rulesets/main-original.json. deletion + non_fast_forward (force-push) + pull_request (incl. required_review_thread_resolution) protections KEPT active. DNA OS Governance Gate is authoritative for recording; GitHub Actions advisory only. tsc 64 pre-existing errors recorded in DNA-000234 remain NOT passing. No new deployment. RELEASE GOVERNANCE ADJUSTED (DNA-000234, 2026-12-12): DNA OS Governance Gate (tracked .githooks/pre-commit -> scripts/pre-commit-check.sh) is the authoritative verifier for recording a version; GitHub Actions required status check 'governance' removed from ruleset main (27864094) under owner approval, while deletion/non_fast_forward/pull_request protection kept. Merge commit 7b40677f retains its same-commit hook pass (all guards) and architecture book 1524 OK/0/0/0. TypeScript measured on 7b40677f = 64 errors (messages/route 27, WorkspaceFrame 19, send/route 7, legacyLineArchive 7, mcp-server 4) — recorded honestly, NOT fully passing; this corrects the earlier 'tsc 8' text. No new deployment. RELEASE BASELINE MERGE RECORDED (DNA-000233, 2026-12-11): Local Main 7e501a7d (72 ahead) and GitHub Main ef0d0a26 (48 ahead, PR #37/#38) merged with no force and no discard; Homepage live source imported to public/landing-preview + workers/landing-entry (Cloudflare 7f8c757e). Authentication slices verified and deployed are DONE — dnaos-auth-entry e80bd66c email OTP create_user:true (DNA-000221) and origin PR #37/#38 auth-entry lineage — and must not be listed as pending again. No new deployment.",
-  "current_file": "N/A — no file mid-edit by MANAGER-07 directly; TASK-051 (FCR-012 fix) dispatched to CODE_WORKER, in progress",
-  "next_step": "Evidence gaps only (not pending implementation): (1) real new-user OTP receipt test with owner-controlled email never performed — record result when done, do not re-list auth implementation as pending; (2) authenticated visual check of /workspace icons; (3) pre-existing /brand/* prod routing 404 (bypassed via HTTPS URLs); (4) pre-existing TypeScript errors measured 64 on merge commit 7b40677f (app/api/workspace/messages/route.ts 27, app/workspace/WorkspaceFrame.tsx 19, app/api/workspace/send/route.ts 7, app/api/workspace/messages/legacyLineArchive.ts 7, dna-os-mcp-server 4) — recorded as-is in DNA-000234, NOT passing; fix is separate scoped work, do not edit code merely to make GitHub accept a merge. TASK-001 (SSO program) remains in_progress because it is broader than the verified auth slices; TASK-002/003 unchanged.",
+  "current_task": "Workspace development checkpoint. Restore existing government-services presentation; progressively publish LINE inbox threads; preserve workspace presentation state; reuse account avatar cache; centralize account lifecycle at root layout to eliminate avatar flicker during navigation.",
+  "current_file": "Workspace checkpoint staged",
+  "next_step": "Isolate checkpoint source, synchronize registries, run governance and build gates, record commit, compare against verified production source.",
   "handoff": "Read MASTER_EXECUTION_STATE.md first — regenerated 2026-08-10 (DNA-000117) as the real Factory Stabilization Phase STEP 2 Reference Index, pointing to Architecture/Control Plane/Worker Roles/Runtime/Registry/Rules/Routing/Evidence/Completed Tasks/Known Remaining Gaps. If MASTER_EXECUTION_STATE.md and this file (or TASK_QUEUE.json) ever disagree, these JSON registries win — same relationship CLAUDE.md has to registry/CONSTITUTION.json. This file's own pre-2026-08-09 content (architecture_freeze, plan_lock, older exceptions_log entries) is real, historical, and left unedited (C-010, append-only) — only the top-level current_task/next_step/handoff/change_id fields and plan_lock.exceptions_log (one new FACTORY entry appended) reflect today's real work.",
   "open_questions": [
     {
@@ -32,7 +32,7 @@
   "known_stale_docs_not_yet_fixed": [
     "registry/existence.json, business-coverage.json, decision-coverage.json still contain internal references to pre-reorg paths (v3-engines/, lib/v3-engines/) — see TASK_QUEUE TASK-010. rule-coverage.json not re-checked this session."
   ],
-  "working_tree_note": "As of DNA-000019 git status showed 344 modified, uncommitted files. This session (DNA-000021) added further uncommitted changes on top (see CHANGELOG for the file list) — nothing has been committed by any AI session so far. Do not run destructive git operations without the user's explicit go-ahead; run `git status` before assuming anything is tracked.",
+  "working_tree_note": "21 checkpoint files staged. Four debt files remain outside checkpoint. LINE Rich Menu and node_modules excluded. Owner accepted and froze workspace navigation, account avatar and LINE display behavior.",
   "architecture_freeze": {
     "declared_by": "owner",
     "declared_at": "2026-07-13",
@@ -166,7 +166,7 @@
     "program_level_tracking": "registry/GOVERNANCE_REGISTRY.json — Architecture Programs (AUTH/DATA/DEPLOY/REL/EWA/DOMAIN/DOMCONN/CONN), canonical Program-Phase IDs, dependency graph, conflict matrix. Read this before using a bare 'Phase N' anywhere — every phase now requires a program prefix.",
     "contractor_runtime_activation": "registry/TASK_QUEUE.json#TASK-082"
   },
-  "updated_at": "2026-12-11T16:17:35Z",
+  "updated_at": "2026-12-24T18:41:28.067887+00:00",
   "autonomous_maintenance": {
     "note": "Pointer only — full detail lives in registry/CHANGELOG.json autonomous_execution blocks and registry/VALIDATION_RESULTS.json, not duplicated here (Rule 103). Updated per Rule 105 (registry/CONSTITUTION.json) every time an autonomous modification completes.",
     "last_change_id": "DNA-000052",

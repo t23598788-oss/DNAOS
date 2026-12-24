@@ -18,15 +18,23 @@ import { loadWorkspaceHistory } from "./inbox";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  Grid2X2, MessageSquare, MessagesSquare, Settings, FileText, MessageCircle,
+  Grid2X2, MessageSquare, Settings, FileText, MessageCircle,
   Wallet, MapPin, Briefcase, Users, ScanLine, Files, FileOutput, Printer,
   Download, History, Paperclip, ArrowUp, ArrowLeft, Mic, X,
   FileSignature, Banknote, Mountain, Server, Cloud, Search,
-  Plus, Plug, Clock, LockKeyhole, ChevronLeft, ChevronRight, Image as ImageIcon, Building2,
+  Plus, Plug, Clock, LockKeyhole, ChevronLeft, ChevronRight, Image as ImageIcon, Building2, Landmark,
 } from "lucide-react";
 import { WORKSPACE_TOOLS, type WorkspaceToolIcon } from "@/app/plugins/workspaceTools";
 import { InboxSidebar } from "./InboxSidebar";
+import {
+  readWorkspaceAvatar,
+  removeWorkspaceAvatar,
+  resolveWorkspaceAvatar,
+  retainWorkspaceAvatarAccount,
+} from "../../workers/account-settings-entry/app/account/settings/avatarCache";
+
 import { BusinessSidebar } from "./BusinessSidebar";
+import { GovernmentServicesSidebar } from "./GovernmentServicesSidebar";
 import { SettingsSidebar, type WorkspaceAccountProfile } from "./SettingsSidebar";
 import { TooltipLayer } from "./Tooltip";
 import {
@@ -196,8 +204,8 @@ const FRAME_CSS = `
    ชั้นบรรยากาศ (gradient) + พื้นผิวโปร่งแสง: backdrop-filter จะมองไม่เห็นเลย
    ถ้าพื้นหลังเป็นสีเรียบ — gradient ข้างล่างคือสิ่งที่ทำให้กระจกมีอะไรให้เบลอ
    ลำดับชั้น: stage(gradient) → panel(glass) → content(โปร่งใส) → bubble(glass เข้มขึ้น) */
-#dna-frame{--glass:rgba(255,255,255,.32);--glass-strong:rgba(255,255,255,.48);--glass-line:rgba(255,255,255,.50);--glass-shadow:0 4px 14px rgba(31,38,63,.045);--glass-blur:saturate(110%) blur(14px)}
-#dna-frame .stage{background:#ffffff;background-attachment:fixed}
+#dna-frame{--glass:#ffffff;--glass-strong:#ffffff;--glass-line:#d4d4d4;--glass-shadow:none;--glass-blur:none}
+#dna-frame .stage{background:#ffffff}
 #dna-frame *{box-sizing:border-box}
 #dna-frame,#dna-frame *{scrollbar-width:none}
 #dna-frame::-webkit-scrollbar,#dna-frame *::-webkit-scrollbar{display:none;width:0;height:0}
@@ -230,20 +238,106 @@ const FRAME_CSS = `
 #dna-frame .corner.right:hover:not(:focus-visible){outline:none}
 #dna-frame .corner.left svg,#dna-frame .corner.right svg{width:20px;height:20px}
 #dna-frame .corner.left[aria-expanded=true],#dna-frame .corner.right[aria-expanded=true]:is(:hover,:focus-visible){background:#f2eee6;border-color:rgba(31,38,63,.30)}
+
+#dna-frame button.corner,
+#dna-frame button.corner:is(:hover,:active,[aria-expanded=true]){
+  background:transparent;
+  border-color:transparent;
+  box-shadow:none;
+}
+#dna-frame .corner svg,
+#dna-frame .rail-item svg,
+#dna-frame .rail-toggle svg{
+  transition:opacity 120ms ease;
+}
+#dna-frame .corner:is(:hover,:active) svg,
+#dna-frame .rail-item:is(:hover,:active) svg,
+#dna-frame .rail-toggle:is(:hover,:active) svg{
+  opacity:1;
+}
+#dna-frame .rail-item,
+#dna-frame .rail-item:is(:hover,:active,[aria-pressed=true]),
+#dna-frame .rail-toggle:hover{
+  background:transparent;
+  border-color:transparent;
+  box-shadow:none;
+}
+
+#dna-frame button.corner.left,
+#dna-frame button.corner.left:hover,
+#dna-frame button.corner.left:active,
+#dna-frame button.corner.left[aria-expanded=true]{
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+  outline:none !important;
+}
+#dna-frame button.corner.left:focus-visible svg{
+  opacity:1;
+}
+
+/* Right corner icon cleanup */
+#dna-frame button.corner.right,
+#dna-frame button.corner.right:hover,
+#dna-frame button.corner.right:active,
+#dna-frame button.corner.right:focus,
+#dna-frame button.corner.right[aria-expanded="true"] {
+  background: transparent !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: none !important;
+  animation: none !important;
+  transform: none !important;
+}
+
+#dna-frame button.corner.right:hover > svg,
+#dna-frame button.corner.right:active > svg,
+#dna-frame button.corner.right:focus-visible > svg,
+#dna-frame button.corner.right:hover > img,
+#dna-frame button.corner.right:active > img {
+  opacity: 1;
+}
+
 #dna-frame .corner-badge{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#c93232;color:#fff;font-size:10px;line-height:17px;text-align:center;font-weight:600}
 /* รางซ้ายกลางจอ: ไอคอน Plugin / คำสั่งมองเห็นตลอด — กางแล้วจึงแสดงข้อความกำกับ */
 #dna-frame .side-rail{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;width:52px;background:var(--glass);border:1px solid var(--glass-line);border-left:none;border-radius:0 14px 14px 0;box-shadow:0 6px 18px rgba(31,38,63,.07);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-#dna-frame .side-rail--open{width:214px;align-items:stretch}
+#dna-frame .side-rail--open{width:188px;display:grid;grid-template-columns:minmax(0,1fr) 24px;align-items:stretch;gap:4px}
+#dna-frame .side-rail--open .rail-item,
+#dna-frame .side-rail--open .rail-extra,
+#dna-frame .side-rail--open .rail-divider{grid-column:1}
+#dna-frame .side-rail--open .rail-divider:has(+ .rail-toggle){display:none}
+#dna-frame .side-rail--open .rail-toggle{grid-column:2;grid-row:1 / span 3;width:100%;height:100%;min-height:0;align-self:stretch}
+#dna-frame .side-rail--open:has(.rail-extra) .rail-toggle{grid-row:1 / span 5}
+#dna-frame .side-rail:not(.side-rail--open){
+  width:32px;
+  padding:2px;
+  background:transparent;
+  border-color:transparent;
+  box-shadow:none;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+#dna-frame .side-rail:not(.side-rail--open) .rail-item,
+#dna-frame .side-rail:not(.side-rail--open) .rail-divider,
+#dna-frame .side-rail:not(.side-rail--open) .rail-extra{
+  display:none;
+}
+
 #dna-frame .rail-item{display:flex;align-items:center;justify-content:center;gap:8px;width:40px;height:40px;min-height:40px;padding:0;font-size:13px;background:#fff;border:1px solid rgba(31,38,63,.14);box-shadow:0 1px 2px rgba(31,38,63,.05);overflow:hidden}
-#dna-frame .side-rail--open .rail-item{width:100%;justify-content:flex-start;padding:0 10px}
+#dna-frame .side-rail--open .rail-item{width:100%;justify-content:flex-start;padding:0 8px;gap:6px}
 #dna-frame .rail-item svg{flex:0 0 18px;width:18px;height:18px}
 #dna-frame .rail-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dna-frame .rail-item:hover{background:#f6f3ee}
 #dna-frame .rail-item[aria-pressed=true]{background:#efeae1;border-color:rgba(31,38,63,.24)}
 #dna-frame .rail-divider{width:100%;height:1px;background:var(--glass-line);margin:3px 0}
 #dna-frame .rail-extra{width:100%;min-width:0}
-#dna-frame .rail-toggle{width:100%;min-height:30px;height:30px;padding:0;border:0;background:transparent;display:flex;align-items:center;justify-content:center;color:#8a8279;box-shadow:none}
-#dna-frame .rail-toggle:hover{background:rgba(255,255,255,.7);color:#36332f}
+#dna-frame .rail-toggle{width:100%;min-height:72px;height:72px;padding:0;border:1px solid rgba(31,38,63,.18);border-radius:10px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;color:#514b45;box-shadow:none}
+#dna-frame .rail-toggle:hover{background:#e5e5e5;border-color:rgba(31,38,63,.28);color:#36332f}
 /* SIDEBARS (ซ้าย = กล่องข้อความ · ขวา = การตั้งค่า) — พับได้ทั้งคู่ ใช้ Workspace เดียวกัน */
 #dna-frame .workspace-sidebar{position:absolute;top:76px;bottom:76px;z-index:7;width:min(340px,calc(100% - 20px));display:flex;flex-direction:column;background:var(--glass-strong);border:1px solid var(--glass-line);border-radius:16px;box-shadow:0 14px 34px rgba(31,38,63,.12);overflow:hidden;-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
 #dna-frame .inbox-sidebar{left:12px}
@@ -266,7 +360,7 @@ const FRAME_CSS = `
 #dna-frame .chip-count{color:#8a8279;font-size:10px}
 #dna-frame .thread-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 #dna-frame .thread{display:flex;gap:10px;width:100%;text-align:left;padding:9px;min-height:0;border:1px solid transparent;border-radius:12px;background:transparent;box-shadow:none}
-#dna-frame .thread:hover{background:#fff}
+#dna-frame .thread:hover{background:#fff;border-color:rgba(31,38,63,.18)}
 #dna-frame .thread[aria-current=true]{background:#fff;border-color:rgba(31,38,63,.18);box-shadow:0 1px 2px rgba(31,38,63,.05)}
 #dna-frame .thread-avatar{position:relative;width:36px;height:36px;flex:0 0 36px;border-radius:50%;background:#f1ece3;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#514b45}
 #dna-frame .thread-src{position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;border-radius:50%;background:#fff;border:1px solid rgba(31,38,63,.16);display:flex;align-items:center;justify-content:center;color:#514b45}
@@ -456,9 +550,15 @@ flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;
   transition:border-color 180ms ease;
 }
 #dna-frame .compose:hover{
+  background:#ffffff;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
   border-color:rgba(0,0,0,.22);
 }
 #dna-frame .compose:focus-within{
+  background:#ffffff;
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
   border-color:rgba(0,0,0,.30);
   box-shadow:none;
 }
@@ -514,7 +614,8 @@ flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;
   flex:1 1 auto;
   min-height:0;
   overflow-y:auto;
-  padding:16px 0 160px;
+  padding:40px 0 160px;
+  scroll-padding-bottom:160px;
   box-sizing:border-box;
 }
 
@@ -527,16 +628,8 @@ flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;
   z-index:5;
 }
 
-#dna-frame .compose{
-  background:transparent;
-}
 
-#dna-frame .compose:hover,
-#dna-frame .compose:focus-within{
-  background:rgba(255,255,255,.85);
-  backdrop-filter:blur(16px);
-  -webkit-backdrop-filter:blur(16px);
-}
+
 
 #dna-frame .compose:not(.listening):hover,
 #dna-frame .compose:not(.listening):focus-within{
@@ -554,11 +647,6 @@ flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;
   flex-shrink:0;
 }
 
-#dna-frame .stage:not(.stage--idle):not(.stage--bleed):has(>.compose-dock) .msg-list{
-  padding-top:40px;
-  padding-bottom:max(160px, 50dvh);
-  scroll-padding-bottom:50dvh;
-}
 
 #dna-frame .msg-list .result-block{
   max-width:100%;
@@ -655,7 +743,18 @@ flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;
 #dna-frame .attachment-link{font-size:12px;color:#0f766e;text-decoration:underline}
 #dna-frame .result-timeline{max-width:820px}
 #dna-frame svg{width:18px;height:18px;vertical-align:middle}
-@media(max-width:500px){#dna-frame .stage{padding:12px 64px 12px}#dna-frame .blank{padding:24px 0}}
+@media(max-width:500px){
+  #dna-frame .stage:not(.stage--bleed){
+    padding:12px 16px;
+  }
+  #dna-frame .stage:not(.stage--idle):not(.stage--bleed):has(>.compose-dock) .content{
+    inset:0 16px;
+  }
+  #dna-frame .stage:not(.stage--idle):not(.stage--bleed)>.compose-dock{
+    width:calc(100% - 32px);
+  }
+  #dna-frame .blank{padding:24px 0}
+}
 /* จอแคบ: กล่องคำสั่งกว้างเกือบเต็มจอ — ยกแถบพับขึ้นเหนือกล่องเพื่อไม่ทับกัน */
 @media(max-width:1000px){#dna-frame .side-rail{top:34%}#dna-frame .side-rail--open{width:188px}}
 @media(max-width:560px){#dna-frame .workspace-sidebar{top:70px;bottom:70px}#dna-frame .inbox-sidebar,#dna-frame .settings-sidebar{width:calc(100% - 20px)}}
@@ -680,8 +779,7 @@ flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;
 #dna-frame button:enabled:hover,
 #dna-frame a[href]:hover,
 #dna-frame summary:hover{
-  outline:1px solid #3b82f6;
-  outline-offset:-1px;
+  outline:none;
 }
 
 `;
@@ -991,6 +1089,7 @@ export function WorkspaceFrame({
   selfRoute,
   itemBadges,
   accountProfile,
+  accountChecking = false,
 }: {
   /** canvas หลัก = entity context ที่เลือก — ไม่ส่ง = หน้าโล่งตาม reference */
   children?: ReactNode;
@@ -1020,6 +1119,7 @@ export function WorkspaceFrame({
   /** ตัวเลขจริงจากชั้นข้อมูลของหน้า (key = label ของ item ใน drawer) */
   itemBadges?: Record<string, number>;
   accountProfile?: WorkspaceAccountProfile | null;
+  accountChecking?: boolean;
 }) {
   const router = useRouter();
   const workspacePath = usePathname();
@@ -1033,6 +1133,7 @@ export function WorkspaceFrame({
   const [settingsOpen, setSettingsOpen] = useState(false);
   /** Sidebar ขวา: ข้อมูลเจ้าของธุรกิจ (ทรัพยากร ราคา งาน เอกสาร การเงิน กิจกรรม ขนส่ง) */
   const [businessOpen, setBusinessOpen] = useState(false);
+  const [govServicesOpen, setGovServicesOpen] = useState(false);
   /** บทสนทนาภายนอกที่เลือก — session แยกจากการคุยกับ AI โดยสิ้นเชิง */
   const [activeThread, setActiveThread] = useState<InboxThread | null>(null);
   const [sendingLine, setSendingLine] = useState(false);
@@ -1125,45 +1226,54 @@ export function WorkspaceFrame({
   const [systemMaterial, setSystemMaterial] = useState("");
   const [startingSystemRun, setStartingSystemRun] = useState(false);
   const [systemRunError, setSystemRunError] = useState<string | null>(null);
-  const publicPreview = accountProfile === null;
+  const publicPreview = accountChecking || accountProfile === null;
 
-  const profileEmail = accountProfile?.email;
-  const profileConfirmed = accountProfile?.emailConfirmed;
-  const [accountAvatar, setAccountAvatar] = useState<{
+  const profileEmail = accountChecking ? undefined : accountProfile?.email;
+  const profileConfirmed = !accountChecking && accountProfile?.emailConfirmed;
+  const [loadedAccountAvatar, setAccountAvatar] = useState<{
     email: string; url: string;
   } | null>(null);
 
+  const cachedAccountAvatar =
+    profileConfirmed &&
+    profileEmail &&
+    accountProfile?.avatarPath
+      ? readWorkspaceAvatar(profileEmail, accountProfile.avatarPath)
+      : null;
+
+  const accountAvatar =
+    cachedAccountAvatar &&
+    loadedAccountAvatar?.email === cachedAccountAvatar.email &&
+    loadedAccountAvatar.url === cachedAccountAvatar.url
+      ? loadedAccountAvatar
+      : cachedAccountAvatar;
+
   useEffect(() => {
     const controller = new AbortController();
-    setAccountAvatar(null);
+    setAccountAvatar(current =>
+      current !== null &&
+      typeof profileEmail === "string" &&
+      current.email === profileEmail &&
+      profileConfirmed &&
+      accountProfile?.avatarPath &&
+      readWorkspaceAvatar(profileEmail, accountProfile.avatarPath)?.url === current.url
+        ? current : null
+    );
+
+    if (accountChecking) return;
 
     if (!profileEmail || !profileConfirmed) return;
+    retainWorkspaceAvatarAccount(profileEmail);
 
     async function loadAccountAvatar() {
       try {
-        const supabase = await createBrowserSupabase();
-        const { data: { user } } = await supabase.auth.getUser();
+        const path = accountProfile?.avatarPath;
+        if (controller.signal.aborted || !path) return;
 
-        if (!user || user.email !== profileEmail) return;
-
-        const path = user.user_metadata?.avatar_url;
-        if (typeof path !== "string" || !path) return;
-
-        const res = await fetch(
-          `/api/account/avatar?path=${encodeURIComponent(path)}`,
-          {
-            credentials: "same-origin",
-            cache: "no-store",
-            signal: controller.signal
-          }
-        );
-
-        if (!res.ok) return;
-        const json = await res.json();
-
-        if (!controller.signal.aborted &&
-            typeof json.url === "string" && profileEmail) {
-          setAccountAvatar({ email: profileEmail, url: json.url });
+        if (!profileEmail) return;
+        const entry = await resolveWorkspaceAvatar(profileEmail, path);
+        if (!controller.signal.aborted && entry) {
+          setAccountAvatar({ email: entry.email, url: entry.url });
         }
       } catch {
         // Keep the existing account button usable.
@@ -1172,7 +1282,7 @@ export function WorkspaceFrame({
 
     void loadAccountAvatar();
     return () => controller.abort();
-  }, [profileEmail, profileConfirmed]);
+  }, [accountChecking, profileEmail, profileConfirmed, accountProfile?.avatarPath]);
 
 
   useEffect(() => {
@@ -1197,8 +1307,20 @@ export function WorkspaceFrame({
       started = true;
       busy = true;
 
+      const requestStarted = performance.now();
+      let eventSequence = 0;
+
+      if (process.env.NODE_ENV === "development") {
+        console.info("[INBOX-CLIENT]", {
+          stage: "request-start",
+        });
+      }
+
+
       try {
-        const res = await fetch("/api/workspace/messages", {
+        if (!alive) return;
+
+        const res = await fetch("/api/workspace/messages?view=progressive", {
           cache: "no-store",
           credentials: "same-origin",
           signal: controller.signal,
@@ -1216,12 +1338,16 @@ export function WorkspaceFrame({
           return;
         }
 
-        const data = await res.json();
-        if (!alive) return;
+        if (!res.body) throw new Error("STREAM_UNAVAILABLE");
 
-        if (data.ok !== true || !Array.isArray(data.messages)) {
-          throw new Error("INVALID_MESSAGE_RESPONSE");
-        }
+        const data = {
+          messages: [] as any[],
+          conversations: [] as Parameters<typeof storedInboxThread>[0][],
+          legacyThreads: [] as InboxThread[],
+        };
+
+        const publish = (complete = false) => {
+          if (!alive || controller.signal.aborted) return;
 
         const map = new Map<string, InboxThread>();
 
@@ -1330,16 +1456,35 @@ export function WorkspaceFrame({
             (a, b) => Date.parse(b.lastAt) - Date.parse(a.lastAt)
           );
 
-        loaded = true;
-        setConversationThreads(next);
-        setLineInboxStatus("ready");
+        if (complete) loaded = true;
+        setConversationThreads(previous => {
+          if (complete) return next;
+          const merged = new Map(previous.map(t => [t.id, t]));
+          next.forEach(t => merged.set(t.id, t));
+          return [...merged.values()].sort(
+            (a, b) => Date.parse(b.lastAt) - Date.parse(a.lastAt)
+          );
+        });
+        if (complete || next.length > 0) setLineInboxStatus("ready");
+
+        if (process.env.NODE_ENV === "development") {
+          console.info("[INBOX-CLIENT]", {
+            stage: "state-update-requested",
+            threadCount: next.length,
+            complete,
+            elapsedMs: Math.round(
+              performance.now() - requestStarted
+            ),
+          });
+        }
+
 
         setActiveThread(current => {
           if (!current || current.channel === "system") return current;
           const exact = next.find(t => t.id === current.id);
           const contact = lineContactKey(current);
           const updated = exact ?? (contact ? next.find(t => lineContactKey(t) === contact) : undefined);
-          if (!updated) return null;
+          if (!updated) return complete ? null : current;
           const messages = new Map(current.id === updated.id
             ? current.messages.map(message => [message.id, message]) : []);
           updated.messages.forEach(message => messages.set(message.id, message));
@@ -1348,6 +1493,79 @@ export function WorkspaceFrame({
             messages: [...messages.values()].sort((a, b) => Date.parse(a.at) - Date.parse(b.at)),
           };
         });
+
+        };
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder();
+        let buffer = "";
+        let completed = false;
+
+        try {
+          while (alive && !controller.signal.aborted) {
+            const { done, value } = await reader.read();
+            buffer += decoder.decode(value, { stream: !done });
+
+            let boundary: number;
+
+            while ((boundary = buffer.indexOf("\n\n")) >= 0) {
+              const frame = buffer.slice(0, boundary);
+              buffer = buffer.slice(boundary + 2);
+
+              const lines = frame.split("\n");
+              const event = lines.find(
+                line => line.startsWith("event:")
+              )?.slice(6).trim();
+
+              const raw = lines.filter(
+                line => line.startsWith("data:")
+              ).map(line => line.slice(5).trim()).join("\n");
+
+              if (!raw || !alive) continue;
+
+              const payload = JSON.parse(raw);
+
+              if (process.env.NODE_ENV === "development") {
+                console.info("[INBOX-CLIENT]", {
+                  sequence: ++eventSequence,
+                  stage: event,
+                  elapsedMs: Math.round(
+                    performance.now() - requestStarted
+                  ),
+                });
+              }
+
+
+              if (event === "directory") {
+                data.conversations = payload.conversations;
+                publish();
+              } else if (event === "messages") {
+                data.messages = payload.messages;
+                publish();
+              } else if (event === "thread") {
+                data.legacyThreads.push(payload as InboxThread);
+                publish();
+              } else if (event === "complete") {
+                if (payload.legacyArchiveAvailable === false) {
+                  throw new Error("ARCHIVE_UNAVAILABLE");
+                }
+                completed = true;
+                publish(true);
+              } else if (event === "error") {
+                throw new Error("MESSAGE_SOURCE_UNAVAILABLE");
+              }
+            }
+
+            if (done) break;
+          }
+
+          if (alive && !completed) {
+            throw new Error("INCOMPLETE_STREAM");
+          }
+        } finally {
+          await reader.cancel().catch(() => {});
+          reader.releaseLock();
+        }
 
       } catch {
         if (alive && !loaded) {
@@ -1364,8 +1582,15 @@ export function WorkspaceFrame({
       }
     }
 
+    const diagnosticId = Math.random().toString(36).slice(2, 8);
+
+    console.info("[INBOX-LIFECYCLE]", diagnosticId, "subscribe");
+
     const stream = new EventSource("/api/workspace/messages?stream=1");
-    const refresh = () => void loadInboxConversations();
+    const refresh = (event?: Event) => {
+      console.info("[INBOX-LIFECYCLE]", diagnosticId, event?.type ?? "fallback");
+      void loadInboxConversations();
+    };
     stream.addEventListener("ready", refresh);
     stream.addEventListener("changed", refresh);
     // An account without an OA or a temporarily unavailable subscription can
@@ -1376,6 +1601,7 @@ export function WorkspaceFrame({
     return () => {
       alive = false;
       controller.abort();
+      console.info("[INBOX-LIFECYCLE]", diagnosticId, "cleanup");
       stream.close();
     };
   }, [publicPreview, profileEmail]);
@@ -1415,6 +1641,7 @@ export function WorkspaceFrame({
   }, [publicPreview]);
 
   const startSystemRun = async () => {
+    if (accountChecking) return;
     if (publicPreview) {
       router.push("/login?next=/workspace");
       return;
@@ -1522,6 +1749,15 @@ export function WorkspaceFrame({
     if (!id) return;
     const attempt = `${profilePhotoStorage}:${contact}:${thread.profilePhotoAt ?? ""}:${thread.avatarUrl ?? ""}`;
     if (pendingAvatars.current.has(contact) || attemptedAvatars.current.has(attempt)) return;
+    const retryKey = `${profilePhotoStorage}:retry:${attempt}`;
+    try {
+      const retryAfter = Number(sessionStorage.getItem(retryKey));
+      if (Number.isFinite(retryAfter) && retryAfter > Date.now()) return;
+      sessionStorage.removeItem(retryKey);
+    } catch {
+      // Continue with the existing in-memory request guard.
+    }
+
     pendingAvatars.current.add(contact);
     attemptedAvatars.current.add(attempt);
     try {
@@ -1530,7 +1766,19 @@ export function WorkspaceFrame({
         credentials: "same-origin",
         cache: "no-store",
       });
-      if (!response.ok) return;
+      if (!response.ok) {
+        if (response.status === 404) {
+          try {
+            sessionStorage.setItem(
+              retryKey,
+              String(Date.now() + 5 * 60 * 1000),
+            );
+          } catch {
+            // Keep the existing in-memory request guard.
+          }
+        }
+        return;
+      }
       const { avatarUrl, checkedAt } = await response.json();
       if ((avatarUrl !== null && (typeof avatarUrl !== "string" || !avatarUrl.startsWith("https://"))) ||
         avatarUrl === thread.avatarUrl || typeof checkedAt !== "string") return;
@@ -1578,7 +1826,7 @@ export function WorkspaceFrame({
           : activeThread.channel !== "line"
             ? "บทสนทนานี้ยังไม่รองรับการส่งข้อความจากหน้าจอนี้"
             : null;
-  const composerDisabled = Boolean(composerBlockedReason);
+  const composerDisabled = accountChecking || Boolean(composerBlockedReason);
   const unreadTotal = useMemo(() => totalUnread(threads, seen), [threads, seen]);
   useEffect(() => { setSeen(readInboxSeen()); }, []);
   const selectThread = (thread: InboxThread) => {
@@ -1588,7 +1836,13 @@ export function WorkspaceFrame({
     historyScrollAnchor.current = null;
     followLatestRef.current = true;
 
-    setActiveThread(thread);
+    setActiveThread(
+      thread.historySource === "legacy_archive" &&
+      thread.canSend !== true
+        ? { ...thread, canSend: false, readOnly: true }
+        : thread
+    );
+
     if (thread.conversationId) void openInboxHistory(thread);
     if (thread.channel === "line" && !thread.avatarUrl && !thread.profilePhotoAt) void recoverLineAvatar(thread);
     setPanelOpen(false);
@@ -1658,7 +1912,8 @@ export function WorkspaceFrame({
   // สถานะหน้าจอ (Directive §2): แยก EMPTY/UNAUTHORIZED/ERROR/LOADING/NOT CONNECTED
   type ScreenStatus = "loading" | "unauthorized" | "forbidden" | "error" | "not-connected" | "ready";
   const [workspaceStatus, setWorkspaceStatus] = useState<ScreenStatus>("loading");
-  const screenStatus = accountProfile === undefined ? workspaceStatus
+  const screenStatus = accountChecking ? "loading"
+    : accountProfile === undefined ? workspaceStatus
     : accountProfile ? "ready" : "unauthorized";
   const [pluginData, setPluginData] = useState<{ id: string; name: string; status: string }[] | null>(null);
   // การเงิน + ทรัพยากร — ข้อมูลจริงจาก API เดิมของ DNA OS (ไม่คำนวณซ้ำใน UI)
@@ -1817,7 +2072,7 @@ export function WorkspaceFrame({
 
   // Legacy embedded frames still use their existing organization context.
   useEffect(() => {
-    if (accountProfile !== undefined) return;
+    if (accountChecking || accountProfile !== undefined) return;
     const controller = new AbortController();
     fetch("/api/workspace/org-context", { signal: controller.signal })
       .then((res) => {
@@ -1831,10 +2086,11 @@ export function WorkspaceFrame({
         if (!controller.signal.aborted) setWorkspaceStatus("error");
       });
     return () => controller.abort();
-  }, [accountProfile]);
+  }, [accountProfile, accountChecking]);
 
   /** เปิด file picker เดียวของกล่องสนทนา — accept เปลี่ยนตามเมนูที่เลือกในปุ่ม + */
   const pickFiles = (accept: string) => {
+    if (accountChecking) return;
     setAttachOpen(false);
     if (publicPreview) {
       router.push("/login?next=/workspace");
@@ -1850,6 +2106,7 @@ export function WorkspaceFrame({
   // memory แยกจาก relationship อื่น (อุบัติการณ์ singleton 2026-07-31 ที่
   // cognitive/memory/session.ts) · ไม่มี knownCustomerId — shell ไม่รู้ลูกค้า
   const sendDraft = async () => {
+    if (accountChecking) return;
     const text = draft.trim();
     if (!text || sending || sendingLine) return;
     if (screenStatus === "unauthorized") {
@@ -2007,6 +2264,7 @@ export function WorkspaceFrame({
   // แนบไฟล์ → /api/admin/upload จริง (route เดิม = bucket attachments · ไม่ส่ง
   // documentId → ลงโฟลเดอร์ unfiled — หน้าจอเดียวกับที่ relationships เรียก)
   const uploadFiles = async (files: FileList | null) => {
+    if (accountChecking) return;
     if (!files || files.length === 0 || uploading) return;
     if (publicPreview) {
       router.push("/login?next=/workspace");
@@ -2092,6 +2350,7 @@ export function WorkspaceFrame({
         onClick={() => {
           setSettingsOpen(false);
           setBusinessOpen(false);
+          setGovServicesOpen(false);
           setPanelOpen(!panelIsOpen);
         }}
         aria-expanded={panelIsOpen}
@@ -2099,7 +2358,7 @@ export function WorkspaceFrame({
         data-tooltip="ข้อความและเหตุการณ์"
         data-tooltip-pos="bottom"
       >
-        <MessagesSquare />
+        <MessageSquare />
         {unreadTotal > 0 && (
           <span className="corner-badge" aria-hidden="true">
             {unreadTotal > 99 ? "99+" : unreadTotal}
@@ -2114,6 +2373,7 @@ export function WorkspaceFrame({
         onClick={() => {
           setPanelOpen(false);
           setBusinessOpen(false);
+          setGovServicesOpen(false);
           setSettingsOpen((v) => !v);
         }}
         aria-label="เปิดการตั้งค่าและจัดการ"
@@ -2124,7 +2384,15 @@ export function WorkspaceFrame({
           <img
             src={accountAvatar.url}
             alt="รูปโปรไฟล์"
-            onError={() => setAccountAvatar(null)}
+            onError={() => {
+                    if (profileEmail && accountProfile?.avatarPath) {
+                      removeWorkspaceAvatar(
+                        profileEmail,
+                        accountProfile.avatarPath
+                      );
+                    }
+                    setAccountAvatar(null);
+                  }}
             style={{
               width: 32,
               height: 32,
@@ -2151,6 +2419,7 @@ export function WorkspaceFrame({
         onClick={() => {
           setPanelOpen(false);
           setSettingsOpen(false);
+          setGovServicesOpen(false);
           setBusinessOpen((v) => !v);
         }}
         aria-label="เปิดข้อมูลธุรกิจ ทรัพยากร ราคา เอกสาร การเงิน และการขนส่ง"
@@ -2183,6 +2452,22 @@ export function WorkspaceFrame({
           onClick={() => router.push("/workspace/plugins")}
         >
           <Plug />{railOpen && <span>เชื่อมต่อ</span>}
+        </button>
+        <button
+          type="button"
+          className="rail-item"
+          aria-label="บริการภาครัฐ"
+          aria-expanded={govServicesOpen}
+          data-tooltip="บริการภาครัฐ"
+          data-tooltip-pos="right"
+          onClick={() => {
+            setPanelOpen(false);
+            setSettingsOpen(false);
+            setBusinessOpen(false);
+            setGovServicesOpen((v) => !v);
+          }}
+        >
+          <Landmark />{railOpen && <span>บริการภาครัฐ</span>}
         </button>
         {/* ประวัติการใช้งานและปริมาณทรัพยากร (ไอคอนนาฬิกา) */}
         <button
@@ -2263,6 +2548,7 @@ export function WorkspaceFrame({
 
       {/* Sidebar ขวา: ข้อมูลเจ้าของธุรกิจ (พับได้ — Workspace เดียวกัน) */}
       {businessOpen && <BusinessSidebar onClose={() => setBusinessOpen(false)} />}
+      {govServicesOpen && <GovernmentServicesSidebar onClose={() => setGovServicesOpen(false)} />}
 
       {/* Sidebar ขวา: การตั้งค่าและจัดการ (พับได้ — Workspace เดียวกัน) */}
       {settingsOpen && <SettingsSidebar onClose={() => setSettingsOpen(false)} profile={accountProfile} />}

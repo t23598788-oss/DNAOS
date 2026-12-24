@@ -245,6 +245,7 @@ type DebtSnapshotRow = {
   debt_start_at: string | null;
   freeze_from: string | null;
   freeze_until: string | null;
+  last_refreshed_at: string | null;
   created_at: string | null;
   companies: { id: string; name: string; phone: string; tax_id?: string } | null;
 };
@@ -252,7 +253,7 @@ type DebtSnapshotRow = {
 export async function getDebtTrackings(scope?: DataScope) {
   const { data, error } = await supabaseAdmin()
     .from("debt_snapshots")
-    .select("id, customer_company_id, total_outstanding, overdue_amount, collection_state, debt_start_at, created_at, freeze_from, freeze_until, companies(id, name, phone, tax_id)")
+    .select("id, customer_company_id, total_outstanding, overdue_amount, collection_state, debt_start_at, created_at, freeze_from, freeze_until, last_refreshed_at, companies(id, name, phone, tax_id)")
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   const rows = (data ?? []) as unknown as DebtSnapshotRow[];
@@ -274,6 +275,7 @@ export async function getDebtTrackings(scope?: DataScope) {
     // the freeze. This is the plumbing gap that caused that mismatch.
     freeze_from: d.freeze_from ?? null,
     freeze_until: d.freeze_until ?? null,
+    last_refreshed_at: d.last_refreshed_at ?? null,
     created_at: d.created_at,
     deleted_at: null,
     partners: d.companies ? { id: d.companies.id, name: d.companies.name, phone: d.companies.phone ?? "", tax_id: d.companies.tax_id ?? "", contact_name: "" } : null,
@@ -307,7 +309,7 @@ export async function createDebtTracking(payload: {
 export async function getDebtTrackingById(id: string) {
   const { data, error } = await supabaseAdmin()
     .from("debt_snapshots")
-    .select("id, customer_company_id, total_outstanding, overdue_amount, collection_state, debt_start_at, created_at, companies(id, name, phone, address, tax_id)")
+    .select("id, customer_company_id, total_outstanding, overdue_amount, collection_state, debt_start_at, created_at, freeze_from, freeze_until, last_refreshed_at, companies(id, name, phone, address, tax_id)")
     .eq("id", id)
     .single();
   if (error) throw new Error(error.message);
@@ -318,6 +320,9 @@ export async function getDebtTrackingById(id: string) {
     principal_amount: Number(data.total_outstanding ?? 0),
     fee_rate: 0,
     interest_start_at: data.debt_start_at ?? data.created_at,
+    freeze_from: data.freeze_from ?? null,
+    freeze_until: data.freeze_until ?? null,
+    last_refreshed_at: data.last_refreshed_at ?? null,
     created_at: data.created_at,
     deleted_at: null,
     partners: data.companies,

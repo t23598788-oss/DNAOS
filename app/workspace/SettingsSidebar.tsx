@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Building2, ChevronRight, FolderOpen, Plug, Settings, X } from "lucide-react";
 
 export interface WorkspaceAccountProfile {
+  avatarPath?: string | null;
   email: string;
   emailConfirmed?: boolean;
   displayName: string | null;

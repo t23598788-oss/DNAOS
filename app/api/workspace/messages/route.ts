@@ -1,10 +1,19 @@
 import { NextResponse } from "next/server";
 import { requireAuth } from "@/core/auth/requireAuth";
-import { meteredAccountJson } from "@/services/usage/accountMeter";
+import { after } from "next/server";
+import {
+  meteredAccountJson,
+  recordAccountRequest,
+} from "@/services/usage/accountMeter";
 import { supabaseServiceRole } from "@/services/supabase/queries";
 import { resolveActorProfileId } from "@/core/auth/session";
 import { listOwnedPlatformAccounts } from "@/engines/connect/platformAccounts";
-import { readCurrentLineAvatar, readLegacyLineArchive } from "./legacyLineArchive";
+import {
+  readCurrentLineAvatar,
+  readLegacyLineArchive,
+  hasLegacyArchiveInboundEvidence,
+} from "./legacyLineArchive";
+import { getChannelSendPermission } from "@/engines/connect/contactState";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -359,6 +368,51 @@ export async function GET(req: Request) {
       { status: avatarUrl === undefined ? 404 : 200, headers },
     );
   }
+  if (params.get("view") === "legacy-send-permission") {
+    const externalAccountId = params.get("externalAccountId") ?? "";
+    const contactUserId = params.get("contactUserId") ?? "";
+
+    if (!allowed.has(externalAccountId) ||
+        !/^U[0-9a-f]{32}$/i.test(contactUserId)) {
+      return NextResponse.json(
+        { ok: false, canSend: false, readOnly: true },
+        { status: 403, headers },
+      );
+    }
+
+    const verified = await hasLegacyArchiveInboundEvidence(db, {
+      ownerUserId: ownerId,
+      externalAccountId,
+      contactUserId,
+    }).catch(() => false);
+
+    if (!verified) {
+      return NextResponse.json(
+        { ok: false, canSend: false, readOnly: true },
+        { status: 403, headers },
+      );
+    }
+
+    const permission = await getChannelSendPermission(db, {
+      provider: "line",
+      externalAccountId,
+      contactUserId,
+    }).catch(() => null);
+
+    const canSend = permission?.allowed === true;
+
+    return NextResponse.json({
+      ok: true,
+      canSend,
+      readOnly: !canSend,
+      sendBlockedReason: canSend
+        ? null
+        : permission?.reason === "CONTACT_BLOCKED"
+          ? "ผู้ติดต่อบล็อก OA นี้อยู่ จึงส่งข้อความไม่ได้"
+          : "ไม่มีสิทธิ์ส่งข้อความถึงผู้ติดต่อรายนี้จาก OA นี้",
+    }, { headers });
+  }
+
   if (params.get("stream") === "1") return streamInboxEvents(db, allowed, req.signal);
   const conversationId = params.get("conversation_id");
   const before = params.get("before") ?? new Date().toISOString();
@@ -413,6 +467,192 @@ export async function GET(req: Request) {
 
   let databaseReads = 1; // Account-to-OA registry read scoped to this request.
   const onRead = () => { databaseReads += 1; };
+  if (params.get("view") === "directory") {
+    const conversations = await readConversationDirectory(
+      db, ownerId, allowed, onRead
+    ).catch(() => null);
+
+    if (conversations === null) {
+      return NextResponse.json(
+        { ok: false, error: "MESSAGE_SOURCE_UNAVAILABLE" },
+        { status: 503, headers },
+      );
+    }
+
+    return meteredAccountJson(
+      {
+        ok: true,
+        source: "conversation_directory",
+        conversations,
+        messages: [],
+        legacyThreads: [],
+        partial: true,
+      },
+      { headers },
+      {
+        accountId: ownerId,
+        sourceId: crypto.randomUUID(),
+        operation: "workspace.messages.read",
+        startedAt,
+        databaseReads,
+      },
+    );
+  }
+
+  if (params.get("view") === "progressive") {
+    const encoder = new TextEncoder();
+    const sourceId = crypto.randomUUID();
+
+    let eventSequence = 0;
+
+    if (process.env.NODE_ENV === "development") {
+      console.info("[INBOX-SERVER]", {
+        stage: "authorized",
+        elapsedMs: Date.now() - startedAt,
+      });
+    }
+
+    let bytesOut = 0;
+    let status = 500;
+    let cancelled = false;
+
+    let finish!: () => void;
+    const completed = new Promise<void>(resolve => {
+      finish = resolve;
+    });
+
+    after(async () => {
+      await completed;
+      await recordAccountRequest({
+        accountId: ownerId,
+        sourceId,
+        operation: "workspace.messages.read",
+        startedAt,
+        completedAt: Date.now(),
+        bytesOut,
+        databaseReads,
+        status,
+      });
+    });
+
+    const stream = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        const stopped = () => cancelled || req.signal.aborted;
+
+        const publish = (event: string, payload: unknown) => {
+          if (stopped()) return;
+
+          const chunk = encoder.encode(
+            `event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`
+          );
+
+          controller.enqueue(chunk);
+          bytesOut += chunk.byteLength;
+
+          if (process.env.NODE_ENV === "development") {
+            console.info("[INBOX-SERVER]", {
+              sequence: ++eventSequence,
+              stage: event,
+              elapsedMs: Date.now() - startedAt,
+              chunkBytes: chunk.byteLength,
+              totalBytes: bytesOut,
+              databaseReads,
+            });
+          }
+        };
+
+        try {
+          const directoryPromise = readConversationDirectory(
+            db, ownerId, allowed, onRead
+          ).catch(() => null).then(conversations => {
+            if (conversations !== null) {
+              publish("directory", { conversations });
+            }
+            return conversations;
+          });
+
+          if (allowed.size > 0) onRead();
+
+          const { data, error } = allowed.size > 0
+            ? await db.rpc("line_workspace_messages_for_owner", {
+                p_owner_user_id: ownerId,
+                p_limit: 1000,
+              })
+            : { data: [], error: null };
+
+          if (stopped()) return;
+
+          const conversations = await directoryPromise;
+
+          if (stopped()) return;
+
+          if (conversations === null &&
+              (error || !Array.isArray(data))) {
+            status = 503;
+            publish("error", {
+              error: "MESSAGE_SOURCE_UNAVAILABLE",
+            });
+            return;
+          }
+
+          const messages = error || !Array.isArray(data)
+            ? []
+            : await attachEvidence(db, allowed, data, onRead);
+
+          if (stopped()) return;
+
+          publish("messages", { messages });
+
+          const legacyThreads = await readLegacyLineArchive(
+            db,
+            accounts,
+            Array.isArray(data) ? data : [],
+            onRead,
+            ownerId,
+            false,
+            thread => publish("thread", thread),
+          ).catch(() => null);
+
+          if (stopped()) return;
+
+          publish("complete", {
+            ok: true,
+            legacyArchiveAvailable: legacyThreads !== null,
+            count: messages.length,
+          });
+
+          status = legacyThreads === null ? 503 : 200;
+
+        } catch {
+          status = 503;
+          publish("error", {
+            error: "MESSAGE_SOURCE_UNAVAILABLE",
+          });
+        } finally {
+          if (stopped()) status = 499;
+
+          try {
+            if (!cancelled) controller.close();
+          } finally {
+            finish();
+          }
+        }
+      },
+
+      cancel() {
+        cancelled = true;
+      },
+    });
+
+    return new Response(stream, {
+      headers: {
+        ...headers,
+        "Content-Type": "text/event-stream; charset=utf-8",
+        "X-Accel-Buffering": "no",
+      },
+    });
+  }
+
   const conversationsPromise = readConversationDirectory(db, ownerId, allowed, onRead).catch(() => null);
   if (allowed.size > 0) onRead();
   const { data, error } = allowed.size > 0 ? await db.rpc(

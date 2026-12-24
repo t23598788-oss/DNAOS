@@ -15,7 +15,7 @@
 
 import { supabaseAdmin } from "@/services/supabase/queries";
 import { calcDebtTrackingSummary as calcSharedDebtTrackingSummary, deriveFreezeWindows as deriveSharedFreezeWindows } from "./tracking-calculator";
-import type { DebtTrackingInput, DebtTrackingSummary } from "./tracking-calculator";
+import type { DebtTrackingInput, DebtTrackingSummary, DebtEventRow, FreezeWindow } from "./tracking-calculator";
 
 export {
   DEBT_TRACKING_INTEREST_RATE,
@@ -128,7 +128,7 @@ export async function getCurrentDebt(partnerId: string): Promise<CurrentDebt | n
   // already uses `supabaseAdmin as supabase` for exactly this reason).
   const { data: row, error } = await supabaseAdmin()
     .from("debt_snapshots")
-    .select("total_outstanding, debt_start_at, created_at, freeze_from, freeze_until, debt_type, vat_status, document_type")
+    .select("total_outstanding, debt_start_at, created_at, freeze_from, freeze_until, last_refreshed_at, debt_type, vat_status, document_type")
     .eq("customer_company_id", partnerId)
     .maybeSingle();
   if (error || !row || !row.total_outstanding) return null;
@@ -138,21 +138,27 @@ export async function getCurrentDebt(partnerId: string): Promise<CurrentDebt | n
   // acceptable here (this function already does its own DB query per call,
   // unlike the list-view routes which pass freeze fields in directly to
   // avoid N+1).
-  const { data: events } = await supabaseAdmin()
+  const { data: events, error: eventsError } = await supabaseAdmin()
     .from("debt_events")
-    .select("event_type, occurred_at")
+    .select("event_type, occurred_at, amount")
     .eq("customer_company_id", partnerId)
-    .in("event_type", ["collection_paused", "collection_resumed"]);
-  const freezeWindows = deriveSharedFreezeWindows(events ?? []);
-
-  const summary = calcDebtTrackingSummary({
-    principalAmount: Number(row.total_outstanding),
-    feeRate: 0, // see comment above — no fee_rate column exists yet
-    interestStartAt: row.debt_start_at ?? row.created_at,
-    freezeFrom: (row as { freeze_from?: string | null }).freeze_from ?? null,
-    freezeUntil: (row as { freeze_until?: string | null }).freeze_until ?? null,
-    freezeWindows,
-  });
+    .in("event_type", ["collection_paused", "collection_resumed", "manual_adjustment", "manual_interest_adjustment", "debt_closed"]);
+  if (eventsError) throw new Error(eventsError.message)
+  const calculationTimestamp = new Date().toISOString()
+  const prepared = prepareDebtTrackingCalculation({
+    snapshot: {
+      total_outstanding: row.total_outstanding,
+      fee_rate: 0,
+      debt_start_at: row.debt_start_at ?? row.created_at,
+      created_at: row.created_at,
+      freeze_from: (row as { freeze_from?: string | null }).freeze_from ?? null,
+      freeze_until: (row as { freeze_until?: string | null }).freeze_until ?? null,
+      last_refreshed_at: (row as { last_refreshed_at?: string | null }).last_refreshed_at ?? null,
+    },
+    events: (events ?? []) as DebtEventRow[],
+    asOfDate: calculationTimestamp,
+  })
+  const summary = prepared.summary
 
   return {
     principal: summary.principalAmount,
@@ -162,9 +168,76 @@ export async function getCurrentDebt(partnerId: string): Promise<CurrentDebt | n
     vat: null,
     total_due: summary.totalAmount,
     overdue_days: summary.daysOverdue,
-    calculated_at: new Date().toISOString(),
+    calculated_at: prepared.calculatedAt,
     debt_type: (row as { debt_type?: string | null }).debt_type ?? null,
     vat_status: (row as { vat_status?: string | null }).vat_status ?? null,
     document_type: (row as { document_type?: string | null }).document_type ?? null,
   };
+}
+
+
+export interface DebtTrackingPreparationSnapshot {
+  total_outstanding: number | null
+  fee_rate?: number | null
+  debt_start_at?: string | null
+  created_at?: string | null
+  freeze_from?: string | null
+  freeze_until?: string | null
+  last_refreshed_at?: string | null
+}
+
+export interface PreparedDebtTracking {
+  principalAmount: number
+  manualAdjustmentAmount: number
+  manualInterestAdjustmentAmount: number
+  collectionStatus: "active" | "paused" | "closed"
+  freezeWindows: FreezeWindow[]
+  summary: DebtTrackingSummary
+  calculatedAt: string
+}
+
+export function prepareDebtTrackingCalculation(input: {
+  snapshot: DebtTrackingPreparationSnapshot
+  events: DebtEventRow[] | null
+  eventsError?: unknown
+  asOfDate?: string
+}): PreparedDebtTracking {
+  if (input.eventsError) {
+    throw new Error("DEBT_EVENTS_READ_FAILED: could not read debt events")
+  }
+  const events = input.events ?? []
+  const manualAdjustmentAmount = sumManualAdjustments(events)
+  const manualInterestAdjustmentAmount = sumManualInterestAdjustments(events)
+  const manualEvents = events.filter((e) => e.event_type === "manual_adjustment" || e.event_type === "manual_interest_adjustment")
+  if (manualEvents.length > 0) {
+    const latestManual = manualEvents.map((e) => e.occurred_at).sort().pop()
+    const refreshedAt = input.snapshot.last_refreshed_at
+    if (!refreshedAt || !latestManual || new Date(refreshedAt).getTime() < new Date(latestManual).getTime()) {
+      throw new Error("DEBT_SNAPSHOT_INCONSISTENT: snapshot not refreshed after manual adjustment")
+    }
+  }
+  const principalAmount = Number(input.snapshot.total_outstanding ?? 0) - manualAdjustmentAmount - manualInterestAdjustmentAmount
+  const asOfDate = input.asOfDate ?? new Date().toISOString()
+  const freezeWindows = deriveSharedFreezeWindows(events)
+  const collectionStatus = deriveCollectionStatus(events)
+  const summary = calcDebtTrackingSummary({
+    principalAmount,
+    feeRate: Number(input.snapshot.fee_rate ?? 0),
+    interestStartAt: input.snapshot.debt_start_at ?? input.snapshot.created_at ?? "",
+    freezeFrom: input.snapshot.freeze_from ?? null,
+    freezeUntil: input.snapshot.freeze_until ?? null,
+    freezeWindows,
+    manualAdjustmentAmount,
+    manualInterestAdjustmentAmount,
+    asOfDate,
+  })
+  return {
+    principalAmount,
+    manualAdjustmentAmount,
+    manualInterestAdjustmentAmount,
+    collectionStatus,
+    freezeWindows,
+    summary,
+    calculatedAt: asOfDate,
+  }
 }

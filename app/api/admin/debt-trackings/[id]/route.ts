@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server"
 import { requireAuth } from "@/core/auth/requireAuth"
 import { ADMIN_TIER, ANY_AUTHENTICATED } from "@/core/auth/session"
 import { getDebtTrackingById, updateDebtTracking, deleteDebtTracking, getFirstInvoiceForPartner } from "@/services/supabase/queries"
-import { calcDebtTrackingSummary, deriveCollectionStatus, sumManualAdjustments, sumManualInterestAdjustments } from "@/engines/debt/tracking"
+import { prepareDebtTrackingCalculation } from "@/engines/debt/tracking"
 import { supabaseAdmin } from "@/services/supabase/queries"
 import { denyUnscoped, isOwnerVisible, notFound, resolveAdminReadScope } from "@/app/api/admin/_lib/read-scope"
 
@@ -24,17 +24,26 @@ export async function GET(_req: NextRequest, { params }: Params) {
     const tracking = await getDebtTrackingById(id)
     if (!isOwnerVisible(ctx, tracking.partner_id)) return notFound()
     const firstInvoice = await getFirstInvoiceForPartner(tracking.partner_id, tracking.customer_name)
-    const { data: events } = await supabaseAdmin().from("debt_events")
+    const { data: events, error: eventsError } = await supabaseAdmin().from("debt_events")
       .select("event_type, occurred_at, amount")
       .eq("customer_company_id", tracking.partner_id)
-    const summary = calcDebtTrackingSummary({
-      principalAmount: Number(tracking.principal_amount ?? 0),
-      feeRate: Number(tracking.fee_rate ?? 0),
-      interestStartAt: tracking.interest_start_at,
-      manualAdjustmentAmount: sumManualAdjustments(events ?? []),
-      manualInterestAdjustmentAmount: sumManualInterestAdjustments(events ?? []),
+      .in("event_type", ["collection_paused", "collection_resumed", "manual_adjustment", "manual_interest_adjustment", "debt_closed"])
+    if (eventsError) throw new Error(eventsError.message)
+    const calculationTimestamp = new Date().toISOString()
+    const prepared = prepareDebtTrackingCalculation({
+      snapshot: {
+        total_outstanding: tracking.principal_amount,
+        fee_rate: tracking.fee_rate,
+        debt_start_at: tracking.interest_start_at,
+        created_at: tracking.created_at,
+        freeze_from: tracking.freeze_from,
+        freeze_until: tracking.freeze_until,
+        last_refreshed_at: tracking.last_refreshed_at,
+      },
+      events: events ?? [],
+      asOfDate: calculationTimestamp,
     })
-    return NextResponse.json({ debtTracking: { ...tracking, collectionStatus: deriveCollectionStatus(events ?? []), summary, firstInvoice } })
+    return NextResponse.json({ debtTracking: { ...tracking, collectionStatus: prepared.collectionStatus, summary: prepared.summary, calculatedAt: prepared.calculatedAt, firstInvoice } })
   } catch (e: unknown) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "ไม่พบข้อมูล" }, { status: 404 })
   }

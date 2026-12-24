@@ -189,6 +189,8 @@ export async function readLegacyLineArchive(
   canonicalMessages: { line_user_id?: unknown; external_account_id?: unknown }[],
   onRead?: () => void,
   ownerId?: string,
+  deferSendPermission = false,
+  onThreadReady?: (thread: InboxThread) => void,
 ): Promise<InboxThread[]> {
   const account = accounts.find(row => row.externalAccountId === ARCHIVE_ACCOUNT);
   if (!account) return [];
@@ -210,7 +212,7 @@ export async function readLegacyLineArchive(
   // with a specific reason. Nothing is unlocked in bulk and no canonical
   // conversation is created here.
   const sendOwnerId = ownerId ?? account.ownerUserId ?? null;
-  const ownedForSend = sendOwnerId
+  const ownedForSend = !deferSendPermission && sendOwnerId
     ? await listOwnedLineAccounts(db, sendOwnerId).catch(() => [])
     : [];
   const oaOwnedByRequester = Boolean(sendOwnerId) &&
@@ -317,6 +319,16 @@ export async function readLegacyLineArchive(
   }
 
   const threads = [...contacts.values()];
+
+  const publishThread = (thread: InboxThread) => {
+    thread.messages.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+    const latest = thread.messages.at(-1);
+    thread.lastAt = latest?.at ?? thread.contactStatusAt ?? thread.lastAt;
+    thread.preview = latest?.text ?? "";
+    thread.profileKnown = Boolean(thread.avatarUrl);
+    onThreadReady?.(thread);
+  };
+
   for (const thread of threads) {
     const contactId = thread.lineContactId ?? "";
     const hasInboundEvidence = thread.messages.some(message => message.direction === "in");
@@ -326,8 +338,21 @@ export async function readLegacyLineArchive(
         readOnly: true,
         sendBlockedReason: "ไม่พบข้อความขาเข้าจากผู้ติดต่อรายนี้บน OA นี้ จึงส่งข้อความไม่ได้",
       });
+      publishThread(thread);
       continue;
     }
+    if (deferSendPermission) {
+      Object.assign(thread, {
+        canSend: false,
+        readOnly: true,
+        sendBlockedReason: thread.contactStatus === "BLOCKED"
+          ? "ผู้ติดต่อบล็อก OA นี้อยู่ จึงส่งข้อความไม่ได้"
+          : "กำลังตรวจสิทธิ์ส่งข้อความ",
+      });
+      publishThread(thread);
+      continue;
+    }
+
     Object.assign(thread, await sendCapabilityFor(contactId));
     if (thread.contactStatus === "BLOCKED" && thread.canSend) {
       Object.assign(thread, {
@@ -337,14 +362,8 @@ export async function readLegacyLineArchive(
       });
     }
     onRead?.();
+    publishThread(thread);
   }
 
-  return threads.map(thread => {
-    thread.messages.sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
-    const latest = thread.messages.at(-1);
-    thread.lastAt = latest?.at ?? thread.contactStatusAt ?? thread.lastAt;
-    thread.preview = latest?.text ?? "";
-    thread.profileKnown = Boolean(thread.avatarUrl);
-    return thread;
-  });
+  return threads;
 }

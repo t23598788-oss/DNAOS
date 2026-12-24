@@ -1538,10 +1538,13 @@
         "DEBT_TRACKING_INTEREST_RATE",
         "DEBT_TRACKING_PENALTY_PER_DAY",
         "DEBT_TYPE_DOCUMENT_TYPE",
+        "DebtTrackingPreparationSnapshot",
+        "PreparedDebtTracking",
         "calcDebtTrackingSummary",
         "deriveCollectionStatus",
         "deriveFreezeWindows",
         "getCurrentDebt",
+        "prepareDebtTrackingCalculation",
         "sumManualAdjustments",
         "sumManualInterestAdjustments"
       ],
@@ -18430,6 +18433,7 @@
         "markWorkspaceAvatarDirty",
         "readWorkspaceAvatar",
         "removeWorkspaceAvatar",
+        "resolveWorkspaceAvatar",
         "retainWorkspaceAvatarAccount",
         "writeWorkspaceAvatar"
       ],
@@ -18528,6 +18532,67 @@
         "InterpreterContext",
         "interpretWithLlm",
         "parseInterpretedIntent"
+      ],
+      "status": "active"
+    },
+    "app/AccountAvatarLifecycle.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "จัดการวงจรชีวิตภาพโปรไฟล์บัญชี",
+      "purpose_th": "จัดการวงจรชีวิตภาพโปรไฟล์บัญชี",
+      "exports": [
+        "AccountAvatarLifecycle",
+        "useAccountLifecycle"
+      ],
+      "status": "active"
+    },
+    "app/workspace/loadWorkspaceProfile.ts": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "โหลดโปรไฟล์พื้นที่ทำงาน",
+      "purpose_th": "โหลดโปรไฟล์พื้นที่ทำงาน",
+      "exports": [
+        "loadWorkspaceProfile"
+      ],
+      "status": "active"
+    },
+    "app/workspace/layout.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "เค้าโครงพื้นที่ทำงาน",
+      "purpose_th": "เค้าโครงพื้นที่ทำงาน",
+      "exports": [
+        "WorkspaceLayout"
+      ],
+      "status": "active"
+    },
+    "app/workspace/WorkspaceHost.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "โฮสต์พื้นที่ทำงาน",
+      "purpose_th": "โฮสต์พื้นที่ทำงาน",
+      "exports": [
+        "WorkspaceHost"
+      ],
+      "status": "active"
+    },
+    "app/workspace/GovernmentServicesSidebar.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "แถบด้านข้างบริการภาครัฐ",
+      "purpose_th": "แถบด้านข้างบริการภาครัฐ",
+      "exports": [
+        "GovernmentServicesSidebar"
+      ],
+      "status": "active"
+    },
+    "app/workspace/government-services/GovernmentServicesScreen.tsx": {
+      "owner": "app",
+      "layer": "app",
+      "purpose": "หน้าจอบริการภาครัฐ",
+      "purpose_th": "หน้าจอบริการภาครัฐ",
+      "exports": [
+        "GovernmentServicesScreen"
       ],
       "status": "active"
     }

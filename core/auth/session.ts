@@ -45,6 +45,7 @@ export type AppRole =
   | "ai_service";
 
 export interface AuthedUser {
+  avatarPath?: string | null;
   id: string;
   email: string;
   role: AppRole;
@@ -153,6 +154,9 @@ export async function getAuthedUser(): Promise<AuthedUser | null> {
   return {
     id: user.id,
     email: user.email ?? "",
+    avatarPath: typeof user.user_metadata?.avatar_url === "string" &&
+      user.user_metadata.avatar_url.startsWith(`avatars/${user.id}/`)
+      ? user.user_metadata.avatar_url : null,
     role: effectiveRole,
     identities: ctx.identities,
     canonicalProfileId: ctx.canonical.profileId,

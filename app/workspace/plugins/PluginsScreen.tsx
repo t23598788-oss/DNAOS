@@ -151,6 +151,7 @@ export function PluginsScreen({
   canManage = false,
   canManageAi = false,
   initialPluginId = null,
+  preview = false,
 }: {
   plugins: PluginCard[];
   aiStatus: AccountAiStatus;
@@ -161,6 +162,8 @@ export function PluginsScreen({
   canManageAi?: boolean;
   /** ?plugin=<id> — เปิดรายละเอียดของบริการนั้นทันที (ทางเข้าจาก Workspace) */
   initialPluginId?: string | null;
+  /** presentation-only preview: keep navigation inside preview routes */
+  preview?: boolean;
 }) {
 
 
@@ -246,7 +249,7 @@ export function PluginsScreen({
             gap: 12
           }}>
             <Link
-              href="/workspace"
+              href={preview ? "/preview/workspace" : "/workspace"}
               className="connection-back" aria-label="กลับหน้าจอหลัก"
               title="กลับหน้าจอหลัก"
               style={{
@@ -274,7 +277,7 @@ export function PluginsScreen({
 
 
 
-      <Directory plugins={plugins} aiStatus={aiStatus} canEdit={canEdit} canManageAi={canManageAi} initialPluginId={initialPluginId} />
+      <Directory plugins={plugins} aiStatus={aiStatus} canEdit={canEdit} canManageAi={canManageAi} initialPluginId={initialPluginId} preview={preview} />
     </main>
   );
 }
@@ -306,12 +309,13 @@ const LEGACY_AI_CARDS = new Set(["claude", "gemini"]);
 
 const HIDDEN_DIRECTORY_PLUGINS = new Set(["gcal", "pdf", "gdrive", "onedrive", "dropbox", "messenger"]);
 
-function Directory({ plugins, aiStatus, canEdit, canManageAi, initialPluginId }: {
+function Directory({ plugins, aiStatus, canEdit, canManageAi, initialPluginId, preview = false }: {
   plugins: PluginCard[];
   aiStatus: AccountAiStatus;
   canEdit: boolean;
   canManageAi: boolean;
   initialPluginId?: string | null;
+  preview?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [connectorsOnly, setConnectorsOnly] = useState(false);
@@ -403,31 +407,45 @@ function Directory({ plugins, aiStatus, canEdit, canManageAi, initialPluginId }:
         )}
 
 
-        {(showAiSettings || showOpenClaw) && (
-          <Section title="การประมวลผลและช่องทางส่งคำสั่ง" count={Number(showAiSettings) + Number(showOpenClaw)}>
-            {showAiSettings && (
-              <ConnectionTile
-                iconId={AI_SETTINGS_ID}
-                name={AI_SETTINGS_TITLE}
-                status={AI_STATUS_LABEL[aiStatus.state]}
-                dot={AI_STATUS_DOT[aiStatus.state]}
-                action="เปิด"
-                selected={selectedId === AI_SETTINGS_ID}
-                onSelect={() => setSelectedId(selectedId === AI_SETTINGS_ID ? null : AI_SETTINGS_ID)}
-              />
-            )}
-            {showOpenClaw && (
-              <ConnectionTile
-                iconId="openclaw"
-                name={openClawGuide.title}
-                status={openClawGuide.status}
-                action="ดูวิธีเชื่อมต่อ"
-                selected={selectedId === "openclaw"}
-                onSelect={() => setSelectedId(selectedId === "openclaw" ? null : "openclaw")}
-              />
-            )}
-          </Section>
-        )}
+        <Section title="การประมวลผลและช่องทางส่งคำสั่ง API" count={Number(showAiSettings) + Number(showOpenClaw) + 3}>
+          {showAiSettings && (
+            <ProcessingCard
+              iconId={AI_SETTINGS_ID}
+              logoSrc="/connections-assets/landing-preview/assets/brand/dna-os/v1/dna-os-horizontal-color-dark-text.png"
+              label="การประมวลผล API LLM"
+              href="https://dnaos.dev/developers/integrations"
+              onClick={() => setSelectedId(selectedId === AI_SETTINGS_ID ? null : AI_SETTINGS_ID)}
+              selected={selectedId === AI_SETTINGS_ID}
+            />
+          )}
+          {showOpenClaw && (
+            <ProcessingCard
+              iconId="openclaw"
+              name={openClawGuide.title}
+              label="ช่องทางส่งคำสั่ง"
+              href="https://dnaos.dev/developers/integrations/openclaw"
+              onClick={() => setSelectedId(selectedId === "openclaw" ? null : "openclaw")}
+              selected={selectedId === "openclaw"}
+            />
+          )}
+          <ProcessingCard
+            iconId="open-meteo"
+            name="Open-Meteo"
+            label="การประมวลผล API"
+            href="https://open-meteo.com"
+          />
+          <ProcessingCard
+            iconId="bangchak"
+            label="การประมวลผล API"
+            href="https://www.bangchak.co.th"
+          />
+          <ProcessingCard
+            iconId="open-dbd"
+            label="การประมวลผล API"
+            href="https://openapi.dbd.go.th"
+            dark
+          />
+        </Section>
 
         {visible.length === 0 && !showOpenClaw && !showAiSettings && (
           <p style={{ color: "#626262", fontSize: 13 }}>
@@ -465,7 +483,7 @@ function Directory({ plugins, aiStatus, canEdit, canManageAi, initialPluginId }:
       ) : selectedId && guide ? (
         <GuidePanel iconId={selectedId} canEdit={canEdit} guide={guide} onClose={() => setSelectedId(null)} />
       ) : selected && (
-        <PluginFacts key={selected.id} plugin={selected} canEdit={canEdit} onNavigate={setSelectedId} onClose={() => setSelectedId(null)} />
+        <PluginFacts key={selected.id} plugin={selected} canEdit={canEdit} preview={preview} onNavigate={setSelectedId} onClose={() => setSelectedId(null)} />
       )}
     </div>
   );
@@ -528,9 +546,57 @@ function PluginTile({ plugin, canEdit, selected, onSelect }: { plugin: PluginCar
   );
 }
 
-function ConnectionTile({ iconId, name, status, action, dot, selected, onSelect }: {
-  iconId: string; name: string; status: string; action?: string; dot?: string; selected: boolean; onSelect: () => void;
+function ConnectionTile({ iconId, name, status, action, dot, selected, onSelect, docHref, hideSettings, minimal }: {
+  iconId: string; name: string; status?: string; action?: string; dot?: string; selected: boolean; onSelect: () => void;
+  docHref?: string; hideSettings?: boolean; minimal?: boolean;
 }) {
+  const tileBody = (
+    <>
+      <span style={{ display: "grid", gap: 3, minWidth: 0 }}>
+        <span style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
+          <BrandIcon id={iconId} />
+          <span style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.35, overflowWrap: "anywhere" }}>{name}</span>
+        </span>
+        {!minimal && status && (
+          <span style={{ display: "flex", gap: 5, alignItems: "baseline", fontSize: 13, lineHeight: 1.4, color: "#40444b" }}>
+            {dot && <span aria-hidden="true" style={{ width: 6, height: 6, flexShrink: 0, borderRadius: 999, background: dot }} />}
+            {status}
+          </span>
+        )}
+      </span>
+      {hideSettings || minimal ? null : <Settings size={17} strokeWidth={1.7} aria-hidden="true" />}
+    </>
+  );
+  const style = {
+    display: "grid" as const,
+    gridTemplateColumns: "minmax(0, 1fr) auto",
+    alignItems: "center" as const,
+    gap: 8,
+    minHeight: 74,
+    padding: "8px 12px",
+    borderRadius: 10,
+    border: `1px solid ${selected ? "#aaa59c" : "#e5e3de"}`,
+    background: selected ? "#f2f1ee" : "#fff",
+    color: action ? "#1c1d1f" : "#4a4d52",
+    textAlign: "left" as const,
+    font: "inherit",
+    cursor: docHref || action ? "pointer" : "default",
+    textDecoration: "none",
+  };
+  if (docHref) {
+    return (
+      <a
+        className="connection-tile"
+        href={docHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={status ? `${name} · ${status}` : name}
+        style={style}
+      >
+        {tileBody}
+      </a>
+    );
+  }
   return (
     <button
       type="button"
@@ -538,34 +604,118 @@ function ConnectionTile({ iconId, name, status, action, dot, selected, onSelect 
       onClick={onSelect}
       disabled={!action}
       aria-pressed={action ? selected : undefined}
-      aria-label={`${action ? action + " " : ""}${name} · ${status}`}
-      style={{
-        display: "grid",
-        gridTemplateColumns: "minmax(0, 1fr) auto",
-        alignItems: "center",
-        gap: 8,
-        minHeight: 74,
-        padding: "8px 12px",
-        borderRadius: 10,
-        border: `1px solid ${selected ? "#aaa59c" : "#e5e3de"}`,
-        background: selected ? "#f2f1ee" : "#fff",
-        color: action ? "#1c1d1f" : "#4a4d52",
-        textAlign: "left",
-        font: "inherit",
-        cursor: action ? "pointer" : "default",
-      }}
+      aria-label={status ? `${action ? action + " " : ""}${name} · ${status}` : `${action ? action + " " : ""}${name}`}
+      style={style}
     >
-      <span style={{ display: "grid", gap: 3, minWidth: 0 }}>
-        <span style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
-          <BrandIcon id={iconId} />
-          <span style={{ fontSize: 15, fontWeight: 700, lineHeight: 1.35, overflowWrap: "anywhere" }}>{name}</span>
+      {tileBody}
+    </button>
+  );
+}
+
+function ProcessingCard({ iconId, logoSrc, name, label, href, onClick, selected, dark }: {
+  iconId: string; logoSrc?: string; name?: string; label?: string; href?: string; onClick?: () => void; selected?: boolean; dark?: boolean;
+}) {
+  const body = (
+    <>
+      <span
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 2,
+          width: "100%",
+          height: 64,
+        }}
+      >
+        <span
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "100%",
+            height: 44,
+          }}
+        >
+          <span
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: dark ? "3px 6px" : 0,
+              borderRadius: dark ? 6 : 0,
+              background: dark ? "#263238" : "transparent",
+              maxWidth: "100%",
+            }}
+          >
+            <img
+              src={logoSrc ?? CONNECTOR_ICON[iconId] ?? ICON_FALLBACK}
+              alt=""
+              aria-hidden="true"
+              style={{
+                maxHeight: 36,
+                maxWidth: "100%",
+                width: "auto",
+                height: "auto",
+                objectFit: "contain",
+                display: "block",
+              }}
+            />
+          </span>
         </span>
-        <span style={{ display: "flex", gap: 5, alignItems: "baseline", fontSize: 13, lineHeight: 1.4, color: "#40444b" }}>
-          {dot && <span aria-hidden="true" style={{ width: 6, height: 6, flexShrink: 0, borderRadius: 999, background: dot }} />}
-          {status}
-        </span>
+        {name && (
+          <span style={{ fontSize: 11.5, fontWeight: 600, lineHeight: 1.2, color: "#1c1d1f", textAlign: "center", maxWidth: "100%" }}>
+            {name}
+          </span>
+        )}
       </span>
-      <Settings size={17} strokeWidth={1.7} aria-hidden="true" />
+      {label && (
+        <span style={{ fontSize: 12, fontWeight: 400, lineHeight: 1.35, color: "#40444b", textAlign: "center", minHeight: "1.35em" }}>
+          {label}
+        </span>
+      )}
+    </>
+  );
+  const style: React.CSSProperties = {
+    display: "inline-flex",
+    flexDirection: "column",
+    alignItems: "center",
+    justifyContent: "flex-start",
+    gap: 4,
+    width: "100%",
+    boxSizing: "border-box",
+    padding: 4,
+    border: "none",
+    background: "transparent",
+    color: "#1c1d1f",
+    textAlign: "center",
+    font: "inherit",
+    cursor: href || onClick ? "pointer" : "default",
+    textDecoration: "none",
+  };
+  const ariaLabel = [name, label].filter(Boolean).join(" · ");
+  if (href) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={ariaLabel}
+        style={style}
+      >
+        {body}
+      </a>
+    );
+  }
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={selected}
+      aria-label={ariaLabel}
+      style={style}
+    >
+      {body}
     </button>
   );
 }
@@ -680,7 +830,7 @@ function isLineConfigLoaded(plugin: PluginCard, canEdit: boolean): boolean {
   return plugin.id === "line";
 }
 
-function PluginFacts({ plugin, canEdit, onClose, onNavigate }: { plugin: PluginCard; canEdit: boolean; onClose: () => void; onNavigate: (id: string) => void }) {
+function PluginFacts({ plugin, canEdit, onClose, onNavigate, preview = false }: { plugin: PluginCard; canEdit: boolean; onClose: () => void; onNavigate: (id: string) => void; preview?: boolean }) {
   const router = useRouter();
   const state = connectionState(plugin, canEdit);
   return (
@@ -800,7 +950,11 @@ function PluginFacts({ plugin, canEdit, onClose, onNavigate }: { plugin: PluginC
         Connect → Register → Test → Enable ให้ผ่านก่อน
       </p>
 
-      <Link href="/admin/connectors" style={PRIMARY_LINK}>เปิดหน้าจัดการการเชื่อมต่อ</Link>
+      {preview ? (
+        <span style={{ ...PRIMARY_LINK, opacity: 0.5, cursor: "not-allowed" }}>เปิดหน้าจัดการการเชื่อมต่อ</span>
+      ) : (
+        <Link href="/admin/connectors" style={PRIMARY_LINK}>เปิดหน้าจัดการการเชื่อมต่อ</Link>
+      )}
     
         </>
       )}
@@ -1013,7 +1167,7 @@ const PILL: React.CSSProperties = { padding: "6px 10px", borderRadius: 999, bord
 const CONNECTOR_ICON: Record<string, string> = {
   [AI_SETTINGS_ID]: "/brand/dna-os-mark-color.png",
   "dna-os": "/brand/dna-os-mark-d.png",
-  openclaw: "/brand/connectors/openclaw.png",
+  openclaw: "/connections-assets/brand/connectors/openclaw.svg",
   line: "/brand/connectors/line.svg",
   whatsapp: "/brand/connectors/whatsapp.svg",
   messenger: "/brand/connectors/messenger.svg",
@@ -1038,6 +1192,9 @@ const CONNECTOR_ICON: Record<string, string> = {
   instagram: "/brand/connectors/instagram.svg",
   tiktok: "/brand/connectors/tiktok.svg",
   kodchat: "/brand/connectors/kobchat.png",
+  "open-dbd": "/connections-assets/brand/open-dbd.png",
+  "open-meteo": "/connections-assets/brand/data-providers/open-meteo.png",
+  bangchak: "/connections-assets/brand/data-providers/bangchak.svg",
   x: "/brand/connectors/x.svg",
   vercel: "/brand/connectors/vercel.svg",
 };
