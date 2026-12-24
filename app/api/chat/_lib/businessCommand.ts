@@ -34,6 +34,7 @@ const INTENTS: Intent[] = [
   { label: "หลักฐานรับเงิน/สลิปโอนเงิน", pattern: /สลิป|หลักฐาน.*(โอน|จ่าย|รับเงิน)/i, command: "receipt.list", needsListMarker: false },
   // คำที่ resultContract/pipeline จัดการเมื่อเป็น "เปิดเอกสารรายใบ" — ที่นี่รับเฉพาะแบบรวบรวม
   { label: "หลักฐานรับเงิน", pattern: /ใบเสร็จ/, command: "receipt.list", needsListMarker: true },
+  { label: "ค่าใช้จ่าย", pattern: /ค่าใช้จ่าย|รายจ่าย|expense/i, command: "expense.list", needsListMarker: false },
   { label: "ใบแจ้งหนี้", pattern: /ใบแจ้งหนี้|invoice/i, command: "invoice.list", needsListMarker: true },
   { label: "หนี้ค้าง/ลูกหนี้", pattern: /หนี้|ลูกหนี้/, command: "debt.list", needsListMarker: true },
   { label: "คู่ค้า/บริษัท", pattern: /คู่ค้า|พาร์ทเนอร์|บริษัท/, command: "partner.list", needsListMarker: true },
