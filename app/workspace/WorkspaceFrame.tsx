@@ -2350,11 +2350,7 @@ export function WorkspaceFrame({
                           <FlexPreview flex={m.flexPreview} />
                         </div>
                       )}
-                      {m.executionEvents && m.executionEvents.length > 0 && (
-                        <div style={{ display: "flex", justifyContent: "flex-start", marginTop: 6 }}>
-                          <ThinkingChip events={m.executionEvents} />
-                        </div>
-                      )}
+                      {/* Internal execution diagnostics are intentionally not shown in business presentation. */}
                       {m.confirm && (
                         <div className="row msg-actions">
                           <button
@@ -2381,7 +2377,7 @@ export function WorkspaceFrame({
                 );
               })}
               {activeExecutionEvents.length > 0 && (
-                <ExecutionTimeline events={activeExecutionEvents} active />
+                <div className="note" aria-label="กำลังประมวลผล">กำลังทำงาน...</div>
               )}
               {uploading && <div className="note">กำลังอัปโหลดไฟล์...</div>}
             </div>

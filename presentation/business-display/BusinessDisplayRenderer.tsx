@@ -361,9 +361,7 @@ function Block({ block }: { block: DisplayBlock }) {
                     {m.at && <span className="text-[10px] text-stone-400">{m.at}</span>}
                   </div>
                   {m.text && <p className="mt-0.5 whitespace-pre-wrap break-words text-xs text-stone-700">{m.text}</p>}
-                  <div className="mt-1 flex flex-wrap items-baseline gap-2">
-                    {m.mediaRef && <span className="text-[10px] text-stone-500">ไฟล์แนบ · {m.mediaRef}</span>}
-                  </div>
+                  {/* Technical file references are intentionally not shown in business presentation. */}
                 </li>
               ))}
             </ol>
