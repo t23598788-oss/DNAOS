@@ -46,16 +46,6 @@ const TONE_CHIP: Record<Tone, string> = {
   muted: "bg-stone-50 text-stone-400",
 };
 
-/** รหัสอ้างอิงต้นทาง — แสดงคู่กับข้อมูลทุกครั้งเพื่อให้ตรวจสอบย้อนกลับได้ */
-function Ref({ value }: { value?: string }) {
-  if (!value) return null;
-  return (
-    <code className="font-mono text-[10px] text-stone-400 truncate" title={value}>
-      {value}
-    </code>
-  );
-}
-
 function BlockHeader({ title, hint }: { title?: string; hint?: string }) {
   if (!title && !hint) return null;
   return (
@@ -117,7 +107,6 @@ function Item({ item }: { item: DisplayItem }) {
           {item.badge !== undefined && (
             <span className="rounded bg-stone-100 px-1 text-[10px] text-stone-500">{item.badge}</span>
           )}
-          <Ref value={item.ref} />
         </div>
       );
 
@@ -156,10 +145,6 @@ function Item({ item }: { item: DisplayItem }) {
           />
           <div className="min-w-0">
             <p className="text-xs text-stone-700">{item.message}</p>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] text-stone-400">{item.source}</span>
-              <Ref value={item.location} />
-            </div>
           </div>
         </div>
       );
@@ -185,10 +170,6 @@ function Item({ item }: { item: DisplayItem }) {
       const match = item.match;
       return (
         <div className="py-1">
-          <div className="flex flex-wrap items-baseline gap-2">
-            <span className="text-[11px] text-stone-500">{item.source}</span>
-            <span className="font-mono text-[10px] text-stone-400">line {item.line}</span>
-          </div>
           <p className="font-mono text-[11px] text-stone-700">
             {match ? (
               <>
@@ -204,18 +185,18 @@ function Item({ item }: { item: DisplayItem }) {
       );
     }
 
-    case "reference":
+    case "reference": {
+      const safeTarget = typeof item.target === "string" && (item.target.startsWith("/") || /^https?:\/\//i.test(item.target)) ? item.target : null;
       return (
         <div className="flex items-baseline justify-between gap-2 py-1">
-          <a
-            href={item.target}
-            className={"truncate text-xs hover:underline " + TONE_TEXT[item.tone ?? "default"]}
-          >
-            {item.label}
-          </a>
-          <Ref value={item.target} />
+          {safeTarget ? (
+            <a href={safeTarget} className={"truncate text-xs hover:underline " + TONE_TEXT[item.tone ?? "default"]}>{item.label}</a>
+          ) : (
+            <span className={"truncate text-xs " + TONE_TEXT[item.tone ?? "default"]}>{item.label}</span>
+          )}
         </div>
       );
+    }
 
     default:
       return null;
@@ -232,18 +213,18 @@ function MediaCard({ item }: { item: MediaBlockItem }) {
       ) : (
         <div className="px-3 py-4">
           <p className="text-xs text-stone-600">{item.name}</p>
-          <p className="text-[10px] text-stone-400">
-            {[item.mime, item.size ? Math.max(1, Math.round(item.size / 1024)) + " KB" : null]
-              .filter(Boolean)
-              .join(" · ") || "ไม่ทราบชนิดไฟล์"}
-          </p>
+          {item.size ? (
+            <p className="text-[10px] text-stone-400">
+              {Math.max(1, Math.round(item.size / 1024))} KB
+            </p>
+          ) : null}
         </div>
       )}
       <figcaption className="border-t border-[#F0EBE5] px-2 py-1">
         {item.caption && <p className="text-[11px] text-stone-600">{item.caption}</p>}
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <span className="truncate text-[10px] text-stone-400">{item.name}</span>
-          <Ref value={item.ref} />
+          {item.size ? <span className="text-[10px] text-stone-400">{Math.max(1, Math.round(item.size / 1024))} KB</span> : null}
         </div>
       </figcaption>
     </figure>
@@ -337,9 +318,7 @@ function Block({ block }: { block: DisplayBlock }) {
                 <li key={m.id} className="flex items-baseline justify-between gap-2">
                   <span className="truncate text-[10px] text-stone-500">
                     {m.label}
-                    {m.lat !== undefined && m.lng !== undefined ? ` · ${m.lat}, ${m.lng}` : ""}
                   </span>
-                  <Ref value={m.ref} />
                 </li>
               ))}
             </ul>
@@ -384,7 +363,6 @@ function Block({ block }: { block: DisplayBlock }) {
                   {m.text && <p className="mt-0.5 whitespace-pre-wrap break-words text-xs text-stone-700">{m.text}</p>}
                   <div className="mt-1 flex flex-wrap items-baseline gap-2">
                     {m.mediaRef && <span className="text-[10px] text-stone-500">ไฟล์แนบ · {m.mediaRef}</span>}
-                    <Ref value={m.id} />
                   </div>
                 </li>
               ))}
@@ -472,7 +450,14 @@ function Block({ block }: { block: DisplayBlock }) {
   }
 }
 
+const APPROVED_BLOCK_KINDS = new Set([
+  "fields", "table", "document", "media", "map", "timeline", "conversation",
+  "lines", "tree", "diff", "problems", "search", "references", "text",
+  "group", "badge", "separator",
+]);
+
 export function BusinessDisplayRenderer({ model }: { model: BusinessDisplayModel }) {
+  const blocks = (model.blocks ?? []).filter((b) => APPROVED_BLOCK_KINDS.has(b.kind));
   return (
     <div className="overflow-hidden rounded-xl border border-[#E9E1D6] bg-[#FDFBF8]">
       <div className="flex flex-wrap items-baseline gap-2 border-b border-[#E9E1D6] px-2.5 py-2">
@@ -480,7 +465,7 @@ export function BusinessDisplayRenderer({ model }: { model: BusinessDisplayModel
         <span className="text-[10px] text-stone-400">{model.domain}</span>
       </div>
       <div className="divide-y divide-[#F0EBE5]">
-        {model.blocks.map((block) => <Block key={block.id} block={block} />)}
+        {blocks.map((block) => <Block key={block.id} block={block} />)}
       </div>
     </div>
   );

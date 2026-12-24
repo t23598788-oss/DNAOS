@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T18:00:57.655Z",
+  "generated_at": "2026-12-24T09:49:37.169Z",
   "nodes": [
     {
       "id": "layer:core",
@@ -26022,6 +26022,7 @@
         "module:engines/documents/types.ts",
         "module:engines/validation/dispatcher.ts",
         "module:plugins/capabilities.ts",
+        "module:presentation/business-display/businessDisplayModel.ts",
         "module:services/canonical/document-detail.ts",
         "module:services/canonical/document-list.ts",
         "module:services/canonical/read-model.ts",
@@ -30646,6 +30647,7 @@
         "module:app/api/chat/_lib/connectionPanelResult.ts",
         "module:app/api/chat/_lib/partnerDossierResult.ts",
         "module:app/api/chat/_lib/questionPlan.ts",
+        "module:app/api/chat/_lib/resultContract.ts",
         "module:app/workspace/WorkspaceFrame.tsx",
         "module:app/workspace/_lib/businessTools.ts",
         "module:app/workspace/_lib/jobDisplayModel.ts",
@@ -55301,6 +55303,11 @@
     },
     {
       "source": "module:app/api/chat/_lib/resultContract.ts",
+      "target": "module:presentation/business-display/businessDisplayModel.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/chat/_lib/resultContract.ts",
       "target": "module:services/canonical/document-detail.ts",
       "type": "imports"
     },
@@ -69942,7 +69949,7 @@
   ],
   "summary": {
     "total_nodes": 1907,
-    "total_edges": 5620,
+    "total_edges": 5621,
     "modules": 1476,
     "layers": 9,
     "commands": 118,

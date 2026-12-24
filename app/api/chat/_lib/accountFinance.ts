@@ -232,7 +232,9 @@ export async function accountFinanceResult(
     .in("company_id", companyList);
   if (debtErr) return denied("อ่านข้อมูลการเงินของบัญชีนี้ไม่ได้");
   const debtByCompany = new Map<string, number>();
-  for (const d of debtRows ?? []) { const k=String(d.company_id??""); if(!k) continue; if(debtByCompany.has(k)) duplicatesExcluded+=1; debtByCompany.set(k, Number(d.ledger_outstanding ?? 0)); }
+  let incompleteDebt = false;
+  for (const d of debtRows ?? []) { const k=String(d.company_id??""); if(!k) continue; if (d.ledger_outstanding === null || d.ledger_outstanding === undefined) { incompleteDebt = true; continue; } if(debtByCompany.has(k)) duplicatesExcluded+=1; debtByCompany.set(k, Number(d.ledger_outstanding)); }
+  if (incompleteDebt) return denied("ข้อมูลหนี้ไม่ครบถ้วน");
   const totalOutstandingDebt = round2([...debtByCompany.values()].reduce((s,a)=>s+a,0));
   const hasDebtRows = debtByCompany.size > 0;
 

@@ -211,7 +211,8 @@ export async function GET(_req: Request, { params }: Params) {
       Number(debtProjection?.ledger_receipt_received ?? 0)) *
       100,
   ) / 100
-  const debt = debtProjection
+  const hasLedger = debtProjection && debtProjection.ledger_outstanding !== null && debtProjection.ledger_outstanding !== undefined;
+  const debt = hasLedger
     ? {
         total_outstanding: Math.round(Number(debtProjection.ledger_outstanding ?? 0) * 100) / 100,
         collection_state: debtProjection.snapshot_collection_state ?? debtRow?.collection_state ?? null,
@@ -225,7 +226,7 @@ export async function GET(_req: Request, { params }: Params) {
         calculated_at: debtProjection.last_event_at ?? null,
         basis: "company_debt_current (ledger ของ debt_events) — ไม่คำนวณดอกเบี้ย/ค่าปรับซ้ำ",
       }
-    : debtRow ?? null
+    : null
 
   // Business events reach a relationship two ways: already resolved to this
   // company (partner_id) or only linked via the raw LINE thread so far

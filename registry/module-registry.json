@@ -13671,7 +13671,8 @@
       "purpose_th": "WORKSPACE FRAME — BUSINESS UI SHELL ใหม่ตาม reference ของ Owner",
       "exports": [
         "WorkspaceFrame",
-        "WorkspaceToolNavigation"
+        "WorkspaceToolNavigation",
+        "validateChatResult"
       ],
       "status": "active"
     },

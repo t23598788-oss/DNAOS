@@ -552,7 +552,7 @@ const QUERY_MAP: Record<string, QueryFn> = {
       .order("expense_date", { ascending: false })
       .limit(200);
     if (error) throw new Error(error.message);
-    const rows = (data ?? []).map((e: any) => { const { receipt_document_id: _rid, submitted_by_line_user_id: _uid, ...rest } = e; return rest; });
+    const rows = (data ?? []).map((e: any) => { const { submitted_by_line_user_id: _uid, ...rest } = e; return rest; });
     if (!allowed) return { expenses: rows };
     // company_expenses ไม่มี organization_id/owner โดยตรง — เจ้าของพิสูจน์ได้
     // ทาง receipt_document_id -> receipt_documents.customer_company_id ใน

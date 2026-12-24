@@ -47,8 +47,8 @@ const RECEIPT_COLUMNS = [
   { key: "type", label: "ประเภท" },
   { key: "party", label: "ผู้ส่ง/ผู้ขาย" },
   { key: "amount", label: "จำนวนเงิน" },
-  { key: "status", label: "สถานะจริง" },
-  { key: "ref", label: "แหล่งที่มา / รหัสอ้างอิง" },
+  { key: "status", label: "สถานะ" },
+  { key: "reference", label: "เลขที่อ้างอิง" },
 ];
 
 /**
@@ -65,34 +65,31 @@ async function receiptTable(scope: DataScope): Promise<ChatResult> {
       sourceReference: "engines/validation/dispatcher.ts#receipt.list",
     };
   }
-  const payload = res.data as { receipts?: Record<string, unknown>[]; total?: number };
-  const all = payload.receipts ?? [];
+  const payload = res.data as { receipts?: unknown; total?: unknown };
+  if (!Array.isArray(payload.receipts)) {
+    return { type: "error", code: "QUERY_FAILED", message: "อ่านหลักฐานรับเงินไม่สำเร็จ", sourceReference: "engines/validation/dispatcher.ts#receipt.list" };
+  }
+  const all = payload.receipts as Record<string, unknown>[];
+  const total = typeof payload.total === "number" ? payload.total : all.length;
   const allowed = await getVisibleCompanyIds(scope);
   const owned = allowed
     ? all.filter((r) => Boolean(r.customer_company_id) && allowed.has(String(r.customer_company_id)))
     : all;
-  const excluded = all.length - owned.length;
 
   const rows = owned.map((r) => [
     String(r.document_date ?? r.transaction_datetime ?? "—").slice(0, 10),
     String(r.document_type ?? "—"),
-    [r.sender_name, r.vendor_name].filter(Boolean).join(" · ") || "—",
+    [r.sender_name, r.vendor_name, r.partner_name].filter(Boolean).join(" · ") || "—",
     r.amount === null || r.amount === undefined
       ? "—"
       : `${Number(r.amount).toLocaleString("th-TH", { maximumFractionDigits: 2 })} THB`,
     [r.status, r.payment_verified ? "verified" : "unverified", r.verification_level]
       .filter(Boolean)
       .join(" · "),
-    `receipt_documents:${String(r.id ?? "—")}`,
+    String(r.reference_number ?? "—"),
   ]);
   if (rows.length === 0) {
-    rows.push([
-      "ไม่พบข้อมูล",
-      `ไม่พบหลักฐานรับเงินที่พิสูจน์เจ้าของได้จากบัญชีนี้ (อ่านทั้งหมด ${all.length} แถว, ไม่มีหลักฐานบริษัท ${excluded} แถว)`,
-      "—", "—", "receipt_documents",
-    ]);
-  } else if (excluded > 0) {
-    rows.push(["หมายเหตุ", `ไม่แสดง ${excluded} แถวที่ไม่มีหลักฐานผูกกับบริษัทของบัญชีนี้`, "UNVERIFIED", "—", "receipt_documents"]);
+    rows.push(["—", "ไม่พบหลักฐานรับเงินของบัญชีนี้", "—", "—", "—", "—"]);
   }
 
   // แถวที่มีไฟล์สลิปจริง (media_mime_type จาก dispatcher) แสดงเป็น media block
@@ -120,7 +117,7 @@ async function receiptTable(scope: DataScope): Promise<ChatResult> {
       kind: "media" as const,
       id: `receipt-media-${i}`,
       media: mimeOf(r).startsWith("image/") ? ("image" as const) : ("pdf" as const),
-      name: [r.sender_name, r.vendor_name].filter(Boolean).join(" · ") || `หลักฐาน ${String(r.id).slice(0, 8)}`,
+      name: [r.sender_name, r.vendor_name].filter(Boolean).join(" · ") || "หลักฐาน",
       src: `/api/workspace/account-file?path=${encodeURIComponent(bucketPath(r.media_path))}`,
       mime: mimeOf(r),
       ref: `receipt_documents:${String(r.id)}`,
@@ -132,7 +129,7 @@ async function receiptTable(scope: DataScope): Promise<ChatResult> {
         {
           kind: "table",
           id: "receipts",
-          title: `หลักฐานรับเงินของบัญชีนี้ (${owned.length} รายการจริง)`,
+          title: `แสดง ${owned.length} รายการ จากทั้งหมด ${total} รายการ`,
           columns: RECEIPT_COLUMNS,
           rows,
         },
@@ -142,7 +139,7 @@ async function receiptTable(scope: DataScope): Promise<ChatResult> {
   }
   return {
     type: "table",
-    title: `หลักฐานรับเงินของบัญชีนี้ (${owned.length} รายการจริง)`,
+    title: `แสดง ${owned.length} รายการ จากทั้งหมด ${total} รายการ`,
     table: { columns: RECEIPT_COLUMNS, rows },
   };
 }

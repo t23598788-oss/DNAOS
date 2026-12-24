@@ -11,7 +11,7 @@ import { normalizeThaiColloquial } from "@/cognitive/normalize";
 import { translate as translateEntities } from "@/services/ai/translator";
 import { dispatch as dispatchCommand, triggerWeather, triggerGeocoding } from "@/engines/validation/dispatcher";
 import type { DispatchResult } from "@/engines/validation/dispatcher";
-import { getTrustedDate } from "@/core/runtime/time";
+import { getTrustedDate, getBusinessTimezone } from "@/core/runtime/time";
 import { ensureTraceId, addStep } from "@/core/runtime/trace";
 import { SYSTEM_GUIDE_TEXT, systemGuideResult } from "@/app/api/chat/_lib/systemGuideResult";
 import { composeBoard, isDocumentLookup, type BoardResponse } from "@/cognitive/board";
@@ -385,10 +385,10 @@ export async function answerExternalFact(rawText: string, knownCustomer?: { id: 
   // instead of patching one exact spelling at a time forever.
   const text = normalizeThaiColloquial(rawText);
   if (TODAY_DATE_PATTERN.test(text)) {
-    const now = new Date();
+    const now = getTrustedDate();
     return {
       sender: "ai", type: "text",
-      text: `วันนี้วันที่ ${now.toLocaleDateString("th-TH", { weekday: "long", year: "numeric", month: "long", day: "numeric" })} ครับ`,
+      text: `วันนี้วันที่ ${now.toLocaleDateString("th-TH", { timeZone: getBusinessTimezone(), weekday: "long", year: "numeric", month: "long", day: "numeric" })} ครับ`,
     };
   }
 
@@ -1231,8 +1231,14 @@ async function runCognitiveCore(
 
   // DNA OS controlled external interpretation.
   // Independent of unrestricted AI fallback.
+  // Connect the existing weather capability to the internal Workspace
+  // processing path: Workspace mode (allowAiFallback === false) enables
+  // grounded weather unless it is explicitly disabled.
+  const allowGroundedWeather =
+    opts?.allowGroundedWeather === true ||
+    (opts?.allowAiFallback === false && opts?.allowGroundedWeather !== false);
   if (
-    opts?.allowGroundedWeather === true &&
+    allowGroundedWeather &&
     gatewayContext?.ownerId &&
     gatewayContext?.sessionId &&
     !knownCustomer &&
@@ -1276,7 +1282,8 @@ async function runCognitiveCore(
         type: "text",
         text: "ยังตรวจสอบข้อมูลพยากรณ์อากาศให้ครบถ้วนไม่ได้ครับ กรุณาลองอีกครั้ง"
       };
-    } catch {
+    } catch (err) {
+      console.error("[weather] grounded weather failed:", err);
       return {
         sender: "ai",
         type: "text",

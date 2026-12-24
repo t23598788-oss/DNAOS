@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T18:00:57.380Z",
+  "generated_at": "2026-12-24T09:49:36.881Z",
   "version": 1,
   "nodes": [
     {
@@ -9757,7 +9757,7 @@
           "name": "answerExternalFact",
           "kind": "function",
           "line_start": 43,
-          "line_end": 90
+          "line_end": 91
         }
       ]
     },
@@ -22787,8 +22787,8 @@
       ],
       "data_tables": [
         "companies",
+        "company_debt_current",
         "connect_external_identities",
-        "debt_events",
         "debt_snapshots",
         "line_outbound_drafts"
       ],
@@ -22808,19 +22808,19 @@
           "name": "getCanonicalDebtForCompany",
           "kind": "function",
           "line_start": 33,
-          "line_end": 47
+          "line_end": 51
         },
         {
           "name": "isDebtInquiry",
           "kind": "function",
-          "line_start": 49,
-          "line_end": 51
+          "line_start": 53,
+          "line_end": 55
         },
         {
           "name": "answerDebtInquiry",
           "kind": "function",
-          "line_start": 83,
-          "line_end": 124
+          "line_start": 87,
+          "line_end": 128
         }
       ],
       "import_sites": [
@@ -25542,7 +25542,7 @@
           "name": "GET",
           "kind": "function",
           "line_start": 19,
-          "line_end": 359
+          "line_end": 360
         }
       ],
       "import_sites": [
@@ -77312,7 +77312,8 @@
       "purpose_th": "WORKSPACE FRAME — BUSINESS UI SHELL ใหม่ตาม reference ของ Owner",
       "exports": [
         "WorkspaceFrame",
-        "WorkspaceToolNavigation"
+        "WorkspaceToolNavigation",
+        "validateChatResult"
       ],
       "status": "OK",
       "runtime_entry_point": false,
@@ -77365,10 +77366,16 @@
           "line_end": 2521
         },
         {
+          "name": "validateChatResult",
+          "kind": "function",
+          "line_start": 2854,
+          "line_end": 2976
+        },
+        {
           "name": "WorkspaceToolNavigation",
           "kind": "function",
-          "line_start": 3010,
-          "line_end": 3050
+          "line_start": 3152,
+          "line_end": 3192
         }
       ],
       "import_sites": [
@@ -77611,6 +77618,7 @@
         "module:engines/documents/types.ts",
         "module:engines/validation/dispatcher.ts",
         "module:plugins/capabilities.ts",
+        "module:presentation/business-display/businessDisplayModel.ts",
         "module:services/canonical/document-detail.ts",
         "module:services/canonical/document-list.ts",
         "module:services/canonical/read-model.ts",
@@ -77640,86 +77648,86 @@
         {
           "name": "documentIntentType",
           "kind": "function",
-          "line_start": 66,
-          "line_end": 70
+          "line_start": 67,
+          "line_end": 71
         },
         {
           "name": "partnerDossierIntentName",
           "kind": "function",
-          "line_start": 79,
-          "line_end": 106
+          "line_start": 80,
+          "line_end": 107
         },
         {
           "name": "FinanceSummaryResponse",
           "kind": "type",
-          "line_start": 197,
-          "line_end": 209
+          "line_start": 198,
+          "line_end": 210
         },
         {
           "name": "financeResult",
           "kind": "function",
-          "line_start": 268,
-          "line_end": 304
+          "line_start": 269,
+          "line_end": 305
         },
         {
           "name": "documentNumberFromMessage",
           "kind": "function",
-          "line_start": 362,
-          "line_end": 369
+          "line_start": 363,
+          "line_end": 370
         },
         {
           "name": "documentResult",
           "kind": "function",
-          "line_start": 371,
-          "line_end": 544
+          "line_start": 372,
+          "line_end": 545
         },
         {
           "name": "renderCanonicalDetailHtml",
           "kind": "function",
-          "line_start": 556,
-          "line_end": 601
+          "line_start": 557,
+          "line_end": 602
         },
         {
           "name": "timelineResult",
           "kind": "function",
-          "line_start": 605,
-          "line_end": 696
+          "line_start": 606,
+          "line_end": 697
         },
         {
           "name": "dispatcherTableResult",
           "kind": "function",
-          "line_start": 703,
-          "line_end": 793
+          "line_start": 704,
+          "line_end": 1063
         },
         {
           "name": "accountListCommand",
           "kind": "function",
-          "line_start": 797,
-          "line_end": 810
+          "line_start": 1067,
+          "line_end": 1080
         },
         {
           "name": "accountListResult",
           "kind": "function",
-          "line_start": 916,
-          "line_end": 956
+          "line_start": 1186,
+          "line_end": 1226
         },
         {
           "name": "directReadResult",
           "kind": "function",
-          "line_start": 958,
-          "line_end": 976
+          "line_start": 1228,
+          "line_end": 1246
         },
         {
           "name": "buildChatResult",
           "kind": "function",
-          "line_start": 1026,
-          "line_end": 1123
+          "line_start": 1296,
+          "line_end": 1393
         },
         {
           "name": "messageInboxResult",
           "kind": "function",
-          "line_start": 1126,
-          "line_end": 1175
+          "line_start": 1396,
+          "line_end": 1445
         }
       ],
       "import_sites": [
@@ -77729,108 +77737,113 @@
           "resolved_target": "app/api/chat/_lib/chatResultTypes.ts"
         },
         {
-          "specifier": "./chatResultTypes",
+          "specifier": "@/presentation/business-display/businessDisplayModel",
           "line": 15,
+          "resolved_target": "presentation/business-display/businessDisplayModel.ts"
+        },
+        {
+          "specifier": "./chatResultTypes",
+          "line": 16,
           "resolved_target": "app/api/chat/_lib/chatResultTypes.ts"
         },
         {
           "specifier": "@/engines/documents/document-editor",
-          "line": 16,
+          "line": 17,
           "resolved_target": "engines/documents/document-editor.ts"
         },
         {
           "specifier": "@/engines/documents/engine",
-          "line": 17,
+          "line": 18,
           "resolved_target": "engines/documents/engine.ts"
         },
         {
           "specifier": "@/engines/validation/dispatcher",
-          "line": 18,
+          "line": 19,
           "resolved_target": "engines/validation/dispatcher.ts"
         },
         {
           "specifier": "./partnerDossierResult",
-          "line": 19,
+          "line": 20,
           "resolved_target": "app/api/chat/_lib/partnerDossierResult.ts"
         },
         {
           "specifier": "./connectionPanelResult",
-          "line": 20,
+          "line": 21,
           "resolved_target": "app/api/chat/_lib/connectionPanelResult.ts"
         },
         {
           "specifier": "@/services/canonical/document-list",
-          "line": 21,
+          "line": 22,
           "resolved_target": "services/canonical/document-list.ts"
         },
         {
           "specifier": "@/engines/documents/a4-master",
-          "line": 24,
+          "line": 25,
           "resolved_target": "engines/documents/a4-master.ts"
         },
         {
           "specifier": "@/engines/documents/types",
-          "line": 25,
+          "line": 26,
           "resolved_target": "engines/documents/types.ts"
         },
         {
           "specifier": "@/services/canonical/document-detail",
-          "line": 26,
+          "line": 27,
           "resolved_target": "services/canonical/document-detail.ts"
         },
         {
           "specifier": "./questionFrame",
-          "line": 27,
+          "line": 28,
           "resolved_target": "app/api/chat/_lib/questionFrame.ts"
         },
         {
           "specifier": "./accountFinance",
-          "line": 28,
+          "line": 29,
           "resolved_target": "app/api/chat/_lib/accountFinance.ts"
         },
         {
           "specifier": "@/core/authority/data-scope-context",
-          "line": 29,
+          "line": 30,
           "resolved_target": "core/authority/data-scope-context.ts"
         },
         {
           "specifier": "@/services/canonical/read-model",
-          "line": 30,
+          "line": 31,
           "resolved_target": "services/canonical/read-model.ts"
         },
         {
           "specifier": "@/services/supabase/queries",
-          "line": 31,
+          "line": 32,
           "resolved_target": "services/supabase/queries.ts"
         },
         {
           "specifier": "@/core/runtime/trace",
-          "line": 32,
+          "line": 33,
           "resolved_target": "core/runtime/trace.ts"
         },
         {
           "specifier": "@/core/connector-loader",
-          "line": 38,
+          "line": 39,
           "resolved_target": "core/connector-loader.ts"
         },
         {
           "specifier": "@/engines/connect/platformAccounts",
-          "line": 39,
+          "line": 40,
           "resolved_target": "engines/connect/platformAccounts.ts"
         },
         {
           "specifier": "@/engines/connect/kodchatAccounts",
-          "line": 40,
+          "line": 41,
           "resolved_target": "engines/connect/kodchatAccounts.ts"
         },
         {
           "specifier": "@/services/supabase/queries",
-          "line": 41,
+          "line": 42,
           "resolved_target": "services/supabase/queries.ts"
         },
         {
           "specifier": "@/plugins/capabilities",
-          "line": 42,
+          "line": 43,
           "resolved_target": "plugins/capabilities.ts"
         }
       ]
@@ -90485,6 +90498,7 @@
         "module:app/api/chat/_lib/connectionPanelResult.ts",
         "module:app/api/chat/_lib/partnerDossierResult.ts",
         "module:app/api/chat/_lib/questionPlan.ts",
+        "module:app/api/chat/_lib/resultContract.ts",
         "module:app/workspace/WorkspaceFrame.tsx",
         "module:app/workspace/_lib/businessTools.ts",
         "module:app/workspace/_lib/jobDisplayModel.ts",
@@ -90648,8 +90662,8 @@
         {
           "name": "BusinessDisplayRenderer",
           "kind": "function",
-          "line_start": 475,
-          "line_end": 487
+          "line_start": 459,
+          "line_end": 472
         }
       ],
       "import_sites": [
@@ -96822,8 +96836,8 @@
         {
           "name": "businessCommandResult",
           "kind": "function",
-          "line_start": 154,
-          "line_end": 184
+          "line_start": 151,
+          "line_end": 181
         }
       ],
       "import_sites": [
@@ -96915,7 +96929,7 @@
           "name": "accountFinanceResult",
           "kind": "function",
           "line_start": 75,
-          "line_end": 354
+          "line_end": 356
         }
       ],
       "import_sites": [
@@ -116564,6 +116578,11 @@
     {
       "source": "module:app/api/chat/_lib/resultContract.ts",
       "target": "module:plugins/capabilities.ts",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/api/chat/_lib/resultContract.ts",
+      "target": "module:presentation/business-display/businessDisplayModel.ts",
       "label": "imports"
     },
     {
