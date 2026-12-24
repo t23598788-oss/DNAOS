@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { getTrustedTime, getTrustedTimeMs } from "@/core/runtime/time";
 
 // Phase 2.3A: core must not import services/* directly (registry/
 // dependency-graph.json: allowed_imports.core = ["registry"]). loadConfigs
@@ -22,7 +23,7 @@ export function clearConfigCache(): void {
 }
 
 export async function loadConfigs(db: SupabaseClient): Promise<RulesConfig> {
-  if (_cache && Date.now() < _cacheExpiry) return _cache;
+  if (_cache && getTrustedTimeMs() < _cacheExpiry) return _cache;
 
   const { data, error } = await db
     .from("app_configs")
@@ -42,7 +43,7 @@ export async function loadConfigs(db: SupabaseClient): Promise<RulesConfig> {
 
   _cache = configs;
   _cacheMeta = meta;
-  _cacheExpiry = Date.now() + CACHE_TTL;
+  _cacheExpiry = getTrustedTimeMs() + CACHE_TTL;
   return configs;
 }
 
@@ -93,7 +94,7 @@ export function audit(engine: string, inputs: object, rules: object, result: obj
     inputs: inputs as Record<string, unknown>,
     rules_used: rules as Record<string, unknown>,
     result: result as Record<string, unknown>,
-    calculated_at: new Date().toISOString(),
+    calculated_at: getTrustedTime(),
   };
 }
 
@@ -134,7 +135,7 @@ export function assertAllKnown(inputs: VerifiedValue[]): void {
 }
 
 export function assertNotStale(inputs: VerifiedValue[]): void {
-  const now = Date.now();
+  const now = getTrustedTimeMs();
   const stale = inputs.filter((i) => {
     if (!i.refreshed_at || !i.staleness_hours) return false;
     const ageHours = (now - new Date(i.refreshed_at).getTime()) / (1000 * 60 * 60);

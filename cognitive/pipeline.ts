@@ -5,12 +5,14 @@ import { getOwnedKodchatAccount } from "@/engines/connect/kodchatAccounts";
 import { CAPABILITIES, TOOLS } from "@/plugins/capabilities";
 import { invokeAiGateway } from "@/services/ai/gateway";
 import { loadConfigs, getNum, getConfigUpdatedAt } from "@/core/config-loader";
-import { getKhonKaenWeatherNow, getKhonKaenWeatherForDay } from "@/engines/weather";
 import { getAllBangchakFuelPrices } from "@/engines/fuel-live";
 import { getLatestExchangeRates } from "@/engines/bot-exchange-rate";
 import { normalizeThaiColloquial } from "@/cognitive/normalize";
 import { translate as translateEntities } from "@/services/ai/translator";
-import { dispatch as dispatchCommand } from "@/engines/validation/dispatcher";
+import { dispatch as dispatchCommand, triggerWeather, triggerGeocoding } from "@/engines/validation/dispatcher";
+import type { DispatchResult } from "@/engines/validation/dispatcher";
+import { getTrustedDate, getBusinessTimezone } from "@/core/runtime/time";
+import { ensureTraceId, addStep } from "@/core/runtime/trace";
 import { SYSTEM_GUIDE_TEXT, systemGuideResult } from "@/app/api/chat/_lib/systemGuideResult";
 import { composeBoard, isDocumentLookup, type BoardResponse } from "@/cognitive/board";
 import { evaluate, type ExecutionOutput } from "@/cognitive/evaluation";
@@ -367,17 +369,26 @@ const TODAY_DATE_PATTERN = /วันนี้.*วันที่เท่า�
 
 type ChatReply = { sender: "ai"; type: "text"; text: string };
 
-async function answerExternalFact(rawText: string): Promise<ChatReply | null> {
+const WEATHER_CODE_TH: Record<number, string> = {
+  0: "ท้องฟ้าแจ่มใส", 1: "แจ่มใสเป็นส่วนใหญ่", 2: "มีเมฆบางส่วน", 3: "มีเมฆมาก",
+  45: "หมอก", 48: "หมอกน้ำแข็ง",
+  51: "ฝนละอองเบา", 53: "ฝนละอองปานกลาง", 55: "ฝนละอองหนัก",
+  61: "ฝนตกเบา", 63: "ฝนตกปานกลาง", 65: "ฝนตกหนัก",
+  80: "ฝนตกเป็นช่วงๆ เบา", 81: "ฝนตกเป็นช่วงๆ ปานกลาง", 82: "ฝนตกเป็นช่วงๆ หนัก",
+  95: "พายุฝนฟ้าคะนอง", 96: "พายุฝนฟ้าคะนองมีลูกเห็บเบา", 99: "พายุฝนฟ้าคะนองมีลูกเห็บหนัก",
+};
+
+export async function answerExternalFact(rawText: string, knownCustomer?: { id: string; name: string } | null): Promise<ChatReply | null> {
   // Real fix, owner-reported 2026-07-30: "วันที่ห้ามีฝนมั้ย" matched nothing —
   // "มั้ย" isn't "ไหม" and "ห้า" isn't "5" to a literal regex. Normalize
   // spoken/informal Thai to a canonical form BEFORE any pattern below runs,
   // instead of patching one exact spelling at a time forever.
   const text = normalizeThaiColloquial(rawText);
   if (TODAY_DATE_PATTERN.test(text)) {
-    const now = new Date();
+    const now = getTrustedDate();
     return {
       sender: "ai", type: "text",
-      text: `วันนี้วันที่ ${now.toLocaleDateString("th-TH", { weekday: "long", year: "numeric", month: "long", day: "numeric" })} ครับ`,
+      text: `วันนี้วันที่ ${now.toLocaleDateString("th-TH", { timeZone: getBusinessTimezone(), weekday: "long", year: "numeric", month: "long", day: "numeric" })} ครับ`,
     };
   }
 
@@ -400,84 +411,222 @@ async function answerExternalFact(rawText: string): Promise<ChatReply | null> {
     }
   }
 
+
+
   if (WEATHER_PATTERN.test(text)) {
+    const traceId = ensureTraceId(text);
+    // Location interpretation (language processing) stays here, in the
+    // Cognitive Pipeline — the Weather Engine (engines/weather.ts) only
+    // forwards caller-supplied parameters through the central Gateway.
+    const locationQuery = text
+      .replace(/วันที่\s*\d{1,2}/g, "")
+      .replace(/สภาพอากาศ|พยากรณ์อากาศ|อากาศ|อุณหภูมิ|ฝนจะตก|ฝนตก|จะมีฝน|มีฝน|พายุ/g, "")
+      .replace(/วันนี้|ตอนนี้|พรุ่งนี้|มะรืนนี้|มะรืน/g, "")
+      .replace(/เป็นอย่างไร|เป็นยังไง|เป็นไง|เท่าไหร่|เท่าไร|หรือเปล่า|ไหม|มั้ย|ครับ|ค่ะ|หน่อย/g, "")
+      .replace(/^(?:ขอ)\s+/g, "")
+      .replace(/^(?:ดู|เช็ก|เช็ค|ที่|จังหวัด|อำเภอ|จ\.)\s*/g, "")
+      .replace(/^(?:ที่|จังหวัด|อำเภอ|จ\.)\s*/, "")
+      .replace(/[?？]/g, "")
+      .trim();
+
+    let place: { latitude: number; longitude: number; timezone: string; label: string } | null = null;
+
+    if (locationQuery) {
+      // Resolve named locations through the existing triggerGeocoding().
+      let geoResult: DispatchResult | null = null;
+      try {
+        geoResult = await triggerGeocoding({ name: locationQuery });
+      } catch {
+        geoResult = null;
+      }
+      if (!geoResult || !geoResult.ok) {
+        // Preserve the structured diagnostic internally; never expose it.
+        addStep(traceId, { layer: "cognitive", module: "pipeline", action: "weather.geocoding", input: { name: locationQuery }, output: {}, duration_ms: 0, error: geoResult?.diagnostic?.errorCode ?? "GEOCODING_FAILED" });
+        return {
+          sender: "ai", type: "text",
+          text: "เรียกข้อมูลสถานที่ไม่สำเร็จตอนนี้ครับ (แหล่งข้อมูลภายนอกไม่ตอบสนอง) ลองใหม่อีกครั้งครับ",
+        };
+      }
+      const geoData = geoResult.data as { results?: unknown[] } | null;
+      const geoResults = Array.isArray(geoData?.results) ? geoData!.results : [];
+      if (geoResults.length === 0) {
+        return {
+          sender: "ai", type: "text",
+          text: "ไม่พบสถานที่ที่ระบุครับ กรุณาระบุจังหวัดหรือเมืองใหม่",
+        };
+      }
+      if (geoResults.length > 1) {
+        const names = geoResults
+          .map((r: any) => `${r?.name ?? ""}${r?.admin1 ? ", " + r.admin1 : ""}${r?.country ? " (" + r.country + ")" : ""}`.trim())
+          .filter(Boolean)
+          .join(", ");
+        return {
+          sender: "ai", type: "text",
+          text: `พบหลายสถานที่: ${names} — กรุณาระบุให้ชัดเจนขึ้นครับ`,
+        };
+      }
+      const r = geoResults[0] as any;
+      if (typeof r?.latitude !== "number" || typeof r?.longitude !== "number") {
+        return {
+          sender: "ai", type: "text",
+          text: "ไม่พบพิกัดของสถานที่ที่ระบุครับ กรุณาระบุจังหวัดหรือเมืองใหม่",
+        };
+      }
+      place = {
+        latitude: r.latitude,
+        longitude: r.longitude,
+        timezone: typeof r.timezone === "string" && r.timezone ? r.timezone : "auto",
+        label: typeof r.name === "string" && r.name ? r.name : locationQuery,
+      };
+    } else if (knownCustomer) {
+      // Preserve authorized customer GPS resolution; never substitute.
+      try {
+        const { getCustomerGps } = await import("@/services/supabase/queries");
+        const gps = await getCustomerGps(knownCustomer.id);
+        if (gps && typeof gps.lat === "number" && typeof gps.lng === "number") {
+          place = { latitude: gps.lat, longitude: gps.lng, timezone: "auto", label: knownCustomer.name };
+        }
+      } catch {
+        place = null;
+      }
+      if (!place) {
+        return {
+          sender: "ai", type: "text",
+          text: "ต้องการตรวจสอบสภาพอากาศที่จังหวัดหรือเมืองไหนครับ",
+        };
+      }
+    } else {
+      return {
+        sender: "ai", type: "text",
+        text: "ต้องการตรวจสอบสภาพอากาศที่จังหวัดหรือเมืองไหนครับ",
+      };
+    }
+
+    // Time interpretation stays here; the Weather Engine receives only
+    // caller-supplied parameters. Use the shared runtime clock and resolve
+    // calendar dates in the target timezone.
+    // Resolve calendar dates in the target location timezone. When the
+    // destination timezone is unknown ("auto" or missing), do NOT silently
+    // substitute UTC or the business timezone; relative day-of-month queries
+    // cannot be resolved without a concrete destination timezone.
+    const tzForDates = place.timezone && place.timezone !== "auto" ? place.timezone : null;
+    const now = getTrustedDate();
+
     const isTomorrow = /พรุ่งนี้/.test(text);
-    const isDayAfter = /มะรืนนี้/.test(text);
-
-    const dayOfMonthMatch = text.match(/วันที่\s*(\d{1,2})(?!\s*บาท)/);
-    let specificDayOffset: number | null = null;
-    let specificDateLabel = "";
-    if (dayOfMonthMatch && !isTomorrow && !isDayAfter) {
-      const targetDay = Number(dayOfMonthMatch[1]);
-      if (targetDay >= 1 && targetDay <= 31) {
-        const now = new Date();
-        const candidate = new Date(now.getFullYear(), now.getMonth(), targetDay);
-        if (candidate.getDate() === targetDay && candidate < now) {
-          candidate.setMonth(candidate.getMonth() + 1);
+    const isDayAfter = /มะรืนนี้|มะรืน/.test(text);
+    let offset = 0;
+    let dayLabel = "วันนี้";
+    if (isTomorrow) { offset = 1; dayLabel = "พรุ่งนี้"; }
+    else if (isDayAfter) { offset = 2; dayLabel = "มะรืนนี้"; }
+    else {
+      const m = text.match(/วันที่\s*(\d{1,2})(?!\s*บาท)/);
+      if (m) {
+        const targetDay = Number(m[1]);
+        if (targetDay < 1 || targetDay > 31) {
+          return {
+            sender: "ai", type: "text",
+            text: `วันที่ ${targetDay} ไม่ถูกต้องหรืออยู่นอกช่วงที่พยากรณ์อากาศได้ครับ`,
+          };
         }
-        if (candidate.getDate() === targetDay) {
-          const diffDays = Math.round((candidate.setHours(0, 0, 0, 0) - now.setHours(0, 0, 0, 0)) / 86_400_000);
-          specificDayOffset = diffDays;
-          specificDateLabel = candidate.toLocaleDateString("th-TH", { day: "numeric", month: "long" });
+                  let foundOffset = -1;
+        if (tzForDates) {
+          for (let i = 0; i <= 15; i++) {
+            const cand = new Date(now.getTime() + i * 86_400_000);
+            const d = Number(new Intl.DateTimeFormat("en-CA", { timeZone: tzForDates, day: "2-digit" }).formatToParts(cand).find((p) => p.type === "day")?.value ?? "0");
+            if (d === targetDay) { foundOffset = i; break; }
+          }
         }
+        if (foundOffset < 0) {
+          return {
+            sender: "ai", type: "text",
+            text: `วันที่ ${targetDay} ไม่ถูกต้องหรืออยู่นอกช่วงที่พยากรณ์อากาศได้ครับ`,
+          };
+        }
+        offset = foundOffset;
+        const cand = new Date(now.getTime() + offset * 86_400_000);
+        dayLabel = tzForDates
+          ? cand.toLocaleDateString("th-TH", { timeZone: tzForDates, day: "numeric", month: "long" })
+          : cand.toLocaleDateString("th-TH", { day: "numeric", month: "long" });
       }
     }
 
-    if (specificDayOffset !== null) {
-      if (specificDayOffset < 0 || specificDayOffset > 15) {
-        return { sender: "ai", type: "text", text: `วันที่ ${specificDateLabel} อยู่นอกช่วงที่พยากรณ์อากาศแม่นยำได้ (ทำนายล่วงหน้าได้จริงประมาณ 16 วัน) ยังตอบไม่ได้ตอนนี้ครับ ต้องรอใกล้วันนั้นก่อน` };
-      }
-      const forecast = await getKhonKaenWeatherForDay(specificDayOffset);
-      if (forecast) {
-        const rainLine = forecast.rainChancePct != null
-          ? `โอกาสฝนตก ${forecast.rainChancePct}%${forecast.rainSumMm ? ` (คาดปริมาณฝนรวม ${forecast.rainSumMm} มม.)` : ""}`
-          : null;
-        return {
-          sender: "ai", type: "text",
-          text: [
-            `พยากรณ์อากาศ จ.ขอนแก่น วันที่ ${specificDateLabel} (${forecast.date}): ${forecast.conditionTh} อุณหภูมิ ${forecast.tempMinC}–${forecast.tempMaxC}°C`,
-            rainLine,
-            "(ข้อมูลพยากรณ์จริงจาก Open-Meteo)",
-          ].filter((s): s is string => Boolean(s)).join("\n"),
-        };
-      }
-      return { sender: "ai", type: "text", text: "เรียกข้อมูลพยากรณ์อากาศไม่สำเร็จตอนนี้ครับ (แหล่งข้อมูลภายนอกไม่ตอบสนอง) ลองใหม่อีกครั้งครับ" };
+    const params = {
+      latitude: place.latitude,
+      longitude: place.longitude,
+      timezone: place.timezone,
+      forecast_days: offset + 1,
+      current: ["temperature_2m", "precipitation", "weather_code"],
+      daily: ["weather_code", "precipitation_probability_max", "precipitation_sum", "temperature_2m_max", "temperature_2m_min"],
+    };
+
+    // DNA OS Weather Trigger — the single internal entry point for weather.
+    let result: DispatchResult | null = null;
+    try {
+      result = await triggerWeather(params);
+    } catch {
+      result = null;
+    }
+    if (!result || !result.ok) {
+      addStep(traceId, { layer: "cognitive", module: "pipeline", action: "weather.forecast", input: params, output: {}, duration_ms: 0, error: result?.diagnostic?.errorCode ?? "WEATHER_FAILED" });
+      return {
+        sender: "ai", type: "text",
+        text: "เรียกข้อมูลอากาศไม่สำเร็จตอนนี้ครับ (แหล่งข้อมูลภายนอกไม่ตอบสนอง) ลองใหม่อีกครั้งครับ",
+      };
     }
 
-    if (isTomorrow || isDayAfter) {
-      const dayOffset = isDayAfter ? 2 : 1;
-      const forecast = await getKhonKaenWeatherForDay(dayOffset);
-      if (forecast) {
-        const rainLine = forecast.rainChancePct != null
-          ? `โอกาสฝนตก ${forecast.rainChancePct}%${forecast.rainSumMm ? ` (คาดปริมาณฝนรวม ${forecast.rainSumMm} มม.)` : ""}`
-          : null;
-        return {
-          sender: "ai", type: "text",
-          text: [
-            `พยากรณ์อากาศ จ.ขอนแก่น ${isDayAfter ? "มะรืนนี้" : "พรุ่งนี้"} (${forecast.date}): ${forecast.conditionTh} อุณหภูมิ ${forecast.tempMinC}–${forecast.tempMaxC}°C`,
-            rainLine,
-            "(ข้อมูลพยากรณ์จริงจาก Open-Meteo)",
-          ].filter((s): s is string => Boolean(s)).join("\n"),
-        };
-      }
-      return { sender: "ai", type: "text", text: "เรียกข้อมูลพยากรณ์อากาศไม่สำเร็จตอนนี้ครับ (แหล่งข้อมูลภายนอกไม่ตอบสนอง) ลองใหม่อีกครั้งครับ" };
-    }
+    const data = result.data as {
+      current?: { temperature_2m?: number; weather_code?: number; precipitation?: number };
+      daily?: {
+        time?: string[];
+        weather_code?: number[];
+        precipitation_probability_max?: number[];
+        precipitation_sum?: number[];
+        temperature_2m_max?: number[];
+        temperature_2m_min?: number[];
+      };
+    };
 
-    const weather = await getKhonKaenWeatherNow();
-    if (weather) {
-      const rainLine = weather.rainChanceTodayPct != null
-        ? `โอกาสฝนตกวันนี้ ${weather.rainChanceTodayPct}%${weather.rainTodayMm ? ` (คาดปริมาณฝนรวม ${weather.rainTodayMm} มม.)` : ""}`
-        : null;
+    if (offset === 0) {
+      const code = data?.current?.weather_code;
+      const temp = data?.current?.temperature_2m;
+      if (typeof code !== "number" || typeof temp !== "number") {
+        return { sender: "ai", type: "text", text: "เรียกข้อมูลอากาศไม่สำเร็จตอนนี้ครับ (แหล่งข้อมูลภายนอกไม่ตอบสนอง) ลองใหม่อีกครั้งครับ" };
+      }
+      const rainPct = data?.daily?.precipitation_probability_max?.[0];
+      const rainSum = data?.daily?.precipitation_sum?.[0];
+      const rainLine = typeof rainPct === "number"
+        ? `โอกาสฝนตกวันนี้ ${rainPct}% (คาดปริมาณฝนรวม ${typeof rainSum === "number" ? rainSum : "ไม่มีข้อมูล"} มม.)`
+        : (typeof rainSum === "number" ? `คาดปริมาณฝนรวม ${rainSum} มม. (ไม่มีข้อมูลโอกาสฝนตก)` : "ไม่มีข้อมูลโอกาสฝนตกหรือปริมาณฝน");
       return {
         sender: "ai", type: "text",
         text: [
-          `สภาพอากาศ จ.ขอนแก่น ตอนนี้: ${weather.conditionTh} อุณหภูมิ ${weather.temperatureC}°C`,
+          `สภาพอากาศ ${place.label} ตอนนี้: ${WEATHER_CODE_TH[code] ?? "ไม่ทราบสภาพอากาศแน่ชัด"} อุณหภูมิ ${temp}°C`,
           rainLine,
           "(ข้อมูลจริงจาก Open-Meteo, real-time)",
         ].filter((s): s is string => Boolean(s)).join("\n"),
       };
     }
-    return { sender: "ai", type: "text", text: "เรียกข้อมูลอากาศไม่สำเร็จตอนนี้ครับ (แหล่งข้อมูลภายนอกไม่ตอบสนอง) ลองใหม่อีกครั้งครับ" };
+
+    const code = data?.daily?.weather_code?.[offset];
+    const tempMax = data?.daily?.temperature_2m_max?.[offset];
+    const tempMin = data?.daily?.temperature_2m_min?.[offset];
+    if (typeof code !== "number" || typeof tempMax !== "number" || typeof tempMin !== "number") {
+      return { sender: "ai", type: "text", text: "เรียกข้อมูลอากาศไม่สำเร็จตอนนี้ครับ (แหล่งข้อมูลภายนอกไม่ตอบสนอง) ลองใหม่อีกครั้งครับ" };
+    }
+    const rainPct = data?.daily?.precipitation_probability_max?.[offset];
+    const rainSum = data?.daily?.precipitation_sum?.[offset];
+    const rainLine = typeof rainPct === "number"
+      ? `โอกาสฝนตก ${rainPct}% (คาดปริมาณฝนรวม ${typeof rainSum === "number" ? rainSum : "ไม่มีข้อมูล"} มม.)`
+      : (typeof rainSum === "number" ? `คาดปริมาณฝนรวม ${rainSum} มม. (ไม่มีข้อมูลโอกาสฝนตก)` : "ไม่มีข้อมูลโอกาสฝนตกหรือปริมาณฝน");
+    const date = data?.daily?.time?.[offset] ?? "";
+    return {
+      sender: "ai", type: "text",
+      text: [
+        `พยากรณ์อากาศ ${place.label} ${dayLabel} (${date}): ${WEATHER_CODE_TH[code] ?? "ไม่ทราบสภาพอากาศแน่ชัด"} อุณหภูมิ ${tempMin}–${tempMax}°C`,
+        rainLine,
+        "(ข้อมูลพยากรณ์จริงจาก Open-Meteo)",
+      ].filter((s): s is string => Boolean(s)).join("\n"),
+    };
   }
 
   if (EXCHANGE_RATE_PATTERN.test(text)) {
@@ -977,7 +1126,7 @@ export async function runCognitivePipeline(
   // Workspace selection contract: เมื่อ false ระบบจะไม่เรียก Cline/AI ใด ๆ
   // แทนคำตอบที่หาไม่พบ แต่จะรายงานว่าข้อมูลส่วนใดขาด (ค่าเริ่มต้น = พฤติกรรมเดิม
   // สำหรับผู้เรียกอื่น เช่น /ask)
-  opts?: { allowAiFallback?: boolean },
+  opts?: { allowAiFallback?: boolean; allowGroundedWeather?: boolean },
 ): Promise<PipelineResult> {
   // Central Intent Dispatcher, checked first — see classifyClientCommand()'s
   // header comment.
@@ -1046,7 +1195,7 @@ async function runCognitiveCore(
   knownCustomer?: { id: string; name: string } | null,
   gatewayContext?: GatewayContext,
   workerTransport?: ClineWorkerTransport,
-  opts?: { allowAiFallback?: boolean },
+  opts?: { allowAiFallback?: boolean; allowGroundedWeather?: boolean },
 ): Promise<PipelineResult> {
   const allowAiFallback = opts?.allowAiFallback !== false;
   // Owner directive (2026-08-01): "เกี่ยวกับเรื่องการเงินเอกสารไม่ต้องให้ ai
@@ -1080,7 +1229,70 @@ async function runCognitiveCore(
   const navIntercept = tryNavigationIntercept(message);
   if (navIntercept) return navIntercept;
 
-  const factReply = await answerExternalFact(message);
+  // DNA OS controlled external interpretation.
+  // Independent of unrestricted AI fallback.
+  // Connect the existing weather capability to the internal Workspace
+  // processing path: Workspace mode (allowAiFallback === false) enables
+  // grounded weather unless it is explicitly disabled.
+  const allowGroundedWeather =
+    opts?.allowGroundedWeather === true ||
+    (opts?.allowAiFallback === false && opts?.allowGroundedWeather !== false);
+  if (
+    allowGroundedWeather &&
+    gatewayContext?.ownerId &&
+    gatewayContext?.sessionId &&
+    !knownCustomer &&
+    !contactContext &&
+    !/^DELETE:/i.test(message.trim()) &&
+    WEATHER_PATTERN.test(normalizeThaiColloquial(message)) &&
+    !FUEL_PRICE_PATTERN.test(message) &&
+    !EXCHANGE_RATE_PATTERN.test(message)
+  ) {
+    try {
+      const { answerGroundedWeather } =
+        await import("@/cognitive/weather-grounded-answer");
+
+      const grounded = await answerGroundedWeather(
+        message,
+        gatewayContext
+      );
+
+      if (grounded.ok) {
+        return {
+          sender: "ai",
+          type: "text",
+          text: grounded.text
+        };
+      }
+
+      if (
+        grounded.error === "CLARIFICATION_REQUIRED" ||
+        grounded.error === "AMBIGUOUS_LOCATION" ||
+        grounded.error === "LOCATION_NOT_FOUND"
+      ) {
+        return {
+          sender: "ai",
+          type: "text",
+          text: "ต้องการตรวจสอบสภาพอากาศที่จังหวัดหรือเมืองไหน และวันไหนครับ"
+        };
+      }
+
+      return {
+        sender: "ai",
+        type: "text",
+        text: "ยังตรวจสอบข้อมูลพยากรณ์อากาศให้ครบถ้วนไม่ได้ครับ กรุณาลองอีกครั้ง"
+      };
+    } catch (err) {
+      console.error("[weather] grounded weather failed:", err);
+      return {
+        sender: "ai",
+        type: "text",
+        text: "ขณะนี้ยังตรวจสอบข้อมูลสภาพอากาศไม่ได้ครับ กรุณาลองอีกครั้ง"
+      };
+    }
+  }
+
+  const factReply = await answerExternalFact(message, knownCustomer);
   if (factReply) return factReply;
 
   if (/^DELETE:/.test(message)) {

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T05:17:01.223Z",
+  "generated_at": "2026-12-24T09:49:37.169Z",
   "nodes": [
     {
       "id": "layer:core",
@@ -336,7 +336,9 @@
         "module:components/pwa/PwaRegistration.tsx",
         "module:config/system-links.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:workers/account-settings-entry/app/layout.tsx"
+      ],
       "commands": [],
       "events": [],
       "capabilities": [],
@@ -793,6 +795,8 @@
         "module:supabase/functions/line-webhook-v2/engines/authorization-check.ts",
         "module:supabase/functions/line-webhook-v2/engines/event-followup.ts",
         "module:supabase/functions/line-webhook-v2/engines/owner-dispatcher.ts",
+        "module:supabase/functions/line-webhook-v2/engines/print-jobs.ts",
+        "module:supabase/functions/line-webhook-v2/engines/process-classified-image.ts",
         "module:supabase/functions/line-webhook-v2/handlers/file.ts",
         "module:supabase/functions/line-webhook-v2/handlers/follow.ts",
         "module:supabase/functions/line-webhook-v2/handlers/image.ts",
@@ -1281,7 +1285,9 @@
         "module:core/auth/devReviewAccess.ts",
         "module:services/supabase/browser.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:workers/account-settings-entry/middleware.ts"
+      ],
       "commands": [],
       "events": [],
       "capabilities": [],
@@ -1626,7 +1632,9 @@
       "status": "OK",
       "runtime_callable": false,
       "provider": "UNKNOWN",
-      "dependencies": [],
+      "dependencies": [
+        "module:core/runtime/time.ts"
+      ],
       "dependents": [
         "module:cognitive/memory/index.ts"
       ],
@@ -1679,7 +1687,8 @@
       "provider": "UNKNOWN",
       "dependencies": [
         "module:cognitive/reflection/engine.ts",
-        "module:cognitive/state/types.ts"
+        "module:cognitive/state/types.ts",
+        "module:core/runtime/time.ts"
       ],
       "dependents": [
         "module:cognitive/executor/index.ts",
@@ -1823,15 +1832,17 @@
         "module:cognitive/reflection/index.ts",
         "module:cognitive/situation/index.ts",
         "module:cognitive/state/index.ts",
+        "module:cognitive/weather-grounded-answer.ts",
         "module:core/config-loader.ts",
         "module:core/connector-loader.ts",
+        "module:core/runtime/time.ts",
+        "module:core/runtime/trace.ts",
         "module:engines/bot-exchange-rate.ts",
         "module:engines/connect/kodchatAccounts.ts",
         "module:engines/connect/platformAccounts.ts",
         "module:engines/documents/qa.ts",
         "module:engines/fuel-live.ts",
         "module:engines/validation/dispatcher.ts",
-        "module:engines/weather.ts",
         "module:plugins/capabilities.ts",
         "module:services/ai/gateway.ts",
         "module:services/ai/translator.ts",
@@ -1843,7 +1854,11 @@
         "module:app/api/command/route.ts",
         "module:app/api/internal/line/command/route.ts",
         "module:app/api/internal/openclaw/command/route.ts",
-        "module:scripts/owner-company-routing-test.ts"
+        "module:scripts/owner-company-routing-test.ts",
+        "module:tests/llm-full-chain.test.ts",
+        "module:tests/llm-workspace-weather.test.ts",
+        "module:tests/weather-location-time.integration.test.ts",
+        "module:tests/weather-location-time.test.ts"
       ],
       "commands": [],
       "events": [],
@@ -2371,7 +2386,10 @@
         "module:registry/commands/workflows.json.ts"
       ],
       "dependents": [
-        "module:core/executor/init.ts"
+        "module:core/executor/init.ts",
+        "module:engines/validation/dispatcher.ts",
+        "module:plugins/capability-manager.ts",
+        "module:plugins/platform/mac/window-executor.ts"
       ],
       "commands": [],
       "events": [],
@@ -2413,6 +2431,7 @@
         "module:core/shared/types.ts"
       ],
       "dependents": [
+        "module:plugins/capability-manager.ts",
         "module:plugins/executor.ts",
         "module:plugins/registerAllDrivers.ts"
       ],
@@ -2449,15 +2468,23 @@
       "runtime_callable": false,
       "provider": "UNKNOWN",
       "dependencies": [
+        "module:core/authority/data-scope-context.ts",
+        "module:core/authority/data-scope.ts",
+        "module:core/runtime/time.ts",
         "module:core/runtime/trace.ts",
         "module:core/shared/types.ts",
+        "module:gateway/command-def.ts",
+        "module:gateway/supabase.ts",
+        "module:registry/capability-registry.json.ts",
         "module:registry/index.ts"
       ],
       "dependents": [
         "module:app/api/dbd/route.ts",
         "module:engines/business-intelligence/ingestion.ts",
         "module:engines/business.ts",
+        "module:engines/index.ts",
         "module:engines/integration-gateway/event-bus/bus.ts",
+        "module:engines/validation/dispatcher.ts",
         "module:engines/workspace/destructiveActionGate.ts",
         "module:engines/workspace/devLoopSession.ts",
         "module:engines/workspace/evidenceStore.ts",
@@ -2468,8 +2495,16 @@
         "module:engines/workspace/snapshotStore.ts",
         "module:local-runtime/runtime-registration-test.ts",
         "module:local-runtime/workspace-root-verifier-acceptance-test.ts",
+        "module:scripts/watch-registry.ts",
         "module:tests/dna-os-core-acceptance.test.ts",
-        "module:tests/dna-os-event-wiring.test.ts"
+        "module:tests/dna-os-db-persistence.test.ts",
+        "module:tests/dna-os-event-wiring.test.ts",
+        "module:tests/mission-03b-f1-audit.test.ts",
+        "module:tests/mission-03b-f2-audit.test.ts",
+        "module:tests/mission-03b-f3-audit.test.ts",
+        "module:tests/mission-03b-f4-audit.test.ts",
+        "module:tests/mission-03b-instruction-assembly.test.ts",
+        "module:tests/runtime-time.test.ts"
       ],
       "commands": [],
       "events": [],
@@ -2526,16 +2561,23 @@
       "status": "OK",
       "runtime_callable": false,
       "provider": "UNKNOWN",
-      "dependencies": [],
+      "dependencies": [
+        "module:core/runtime/time.ts",
+        "module:core/shared/types.ts"
+      ],
       "dependents": [
         "module:app/api/chat/_lib/resultContract.ts",
         "module:app/api/chat/route.ts",
         "module:app/api/dbd/route.ts",
         "module:app/api/traces/route.ts",
         "module:cognitive/executor/index.ts",
+        "module:cognitive/pipeline.ts",
         "module:core/runtime/engine.ts",
         "module:engines/validation/dispatcher.ts",
-        "module:scripts/chat-execution-trace.test.ts"
+        "module:scripts/chat-execution-trace.test.ts",
+        "module:tests/mission-03b-f1-audit.test.ts",
+        "module:tests/runtime-time.test.ts",
+        "module:tests/shared-core-diagnostic.test.ts"
       ],
       "commands": [],
       "events": [],
@@ -2564,12 +2606,14 @@
         "module:core/executor/registry.ts",
         "module:core/runtime/contextBroker.ts",
         "module:core/runtime/engine.ts",
+        "module:core/runtime/trace.ts",
         "module:engines/business.ts",
         "module:engines/debt/calculator.ts",
         "module:engines/debt/engine.ts",
         "module:engines/debt/interest.ts",
         "module:engines/distance.selfDescription.ts",
         "module:engines/documents/selfDescription.ts",
+        "module:engines/fuel-live.ts",
         "module:engines/impact/engine.ts",
         "module:engines/partner/timeline.ts",
         "module:engines/storage/classifier.ts",
@@ -2577,6 +2621,8 @@
         "module:engines/storage/engine.ts",
         "module:engines/storage/evidenceEngine.ts",
         "module:engines/storage/selfDescription.ts",
+        "module:engines/validation/dispatcher.ts",
+        "module:engines/weather.ts",
         "module:engines/workspace/dependencyDiscovery/common.ts",
         "module:engines/workspace/dependencyDiscovery/diff.ts",
         "module:engines/workspace/dependencyDiscovery/generate.ts",
@@ -3224,13 +3270,24 @@
       "status": "OK",
       "runtime_callable": false,
       "provider": "UNKNOWN",
-      "dependencies": [],
-      "dependents": [
-        "module:cognitive/pipeline.ts"
+      "dependencies": [
+        "module:core/connector-loader.ts",
+        "module:core/shared/types.ts",
+        "module:gateway/supabase.ts"
       ],
-      "commands": [],
+      "dependents": [
+        "module:cognitive/pipeline.ts",
+        "module:engines/validation/dispatcher.ts",
+        "module:tests/fuel-dispatch-isolated.test.ts",
+        "module:tests/fuel-live.test.ts"
+      ],
+      "commands": [
+        "fuel.price.live"
+      ],
       "events": [],
-      "capabilities": [],
+      "capabilities": [
+        "gateway.fuel.livePrices"
+      ],
       "health": "OK",
       "cost_source": "UNKNOWN"
     },
@@ -3243,13 +3300,42 @@
       "status": "OK",
       "runtime_callable": false,
       "provider": "UNKNOWN",
-      "dependencies": [],
-      "dependents": [
-        "module:cognitive/pipeline.ts"
+      "dependencies": [
+        "module:core/connector-loader.ts",
+        "module:core/shared/types.ts",
+        "module:gateway/supabase.ts"
       ],
-      "commands": [],
+      "dependents": [
+        "module:engines/validation/dispatcher.ts",
+        "module:tests/weather-central.test.ts"
+      ],
+      "commands": [
+        "weather.forecast",
+        "weather.historical",
+        "weather.historical_forecast",
+        "weather.marine",
+        "weather.air_quality",
+        "weather.flood",
+        "weather.ensemble",
+        "weather.climate",
+        "weather.seasonal",
+        "weather.elevation",
+        "weather.geocoding"
+      ],
       "events": [],
-      "capabilities": [],
+      "capabilities": [
+        "gateway.weather.forecast",
+        "gateway.weather.historical",
+        "gateway.weather.historical_forecast",
+        "gateway.weather.marine",
+        "gateway.weather.air_quality",
+        "gateway.weather.flood",
+        "gateway.weather.ensemble",
+        "gateway.weather.climate",
+        "gateway.weather.seasonal",
+        "gateway.weather.elevation",
+        "gateway.weather.geocoding"
+      ],
       "health": "OK",
       "cost_source": "UNKNOWN"
     },
@@ -3294,6 +3380,7 @@
       "provider": "UNKNOWN",
       "dependencies": [
         "module:core/config-loader.ts",
+        "module:core/runtime/engine.ts",
         "module:engines/business.ts",
         "module:engines/capacity.ts",
         "module:engines/cost.ts",
@@ -3309,7 +3396,8 @@
       ],
       "dependents": [
         "module:local-runtime/runtime-registration-test.ts",
-        "module:local-runtime/workspace-root-verifier-acceptance-test.ts"
+        "module:local-runtime/workspace-root-verifier-acceptance-test.ts",
+        "module:tests/dna-os-db-persistence.test.ts"
       ],
       "commands": [],
       "events": [],
@@ -3539,17 +3627,24 @@
         "module:core/authority/data-scope-context.ts",
         "module:core/authority/data-scope.ts",
         "module:core/config/company-settings.ts",
+        "module:core/executor/engine.ts",
+        "module:core/runtime/engine.ts",
+        "module:core/runtime/time.ts",
         "module:core/runtime/trace.ts",
+        "module:core/shared/types.ts",
         "module:engines/capacity.ts",
         "module:engines/commission.ts",
         "module:engines/cost.ts",
         "module:engines/debt/tracking.ts",
+        "module:engines/fuel-live.ts",
         "module:engines/governance/hardcode-decision-engine.ts",
         "module:engines/material-resolver.ts",
         "module:engines/partner/timeline.ts",
         "module:engines/quote-price.ts",
         "module:engines/vehicle-selector.ts",
+        "module:engines/weather.ts",
         "module:registry/command-registry.json.ts",
+        "module:registry/index.ts",
         "module:services/supabase/queries.ts"
       ],
       "dependents": [
@@ -3561,12 +3656,21 @@
         "module:app/api/v1/query/route.ts",
         "module:cognitive/executor/index.ts",
         "module:cognitive/pipeline.ts",
+        "module:cognitive/weather-evidence.ts",
         "module:engines/events/message-linkage.ts",
+        "module:gateway/command-def.ts",
         "module:scripts/ai-data-scope-and-identity.test.ts",
         "module:scripts/ai-data-scope-live-check.ts",
         "module:scripts/chat-execution-trace.test.ts",
         "module:scripts/core-chain-execution-test.ts",
-        "module:scripts/rule72-gate.test.ts"
+        "module:scripts/rule72-gate.test.ts",
+        "module:tests/fuel-dispatch-isolated.test.ts",
+        "module:tests/shared-core-diagnostic.test.ts",
+        "module:tests/weather-central.test.ts",
+        "module:tests/weather-evidence.test.ts",
+        "module:tests/weather-grounded-answer.test.ts",
+        "module:tests/weather-location-time.integration.test.ts",
+        "module:tests/weather-location-time.test.ts"
       ],
       "commands": [
         "invoice.items",
@@ -3683,7 +3787,11 @@
       "runtime_callable": false,
       "provider": "UNKNOWN",
       "dependencies": [
+        "module:core/executor/engine.ts",
+        "module:core/executor/registry.ts",
         "module:core/plugins/toolPermissionPolicy.ts",
+        "module:plugins/registerAllDrivers.ts",
+        "module:plugins/runtime/platform.ts",
         "module:services/plugins/toolPermissions.ts"
       ],
       "dependents": [
@@ -3996,6 +4104,7 @@
         "module:plugins/drivers/vscode.ts"
       ],
       "dependents": [
+        "module:plugins/capability-manager.ts",
         "module:plugins/executor.ts"
       ],
       "commands": [],
@@ -4232,6 +4341,7 @@
       "runtime_callable": false,
       "provider": "UNKNOWN",
       "dependencies": [
+        "module:core/executor/engine.ts",
         "module:plugins/platform/mac/applescript.ts"
       ],
       "dependents": [
@@ -4255,6 +4365,7 @@
       "provider": "UNKNOWN",
       "dependencies": [],
       "dependents": [
+        "module:plugins/capability-manager.ts",
         "module:plugins/platform/mac/mac-platform.ts"
       ],
       "commands": [],
@@ -4575,7 +4686,9 @@
       "status": "OK",
       "runtime_callable": false,
       "provider": "UNKNOWN",
-      "dependencies": [],
+      "dependencies": [
+        "module:core/runtime/time.ts"
+      ],
       "dependents": [
         "module:app/api/admin/ide/_lib/artifactRuntime.ts",
         "module:app/api/explain/route.ts",
@@ -4644,7 +4757,6 @@
       ],
       "dependents": [
         "module:app/account/line-oa/page.tsx",
-        "module:app/account/settings/page.tsx",
         "module:app/admin/partners/page.tsx",
         "module:app/admin/payouts/page.tsx",
         "module:app/api/account/avatar/route.ts",
@@ -4694,9 +4806,13 @@
         "module:app/api/admin/finance-summary/route.ts",
         "module:app/api/admin/finance/audit/route.ts",
         "module:app/api/admin/finance/transactions/route.ts",
+        "module:app/api/admin/ide/_lib/alertRuntime.ts",
         "module:app/api/admin/ide/_lib/businessAcceptanceRuntime.ts",
+        "module:app/api/admin/ide/_lib/businessFailureBridge.ts",
         "module:app/api/admin/ide/_lib/canonicalJobTransportRuntime.ts",
+        "module:app/api/admin/ide/_lib/edgeFunctionWorkerRuntime.ts",
         "module:app/api/admin/ide/_lib/jobRecoveryRuntime.ts",
+        "module:app/api/admin/ide/_lib/monitoringRuntime.ts",
         "module:app/api/admin/ide/_lib/switchBasedOrchestratorRuntime.ts",
         "module:app/api/admin/ide/_lib/usageMeterRuntime.ts",
         "module:app/api/admin/ide/_lib/workerSettingsRuntime.ts",
@@ -4733,6 +4849,7 @@
         "module:app/api/admin/publications/route.ts",
         "module:app/api/admin/pulse/route.ts",
         "module:app/api/admin/quotation-queue/route.ts",
+        "module:app/api/admin/receipt-documents/[id]/acknowledge/route.ts",
         "module:app/api/admin/receipt-documents/[id]/company/route.ts",
         "module:app/api/admin/receipt-documents/[id]/confirm/route.ts",
         "module:app/api/admin/receipt-documents/[id]/reject/route.ts",
@@ -4865,16 +4982,23 @@
         "module:gateway/connectors.ts",
         "module:gateway/document-artifact-storage.ts",
         "module:gateway/payment-acknowledgement.ts",
+        "module:gateway/supabase.ts",
         "module:presenter/enricher.ts",
         "module:presenter/explainer.ts",
+        "module:scripts/_probe-question-plan.ts",
         "module:scripts/ai-data-scope-live-check.ts",
+        "module:scripts/autosave-runtime-test.ts",
+        "module:scripts/batch35-anchor-correction.ts",
+        "module:scripts/business-failure-bridge-test.ts",
         "module:scripts/canonical-finance-acceptance-test.ts",
         "module:scripts/canonical-phase-c-acceptance-test.ts",
         "module:scripts/canonical-phase-d-acceptance-test.ts",
         "module:scripts/connect-identity-cutover-test.ts",
         "module:scripts/demo-full-pipeline-part2.ts",
+        "module:scripts/job-contract-cross-runtime-test.ts",
         "module:scripts/public-catalog-authority-audit.ts",
         "module:scripts/public-catalog-publish-e2e.ts",
+        "module:scripts/settings-real-wiring-test.ts",
         "module:scripts/workspace-job-path-test.ts",
         "module:services/ai/gateway.ts",
         "module:services/ai/gatewayUsageMeter.ts",
@@ -4890,7 +5014,9 @@
         "module:services/supabase/realtime.ts",
         "module:services/supabase/state-cache.ts",
         "module:services/usage/accountMeter.ts",
-        "module:tests/e2e/kbank-payment-flow.test.ts"
+        "module:tests/e2e/kbank-payment-flow.test.ts",
+        "module:tests/weather-location-time.test.ts",
+        "module:workers/account-settings-entry/app/account/settings/page.tsx"
       ],
       "commands": [
         "partner.profile"
@@ -5371,6 +5497,7 @@
       ],
       "dependents": [
         "module:core/runtime/engine.ts",
+        "module:engines/validation/dispatcher.ts",
         "module:tests/dna-os-core-acceptance.test.ts",
         "module:tests/dna-os-event-wiring.test.ts"
       ],
@@ -5777,6 +5904,7 @@
         "module:app/api/admin/connectors/_lib/catalog.ts",
         "module:app/api/admin/connectors/_lib/connectRuntime.ts",
         "module:app/api/admin/connectors/route.ts",
+        "module:app/api/admin/ide/_lib/alertRegistry.ts",
         "module:app/api/admin/ide/_lib/providerRegistryRuntime.ts",
         "module:app/api/admin/ide/_lib/workerAdapters/digitalOceanWorkerAdapter.ts",
         "module:app/api/admin/provider-settings/[providerId]/rotate/route.ts",
@@ -5827,6 +5955,7 @@
         "module:app/api/admin/connectors/_lib/connectRuntime.ts",
         "module:app/api/admin/connectors/discover/[slug]/route.ts",
         "module:app/api/admin/ide/_lib/businessFailureBridge.ts",
+        "module:app/api/admin/ide/_lib/edgeFunctionWorkerRuntime.ts",
         "module:app/api/admin/provider-settings/[providerId]/rotate/route.ts",
         "module:app/api/admin/provider-settings/[providerId]/route.ts",
         "module:app/api/chat/_lib/resultContract.ts",
@@ -5850,6 +5979,8 @@
         "module:engines/domains/cloudflare.ts",
         "module:engines/domains/hostinger.ts",
         "module:engines/domains/railway-binding.ts",
+        "module:engines/fuel-live.ts",
+        "module:engines/weather.ts",
         "module:gateway/connectors.ts",
         "module:registry/communication.ts",
         "module:registry/line-richmenu.ts",
@@ -5858,7 +5989,12 @@
         "module:scripts/connect-core-acceptance-test.ts",
         "module:scripts/digitalocean-connector-credential-resolution-test.ts",
         "module:services/ai/geminiCredential.ts",
-        "module:tests/gmail-readonly-inbox.test.ts"
+        "module:tests/fuel-dispatch-isolated.test.ts",
+        "module:tests/fuel-live.test.ts",
+        "module:tests/gmail-readonly-inbox.test.ts",
+        "module:tests/llm-full-chain.test.ts",
+        "module:tests/weather-central.test.ts",
+        "module:tests/weather-location-time.integration.test.ts"
       ],
       "commands": [],
       "events": [],
@@ -6128,7 +6264,6 @@
       "dependents": [
         "module:app/OperationalWorkspace.tsx",
         "module:app/account/change-password/ChangePasswordForm.tsx",
-        "module:app/account/settings/AccountSettingsForm.tsx",
         "module:app/admin/relationships/workspace.tsx",
         "module:app/login/page.tsx",
         "module:app/register/page.tsx",
@@ -6539,7 +6674,6 @@
         "module:app/account/create-document/page.tsx",
         "module:app/account/line-oa/page.tsx",
         "module:app/account/partners/page.tsx",
-        "module:app/account/settings/page.tsx",
         "module:app/admin/devices/page.tsx",
         "module:app/admin/layout.tsx",
         "module:app/admin/operations/page.tsx",
@@ -6552,7 +6686,8 @@
         "module:app/oauth/authorize/page.tsx",
         "module:app/partner/layout.tsx",
         "module:app/user/layout.tsx",
-        "module:core/auth/index.ts"
+        "module:core/auth/index.ts",
+        "module:workers/account-settings-entry/app/account/settings/page.tsx"
       ],
       "commands": [],
       "events": [],
@@ -11618,6 +11753,7 @@
         "module:engines/connect/contactState.ts"
       ],
       "dependents": [
+        "module:app/api/admin/ide/_lib/alertRuntime.ts",
         "module:app/api/admin/line-customers/[lineUserId]/reply/route.ts",
         "module:app/api/admin/line-customers/[lineUserId]/send-debt/route.ts",
         "module:app/api/admin/line-customers/[lineUserId]/send-document/route.ts",
@@ -11628,6 +11764,7 @@
         "module:app/api/cron/supabase-project-status/route.ts",
         "module:app/api/internal/line/document-artifact/route.ts",
         "module:app/api/workspace/send/route.ts",
+        "module:engines/rules/dispatch.ts",
         "module:gateway/actions.ts",
         "module:gateway/payment-acknowledgement.ts",
         "module:scripts/business-failure-bridge-test.ts",
@@ -12227,7 +12364,8 @@
         "module:supabase/functions/line-webhook-v2/engines/auto-confirm-payment.ts",
         "module:supabase/functions/line-webhook-v2/engines/ocr-classify.ts",
         "module:supabase/functions/line-webhook-v2/engines/owner-dispatcher.ts",
-        "module:supabase/functions/line-webhook-v2/engines/print-jobs.ts"
+        "module:supabase/functions/line-webhook-v2/engines/print-jobs.ts",
+        "module:supabase/functions/line-webhook-v2/engines/response.ts"
       ],
       "dependents": [
         "module:supabase/functions/ai-callback/index.ts",
@@ -12249,7 +12387,9 @@
       "status": "OK",
       "runtime_callable": false,
       "provider": "UNKNOWN",
-      "dependencies": [],
+      "dependencies": [
+        "module:supabase/functions/line-webhook-v2/engines/response.ts"
+      ],
       "dependents": [
         "module:supabase/functions/line-webhook-v2/engines/process-classified-image.ts",
         "module:supabase/functions/line-webhook-v2/handlers/postback.ts"
@@ -13554,6 +13694,7 @@
         "module:app/api/admin/workspace/route.ts",
         "module:engines/governance/hardcode-dependency-context.ts",
         "module:engines/storage/engine.ts",
+        "module:engines/workspace/destructiveActionGate.ts",
         "module:engines/workspace/migrationEngine.ts",
         "module:engines/workspace/registerCommands.ts",
         "module:local-runtime/workspace-acceptance-test.ts",
@@ -14666,7 +14807,8 @@
       "dependents": [
         "module:engines/workspace/destructiveActionGate.ts",
         "module:engines/workspace/registerFileCommands.ts",
-        "module:local-runtime/file-existence-acceptance-test.ts"
+        "module:local-runtime/file-existence-acceptance-test.ts",
+        "module:scripts/watch-registry.ts"
       ],
       "commands": [],
       "events": [],
@@ -14727,7 +14869,8 @@
         "module:engines/workspace/destructiveActionGate.ts",
         "module:engines/workspace/evidenceStore.ts",
         "module:engines/workspace/registerFileCommands.ts",
-        "module:local-runtime/file-existence-acceptance-test.ts"
+        "module:local-runtime/file-existence-acceptance-test.ts",
+        "module:scripts/watch-registry.ts"
       ],
       "commands": [],
       "events": [],
@@ -14748,6 +14891,7 @@
         "module:core/runtime/engine.ts",
         "module:core/shared/types.ts",
         "module:engines/storage/adapters/trashAdapter.ts",
+        "module:engines/workspace/dependencyRegistry.ts",
         "module:engines/workspace/fileExistenceRegistry.ts",
         "module:engines/workspace/snapshotStore.ts"
       ],
@@ -15483,10 +15627,17 @@
         "module:app/api/admin/screen-vision/route.ts",
         "module:app/api/chat/_lib/localAiBridge.ts",
         "module:app/api/internal/ai/gateway/route.ts",
+        "module:cognitive/llm-interpreter.ts",
         "module:cognitive/pipeline.ts",
+        "module:cognitive/weather-grounded-answer.ts",
         "module:engines/events/event-builder.ts",
         "module:scripts/ai-caller-cutover-test.ts",
-        "module:scripts/ai-resolver-test.ts"
+        "module:scripts/ai-resolver-test.ts",
+        "module:tests/llm-full-chain.test.ts",
+        "module:tests/llm-interpreter.test.ts",
+        "module:tests/llm-workspace-weather.test.ts",
+        "module:tests/weather-evidence.test.ts",
+        "module:tests/weather-grounded-answer.test.ts"
       ],
       "commands": [],
       "events": [],
@@ -15830,6 +15981,7 @@
         "module:app/api/admin/connectors/providers/[providerId]/prepare/route.ts",
         "module:app/api/admin/connectors/route.ts",
         "module:app/api/admin/provider-settings/[providerId]/request-approval/route.ts",
+        "module:app/api/admin/provider-settings/_lib/providerCredentialMeta.ts",
         "module:app/api/admin/provider-settings/route.ts",
         "module:app/api/gateway/proposals/[id]/decide/route.ts",
         "module:app/api/gateway/proposals/route.ts",
@@ -16420,16 +16572,30 @@
       "runtime_callable": false,
       "provider": "UNKNOWN",
       "dependencies": [
+        "module:app/api/admin/ide/_lib/alertRuntime.ts",
+        "module:app/api/admin/ide/_lib/backupRuntime.ts",
+        "module:app/api/admin/ide/_lib/contextPlannerRuntime.ts",
+        "module:app/api/admin/ide/_lib/continuousOperationsRegistry.ts",
+        "module:app/api/admin/ide/_lib/continuousOperationsRuntime.ts",
         "module:app/api/admin/ide/_lib/executionRegistry.ts",
         "module:app/api/admin/ide/_lib/executionRuntime.ts",
+        "module:app/api/admin/ide/_lib/factoryCompletionRuntime.ts",
+        "module:app/api/admin/ide/_lib/factoryWorkspaceRuntime.ts",
         "module:app/api/admin/ide/_lib/fsSecurity.ts",
+        "module:app/api/admin/ide/_lib/globalFactoryRuntime.ts",
         "module:app/api/admin/ide/_lib/governanceRuntime.ts",
-        "module:app/api/admin/ide/_lib/inspectionRegistry.ts"
+        "module:app/api/admin/ide/_lib/incidentRuntime.ts",
+        "module:app/api/admin/ide/_lib/inspectionRegistry.ts",
+        "module:app/api/admin/ide/_lib/monitoringRuntime.ts",
+        "module:app/api/admin/ide/_lib/recoveryRuntime.ts",
+        "module:app/api/admin/ide/_lib/restoreTestRuntime.ts",
+        "module:app/api/admin/ide/_lib/workerRegistry.ts"
       ],
       "dependents": [
         "module:app/api/admin/ide/_lib/artifactRuntime.ts",
         "module:app/api/admin/ide/_lib/browserInspectionRuntime.ts",
         "module:app/api/admin/ide/_lib/changeSetRuntime.ts",
+        "module:scripts/artifact-test.ts",
         "module:scripts/factory-completion-test.ts",
         "module:scripts/global-factory-test.ts",
         "module:scripts/governance-test.ts",
@@ -16553,14 +16719,21 @@
         "module:app/api/admin/ide/_lib/switchBasedOrchestratorRuntime.ts",
         "module:app/api/admin/ide/_lib/testRuntime.ts",
         "module:app/api/admin/ide/_lib/workerTaskOrchestrator.ts",
+        "module:scripts/alerting-test.ts",
         "module:scripts/artifact-test.ts",
         "module:scripts/autosave-runtime-test.ts",
+        "module:scripts/backup-integrity-test.ts",
         "module:scripts/build-gate-test.ts",
         "module:scripts/build-test.ts",
         "module:scripts/business-failure-bridge-test.ts",
+        "module:scripts/continuous-operations-test.ts",
         "module:scripts/deployment-test.ts",
+        "module:scripts/incident-test.ts",
         "module:scripts/native-factory-flow-test.ts",
+        "module:scripts/operations-test.ts",
+        "module:scripts/recovery-test.ts",
         "module:scripts/release-test.ts",
+        "module:scripts/restore-test-test.ts",
         "module:scripts/review-test.ts",
         "module:scripts/security-intelligence-test.ts",
         "module:scripts/settings-real-wiring-test.ts",
@@ -17151,8 +17324,11 @@
       "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [
+        "module:core/runtime/engine.ts",
         "module:engines/workspace/devLoopSession.ts",
-        "module:engines/workspace/evidenceStore.ts"
+        "module:engines/workspace/evidenceStore.ts",
+        "module:engines/workspace/fileExistenceRegistry.ts",
+        "module:engines/workspace/snapshotStore.ts"
       ],
       "dependents": [],
       "commands": [],
@@ -17585,6 +17761,7 @@
         "module:app/api/admin/ide/_lib/artifactRegistry.ts",
         "module:app/api/admin/ide/_lib/artifactRuntime.ts",
         "module:app/api/admin/ide/_lib/governanceRuntime.ts",
+        "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
         "module:app/api/admin/ide/_lib/queueRuntime.ts"
       ],
       "dependents": [],
@@ -18058,6 +18235,7 @@
       "dependents": [
         "module:app/api/admin/ide/_lib/deploymentRuntime.ts",
         "module:app/api/admin/ide/_lib/globalFactoryRuntime.ts",
+        "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
         "module:scripts/build-factory-completion-report.ts",
         "module:scripts/factory-completion-test.ts",
         "module:scripts/operations-readiness-test.ts",
@@ -18127,9 +18305,11 @@
       ],
       "dependents": [
         "module:app/api/admin/ide/_lib/incidentRuntime.ts",
+        "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
         "module:app/api/admin/ide/_lib/monitoringRuntime.ts",
         "module:scripts/build-global-factory-report.ts",
         "module:scripts/global-factory-test.ts",
+        "module:scripts/incident-test.ts",
         "module:scripts/operations-readiness-test.ts",
         "module:scripts/operations-test.ts"
       ],
@@ -18247,6 +18427,7 @@
       "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [
+        "module:app/api/admin/ide/_lib/artifactRuntime.ts",
         "module:app/api/admin/ide/_lib/fsSecurity.ts",
         "module:app/api/admin/ide/_lib/incidentRuntime.ts",
         "module:app/api/admin/ide/_lib/monitoringRuntime.ts",
@@ -18270,6 +18451,7 @@
       "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [
+        "module:app/api/admin/ide/_lib/artifactRuntime.ts",
         "module:app/api/admin/ide/_lib/factoryCompletionRuntime.ts",
         "module:app/api/admin/ide/_lib/fsSecurity.ts",
         "module:app/api/admin/ide/_lib/globalFactoryRuntime.ts",
@@ -18317,7 +18499,9 @@
       "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [
+        "module:app/api/admin/ide/_lib/artifactRuntime.ts",
         "module:app/api/admin/ide/_lib/fsSecurity.ts",
+        "module:app/api/admin/ide/_lib/globalFactoryRuntime.ts",
         "module:app/api/admin/ide/_lib/incidentRegistry.ts",
         "module:app/api/admin/ide/_lib/incidentRuntime.ts",
         "module:app/api/admin/ide/_lib/monitoringRuntime.ts"
@@ -18348,6 +18532,7 @@
       ],
       "dependents": [
         "module:app/api/admin/ide/_lib/businessFailureBridge.ts",
+        "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
         "module:app/api/admin/ide/_lib/securityDefenseRuntime.ts",
         "module:scripts/business-failure-bridge-test.ts",
         "module:scripts/operations-test.ts",
@@ -18399,12 +18584,14 @@
         "module:app/api/admin/ide/_lib/governanceRuntime.ts",
         "module:app/api/admin/ide/_lib/monitoringRegistry.ts",
         "module:app/api/admin/ide/_lib/queueRuntime.ts",
-        "module:app/api/admin/ide/_lib/releaseRuntime.ts"
+        "module:app/api/admin/ide/_lib/releaseRuntime.ts",
+        "module:services/supabase/queries.ts"
       ],
       "dependents": [
         "module:app/api/admin/ide/_lib/businessFailureBridge.ts",
         "module:app/api/admin/ide/_lib/continuousOperationsRuntime.ts",
         "module:app/api/admin/ide/_lib/incidentRuntime.ts",
+        "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
         "module:app/api/admin/ide/_lib/recoveryRuntime.ts",
         "module:app/api/admin/ide/_lib/securityDefenseRuntime.ts",
         "module:scripts/alerting-test.ts",
@@ -18462,10 +18649,12 @@
         "module:app/api/admin/ide/_lib/alertRuntime.ts",
         "module:app/api/admin/ide/_lib/businessFailureBridge.ts",
         "module:app/api/admin/ide/_lib/continuousOperationsRuntime.ts",
+        "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
         "module:app/api/admin/ide/_lib/recoveryRuntime.ts",
         "module:app/api/admin/ide/_lib/securityDefenseRuntime.ts",
         "module:scripts/alerting-test.ts",
         "module:scripts/business-failure-bridge-test.ts",
+        "module:scripts/continuous-operations-test.ts",
         "module:scripts/incident-test.ts",
         "module:scripts/operations-test.ts",
         "module:scripts/recovery-test.ts"
@@ -18531,6 +18720,7 @@
         "module:app/api/admin/ide/_lib/restoreTestRegistry.ts"
       ],
       "dependents": [
+        "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
         "module:scripts/restore-test-test.ts"
       ],
       "commands": [],
@@ -18577,6 +18767,7 @@
         "module:app/api/admin/ide/_lib/monitoringRuntime.ts"
       ],
       "dependents": [
+        "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
         "module:app/api/cron/operations-loop/route.ts",
         "module:scripts/continuous-operations-test.ts"
       ],
@@ -18598,6 +18789,7 @@
       "dependencies": [],
       "dependents": [
         "module:app/api/admin/ide/_lib/continuousOperationsRuntime.ts",
+        "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
         "module:scripts/continuous-operations-test.ts",
         "module:scripts/operations-readiness-test.ts"
       ],
@@ -18623,6 +18815,7 @@
       ],
       "dependents": [
         "module:app/api/admin/ide/_lib/continuousOperationsRuntime.ts",
+        "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
         "module:app/api/admin/ide/_lib/restoreTestRuntime.ts",
         "module:scripts/backup-integrity-test.ts",
         "module:scripts/restore-test-test.ts"
@@ -18665,11 +18858,14 @@
       "dependencies": [
         "module:app/api/admin/ide/_lib/alertRegistry.ts",
         "module:app/api/admin/ide/_lib/artifactRuntime.ts",
-        "module:app/api/admin/ide/_lib/incidentRuntime.ts"
+        "module:app/api/admin/ide/_lib/incidentRuntime.ts",
+        "module:registry/communication.ts",
+        "module:services/supabase/queries.ts"
       ],
       "dependents": [
         "module:app/api/admin/ide/_lib/businessFailureBridge.ts",
         "module:app/api/admin/ide/_lib/continuousOperationsRuntime.ts",
+        "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
         "module:app/api/admin/ide/_lib/securityDefenseRuntime.ts",
         "module:scripts/alerting-test.ts",
         "module:scripts/business-failure-bridge-test.ts"
@@ -18689,7 +18885,9 @@
       "status": "OK",
       "runtime_callable": false,
       "provider": "UNKNOWN",
-      "dependencies": [],
+      "dependencies": [
+        "module:gateway/connectors.ts"
+      ],
       "dependents": [
         "module:app/api/admin/ide/_lib/alertRuntime.ts",
         "module:scripts/alerting-test.ts"
@@ -18710,6 +18908,7 @@
       "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [
+        "module:app/api/admin/ide/_lib/artifactRuntime.ts",
         "module:app/api/admin/ide/_lib/backupRuntime.ts",
         "module:app/api/admin/ide/_lib/fsSecurity.ts",
         "module:app/api/admin/ide/_lib/restoreTestRegistry.ts",
@@ -18754,9 +18953,11 @@
       "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [
+        "module:app/api/admin/ide/_lib/artifactRuntime.ts",
         "module:app/api/admin/ide/_lib/continuousOperationsRegistry.ts",
         "module:app/api/admin/ide/_lib/continuousOperationsRuntime.ts",
-        "module:app/api/admin/ide/_lib/fsSecurity.ts"
+        "module:app/api/admin/ide/_lib/fsSecurity.ts",
+        "module:app/api/admin/ide/_lib/incidentRuntime.ts"
       ],
       "dependents": [],
       "commands": [],
@@ -18775,6 +18976,7 @@
       "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [
+        "module:app/api/admin/ide/_lib/artifactRuntime.ts",
         "module:app/api/admin/ide/_lib/backupRegistry.ts",
         "module:app/api/admin/ide/_lib/backupRuntime.ts",
         "module:app/api/admin/ide/_lib/fsSecurity.ts"
@@ -18798,6 +19000,7 @@
       "dependencies": [
         "module:app/api/admin/ide/_lib/alertRegistry.ts",
         "module:app/api/admin/ide/_lib/alertRuntime.ts",
+        "module:app/api/admin/ide/_lib/artifactRuntime.ts",
         "module:app/api/admin/ide/_lib/fsSecurity.ts",
         "module:app/api/admin/ide/_lib/incidentRuntime.ts",
         "module:app/api/admin/ide/_lib/monitoringRuntime.ts"
@@ -18825,6 +19028,7 @@
         "module:app/api/admin/ide/_lib/deadEndSweepRuntime.ts",
         "module:app/api/admin/ide/_lib/executionPlanRuntime.ts",
         "module:app/api/admin/ide/_lib/factoryWorkspaceRuntime.ts",
+        "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
         "module:app/api/admin/ide/_lib/managerQuestionRuntime.ts",
         "module:app/api/admin/ide/_lib/switchBasedOrchestratorRuntime.ts",
         "module:app/api/admin/ide/_lib/workerTaskOrchestrator.ts",
@@ -18899,6 +19103,7 @@
         "module:app/api/admin/ide/_lib/workerRegistry.ts"
       ],
       "dependents": [
+        "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
         "module:app/api/admin/ide/_lib/workerTaskOrchestrator.ts",
         "module:scripts/code-worker-bridge-test.ts",
         "module:scripts/factory-workspace-test.ts",
@@ -18956,6 +19161,7 @@
         "module:app/api/admin/ide/_lib/codeWorkerRuntime.ts",
         "module:app/api/admin/ide/_lib/executionPlanRuntime.ts",
         "module:app/api/admin/ide/_lib/factoryWorkspaceRuntime.ts",
+        "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
         "module:app/api/admin/ide/_lib/switchBasedOrchestratorRuntime.ts",
         "module:app/api/admin/ide/_lib/workerTaskOrchestrator.ts",
         "module:scripts/ai-context-test.ts",
@@ -20171,6 +20377,7 @@
         "module:app/api/admin/ide/_lib/workerSelectorRuntime.ts"
       ],
       "dependents": [
+        "module:app/api/admin/ide/_lib/workerTaskOrchestrator.ts",
         "module:scripts/factory-readiness-test.ts"
       ],
       "commands": [],
@@ -20260,6 +20467,7 @@
         "module:app/api/admin/ide/_lib/buildRegistry.ts",
         "module:app/api/admin/ide/_lib/codeWorkerRuntime.ts",
         "module:app/api/admin/ide/_lib/contextPlannerRuntime.ts",
+        "module:app/api/admin/ide/_lib/factoryReadinessGateRuntime.ts",
         "module:app/api/admin/ide/_lib/factoryWorkspaceRuntime.ts",
         "module:app/api/admin/ide/_lib/gitReadOnly.ts",
         "module:app/api/admin/ide/_lib/inspectionRegistry.ts",
@@ -20756,7 +20964,10 @@
       "dependencies": [
         "module:app/api/admin/ide/_lib/artifactRuntime.ts",
         "module:app/api/admin/ide/_lib/costGateRuntime.ts",
-        "module:app/api/admin/ide/_lib/fsSecurity.ts"
+        "module:app/api/admin/ide/_lib/fsSecurity.ts",
+        "module:app/api/admin/ide/_lib/providerRegistryRuntime.ts",
+        "module:core/connector-loader.ts",
+        "module:services/supabase/queries.ts"
       ],
       "dependents": [
         "module:scripts/edge-function-worker-test.ts"
@@ -20966,6 +21177,7 @@
         "module:components/workspace/SystemRealityReportSection.tsx",
         "module:scripts/architecture-summary-test.ts",
         "module:scripts/dead-end-sweep-test.ts",
+        "module:scripts/state-reconcile.ts",
         "module:scripts/system-reality-gaploop-test.ts",
         "module:scripts/system-reality-model-test.ts",
         "module:scripts/system-reality-report-test.ts"
@@ -21150,7 +21362,8 @@
         "module:app/api/admin/ide/_lib/fsSecurity.ts",
         "module:components/ide-shell/IDEWorkspace.tsx",
         "module:core/config-loader.ts",
-        "module:core/config/ide-settings.ts"
+        "module:core/config/ide-settings.ts",
+        "module:services/supabase/queries.ts"
       ],
       "dependents": [],
       "commands": [],
@@ -21200,7 +21413,8 @@
         "module:app/api/admin/ide/_lib/fsSecurity.ts",
         "module:components/ide-shell/IDEWorkspace.tsx",
         "module:core/config-loader.ts",
-        "module:core/config/ide-settings.ts"
+        "module:core/config/ide-settings.ts",
+        "module:services/supabase/queries.ts"
       ],
       "dependents": [],
       "commands": [],
@@ -21550,6 +21764,7 @@
         "module:app/api/admin/connectors/_lib/catalog.ts",
         "module:app/api/admin/connectors/discover/[slug]/route.ts",
         "module:app/api/admin/connectors/providers/route.ts",
+        "module:app/api/admin/ide/_lib/edgeFunctionWorkerRuntime.ts",
         "module:app/api/admin/provider-settings/route.ts",
         "module:scripts/connect-core-acceptance-test.ts",
         "module:scripts/infrastructure-billing-layer-verify.ts"
@@ -21826,7 +22041,8 @@
         "module:app/api/admin/ide/_lib/queueRuntime.ts",
         "module:app/api/admin/ide/_lib/recoveryRuntime.ts",
         "module:core/connector-loader.ts",
-        "module:registry/communication.ts"
+        "module:registry/communication.ts",
+        "module:services/supabase/queries.ts"
       ],
       "dependents": [],
       "commands": [],
@@ -21852,7 +22068,8 @@
         "module:app/api/admin/ide/_lib/monitoringRuntime.ts",
         "module:app/api/admin/ide/_lib/queueRuntime.ts",
         "module:app/api/admin/ide/_lib/recoveryRuntime.ts",
-        "module:core/connector-loader.ts"
+        "module:core/connector-loader.ts",
+        "module:services/supabase/queries.ts"
       ],
       "dependents": [
         "module:app/api/admin/invoices/[invoiceId]/send/route.ts",
@@ -22428,6 +22645,7 @@
       "dependents": [
         "module:app/api/admin/debt-trackings/[id]/events/route.ts",
         "module:engines/canonical/receipt-confirm-flow.ts",
+        "module:scripts/batch35-anchor-correction.ts",
         "module:scripts/canonical-phase-d-acceptance-test.ts"
       ],
       "commands": [],
@@ -22563,7 +22781,9 @@
       "status": "OK",
       "runtime_callable": true,
       "provider": "UNKNOWN",
-      "dependencies": [],
+      "dependencies": [
+        "module:app/api/admin/ide/_lib/systemRealityRuntime.ts"
+      ],
       "dependents": [],
       "commands": [],
       "events": [],
@@ -22867,7 +23087,8 @@
       "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [
-        "module:app/api/admin/ide/_lib/canonicalJobTransportRuntime.ts"
+        "module:app/api/admin/ide/_lib/canonicalJobTransportRuntime.ts",
+        "module:services/supabase/queries.ts"
       ],
       "dependents": [],
       "commands": [],
@@ -24106,6 +24327,7 @@
         "module:app/api/admin/relationships/[relationshipId]/match/route.ts",
         "module:app/api/internal/line/command/route.ts",
         "module:app/api/internal/openclaw/command/route.ts",
+        "module:scripts/_test-connect-crash.ts",
         "module:scripts/connect-identity-cutover-test.ts"
       ],
       "commands": [],
@@ -24528,6 +24750,8 @@
       "dependents": [
         "module:app/api/admin/ide/_lib/workerAdapters/apiWorkerAdapter.ts",
         "module:app/api/admin/ide/_lib/workerAdapters/localModelWorkerAdapter.ts",
+        "module:cognitive/llm-interpreter.ts",
+        "module:cognitive/weather-grounded-answer.ts",
         "module:scripts/ai-caller-cutover-test.ts",
         "module:scripts/ai-resolver-test.ts",
         "module:services/ai/gateway.ts"
@@ -24964,7 +25188,9 @@
       "status": "OK",
       "runtime_callable": false,
       "provider": "UNKNOWN",
-      "dependencies": [],
+      "dependencies": [
+        "module:engines/integration-gateway/evidence/proposalStore.ts"
+      ],
       "dependents": [
         "module:app/api/admin/ai-connection/route.ts",
         "module:app/api/admin/connectors/[id]/route.ts",
@@ -25796,6 +26022,7 @@
         "module:engines/documents/types.ts",
         "module:engines/validation/dispatcher.ts",
         "module:plugins/capabilities.ts",
+        "module:presentation/business-display/businessDisplayModel.ts",
         "module:services/canonical/document-detail.ts",
         "module:services/canonical/document-list.ts",
         "module:services/canonical/read-model.ts",
@@ -26381,7 +26608,10 @@
       "status": "OK",
       "runtime_callable": true,
       "provider": "UNKNOWN",
-      "dependencies": [],
+      "dependencies": [
+        "module:engines/canonical/debt-write.ts",
+        "module:services/supabase/queries.ts"
+      ],
       "dependents": [],
       "commands": [],
       "events": [],
@@ -26464,7 +26694,8 @@
         "module:app/api/admin/_lib/read-scope.ts",
         "module:core/auth/requireAuth.ts",
         "module:core/auth/session.ts",
-        "module:gateway/payment-acknowledgement.ts"
+        "module:gateway/payment-acknowledgement.ts",
+        "module:services/supabase/queries.ts"
       ],
       "dependents": [],
       "commands": [],
@@ -27453,6 +27684,7 @@
         "module:app/api/internal/openclaw/command/route.ts",
         "module:app/api/v1/mcp/business/dispatch/route.ts",
         "module:app/api/v1/query/route.ts",
+        "module:app/api/workspace/account-file/route.ts",
         "module:app/api/workspace/system-runs/route.ts",
         "module:app/workspace/_lib/jobDisplayModel.ts"
       ],
@@ -27480,6 +27712,7 @@
         "module:app/api/internal/line/command/route.ts",
         "module:app/api/internal/openclaw/command/route.ts",
         "module:engines/authority/session-scope.ts",
+        "module:scripts/_probe-question-plan.ts",
         "module:scripts/authority-scope-and-concurrency.test.ts",
         "module:scripts/authority-step1-org-binding.test.ts"
       ],
@@ -27653,6 +27886,7 @@
         "module:app/workspace/_lib/jobDisplayModel.ts",
         "module:core/authority/data-scope-context.ts",
         "module:core/authority/rights.ts",
+        "module:core/runtime/engine.ts",
         "module:core/workspace/gateway/presentationGateway.ts",
         "module:engines/authority/session-scope.ts",
         "module:engines/events/message-linkage.ts",
@@ -27663,8 +27897,10 @@
         "module:scripts/ai-data-scope-and-identity.test.ts",
         "module:scripts/ai-data-scope-live-check.ts",
         "module:services/supabase/queries.ts",
+        "module:tests/dna-os-db-persistence.test.ts",
         "module:tests/message-evidence.test.ts",
-        "module:tests/message-question.test.ts"
+        "module:tests/message-question.test.ts",
+        "module:tests/mission-03b-f4-audit.test.ts"
       ],
       "commands": [],
       "events": [],
@@ -27696,9 +27932,13 @@
         "module:app/api/v1/query/route.ts",
         "module:app/api/workspace/system-runs/route.ts",
         "module:app/workspace/_lib/jobDisplayModel.ts",
+        "module:core/runtime/engine.ts",
         "module:core/workspace/gateway/presentationGateway.ts",
         "module:engines/impact/engine.ts",
-        "module:engines/validation/dispatcher.ts"
+        "module:engines/validation/dispatcher.ts",
+        "module:scripts/_probe-question-plan.ts",
+        "module:tests/dna-os-db-persistence.test.ts",
+        "module:tests/mission-03b-f4-audit.test.ts"
       ],
       "commands": [],
       "events": [],
@@ -28093,7 +28333,9 @@
       "status": "OK",
       "runtime_callable": true,
       "provider": "UNKNOWN",
-      "dependencies": [],
+      "dependencies": [
+        "module:services/kbank/kapi-oauth.ts"
+      ],
       "dependents": [],
       "commands": [],
       "events": [],
@@ -28152,6 +28394,8 @@
       "provider": "UNKNOWN",
       "dependencies": [],
       "dependents": [
+        "module:app/api/internal/kbank/token/route.ts",
+        "module:scripts/test-kbank-oauth.ts",
         "module:services/kbank/__tests__/kapi-oauth.test.ts",
         "module:services/kbank/kapi-payout.ts",
         "module:services/kbank/kapi-refund.ts"
@@ -28173,6 +28417,7 @@
       "provider": "UNKNOWN",
       "dependencies": [
         "module:core/connector-loader.ts",
+        "module:services/kbank/kapi-oauth.ts",
         "module:services/supabase/queries.ts"
       ],
       "dependents": [],
@@ -29661,7 +29906,9 @@
       "status": "OK",
       "runtime_callable": true,
       "provider": "UNKNOWN",
-      "dependencies": [],
+      "dependencies": [
+        "module:engines/connect/identity.ts"
+      ],
       "dependents": [],
       "commands": [],
       "events": [],
@@ -29695,7 +29942,13 @@
       "status": "OK",
       "runtime_callable": true,
       "provider": "UNKNOWN",
-      "dependencies": [],
+      "dependencies": [
+        "module:app/api/chat/_lib/questionFrame.ts",
+        "module:app/api/chat/_lib/questionPlan.ts",
+        "module:core/authority/data-scope-context.ts",
+        "module:engines/authority/load.ts",
+        "module:services/supabase/queries.ts"
+      ],
       "dependents": [],
       "commands": [],
       "events": [],
@@ -30394,6 +30647,7 @@
         "module:app/api/chat/_lib/connectionPanelResult.ts",
         "module:app/api/chat/_lib/partnerDossierResult.ts",
         "module:app/api/chat/_lib/questionPlan.ts",
+        "module:app/api/chat/_lib/resultContract.ts",
         "module:app/workspace/WorkspaceFrame.tsx",
         "module:app/workspace/_lib/businessTools.ts",
         "module:app/workspace/_lib/jobDisplayModel.ts",
@@ -30535,7 +30789,8 @@
       "dependencies": [
         "module:engines/rules/matching.ts",
         "module:engines/rules/recipients.ts",
-        "module:engines/rules/types.ts"
+        "module:engines/rules/types.ts",
+        "module:registry/communication.ts"
       ],
       "dependents": [
         "module:engines/rules/index.ts"
@@ -31654,11 +31909,7 @@
       "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [
-        "module:app/account/settings/AccountSettingsForm.tsx",
-        "module:app/account/settings/BusinessSettingsForm.tsx",
-        "module:app/api/account/_lib/companyLegalIdentity.ts",
-        "module:core/auth/requireAuthPage.ts",
-        "module:services/supabase/queries.ts"
+        "module:workers/account-settings-entry/app/account/settings/page.tsx"
       ],
       "dependents": [],
       "commands": [],
@@ -31674,16 +31925,12 @@
       "layer": "app",
       "source_file": "app/account/settings/BusinessSettingsForm.tsx",
       "status": "OK",
-      "runtime_callable": false,
+      "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [
-        "module:app/account/settings/AccountSettingsMap.tsx",
-        "module:app/account/settings/accountMap.ts",
-        "module:app/api/account/_lib/companyLegalIdentity.ts"
+        "module:workers/account-settings-entry/app/account/settings/BusinessSettingsForm.tsx"
       ],
-      "dependents": [
-        "module:app/account/settings/page.tsx"
-      ],
+      "dependents": [],
       "commands": [],
       "events": [],
       "capabilities": [],
@@ -31697,14 +31944,12 @@
       "layer": "app",
       "source_file": "app/account/settings/AccountSettingsForm.tsx",
       "status": "OK",
-      "runtime_callable": false,
+      "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [
-        "module:services/supabase/browser.ts"
+        "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx"
       ],
-      "dependents": [
-        "module:app/account/settings/page.tsx"
-      ],
+      "dependents": [],
       "commands": [],
       "events": [],
       "capabilities": [],
@@ -32122,6 +32367,7 @@
       "provider": "UNKNOWN",
       "dependencies": [
         "module:core/auth/requireAuth.ts",
+        "module:engines/authority/session-scope.ts",
         "module:engines/connect/contactState.ts",
         "module:services/supabase/queries.ts"
       ],
@@ -32277,7 +32523,8 @@
         "module:presentation/business-display/businessDisplayModel.ts"
       ],
       "dependents": [
-        "module:app/api/chat/route.ts"
+        "module:app/api/chat/route.ts",
+        "module:scripts/_probe-question-plan.ts"
       ],
       "commands": [],
       "events": [],
@@ -32301,7 +32548,8 @@
         "module:app/api/chat/_lib/questionPlan.ts",
         "module:app/api/chat/_lib/resultContract.ts",
         "module:app/api/chat/route.ts",
-        "module:cognitive/pipeline.ts"
+        "module:cognitive/pipeline.ts",
+        "module:scripts/_probe-question-plan.ts"
       ],
       "commands": [],
       "events": [],
@@ -32490,8 +32738,11 @@
       "provider": "UNKNOWN",
       "dependencies": [
         "module:app/api/account/_lib/companyLegalIdentity.ts",
+        "module:app/api/account/_lib/phoneFormat.ts",
         "module:core/auth/requireAuth.ts",
         "module:core/auth/session.ts",
+        "module:engines/business-intelligence/adapters/openDbd.ts",
+        "module:engines/business-intelligence/ingestion.ts",
         "module:services/supabase/queries.ts"
       ],
       "dependents": [
@@ -32953,7 +33204,9 @@
       "status": "OK",
       "runtime_callable": false,
       "provider": "UNKNOWN",
-      "dependencies": [],
+      "dependencies": [
+        "module:engines/business-intelligence/ingestion.ts"
+      ],
       "dependents": [
         "module:tests/db-identity-probe.test.ts",
         "module:tests/dna-os-safety-gate.test.ts"
@@ -33157,10 +33410,13 @@
         "module:engines/impact/engine.ts"
       ],
       "dependents": [
+        "module:app/api/account/settings/route.ts",
         "module:app/api/business-intelligence/ingest/route.ts",
+        "module:instrumentation.ts",
         "module:tests/business-intelligence-local-db.test.ts",
         "module:tests/dna-os-core-acceptance.test.ts",
-        "module:tests/dna-os-crash-child.ts"
+        "module:tests/dna-os-crash-child.ts",
+        "module:tests/dna-os-crash-recovery.test.ts"
       ],
       "commands": [],
       "events": [],
@@ -33226,6 +33482,7 @@
         "module:engines/business-intelligence/types.ts"
       ],
       "dependents": [
+        "module:app/api/account/settings/route.ts",
         "module:app/api/business-intelligence/entities/[registrationNumber]/route.ts",
         "module:engines/business-intelligence/ingestion.ts"
       ],
@@ -33322,12 +33579,12 @@
       "layer": "app",
       "source_file": "app/account/settings/accountMap.ts",
       "status": "OK",
-      "runtime_callable": false,
+      "runtime_callable": true,
       "provider": "UNKNOWN",
-      "dependencies": [],
+      "dependencies": [
+        "module:app/api/account/_lib/accountMap.ts"
+      ],
       "dependents": [
-        "module:app/account/settings/AccountSettingsMap.tsx",
-        "module:app/account/settings/BusinessSettingsForm.tsx",
         "module:app/api/business-intelligence/entities/[registrationNumber]/route.ts"
       ],
       "commands": [],
@@ -33343,14 +33600,12 @@
       "layer": "app",
       "source_file": "app/account/settings/AccountSettingsMap.tsx",
       "status": "OK",
-      "runtime_callable": false,
+      "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [
-        "module:app/account/settings/accountMap.ts"
+        "module:workers/account-settings-entry/app/account/settings/AccountSettingsMap.tsx"
       ],
-      "dependents": [
-        "module:app/account/settings/BusinessSettingsForm.tsx"
-      ],
+      "dependents": [],
       "commands": [],
       "events": [],
       "capabilities": [],
@@ -33633,12 +33888,14 @@
       "provider": "UNKNOWN",
       "dependencies": [],
       "dependents": [
-        "module:app/account/settings/BusinessSettingsForm.tsx",
-        "module:app/account/settings/page.tsx",
         "module:app/api/account/company-registry/connect/route.ts",
         "module:app/api/account/operations/route.ts",
         "module:app/api/account/settings/route.ts",
-        "module:reports/open-dbd-0405569002851-2026-12-15/local-snapshot-test.ts"
+        "module:reports/open-dbd-0405569002851-2026-12-15/local-snapshot-test.ts",
+        "module:workers/account-settings-entry/app/account/settings/AccountSettingsScreen.tsx",
+        "module:workers/account-settings-entry/app/account/settings/BusinessSettingsForm.tsx",
+        "module:workers/account-settings-entry/app/account/settings/page.tsx",
+        "module:workers/account-settings-entry/app/preview/account-settings/page.tsx"
       ],
       "commands": [],
       "events": [],
@@ -33945,6 +34202,462 @@
       "dependencies": [],
       "dependents": [
         "module:app/admin/ui-gallery/visual-review/page.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:app/admin/ui-gallery/_lib/iconRegistry.ts",
+      "name": "app/admin/ui-gallery/_lib/iconRegistry.ts",
+      "type": "Module",
+      "layer": "app",
+      "source_file": "app/admin/ui-gallery/_lib/iconRegistry.ts",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [
+        "module:app/admin/ui-gallery/visual-review/page.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:app/api/account/_lib/phoneFormat.ts",
+      "name": "app/api/account/_lib/phoneFormat.ts",
+      "type": "Module",
+      "layer": "app",
+      "source_file": "app/api/account/_lib/phoneFormat.ts",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [
+        "module:app/api/account/settings/route.ts",
+        "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/account-settings-entry/vite.config.ts",
+      "name": "workers/account-settings-entry/vite.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/account-settings-entry/vite.config.ts",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/account-settings-entry/next.config.ts",
+      "name": "workers/account-settings-entry/next.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/account-settings-entry/next.config.ts",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/account-settings-entry/middleware.ts",
+      "name": "workers/account-settings-entry/middleware.ts",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/account-settings-entry/middleware.ts",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:middleware.ts"
+      ],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/account-settings-entry/cloudflare.config.ts",
+      "name": "workers/account-settings-entry/cloudflare.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/account-settings-entry/cloudflare.config.ts",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/account-settings-entry/app/layout.tsx",
+      "name": "workers/account-settings-entry/app/layout.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/account-settings-entry/app/layout.tsx",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/layout.tsx"
+      ],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:app/api/account/_lib/accountMap.ts",
+      "name": "app/api/account/_lib/accountMap.ts",
+      "type": "Module",
+      "layer": "app",
+      "source_file": "app/api/account/_lib/accountMap.ts",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [
+        "module:app/account/settings/accountMap.ts",
+        "module:workers/account-settings-entry/app/account/settings/AccountSettingsMap.tsx",
+        "module:workers/account-settings-entry/app/account/settings/BusinessSettingsForm.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/account-settings-entry/app/preview/account-settings/page.tsx",
+      "name": "workers/account-settings-entry/app/preview/account-settings/page.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/account-settings-entry/app/preview/account-settings/page.tsx",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/api/account/_lib/companyLegalIdentity.ts",
+        "module:workers/account-settings-entry/app/account/settings/AccountSettingsScreen.tsx",
+        "module:workers/account-settings-entry/app/account/settings/BusinessSettingsForm.tsx"
+      ],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/account-settings-entry/app/account/settings/page.tsx",
+      "name": "workers/account-settings-entry/app/account/settings/page.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/account-settings-entry/app/account/settings/page.tsx",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/api/account/_lib/companyLegalIdentity.ts",
+        "module:core/auth/requireAuthPage.ts",
+        "module:services/supabase/queries.ts",
+        "module:workers/account-settings-entry/app/account/settings/AccountSettingsScreen.tsx"
+      ],
+      "dependents": [
+        "module:app/account/settings/page.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/account-settings-entry/app/account/settings/BusinessSettingsForm.tsx",
+      "name": "workers/account-settings-entry/app/account/settings/BusinessSettingsForm.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/account-settings-entry/app/account/settings/BusinessSettingsForm.tsx",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/api/account/_lib/accountMap.ts",
+        "module:app/api/account/_lib/companyLegalIdentity.ts",
+        "module:workers/account-settings-entry/app/account/settings/AccountSettingsMap.tsx"
+      ],
+      "dependents": [
+        "module:app/account/settings/BusinessSettingsForm.tsx",
+        "module:workers/account-settings-entry/app/account/settings/AccountSettingsScreen.tsx",
+        "module:workers/account-settings-entry/app/preview/account-settings/page.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/account-settings-entry/app/account/settings/AccountSettingsMap.tsx",
+      "name": "workers/account-settings-entry/app/account/settings/AccountSettingsMap.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/account-settings-entry/app/account/settings/AccountSettingsMap.tsx",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/api/account/_lib/accountMap.ts"
+      ],
+      "dependents": [
+        "module:app/account/settings/AccountSettingsMap.tsx",
+        "module:workers/account-settings-entry/app/account/settings/BusinessSettingsForm.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx",
+      "name": "workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/api/account/_lib/phoneFormat.ts",
+        "module:workers/account-settings-entry/app/account/settings/avatarCache.ts"
+      ],
+      "dependents": [
+        "module:app/account/settings/AccountSettingsForm.tsx",
+        "module:workers/account-settings-entry/app/account/settings/AccountSettingsScreen.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/account-settings-entry/app/account/settings/avatarCache.ts",
+      "name": "workers/account-settings-entry/app/account/settings/avatarCache.ts",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/account-settings-entry/app/account/settings/avatarCache.ts",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [
+        "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/account-settings-entry/app/account/settings/AccountSettingsScreen.tsx",
+      "name": "workers/account-settings-entry/app/account/settings/AccountSettingsScreen.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/account-settings-entry/app/account/settings/AccountSettingsScreen.tsx",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/api/account/_lib/companyLegalIdentity.ts",
+        "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx",
+        "module:workers/account-settings-entry/app/account/settings/BusinessSettingsForm.tsx"
+      ],
+      "dependents": [
+        "module:workers/account-settings-entry/app/account/settings/page.tsx",
+        "module:workers/account-settings-entry/app/preview/account-settings/page.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:gateway/supabase.ts",
+      "name": "gateway/supabase.ts",
+      "type": "Module",
+      "layer": "gateway",
+      "source_file": "gateway/supabase.ts",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:services/supabase/queries.ts"
+      ],
+      "dependents": [
+        "module:core/runtime/engine.ts",
+        "module:engines/fuel-live.ts",
+        "module:engines/weather.ts",
+        "module:tests/fuel-dispatch-isolated.test.ts",
+        "module:tests/fuel-live.test.ts"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:gateway/command-def.ts",
+      "name": "gateway/command-def.ts",
+      "type": "Module",
+      "layer": "gateway",
+      "source_file": "gateway/command-def.ts",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:engines/validation/dispatcher.ts"
+      ],
+      "dependents": [
+        "module:core/runtime/engine.ts"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:core/runtime/time.ts",
+      "name": "core/runtime/time.ts",
+      "type": "Module",
+      "layer": "core",
+      "source_file": "core/runtime/time.ts",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [
+        "module:cognitive/memory/context.ts",
+        "module:cognitive/memory/session.ts",
+        "module:cognitive/pipeline.ts",
+        "module:cognitive/weather-evidence.ts",
+        "module:core/config-loader.ts",
+        "module:core/runtime/engine.ts",
+        "module:core/runtime/trace.ts",
+        "module:engines/validation/dispatcher.ts",
+        "module:tests/runtime-time.test.ts",
+        "module:tests/weather-location-time.test.ts"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:cognitive/weather-grounded-answer.ts",
+      "name": "cognitive/weather-grounded-answer.ts",
+      "type": "Module",
+      "layer": "cognitive",
+      "source_file": "cognitive/weather-grounded-answer.ts",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:cognitive/llm-interpreter.ts",
+        "module:cognitive/weather-evidence.ts",
+        "module:services/ai/gateway.ts",
+        "module:services/ai/resolver.ts"
+      ],
+      "dependents": [
+        "module:cognitive/pipeline.ts",
+        "module:tests/llm-workspace-weather.test.ts",
+        "module:tests/weather-grounded-answer.test.ts"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:cognitive/weather-evidence.ts",
+      "name": "cognitive/weather-evidence.ts",
+      "type": "Module",
+      "layer": "cognitive",
+      "source_file": "cognitive/weather-evidence.ts",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:cognitive/llm-interpreter.ts",
+        "module:core/runtime/time.ts",
+        "module:engines/validation/dispatcher.ts"
+      ],
+      "dependents": [
+        "module:cognitive/weather-grounded-answer.ts",
+        "module:tests/weather-evidence.test.ts"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:cognitive/llm-interpreter.ts",
+      "name": "cognitive/llm-interpreter.ts",
+      "type": "Module",
+      "layer": "cognitive",
+      "source_file": "cognitive/llm-interpreter.ts",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:services/ai/gateway.ts",
+        "module:services/ai/resolver.ts"
+      ],
+      "dependents": [
+        "module:cognitive/weather-evidence.ts",
+        "module:cognitive/weather-grounded-answer.ts",
+        "module:tests/llm-interpreter.test.ts",
+        "module:tests/weather-evidence.test.ts"
       ],
       "commands": [],
       "events": [],
@@ -35743,6 +36456,210 @@
       "type": "Command",
       "layer": "engines",
       "source_file": "engines/validation/dispatcher.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:fuel.price.live",
+      "name": "fuel.price.live",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/fuel-live.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.forecast",
+      "name": "weather.forecast",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.historical",
+      "name": "weather.historical",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.historical_forecast",
+      "name": "weather.historical_forecast",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.marine",
+      "name": "weather.marine",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.air_quality",
+      "name": "weather.air_quality",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.flood",
+      "name": "weather.flood",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.ensemble",
+      "name": "weather.ensemble",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.climate",
+      "name": "weather.climate",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.seasonal",
+      "name": "weather.seasonal",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.elevation",
+      "name": "weather.elevation",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
+      "status": "UNKNOWN",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "command:weather.geocoding",
+      "name": "weather.geocoding",
+      "type": "Command",
+      "layer": "engines",
+      "source_file": "engines/weather.ts",
       "status": "UNKNOWN",
       "runtime_callable": "UNKNOWN",
       "provider": "UNKNOWN",
@@ -40226,6 +41143,210 @@
       "cost_source": "UNKNOWN"
     },
     {
+      "id": "capability:gateway.fuel.livePrices",
+      "name": "gateway.fuel.livePrices",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/fuel-live.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.forecast",
+      "name": "gateway.weather.forecast",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.historical",
+      "name": "gateway.weather.historical",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.historical_forecast",
+      "name": "gateway.weather.historical_forecast",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.marine",
+      "name": "gateway.weather.marine",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.air_quality",
+      "name": "gateway.weather.air_quality",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.flood",
+      "name": "gateway.weather.flood",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.ensemble",
+      "name": "gateway.weather.ensemble",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.climate",
+      "name": "gateway.weather.climate",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.seasonal",
+      "name": "gateway.weather.seasonal",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.elevation",
+      "name": "gateway.weather.elevation",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "capability:gateway.weather.geocoding",
+      "name": "gateway.weather.geocoding",
+      "type": "Capability",
+      "layer": "gateway",
+      "source_file": "engines/weather.ts",
+      "status": "v1.0.0",
+      "runtime_callable": "UNKNOWN",
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "UNKNOWN",
+      "cost_source": "UNKNOWN"
+    },
+    {
       "id": "service:supabase",
       "name": "Supabase",
       "type": "Service",
@@ -41282,6 +42403,11 @@
     },
     {
       "source": "layer:app",
+      "target": "module:app/admin/ui-gallery/_lib/iconRegistry.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:app",
       "target": "module:app/admin/ui-gallery/_lib/visualAssets.ts",
       "type": "governed_by"
     },
@@ -41312,7 +42438,17 @@
     },
     {
       "source": "layer:app",
+      "target": "module:app/api/account/_lib/accountMap.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:app",
       "target": "module:app/api/account/_lib/companyLegalIdentity.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:app",
+      "target": "module:app/api/account/_lib/phoneFormat.ts",
       "type": "governed_by"
     },
     {
@@ -43442,6 +44578,11 @@
     },
     {
       "source": "layer:cognitive",
+      "target": "module:cognitive/llm-interpreter.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:cognitive",
       "target": "module:cognitive/memory/context.ts",
       "type": "governed_by"
     },
@@ -43578,6 +44719,16 @@
     {
       "source": "layer:cognitive",
       "target": "module:cognitive/state/world-state.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:cognitive",
+      "target": "module:cognitive/weather-evidence.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:cognitive",
+      "target": "module:cognitive/weather-grounded-answer.ts",
       "type": "governed_by"
     },
     {
@@ -44003,6 +45154,11 @@
     {
       "source": "layer:core",
       "target": "module:core/runtime/self-awareness.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:core",
+      "target": "module:core/runtime/time.ts",
       "type": "governed_by"
     },
     {
@@ -45222,6 +46378,11 @@
     },
     {
       "source": "layer:gateway",
+      "target": "module:gateway/command-def.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:gateway",
       "target": "module:gateway/connectors.ts",
       "type": "governed_by"
     },
@@ -45243,6 +46404,11 @@
     {
       "source": "layer:gateway",
       "target": "module:gateway/payment-acknowledgement.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:gateway",
+      "target": "module:gateway/supabase.ts",
       "type": "governed_by"
     },
     {
@@ -47862,6 +49028,66 @@
     },
     {
       "source": "layer:workers",
+      "target": "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/account-settings-entry/app/account/settings/AccountSettingsMap.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/account-settings-entry/app/account/settings/AccountSettingsScreen.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/account-settings-entry/app/account/settings/BusinessSettingsForm.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/account-settings-entry/app/account/settings/avatarCache.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/account-settings-entry/app/account/settings/page.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/account-settings-entry/app/layout.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/account-settings-entry/app/preview/account-settings/page.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/account-settings-entry/cloudflare.config.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/account-settings-entry/middleware.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/account-settings-entry/next.config.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/account-settings-entry/vite.config.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
       "target": "module:workers/api-gateway/index.ts",
       "type": "governed_by"
     },
@@ -48132,52 +49358,27 @@
     },
     {
       "source": "module:app/account/settings/AccountSettingsForm.tsx",
-      "target": "module:services/supabase/browser.ts",
+      "target": "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx",
       "type": "imports"
     },
     {
       "source": "module:app/account/settings/AccountSettingsMap.tsx",
-      "target": "module:app/account/settings/accountMap.ts",
+      "target": "module:workers/account-settings-entry/app/account/settings/AccountSettingsMap.tsx",
       "type": "imports"
     },
     {
       "source": "module:app/account/settings/BusinessSettingsForm.tsx",
-      "target": "module:app/account/settings/AccountSettingsMap.tsx",
+      "target": "module:workers/account-settings-entry/app/account/settings/BusinessSettingsForm.tsx",
       "type": "imports"
     },
     {
-      "source": "module:app/account/settings/BusinessSettingsForm.tsx",
-      "target": "module:app/account/settings/accountMap.ts",
-      "type": "imports"
-    },
-    {
-      "source": "module:app/account/settings/BusinessSettingsForm.tsx",
-      "target": "module:app/api/account/_lib/companyLegalIdentity.ts",
+      "source": "module:app/account/settings/accountMap.ts",
+      "target": "module:app/api/account/_lib/accountMap.ts",
       "type": "imports"
     },
     {
       "source": "module:app/account/settings/page.tsx",
-      "target": "module:app/account/settings/AccountSettingsForm.tsx",
-      "type": "imports"
-    },
-    {
-      "source": "module:app/account/settings/page.tsx",
-      "target": "module:app/account/settings/BusinessSettingsForm.tsx",
-      "type": "imports"
-    },
-    {
-      "source": "module:app/account/settings/page.tsx",
-      "target": "module:app/api/account/_lib/companyLegalIdentity.ts",
-      "type": "imports"
-    },
-    {
-      "source": "module:app/account/settings/page.tsx",
-      "target": "module:core/auth/requireAuthPage.ts",
-      "type": "imports"
-    },
-    {
-      "source": "module:app/account/settings/page.tsx",
-      "target": "module:services/supabase/queries.ts",
+      "target": "module:workers/account-settings-entry/app/account/settings/page.tsx",
       "type": "imports"
     },
     {
@@ -48752,12 +49953,27 @@
     },
     {
       "source": "module:app/api/account/settings/route.ts",
+      "target": "module:app/api/account/_lib/phoneFormat.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/account/settings/route.ts",
       "target": "module:core/auth/requireAuth.ts",
       "type": "imports"
     },
     {
       "source": "module:app/api/account/settings/route.ts",
       "target": "module:core/auth/session.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/account/settings/route.ts",
+      "target": "module:engines/business-intelligence/adapters/openDbd.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/account/settings/route.ts",
+      "target": "module:engines/business-intelligence/ingestion.ts",
       "type": "imports"
     },
     {
@@ -50241,6 +51457,11 @@
       "type": "imports"
     },
     {
+      "source": "module:app/api/admin/ide/_lib/alertRegistry.ts",
+      "target": "module:gateway/connectors.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:app/api/admin/ide/_lib/alertRuntime.ts",
       "target": "module:app/api/admin/ide/_lib/alertRegistry.ts",
       "type": "imports"
@@ -50253,6 +51474,16 @@
     {
       "source": "module:app/api/admin/ide/_lib/alertRuntime.ts",
       "target": "module:app/api/admin/ide/_lib/incidentRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/alertRuntime.ts",
+      "target": "module:registry/communication.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/alertRuntime.ts",
+      "target": "module:services/supabase/queries.ts",
       "type": "imports"
     },
     {
@@ -50473,6 +51704,11 @@
     {
       "source": "module:app/api/admin/ide/_lib/businessFailureBridge.ts",
       "target": "module:core/connector-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/businessFailureBridge.ts",
+      "target": "module:services/supabase/queries.ts",
       "type": "imports"
     },
     {
@@ -50816,6 +52052,21 @@
       "type": "imports"
     },
     {
+      "source": "module:app/api/admin/ide/_lib/edgeFunctionWorkerRuntime.ts",
+      "target": "module:app/api/admin/ide/_lib/providerRegistryRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/edgeFunctionWorkerRuntime.ts",
+      "target": "module:core/connector-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/edgeFunctionWorkerRuntime.ts",
+      "target": "module:services/supabase/queries.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:app/api/admin/ide/_lib/executionContextRuntime.ts",
       "target": "module:app/api/admin/ide/_lib/fsSecurity.ts",
       "type": "imports"
@@ -51117,6 +52368,31 @@
     },
     {
       "source": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
+      "target": "module:app/api/admin/ide/_lib/alertRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
+      "target": "module:app/api/admin/ide/_lib/backupRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
+      "target": "module:app/api/admin/ide/_lib/contextPlannerRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
+      "target": "module:app/api/admin/ide/_lib/continuousOperationsRegistry.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
+      "target": "module:app/api/admin/ide/_lib/continuousOperationsRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
       "target": "module:app/api/admin/ide/_lib/executionRegistry.ts",
       "type": "imports"
     },
@@ -51127,7 +52403,22 @@
     },
     {
       "source": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
+      "target": "module:app/api/admin/ide/_lib/factoryCompletionRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
+      "target": "module:app/api/admin/ide/_lib/factoryWorkspaceRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
       "target": "module:app/api/admin/ide/_lib/fsSecurity.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
+      "target": "module:app/api/admin/ide/_lib/globalFactoryRuntime.ts",
       "type": "imports"
     },
     {
@@ -51137,7 +52428,32 @@
     },
     {
       "source": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
+      "target": "module:app/api/admin/ide/_lib/incidentRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
       "target": "module:app/api/admin/ide/_lib/inspectionRegistry.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
+      "target": "module:app/api/admin/ide/_lib/monitoringRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
+      "target": "module:app/api/admin/ide/_lib/recoveryRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
+      "target": "module:app/api/admin/ide/_lib/restoreTestRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
+      "target": "module:app/api/admin/ide/_lib/workerRegistry.ts",
       "type": "imports"
     },
     {
@@ -51243,6 +52559,11 @@
     {
       "source": "module:app/api/admin/ide/_lib/monitoringRuntime.ts",
       "target": "module:app/api/admin/ide/_lib/releaseRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/monitoringRuntime.ts",
+      "target": "module:services/supabase/queries.ts",
       "type": "imports"
     },
     {
@@ -51753,6 +53074,11 @@
     {
       "source": "module:app/api/admin/ide/_lib/workerTaskOrchestrator.ts",
       "target": "module:app/api/admin/ide/_lib/contextPlannerRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/ide/_lib/workerTaskOrchestrator.ts",
+      "target": "module:app/api/admin/ide/_lib/factoryReadinessGateRuntime.ts",
       "type": "imports"
     },
     {
@@ -52671,6 +53997,11 @@
       "type": "imports"
     },
     {
+      "source": "module:app/api/admin/provider-settings/_lib/providerCredentialMeta.ts",
+      "target": "module:engines/integration-gateway/evidence/proposalStore.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:app/api/admin/provider-settings/route.ts",
       "target": "module:app/api/admin/ide/_lib/providerRegistryRuntime.ts",
       "type": "imports"
@@ -52808,6 +54139,11 @@
     {
       "source": "module:app/api/admin/receipt-documents/[id]/acknowledge/route.ts",
       "target": "module:gateway/payment-acknowledgement.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/admin/receipt-documents/[id]/acknowledge/route.ts",
+      "target": "module:services/supabase/queries.ts",
       "type": "imports"
     },
     {
@@ -53967,6 +55303,11 @@
     },
     {
       "source": "module:app/api/chat/_lib/resultContract.ts",
+      "target": "module:presentation/business-display/businessDisplayModel.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/chat/_lib/resultContract.ts",
       "target": "module:services/canonical/document-detail.ts",
       "type": "imports"
     },
@@ -54787,6 +56128,11 @@
     },
     {
       "source": "module:app/api/internal/kbank/token/route.ts",
+      "target": "module:services/kbank/kapi-oauth.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/internal/kbank/token/route.ts",
       "target": "module:services/supabase/queries.ts",
       "type": "imports"
     },
@@ -55258,6 +56604,11 @@
     {
       "source": "module:app/api/workspace/account-file/route.ts",
       "target": "module:core/auth/requireAuth.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/account-file/route.ts",
+      "target": "module:engines/authority/session-scope.ts",
       "type": "imports"
     },
     {
@@ -56656,6 +58007,21 @@
       "type": "imports"
     },
     {
+      "source": "module:cognitive/llm-interpreter.ts",
+      "target": "module:services/ai/gateway.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/llm-interpreter.ts",
+      "target": "module:services/ai/resolver.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/memory/context.ts",
+      "target": "module:core/runtime/time.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:cognitive/memory/index.ts",
       "target": "module:cognitive/memory/context.ts",
       "type": "imports"
@@ -56678,6 +58044,11 @@
     {
       "source": "module:cognitive/memory/session.ts",
       "target": "module:cognitive/state/types.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/memory/session.ts",
+      "target": "module:core/runtime/time.ts",
       "type": "imports"
     },
     {
@@ -56802,12 +58173,27 @@
     },
     {
       "source": "module:cognitive/pipeline.ts",
+      "target": "module:cognitive/weather-grounded-answer.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/pipeline.ts",
       "target": "module:core/config-loader.ts",
       "type": "imports"
     },
     {
       "source": "module:cognitive/pipeline.ts",
       "target": "module:core/connector-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/pipeline.ts",
+      "target": "module:core/runtime/time.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/pipeline.ts",
+      "target": "module:core/runtime/trace.ts",
       "type": "imports"
     },
     {
@@ -56842,7 +58228,7 @@
     },
     {
       "source": "module:cognitive/pipeline.ts",
-      "target": "module:engines/weather.ts",
+      "target": "module:engines/validation/dispatcher.ts",
       "type": "imports"
     },
     {
@@ -57023,6 +58409,41 @@
     {
       "source": "module:cognitive/state/world-state.ts",
       "target": "module:cognitive/state/types.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-evidence.ts",
+      "target": "module:cognitive/llm-interpreter.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-evidence.ts",
+      "target": "module:core/runtime/time.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-evidence.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-grounded-answer.ts",
+      "target": "module:cognitive/llm-interpreter.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-grounded-answer.ts",
+      "target": "module:cognitive/weather-evidence.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-grounded-answer.ts",
+      "target": "module:services/ai/gateway.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:cognitive/weather-grounded-answer.ts",
+      "target": "module:services/ai/resolver.ts",
       "type": "imports"
     },
     {
@@ -57496,6 +58917,11 @@
       "type": "imports"
     },
     {
+      "source": "module:core/config-loader.ts",
+      "target": "module:core/runtime/time.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:core/config/company-settings.ts",
       "target": "module:core/config-loader.ts",
       "type": "imports"
@@ -57602,6 +59028,21 @@
     },
     {
       "source": "module:core/runtime/engine.ts",
+      "target": "module:core/authority/data-scope-context.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:core/runtime/engine.ts",
+      "target": "module:core/authority/data-scope.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:core/runtime/engine.ts",
+      "target": "module:core/runtime/time.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:core/runtime/engine.ts",
       "target": "module:core/runtime/trace.ts",
       "type": "imports"
     },
@@ -57612,12 +59053,52 @@
     },
     {
       "source": "module:core/runtime/engine.ts",
+      "target": "module:core/shared/types.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:core/runtime/engine.ts",
+      "target": "module:core/shared/types.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:core/runtime/engine.ts",
+      "target": "module:gateway/command-def.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:core/runtime/engine.ts",
+      "target": "module:gateway/command-def.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:core/runtime/engine.ts",
+      "target": "module:gateway/supabase.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:core/runtime/engine.ts",
+      "target": "module:registry/capability-registry.json.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:core/runtime/engine.ts",
       "target": "module:registry/index.ts",
       "type": "imports"
     },
     {
       "source": "module:core/runtime/self-awareness.ts",
       "target": "module:core/runtime/existence-intelligence.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:core/runtime/trace.ts",
+      "target": "module:core/runtime/time.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:core/runtime/trace.ts",
+      "target": "module:core/shared/types.ts",
       "type": "imports"
     },
     {
@@ -59471,6 +60952,26 @@
       "type": "imports"
     },
     {
+      "source": "module:engines/fuel-live.ts",
+      "target": "module:core/connector-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/fuel-live.ts",
+      "target": "module:core/shared/types.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/fuel-live.ts",
+      "target": "module:core/shared/types.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/fuel-live.ts",
+      "target": "module:gateway/supabase.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:engines/fuel.ts",
       "target": "module:core/config-loader.ts",
       "type": "imports"
@@ -59533,6 +61034,21 @@
     {
       "source": "module:engines/index.ts",
       "target": "module:core/config-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/index.ts",
+      "target": "module:core/runtime/engine.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/index.ts",
+      "target": "module:engines/business.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/index.ts",
+      "target": "module:engines/business.ts",
       "type": "imports"
     },
     {
@@ -59921,6 +61437,11 @@
       "type": "imports"
     },
     {
+      "source": "module:engines/rules/dispatch.ts",
+      "target": "module:registry/communication.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:engines/rules/index.ts",
       "target": "module:engines/rules/dispatch.ts",
       "type": "imports"
@@ -60112,7 +61633,32 @@
     },
     {
       "source": "module:engines/validation/dispatcher.ts",
+      "target": "module:core/executor/engine.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/validation/dispatcher.ts",
+      "target": "module:core/runtime/engine.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/validation/dispatcher.ts",
+      "target": "module:core/runtime/time.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/validation/dispatcher.ts",
       "target": "module:core/runtime/trace.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/validation/dispatcher.ts",
+      "target": "module:core/shared/types.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/validation/dispatcher.ts",
+      "target": "module:core/shared/types.ts",
       "type": "imports"
     },
     {
@@ -60133,6 +61679,11 @@
     {
       "source": "module:engines/validation/dispatcher.ts",
       "target": "module:engines/debt/tracking.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/validation/dispatcher.ts",
+      "target": "module:engines/fuel-live.ts",
       "type": "imports"
     },
     {
@@ -60162,7 +61713,17 @@
     },
     {
       "source": "module:engines/validation/dispatcher.ts",
+      "target": "module:engines/weather.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/validation/dispatcher.ts",
       "target": "module:registry/command-registry.json.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/validation/dispatcher.ts",
+      "target": "module:registry/index.ts",
       "type": "imports"
     },
     {
@@ -60178,6 +61739,21 @@
     {
       "source": "module:engines/vehicle-selector.ts",
       "target": "module:core/config-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/weather.ts",
+      "target": "module:core/connector-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/weather.ts",
+      "target": "module:core/shared/types.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/weather.ts",
+      "target": "module:gateway/supabase.ts",
       "type": "imports"
     },
     {
@@ -60363,6 +61939,11 @@
     {
       "source": "module:engines/workspace/destructiveActionGate.ts",
       "target": "module:engines/storage/adapters/trashAdapter.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:engines/workspace/destructiveActionGate.ts",
+      "target": "module:engines/workspace/dependencyRegistry.ts",
       "type": "imports"
     },
     {
@@ -60591,6 +62172,11 @@
       "type": "imports"
     },
     {
+      "source": "module:gateway/command-def.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:gateway/connectors.ts",
       "target": "module:core/connector-loader.ts",
       "type": "imports"
@@ -60683,6 +62269,16 @@
     {
       "source": "module:gateway/payment-acknowledgement.ts",
       "target": "module:services/supabase/queries.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:gateway/supabase.ts",
+      "target": "module:services/supabase/queries.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:instrumentation.ts",
+      "target": "module:engines/business-intelligence/ingestion.ts",
       "type": "imports"
     },
     {
@@ -60812,7 +62408,27 @@
     },
     {
       "source": "module:plugins/capability-manager.ts",
+      "target": "module:core/executor/engine.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:plugins/capability-manager.ts",
+      "target": "module:core/executor/registry.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:plugins/capability-manager.ts",
       "target": "module:core/plugins/toolPermissionPolicy.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:plugins/capability-manager.ts",
+      "target": "module:plugins/registerAllDrivers.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:plugins/capability-manager.ts",
+      "target": "module:plugins/runtime/platform.ts",
       "type": "imports"
     },
     {
@@ -61153,6 +62769,11 @@
     {
       "source": "module:plugins/platform/mac/url-schemes.ts",
       "target": "module:plugins/platform/mac/applescript.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:plugins/platform/mac/window-executor.ts",
+      "target": "module:core/executor/engine.ts",
       "type": "imports"
     },
     {
@@ -61801,6 +63422,36 @@
       "type": "imports"
     },
     {
+      "source": "module:scripts/_probe-question-plan.ts",
+      "target": "module:app/api/chat/_lib/questionFrame.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/_probe-question-plan.ts",
+      "target": "module:app/api/chat/_lib/questionPlan.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/_probe-question-plan.ts",
+      "target": "module:core/authority/data-scope-context.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/_probe-question-plan.ts",
+      "target": "module:engines/authority/load.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/_probe-question-plan.ts",
+      "target": "module:services/supabase/queries.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/_test-connect-crash.ts",
+      "target": "module:engines/connect/identity.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:scripts/accounting-financial-statements-test.ts",
       "target": "module:engines/accounting/financial-statements.ts",
       "type": "imports"
@@ -61942,6 +63593,11 @@
     },
     {
       "source": "module:scripts/alerting-test.ts",
+      "target": "module:app/api/admin/ide/_lib/artifactRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/alerting-test.ts",
       "target": "module:app/api/admin/ide/_lib/fsSecurity.ts",
       "type": "imports"
     },
@@ -61998,6 +63654,11 @@
     {
       "source": "module:scripts/artifact-test.ts",
       "target": "module:app/api/admin/ide/_lib/governanceRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/artifact-test.ts",
+      "target": "module:app/api/admin/ide/_lib/inspectionRuntime.ts",
       "type": "imports"
     },
     {
@@ -62096,6 +63757,16 @@
       "type": "imports"
     },
     {
+      "source": "module:scripts/autosave-runtime-test.ts",
+      "target": "module:services/supabase/queries.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/backup-integrity-test.ts",
+      "target": "module:app/api/admin/ide/_lib/artifactRuntime.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:scripts/backup-integrity-test.ts",
       "target": "module:app/api/admin/ide/_lib/backupRegistry.ts",
       "type": "imports"
@@ -62108,6 +63779,16 @@
     {
       "source": "module:scripts/backup-integrity-test.ts",
       "target": "module:app/api/admin/ide/_lib/fsSecurity.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/batch35-anchor-correction.ts",
+      "target": "module:engines/canonical/debt-write.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/batch35-anchor-correction.ts",
+      "target": "module:services/supabase/queries.ts",
       "type": "imports"
     },
     {
@@ -62263,6 +63944,11 @@
     {
       "source": "module:scripts/business-failure-bridge-test.ts",
       "target": "module:registry/communication.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/business-failure-bridge-test.ts",
+      "target": "module:services/supabase/queries.ts",
       "type": "imports"
     },
     {
@@ -62652,6 +64338,11 @@
     },
     {
       "source": "module:scripts/continuous-operations-test.ts",
+      "target": "module:app/api/admin/ide/_lib/artifactRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/continuous-operations-test.ts",
       "target": "module:app/api/admin/ide/_lib/continuousOperationsRegistry.ts",
       "type": "imports"
     },
@@ -62663,6 +64354,11 @@
     {
       "source": "module:scripts/continuous-operations-test.ts",
       "target": "module:app/api/admin/ide/_lib/fsSecurity.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/continuous-operations-test.ts",
+      "target": "module:app/api/admin/ide/_lib/incidentRuntime.ts",
       "type": "imports"
     },
     {
@@ -63397,7 +65093,17 @@
     },
     {
       "source": "module:scripts/incident-test.ts",
+      "target": "module:app/api/admin/ide/_lib/artifactRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/incident-test.ts",
       "target": "module:app/api/admin/ide/_lib/fsSecurity.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/incident-test.ts",
+      "target": "module:app/api/admin/ide/_lib/globalFactoryRuntime.ts",
       "type": "imports"
     },
     {
@@ -63443,6 +65149,11 @@
     {
       "source": "module:scripts/job-contract-cross-runtime-test.ts",
       "target": "module:app/api/admin/ide/_lib/canonicalJobTransportRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/job-contract-cross-runtime-test.ts",
+      "target": "module:services/supabase/queries.ts",
       "type": "imports"
     },
     {
@@ -63638,6 +65349,11 @@
     {
       "source": "module:scripts/operations-readiness-test.ts",
       "target": "module:app/api/admin/ide/_lib/globalFactoryRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/operations-test.ts",
+      "target": "module:app/api/admin/ide/_lib/artifactRuntime.ts",
       "type": "imports"
     },
     {
@@ -63862,6 +65578,11 @@
     },
     {
       "source": "module:scripts/recovery-test.ts",
+      "target": "module:app/api/admin/ide/_lib/artifactRuntime.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/recovery-test.ts",
       "target": "module:app/api/admin/ide/_lib/fsSecurity.ts",
       "type": "imports"
     },
@@ -63978,6 +65699,11 @@
     {
       "source": "module:scripts/resource-transaction-write-test.ts",
       "target": "module:engines/canonical/resource-transaction-write.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/restore-test-test.ts",
+      "target": "module:app/api/admin/ide/_lib/artifactRuntime.ts",
       "type": "imports"
     },
     {
@@ -64156,6 +65882,16 @@
       "type": "imports"
     },
     {
+      "source": "module:scripts/settings-real-wiring-test.ts",
+      "target": "module:services/supabase/queries.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/state-reconcile.ts",
+      "target": "module:app/api/admin/ide/_lib/systemRealityRuntime.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:scripts/switch-based-orchestrator-test.ts",
       "target": "module:app/api/admin/ide/_lib/contextPlannerRuntime.ts",
       "type": "imports"
@@ -64213,6 +65949,11 @@
     {
       "source": "module:scripts/system-reality-report-test.ts",
       "target": "module:app/api/admin/system-reality/_lib/ownerLanguage.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/test-kbank-oauth.ts",
+      "target": "module:services/kbank/kapi-oauth.ts",
       "type": "imports"
     },
     {
@@ -64367,12 +66108,27 @@
     },
     {
       "source": "module:scripts/watch-registry.ts",
+      "target": "module:core/runtime/engine.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/watch-registry.ts",
       "target": "module:engines/workspace/devLoopSession.ts",
       "type": "imports"
     },
     {
       "source": "module:scripts/watch-registry.ts",
       "target": "module:engines/workspace/evidenceStore.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/watch-registry.ts",
+      "target": "module:engines/workspace/fileExistenceRegistry.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:scripts/watch-registry.ts",
+      "target": "module:engines/workspace/snapshotStore.ts",
       "type": "imports"
     },
     {
@@ -65206,6 +66962,11 @@
       "type": "imports"
     },
     {
+      "source": "module:supabase/functions/line-webhook-v2/engines/print-jobs.ts",
+      "target": "module:supabase/functions/line-webhook-v2/engines/response.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:supabase/functions/line-webhook-v2/engines/process-classified-image.ts",
       "target": "module:supabase/functions/_shared/connect-event.ts",
       "type": "imports"
@@ -65243,6 +67004,11 @@
     {
       "source": "module:supabase/functions/line-webhook-v2/engines/process-classified-image.ts",
       "target": "module:supabase/functions/line-webhook-v2/engines/print-jobs.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:supabase/functions/line-webhook-v2/engines/process-classified-image.ts",
+      "target": "module:supabase/functions/line-webhook-v2/engines/response.ts",
       "type": "imports"
     },
     {
@@ -65936,6 +67702,31 @@
       "type": "imports"
     },
     {
+      "source": "module:tests/dna-os-crash-recovery.test.ts",
+      "target": "module:engines/business-intelligence/ingestion.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/dna-os-db-persistence.test.ts",
+      "target": "module:core/authority/data-scope-context.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/dna-os-db-persistence.test.ts",
+      "target": "module:core/authority/data-scope.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/dna-os-db-persistence.test.ts",
+      "target": "module:core/runtime/engine.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/dna-os-db-persistence.test.ts",
+      "target": "module:engines/index.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:tests/dna-os-event-wiring.test.ts",
       "target": "module:core/runtime/engine.ts",
       "type": "imports"
@@ -66026,6 +67817,41 @@
       "type": "imports"
     },
     {
+      "source": "module:tests/fuel-dispatch-isolated.test.ts",
+      "target": "module:core/connector-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/fuel-dispatch-isolated.test.ts",
+      "target": "module:engines/fuel-live.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/fuel-dispatch-isolated.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/fuel-dispatch-isolated.test.ts",
+      "target": "module:gateway/supabase.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/fuel-live.test.ts",
+      "target": "module:core/connector-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/fuel-live.test.ts",
+      "target": "module:engines/fuel-live.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/fuel-live.test.ts",
+      "target": "module:gateway/supabase.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:tests/gmail-readonly-inbox.test.ts",
       "target": "module:app/api/workspace/messages/gmailInboxAdapter.ts",
       "type": "imports"
@@ -66053,6 +67879,46 @@
     {
       "source": "module:tests/line-webhook-signature-gate.test.ts",
       "target": "module:supabase/functions/line-webhook-v2/middleware/signature.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/llm-full-chain.test.ts",
+      "target": "module:cognitive/pipeline.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/llm-full-chain.test.ts",
+      "target": "module:core/connector-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/llm-full-chain.test.ts",
+      "target": "module:services/ai/gateway.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/llm-interpreter.test.ts",
+      "target": "module:cognitive/llm-interpreter.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/llm-interpreter.test.ts",
+      "target": "module:services/ai/gateway.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/llm-workspace-weather.test.ts",
+      "target": "module:cognitive/pipeline.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/llm-workspace-weather.test.ts",
+      "target": "module:cognitive/weather-grounded-answer.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/llm-workspace-weather.test.ts",
+      "target": "module:services/ai/gateway.ts",
       "type": "imports"
     },
     {
@@ -66086,6 +67952,46 @@
       "type": "imports"
     },
     {
+      "source": "module:tests/mission-03b-f1-audit.test.ts",
+      "target": "module:core/runtime/engine.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/mission-03b-f1-audit.test.ts",
+      "target": "module:core/runtime/trace.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/mission-03b-f2-audit.test.ts",
+      "target": "module:core/runtime/engine.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/mission-03b-f3-audit.test.ts",
+      "target": "module:core/runtime/engine.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/mission-03b-f4-audit.test.ts",
+      "target": "module:core/authority/data-scope-context.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/mission-03b-f4-audit.test.ts",
+      "target": "module:core/authority/data-scope.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/mission-03b-f4-audit.test.ts",
+      "target": "module:core/runtime/engine.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/mission-03b-instruction-assembly.test.ts",
+      "target": "module:core/runtime/engine.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:tests/oauth-connector-ownership.test.ts",
       "target": "module:engines/connect/platformAccounts.ts",
       "type": "imports"
@@ -66103,6 +68009,206 @@
     {
       "source": "module:tests/public-surface/catalog.test.ts",
       "target": "module:registry/command-registry.json.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/runtime-time.test.ts",
+      "target": "module:core/runtime/engine.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/runtime-time.test.ts",
+      "target": "module:core/runtime/time.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/runtime-time.test.ts",
+      "target": "module:core/runtime/trace.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/shared-core-diagnostic.test.ts",
+      "target": "module:core/runtime/trace.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/shared-core-diagnostic.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-central.test.ts",
+      "target": "module:core/connector-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-central.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-central.test.ts",
+      "target": "module:engines/weather.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-evidence.test.ts",
+      "target": "module:cognitive/llm-interpreter.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-evidence.test.ts",
+      "target": "module:cognitive/weather-evidence.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-evidence.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-evidence.test.ts",
+      "target": "module:services/ai/gateway.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-grounded-answer.test.ts",
+      "target": "module:cognitive/weather-grounded-answer.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-grounded-answer.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-grounded-answer.test.ts",
+      "target": "module:services/ai/gateway.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.integration.test.ts",
+      "target": "module:cognitive/pipeline.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.integration.test.ts",
+      "target": "module:core/connector-loader.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.integration.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.test.ts",
+      "target": "module:cognitive/pipeline.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.test.ts",
+      "target": "module:core/runtime/time.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.test.ts",
+      "target": "module:engines/validation/dispatcher.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:tests/weather-location-time.test.ts",
+      "target": "module:services/supabase/queries.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx",
+      "target": "module:app/api/account/_lib/phoneFormat.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx",
+      "target": "module:workers/account-settings-entry/app/account/settings/avatarCache.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/account/settings/AccountSettingsMap.tsx",
+      "target": "module:app/api/account/_lib/accountMap.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/account/settings/AccountSettingsScreen.tsx",
+      "target": "module:app/api/account/_lib/companyLegalIdentity.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/account/settings/AccountSettingsScreen.tsx",
+      "target": "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/account/settings/AccountSettingsScreen.tsx",
+      "target": "module:workers/account-settings-entry/app/account/settings/BusinessSettingsForm.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/account/settings/BusinessSettingsForm.tsx",
+      "target": "module:app/api/account/_lib/accountMap.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/account/settings/BusinessSettingsForm.tsx",
+      "target": "module:app/api/account/_lib/companyLegalIdentity.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/account/settings/BusinessSettingsForm.tsx",
+      "target": "module:workers/account-settings-entry/app/account/settings/AccountSettingsMap.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/account/settings/page.tsx",
+      "target": "module:app/api/account/_lib/companyLegalIdentity.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/account/settings/page.tsx",
+      "target": "module:core/auth/requireAuthPage.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/account/settings/page.tsx",
+      "target": "module:services/supabase/queries.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/account/settings/page.tsx",
+      "target": "module:workers/account-settings-entry/app/account/settings/AccountSettingsScreen.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/layout.tsx",
+      "target": "module:app/layout.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/preview/account-settings/page.tsx",
+      "target": "module:app/api/account/_lib/companyLegalIdentity.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/preview/account-settings/page.tsx",
+      "target": "module:workers/account-settings-entry/app/account/settings/AccountSettingsScreen.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/app/preview/account-settings/page.tsx",
+      "target": "module:workers/account-settings-entry/app/account/settings/BusinessSettingsForm.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/account-settings-entry/middleware.ts",
+      "target": "module:middleware.ts",
       "type": "imports"
     },
     {
@@ -66388,6 +68494,66 @@
     {
       "source": "command:receipt.get",
       "target": "module:engines/validation/dispatcher.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:fuel.price.live",
+      "target": "module:engines/fuel-live.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.forecast",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.historical",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.historical_forecast",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.marine",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.air_quality",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.flood",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.ensemble",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.climate",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.seasonal",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.elevation",
+      "target": "module:engines/weather.ts",
+      "type": "calls"
+    },
+    {
+      "source": "command:weather.geocoding",
+      "target": "module:engines/weather.ts",
       "type": "calls"
     },
     {
@@ -67411,6 +69577,66 @@
       "type": "governed_by"
     },
     {
+      "source": "capability:gateway.fuel.livePrices",
+      "target": "module:engines/fuel-live.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.forecast",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.historical",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.historical_forecast",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.marine",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.air_quality",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.flood",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.ensemble",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.climate",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.seasonal",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.elevation",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "capability:gateway.weather.geocoding",
+      "target": "module:engines/weather.ts",
+      "type": "governed_by"
+    },
+    {
       "source": "module:middleware.ts",
       "target": "service:supabase",
       "type": "connected_to"
@@ -67722,19 +69948,19 @@
     }
   ],
   "summary": {
-    "total_nodes": 1862,
-    "total_edges": 5400,
-    "modules": 1455,
+    "total_nodes": 1907,
+    "total_edges": 5621,
+    "modules": 1476,
     "layers": 9,
-    "commands": 106,
+    "commands": 118,
     "events": 61,
-    "capabilities": 202,
+    "capabilities": 214,
     "services": 13,
     "drivers": 11,
     "connector_stages": 5,
     "module_health": {
-      "total": 1455,
-      "ok": 1455,
+      "total": 1476,
+      "ok": 1476,
       "broken": 0,
       "unused": 0,
       "unregistered": 0
@@ -67747,8 +69973,8 @@
     "duplicate_registrations": 0,
     "unknown_field_counts": {
       "nodes_with_unknown_source_file": 83,
-      "nodes_with_unknown_status": 167,
-      "nodes_with_unknown_provider": 1838
+      "nodes_with_unknown_status": 179,
+      "nodes_with_unknown_provider": 1883
     },
     "unknown_dimensions": [
       "ai_model_registry",

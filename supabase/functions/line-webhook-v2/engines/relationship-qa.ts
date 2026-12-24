@@ -31,19 +31,23 @@ function calcCurrentDebt(
 // answers that contain a financial amount use the shared pure formula; callers must not
 // read debt_snapshots.total_outstanding as a customer-facing balance.
 export async function getCanonicalDebtForCompany(supabase: any, companyId: string): Promise<{ totalDue: number; daysOverdue: number } | null> {
-  const { data: debt } = await supabase
-    .from("debt_snapshots")
-    .select("total_outstanding, debt_start_at, created_at, freeze_from, freeze_until")
-    .eq("customer_company_id", companyId).maybeSingle()
-  if (!debt || !debt.total_outstanding || Number(debt.total_outstanding) <= 0) return null
-  const { data: freezeEvents } = await supabase
-    .from("debt_events").select("event_type, occurred_at")
-    .eq("customer_company_id", companyId)
-    .in("event_type", ["collection_paused", "collection_resumed"])
-  return calcCurrentDebt(
-    Number(debt.total_outstanding), debt.debt_start_at ?? debt.created_at,
-    debt.freeze_from ?? null, debt.freeze_until ?? null, deriveSharedFreezeWindows(freezeEvents ?? []),
-  )
+  // Canonical company debt projection (company_debt_current) — ledger_outstanding
+  // is authoritative. Distinguish read failures (throw) from confirmed absence
+  // (null). Do not invent financial values or substitute zero.
+  const { data: row, error } = await supabase
+    .from("company_debt_current")
+    .select("ledger_outstanding, snapshot_days_overdue")
+    .eq("company_id", companyId)
+    .maybeSingle()
+  if (error) throw new Error(error.message ?? "company_debt_current read failed")
+  if (!row) return null
+  const total = row.ledger_outstanding
+  if (total === null || total === undefined) throw new Error("ledger_outstanding missing")
+  const n = Number(total)
+  if (!Number.isFinite(n)) throw new Error("ledger_outstanding invalid")
+  if (n <= 0) return null
+  const days = row.snapshot_days_overdue
+  return { totalDue: n, daysOverdue: days === null || days === undefined ? 0 : Number(days) }
 }
 
 export function isDebtInquiry(text: string): boolean {

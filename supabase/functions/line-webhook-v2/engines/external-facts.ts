@@ -42,8 +42,9 @@ export function isExternalFactQuestion(text: string): boolean {
 
 export async function answerExternalFact(text: string): Promise<string | null> {
   if (TODAY_DATE_PATTERN.test(text)) {
+    const tz = (Deno.env.get("DNA_OS_BUSINESS_TIMEZONE") || "").trim() || "Asia/Bangkok"
     const now = new Date()
-    return `วันนี้วันที่ ${now.toLocaleDateString("th-TH", { weekday: "long", year: "numeric", month: "long", day: "numeric" })} ครับ`
+    return `วันนี้วันที่ ${now.toLocaleDateString("th-TH", { timeZone: tz, weekday: "long", year: "numeric", month: "long", day: "numeric" })} ครับ`
   }
 
   if (FUEL_PRICE_PATTERN.test(text)) {

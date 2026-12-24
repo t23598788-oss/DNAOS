@@ -29,7 +29,10 @@ import registry from "@/registry/command-registry.json";
 import { classify, type Classification } from "@/engines/governance/hardcode-decision-engine";
 import { isTenantScopedRead, scopeCanReadTenantData, NO_DATA_SCOPE, type DataScope } from "@/core/authority/data-scope";
 import { currentDataScope } from "@/core/authority/data-scope-context";
-import { emitExecutionEvent } from "@/core/runtime/trace";
+import { EngineExecutionError, CoreMissingResponseError, isEngineExecutionError } from "@/core/shared/types";
+import type { EngineDiagnostic, DiagnosticFailureStage, DiagnosticErrorCode } from "@/core/shared/types";
+import { getTrustedTime, getMonotonicNow, measureDuration } from "@/core/runtime/time";
+import { emitExecutionEvent, ensureTraceId } from "@/core/runtime/trace";
 
 // ── Types ──
 
@@ -40,6 +43,7 @@ export interface DispatchResult {
   requires_confirmation: boolean;
   violations: string[];
   hardcode_warnings?: Classification[];
+  diagnostic?: EngineDiagnostic;
 }
 
 interface CommandDef {
@@ -106,6 +110,56 @@ async function derivedCompanyByReceiptId(receipts: { id: unknown; line_event_id?
 }
 
 const QUERY_MAP: Record<string, QueryFn> = {
+  "weather.forecast": async (params) => {
+    const { fetchWeather } = await import("@/engines/weather");
+    return fetchWeather(params);
+  },
+  "weather.historical": async (params) => {
+    const { fetchHistoricalWeather } = await import("@/engines/weather");
+    return fetchHistoricalWeather(params);
+  },
+  "weather.historical_forecast": async (params) => {
+    const { fetchHistoricalForecast } = await import("@/engines/weather");
+    return fetchHistoricalForecast(params);
+  },
+  "weather.marine": async (params) => {
+    const { fetchMarine } = await import("@/engines/weather");
+    return fetchMarine(params);
+  },
+  "weather.air_quality": async (params) => {
+    const { fetchAirQuality } = await import("@/engines/weather");
+    return fetchAirQuality(params);
+  },
+  "weather.flood": async (params) => {
+    const { fetchFlood } = await import("@/engines/weather");
+    return fetchFlood(params);
+  },
+  "weather.ensemble": async (params) => {
+    const { fetchEnsemble } = await import("@/engines/weather");
+    return fetchEnsemble(params);
+  },
+  "weather.climate": async (params) => {
+    const { fetchClimate } = await import("@/engines/weather");
+    return fetchClimate(params);
+  },
+  "weather.seasonal": async (params) => {
+    const { fetchSeasonal } = await import("@/engines/weather");
+    return fetchSeasonal(params);
+  },
+  "weather.elevation": async (params) => {
+    const { fetchElevation } = await import("@/engines/weather");
+    return fetchElevation(params);
+  },
+  "weather.geocoding": async (params) => {
+    const { fetchGeocoding } = await import("@/engines/weather");
+    return fetchGeocoding(params);
+  },
+
+  "fuel.price.live": async (params) => {
+    const { fetchFuelPrices } = await import("@/engines/fuel-live");
+    return fetchFuelPrices(params);
+  },
+
   // Registry runtime reads — commands already declared in
   // registry/command-registry.json (owner "runtime/engine") whose real
   // handlers live in core/runtime/engine.ts. Wiring them here (instead of a
@@ -498,7 +552,7 @@ const QUERY_MAP: Record<string, QueryFn> = {
       .order("expense_date", { ascending: false })
       .limit(200);
     if (error) throw new Error(error.message);
-    const rows = (data ?? []).map((e: any) => { const { receipt_document_id: _rid, submitted_by_line_user_id: _uid, ...rest } = e; return rest; });
+    const rows = (data ?? []).map((e: any) => { const { submitted_by_line_user_id: _uid, ...rest } = e; return rest; });
     if (!allowed) return { expenses: rows };
     // company_expenses ไม่มี organization_id/owner โดยตรง — เจ้าของพิสูจน์ได้
     // ทาง receipt_document_id -> receipt_documents.customer_company_id ใน
@@ -829,15 +883,29 @@ export async function dispatch(
   confirmed = false,
   accessScope?: DataScope,
 ): Promise<DispatchResult> {
+  const requestStartedAt = getMonotonicNow();
   const def = commands[command];
 
   if (!def) {
+    const durationMs = measureDuration(requestStartedAt);
     return {
       ok: false,
       command,
       data: null,
       requires_confirmation: false,
       violations: [`command "${command}" ไม่อยู่ใน registry — Shadow Command ถูกปฏิเสธ`],
+      diagnostic: {
+        engineId: "core.dispatcher",
+        commandId: command,
+        traceId: ensureTraceId(command),
+        status: "failed",
+        failureStage: "command_reception",
+        errorCode: "COMMAND_NOT_REGISTERED",
+        failureSource: "core",
+        timestamp: getTrustedTime(),
+        durationMs,
+        retryEligible: false,
+      },
     };
   }
 
@@ -846,6 +914,7 @@ export async function dispatch(
   // API token), never from the command payload.
   const scope = accessScope ?? currentDataScope();
   if (isTenantScopedRead(command) && !scopeCanReadTenantData(scope)) {
+    const durationMs = measureDuration(requestStartedAt);
     emitExecutionEvent({
       event: "tool.selected",
       toolId: command,
@@ -860,6 +929,18 @@ export async function dispatch(
       violations: [
         `DATA_SCOPE_REQUIRED: "${command}" อ่านข้อมูลธุรกิจได้เฉพาะเมื่อมี scope ที่ยืนยันแล้ว (session/org หรือ platform owner) — ตรวจ ${scope?.reason ?? "NO_VERIFIED_ACTOR"}`,
       ],
+      diagnostic: {
+        engineId: def.owner,
+        commandId: command,
+        traceId: ensureTraceId(command),
+        status: "failed",
+        failureStage: "command_reception",
+        errorCode: "SCOPE_DENIED",
+        failureSource: "core",
+        timestamp: getTrustedTime(),
+        durationMs,
+        retryEligible: false,
+      },
     };
   }
 
@@ -868,6 +949,7 @@ export async function dispatch(
   const violations = validateInput(command, payload);
 
   if (def.requires_confirmation && !confirmed) {
+    const durationMs = measureDuration(requestStartedAt);
     return {
       ok: false,
       command,
@@ -876,52 +958,213 @@ export async function dispatch(
       violations: violations.length > 0
         ? violations
         : [`command "${command}" ต้องได้รับการยืนยันจากมนุษย์ก่อน (Rule 72)`],
+      diagnostic: {
+        engineId: def.owner,
+        commandId: command,
+        traceId: ensureTraceId(command),
+        status: "failed",
+        failureStage: "command_reception",
+        errorCode: "CONFIRMATION_REQUIRED",
+        failureSource: "core",
+        timestamp: getTrustedTime(),
+        durationMs,
+        retryEligible: false,
+      },
     };
   }
 
   if (violations.length > 0) {
-    return { ok: false, command, data: null, requires_confirmation: def.requires_confirmation, violations };
+    const durationMs = measureDuration(requestStartedAt);
+    return {
+      ok: false, command, data: null, requires_confirmation: def.requires_confirmation, violations,
+      diagnostic: {
+        engineId: def.owner,
+        commandId: command,
+        traceId: ensureTraceId(command),
+        status: "failed",
+        failureStage: "input_validation",
+        errorCode: "INPUT_INVALID",
+        failureSource: "core",
+        timestamp: getTrustedTime(),
+        durationMs,
+        retryEligible: false,
+      },
+    };
   }
 
   const hardcode_warnings = scanPayloadForHardcodes(command, payload);
 
   const queryFn = QUERY_MAP[command];
   if (queryFn) {
-    const startedAt = Date.now();
+    const startedAt = getMonotonicNow();
     emitExecutionEvent({ event: "reader.started", toolId: command, sourceReference, status: "started" });
+    let data: unknown;
     try {
-      const data = await queryFn(payload, scope ?? NO_DATA_SCOPE);
-      emitExecutionEvent({
-        event: "reader.completed",
-        toolId: command,
-        sourceReference,
-        status: "completed",
-        durationMs: Date.now() - startedAt,
-        recordCount: Array.isArray(data) ? data.length : undefined,
-      });
-      return { ok: true, command, data, requires_confirmation: false, violations: [], hardcode_warnings };
+      data = await queryFn(payload, scope ?? NO_DATA_SCOPE);
+      if (data === undefined || data === null) {
+        throw new CoreMissingResponseError();
+      }
     } catch (err) {
+      const durationMs = measureDuration(startedAt);
+
+      let failureStage: DiagnosticFailureStage = "engine_execution";
+      let errorCode: DiagnosticErrorCode = "ENGINE_EXECUTION_FAILED";
+      let retryEligible = false;
+      let failureSource: "engine" | "core" = "core";
+
+      if (isEngineExecutionError(err)) {
+        failureStage = err.stage;
+        errorCode = err.code;
+        retryEligible = err.retryEligible;
+        failureSource = "engine";
+      } else if (err instanceof CoreMissingResponseError) {
+        failureStage = "result_delivery";
+        errorCode = "MISSING_RESPONSE";
+        retryEligible = false;
+        failureSource = "core";
+      }
+
+      const diagnostic: EngineDiagnostic = {
+        engineId: def.owner,
+        commandId: command,
+        traceId: ensureTraceId(command),
+        status: "failed",
+        failureStage,
+        errorCode,
+        failureSource,
+        timestamp: getTrustedTime(),
+        durationMs,
+        retryEligible,
+      };
+
       emitExecutionEvent({
         event: "reader.completed",
         toolId: command,
         sourceReference,
         status: "failed",
-        durationMs: Date.now() - startedAt,
+        durationMs,
+        diagnostic,
       });
+
+      const violations = ["ไม่สามารถประมวลผลคำสั่งได้ในขณะนี้"];
       return {
         ok: false, command, data: null, requires_confirmation: false,
-        violations: [`query error: ${err instanceof Error ? err.message : String(err)}`],
-        hardcode_warnings,
+        violations, hardcode_warnings,
+        diagnostic,
       };
     }
+
+    const durationMs = measureDuration(startedAt);
+    const successDiagnostic: EngineDiagnostic = {
+      engineId: def.owner,
+      commandId: command,
+      traceId: ensureTraceId(command),
+      status: "success",
+      timestamp: getTrustedTime(),
+      durationMs,
+      retryEligible: false,
+    };
+    emitExecutionEvent({
+      event: "reader.completed",
+      toolId: command,
+      sourceReference,
+      status: "completed",
+      durationMs,
+      recordCount: Array.isArray(data) ? data.length : undefined,
+      diagnostic: successDiagnostic,
+    });
+
+    return {
+      ok: true, command, data, requires_confirmation: false, violations: [], hardcode_warnings,
+      diagnostic: successDiagnostic,
+    };
   }
 
+  const durationMs = measureDuration(requestStartedAt);
   return {
-    ok: true,
+    ok: false,
     command,
-    data: { message: `command "${command}" registered แต่ยังไม่มี query handler — ต้องพัฒนาเพิ่ม` },
+    data: null,
     requires_confirmation: def.requires_confirmation,
-    violations: [],
+    violations: [`command "${command}" registered แต่ยังไม่มี query handler — ต้องพัฒนาเพิ่ม`],
     hardcode_warnings,
+    diagnostic: {
+      engineId: def.owner,
+      commandId: command,
+      traceId: ensureTraceId(command),
+      status: "failed",
+      failureStage: "engine_execution",
+      errorCode: "HANDLER_NOT_IMPLEMENTED",
+      failureSource: "core",
+      timestamp: getTrustedTime(),
+      durationMs,
+      retryEligible: false,
+    },
   };
+}
+
+export async function triggerWeather(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.forecast", params);
+}
+
+export async function triggerHistoricalWeather(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.historical", params);
+}
+
+export async function triggerHistoricalForecast(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.historical_forecast", params);
+}
+
+export async function triggerMarineWeather(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.marine", params);
+}
+
+export async function triggerAirQuality(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.air_quality", params);
+}
+
+export async function triggerFlood(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.flood", params);
+}
+
+export async function triggerEnsemble(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.ensemble", params);
+}
+
+export async function triggerClimate(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.climate", params);
+}
+
+export async function triggerSeasonal(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.seasonal", params);
+}
+
+export async function triggerElevation(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.elevation", params);
+}
+
+export async function triggerGeocoding(
+  params: Record<string, unknown> = {},
+): Promise<DispatchResult> {
+  return dispatch("weather.geocoding", params);
 }

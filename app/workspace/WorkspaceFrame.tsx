@@ -2831,12 +2831,166 @@ function AttachmentResult({ result }: { result: Extract<ChatResult, { type: "fil
   );
 }
 
-function ChatResultView({ result, fallbackText }: { result: ChatResult; fallbackText: string }) {
+const ALLOWED_CHAT_RESULT_TYPES = new Set([
+  "text", "table", "finance_summary", "document", "file", "image",
+  "timeline", "error", "confirmation", "sections", "narrative",
+]);
+
+const APPROVED_ERROR_MESSAGES = new Set([
+  "ไม่มีสิทธิ์อ่านข้อมูลที่ร้องขอ",
+  "อ่านข้อมูลจาก Canonical Reader ไม่สำเร็จ",
+  "คำสั่งอ่านข้อมูลไม่ผ่านการตรวจสอบ",
+  "ประมวลผลคำสั่งไม่สำเร็จ โปรดลองอีกครั้ง",
+  "ตรวจสอบสิทธิ์หรือขอบเขตข้อมูลไม่สำเร็จ",
+  "ไม่สามารถแสดงผลลัพธ์นี้ได้",
+]);
+
+const APPROVED_HREF = (v: unknown): boolean =>
+  typeof v === "string" && (v.startsWith("/") || /^https?:\/\//i.test(v));
+
+function isStr(v: unknown): v is string { return typeof v === "string"; }
+function isNum(v: unknown): v is number { return typeof v === "number" && Number.isFinite(v); }
+
+export function validateChatResult(input: unknown): ChatResult | null {
+  if (!input || typeof input !== "object") return null;
+  const r = input as Record<string, unknown>;
+  const type = r.type;
+  if (typeof type !== "string" || !ALLOWED_CHAT_RESULT_TYPES.has(type)) return null;
+
+  switch (type) {
+    case "text":
+      if (!isStr(r.text)) return null;
+      return { type: "text", text: r.text };
+    case "error": {
+      const msg = isStr(r.message) && APPROVED_ERROR_MESSAGES.has(r.message)
+        ? r.message
+        : "ไม่สามารถแสดงผลลัพธ์นี้ได้";
+      return { type: "error", message: msg };
+    }
+    case "table": {
+      const t = r.table as Record<string, unknown> | undefined;
+      if (!t || !Array.isArray(t.columns) || !Array.isArray(t.rows)) return null;
+      const columns: { key: string; label: string }[] = [];
+      for (const c of t.columns) {
+        if (!c || typeof c !== "object") return null;
+        const cc = c as Record<string, unknown>;
+        if (!isStr(cc.key) || !isStr(cc.label)) return null;
+        columns.push({ key: cc.key, label: cc.label });
+      }
+      const rows: string[][] = [];
+      for (const row of t.rows) {
+        if (!Array.isArray(row)) return null;
+        const cells: string[] = [];
+        for (const cell of row) {
+          if (!isStr(cell)) return null;
+          cells.push(cell);
+        }
+        if (cells.length !== columns.length) return null;
+        rows.push(cells);
+      }
+      return { type: "table", title: isStr(r.title) ? r.title : undefined, table: { columns, rows } };
+    }
+    case "finance_summary": {
+      const t = r.table as Record<string, unknown> | undefined;
+      if (!t || !Array.isArray(t.columns) || !Array.isArray(t.rows)) return null;
+      const columns: { key: string; label: string }[] = [];
+      for (const c of t.columns) {
+        if (!c || typeof c !== "object") return null;
+        const cc = c as Record<string, unknown>;
+        if (!isStr(cc.key) || !isStr(cc.label)) return null;
+        columns.push({ key: cc.key, label: cc.label });
+      }
+      const rows: string[][] = [];
+      for (const row of t.rows) {
+        if (!Array.isArray(row)) return null;
+        const cells: string[] = [];
+        for (const cell of row) { if (!isStr(cell)) return null; cells.push(cell); }
+        if (cells.length !== columns.length) return null;
+        rows.push(cells);
+      }
+      const summary: { id: string; label: string; value: string }[] = [];
+      if (Array.isArray(r.summary)) {
+        for (const f of r.summary) {
+          if (!f || typeof f !== "object") return null;
+          const ff = f as Record<string, unknown>;
+          if (!isStr(ff.id) || !isStr(ff.label) || !isStr(ff.value)) return null;
+          summary.push({ id: ff.id, label: ff.label, value: ff.value });
+        }
+      }
+      const notes: string[] = [];
+      if (Array.isArray(r.notes)) {
+        for (const n of r.notes) { if (!isStr(n)) return null; notes.push(n); }
+      }
+      if (!isStr(r.title)) return null;
+      return { type: "finance_summary", title: r.title, summary, notes, table: { columns, rows } };
+    }
+    case "document": {
+      if (!isStr(r.title) || !isStr(r.html)) return null;
+      if (r.html.trim().length === 0) return null;
+      return {
+        type: "document",
+        title: r.title,
+        html: r.html,
+        documentPageWidth: isNum(r.documentPageWidth) ? r.documentPageWidth : undefined,
+        documentPageHeight: isNum(r.documentPageHeight) ? r.documentPageHeight : undefined,
+        documentSheets: isNum(r.documentSheets) ? r.documentSheets : undefined,
+      };
+    }
+    case "file":
+    case "image": {
+      if (!isStr(r.name) || !isStr(r.path) || !isStr(r.mime) || !isNum(r.size)) return null;
+      return { type, name: r.name, path: r.path, mime: r.mime, size: r.size } as ChatResult;
+    }
+    case "timeline": {
+      if (!isStr(r.title)) return null;
+      if (!Array.isArray(r.items)) return null;
+      return { type: "timeline", title: r.title, summary: (r.summary && typeof r.summary === "object") ? r.summary as Extract<ChatResult, { type: "timeline" }>[ "summary"] : null, items: r.items as Extract<ChatResult, { type: "timeline" }>[ "items"] };
+    }
+    case "confirmation": {
+      if (!isStr(r.text) || !isStr(r.action) || !isStr(r.token)) return null;
+      return { type: "confirmation", text: r.text, action: r.action, token: r.token, html: isStr(r.html) ? r.html : undefined };
+    }
+    case "sections": {
+      if (!Array.isArray(r.blocks)) return null;
+      return { type: "sections", blocks: r.blocks as Extract<ChatResult, { type: "sections" }>[ "blocks"] };
+    }
+    case "narrative": {
+      if (!isStr(r.title)) return null;
+      if (!Array.isArray(r.paragraphs)) return null;
+      const paragraphs: string[] = [];
+      for (const p of r.paragraphs) { if (!isStr(p)) return null; paragraphs.push(p); }
+      const links: { label: string; href: string }[] = [];
+      if (Array.isArray(r.links)) {
+        for (const l of r.links) {
+          if (!l || typeof l !== "object") return null;
+          const ll = l as Record<string, unknown>;
+          if (!isStr(ll.label) || !isStr(ll.href) || !APPROVED_HREF(ll.href)) return null;
+          links.push({ label: ll.label, href: ll.href });
+        }
+      }
+      return { type: "narrative", title: r.title, paragraphs, links };
+    }
+    default:
+      return null;
+  }
+}
+
+function ChatResultView({ result: rawResult, fallbackText }: { result: ChatResult; fallbackText: string }) {
+  const validated = validateChatResult(rawResult);
+  if (!validated) {
+    return (
+      <div className="bubble-error">
+        <RichText text="ไม่สามารถแสดงผลลัพธ์นี้ได้" />
+      </div>
+    );
+  }
+  const result = validated;
   switch (result.type) {
     case "text":
+      if (!result.text) return null;
       return (
         <div className="bubble-dna">
-          <RichText text={result.text || fallbackText} />
+          <RichText text={result.text} />
         </div>
       );
     case "error":
@@ -2928,13 +3082,7 @@ function ChatResultView({ result, fallbackText }: { result: ChatResult; fallback
     case "sections":
       // board workspace.sections (ยุบมาจากเลขาเดิม) — caption + blocks ของระบบ
       return (
-        <>
-          {fallbackText && (
-            <div className="bubble-dna">
-              <RichText text={fallbackText} />
-            </div>
-          )}
-          <div className="result-block">
+        <div className="result-block">
             <BusinessDisplayRenderer
               model={{
                 id: "chat-board",
@@ -2944,7 +3092,6 @@ function ChatResultView({ result, fallbackText }: { result: ChatResult; fallback
               }}
             />
           </div>
-        </>
       );
     case "narrative":
       // คำอธิบายเชิงธุรกิจ (system guide): หัวข้อ → ย่อหน้า → ลิงก์หน้าจอจริง
@@ -2971,11 +3118,6 @@ function ChatResultView({ result, fallbackText }: { result: ChatResult; fallback
     case "confirmation":
       return (
         <>
-          {fallbackText && (
-            <div className="bubble-dna">
-              <RichText text={fallbackText} />
-            </div>
-          )}
           {result.html && <DocumentResultView type="document" title="ตัวอย่างเอกสาร" html={result.html} />}
         </>
       );

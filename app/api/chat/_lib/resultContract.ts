@@ -12,6 +12,7 @@
  *   confirmation/doc_html → board fields เดิม ไม่เปลี่ยน
  */
 import type { ChatResult, ResultField, ResultSectionLike, ResultTable } from "./chatResultTypes";
+import type { DisplayBlock, MediaBlockItem } from "@/presentation/business-display/businessDisplayModel";
 import { sectionsToBlocks } from "./chatResultTypes";
 import { formatMoney, type DocumentType } from "@/engines/documents/document-editor";
 import { DOC_LABELS } from "@/engines/documents/engine";
@@ -706,6 +707,296 @@ export async function dispatcherTableResult(
 ): Promise<ChatResult | null> {
   const r = await dispatch(command, payload);
   if (!r.ok) return dispatchFailure(command, r.violations);
+
+  // FINANCIAL RESULTS (mission 2026-12-24, corrected): extract using the actual
+  // response contracts BEFORE the generic array/field extraction below. Each
+  // command is validated against its own shape. No debt balance calculation and
+  // no aggregation of truncated rows. Internal IDs stay out of visible output;
+  // company/contact names come from verified joined fields only.
+  if (command === "debt.list" || command === "debt.all") {
+    const raw = r.data;
+    const list = Array.isArray(raw)
+      ? raw
+      : (raw && typeof raw === "object" && Array.isArray((raw as Record<string, unknown>).debts)
+          ? ((raw as Record<string, unknown>).debts as unknown[])
+          : null);
+    if (!Array.isArray(list)) return dispatchFailure(command, ["invalid reader response"]);
+    if (list.length === 0) {
+      return { type: "table", title: "ไม่มีรายการ", table: { columns: [{ key: "status", label: "สถานะ" }], rows: [["ไม่มีรายการ"]] } };
+    }
+    const rows = list.filter((row): row is Record<string, unknown> => !!row && typeof row === "object" && !Array.isArray(row)).slice(0, 20);
+    if (rows.length === 0) return dispatchFailure(command, ["invalid reader response"]);
+    const total = list.length;
+    const debtRows = rows.map((row) => [
+      String(row.document_number ?? row.document_no ?? "—"),
+      row.principal_amount === null || row.principal_amount === undefined ? "—" : `${Number(row.principal_amount).toLocaleString("th-TH", { maximumFractionDigits: 2 })} THB`,
+      row.paid_amount === null || row.paid_amount === undefined ? "—" : `${Number(row.paid_amount).toLocaleString("th-TH", { maximumFractionDigits: 2 })} THB`,
+      row.outstanding_amount === null || row.outstanding_amount === undefined ? "—" : `${Number(row.outstanding_amount).toLocaleString("th-TH", { maximumFractionDigits: 2 })} THB`,
+      String(row.invoice_status ?? row.derived_status ?? row.status ?? "—"),
+    ]);
+    return {
+      type: "table",
+      title: `แสดง ${rows.length} รายการ จากทั้งหมด ${total} รายการ`,
+      table: {
+        columns: [
+          { key: "document", label: "เลขที่เอกสาร" },
+          { key: "principal", label: "ยอดเรียกเก็บ" },
+          { key: "paid", label: "รับแล้ว" },
+          { key: "outstanding", label: "คงเหลือ (ยอดจริง)" },
+          { key: "status", label: "สถานะ" },
+        ],
+        rows: debtRows,
+      },
+    };
+  }
+
+  if (command === "invoice.payments") {
+    const raw = r.data;
+    if (!raw || typeof raw !== "object" || !Array.isArray((raw as Record<string, unknown>).allocations)) {
+      return dispatchFailure(command, ["invalid reader response"]);
+    }
+    const list = (raw as Record<string, unknown>).allocations as unknown[];
+    if (list.length === 0) {
+      return { type: "table", title: "ไม่มีรายการ", table: { columns: [{ key: "status", label: "สถานะ" }], rows: [["ไม่มีรายการ"]] } };
+    }
+    const rows = list.filter((row): row is Record<string, unknown> => !!row && typeof row === "object" && !Array.isArray(row)).slice(0, 20);
+    if (rows.length === 0) return dispatchFailure(command, ["invalid reader response"]);
+    const total = list.length;
+    const allocRows = rows.map((row) => {
+      const inv = Array.isArray(row.invoices) ? (row.invoices as Record<string, unknown>[])[0] : (row.invoices as Record<string, unknown> | null);
+      const invoiceNo = String(inv?.invoice_no ?? "—");
+      const company = String((inv?.companies as Record<string, unknown> | null)?.name ?? "").trim();
+      return [
+        String(row.allocated_at ?? "—").slice(0, 10),
+        row.amount === null || row.amount === undefined ? "—" : `${Number(row.amount).toLocaleString("th-TH", { maximumFractionDigits: 2 })} THB`,
+        company ? `${invoiceNo} · ${company}` : invoiceNo,
+        row.receipt_document_id ? "มีใบเสร็จ" : "—",
+      ];
+    });
+    // Connect allocations to original payment evidence via authorized receipt.get.
+    const uniqueRids = [...new Set(rows.map((r) => (r.receipt_document_id ? String(r.receipt_document_id) : null)).filter(Boolean))] as string[];
+    const mediaItems: MediaBlockItem[] = [];
+    for (const rid of uniqueRids) {
+      const gr = await dispatch("receipt.get", { receipt_id: rid });
+      const rc = gr.ok && gr.data && typeof gr.data === "object"
+        ? ((gr.data as any).receipt ?? null)
+        : null;
+      if (!rc || !rc.media_path) continue;
+      const mime = String(rc.media_mime_type ?? "");
+      const mp = String(rc.media_path);
+      mediaItems.push({
+        kind: "media",
+        id: `alloc-media-${mediaItems.length}`,
+        media: mime.startsWith("image/") ? "image" : "pdf",
+        name: [rc.sender_name, rc.vendor_name].filter(Boolean).join(" · ") || "หลักฐาน",
+        src: `/api/workspace/account-file?path=${encodeURIComponent(mp)}`,
+        mime: mime || "application/octet-stream",
+        ref: `receipt_documents:${rid}`,
+      });
+    }
+    const tableBlock: DisplayBlock = {
+      kind: "table",
+      id: "invoice.payments",
+      title: `แสดง ${rows.length} รายการ จากทั้งหมด ${total} รายการ`,
+      columns: [
+        { key: "date", label: "วันที่จัดสรร" },
+        { key: "amount", label: "จำนวนเงิน" },
+        { key: "invoice", label: "ใบแจ้งหนี้ / คู่ค้า" },
+        { key: "receipt", label: "ใบเสร็จ" },
+      ],
+      rows: allocRows,
+    };
+    if (mediaItems.length > 0) {
+      return {
+        type: "sections",
+        blocks: [
+          tableBlock,
+          { kind: "media", id: "alloc.media", title: "หลักฐานต้นฉบับ", items: mediaItems },
+        ],
+      };
+    }
+    return {
+      type: "table",
+      title: `แสดง ${rows.length} รายการ จากทั้งหมด ${total} รายการ`,
+      table: {
+        columns: [
+          { key: "date", label: "วันที่จัดสรร" },
+          { key: "amount", label: "จำนวนเงิน" },
+          { key: "invoice", label: "ใบแจ้งหนี้ / คู่ค้า" },
+          { key: "receipt", label: "ใบเสร็จ" },
+        ],
+        rows: allocRows,
+      },
+    };
+  }
+
+  if (command === "debt.trackings") {
+    const raw = r.data;
+    const list = Array.isArray(raw) ? raw : null;
+    if (!Array.isArray(list)) return dispatchFailure(command, ["invalid reader response"]);
+    if (list.length === 0) {
+      return { type: "table", title: "ไม่มีรายการ", table: { columns: [{ key: "status", label: "สถานะ" }], rows: [["ไม่มีรายการ"]] } };
+    }
+    const rows = list.filter((row): row is Record<string, unknown> => !!row && typeof row === "object" && !Array.isArray(row)).slice(0, 20);
+    if (rows.length === 0) return dispatchFailure(command, ["invalid reader response"]);
+    const total = list.length;
+    const trackRows = rows.map((row) => {
+      const p = row.partners as Record<string, unknown> | null;
+      const name = String(p?.name ?? "—");
+      const freeze = [row.freeze_from, row.freeze_until].filter(Boolean).join(" → ") || "—";
+      return [
+        name,
+        row.principal_amount === null || row.principal_amount === undefined ? "—" : `${Number(row.principal_amount).toLocaleString("th-TH", { maximumFractionDigits: 2 })} THB`,
+        String(row.interest_start_at ?? "—").slice(0, 10),
+        freeze,
+      ];
+    });
+    return {
+      type: "table",
+      title: `แสดง ${rows.length} รายการ จากทั้งหมด ${total} รายการ`,
+      table: {
+        columns: [
+          { key: "partner", label: "คู่ค้า" },
+          { key: "amount", label: "ยอดติดตาม" },
+          { key: "start", label: "วันเริ่ม" },
+          { key: "freeze", label: "ช่วงแช่แข็ง" },
+        ],
+        rows: trackRows,
+      },
+    };
+  }
+
+  if (command === "expense.list") {
+    const raw = r.data;
+    if (!raw || typeof raw !== "object" || !Array.isArray((raw as Record<string, unknown>).expenses)) {
+      return dispatchFailure(command, ["invalid reader response"]);
+    }
+    const list = (raw as Record<string, unknown>).expenses as unknown[];
+    if (list.length === 0) {
+      return { type: "table", title: "ไม่มีรายการ", table: { columns: [{ key: "status", label: "สถานะ" }], rows: [["ไม่มีรายการ"]] } };
+    }
+    const rows = list.filter((row): row is Record<string, unknown> => !!row && typeof row === "object" && !Array.isArray(row)).slice(0, 20);
+    if (rows.length === 0) return dispatchFailure(command, ["invalid reader response"]);
+    const total = list.length;
+    const expRows = rows.map((row) => [
+      String(row.expense_date ?? row.created_at ?? "—").slice(0, 10),
+      String(row.document_type ?? "—"),
+      String(row.vendor_name ?? "—"),
+      row.amount === null || row.amount === undefined ? "—" : `${Number(row.amount).toLocaleString("th-TH", { maximumFractionDigits: 2 })} THB`,
+      row.quantity === null || row.quantity === undefined ? "—" : String(row.quantity),
+      String(row.submitted_by_name ?? "—"),
+      row.receipt_document_id ? "มีใบเสร็จ" : "—",
+    ]);
+    const uniqueRids = [...new Set(rows.map((r) => (r.receipt_document_id ? String(r.receipt_document_id) : null)).filter(Boolean))] as string[];
+    const mediaItems: MediaBlockItem[] = [];
+    for (const rid of uniqueRids) {
+      const gr = await dispatch("receipt.get", { receipt_id: rid });
+      const rc = gr.ok && gr.data && typeof gr.data === "object"
+        ? ((gr.data as any).receipt ?? null)
+        : null;
+      if (!rc || !rc.media_path) continue;
+      const mime = String(rc.media_mime_type ?? "");
+      const mp = String(rc.media_path);
+      mediaItems.push({
+        kind: "media",
+        id: `exp-media-${mediaItems.length}`,
+        media: mime.startsWith("image/") ? "image" : "pdf",
+        name: [rc.sender_name, rc.vendor_name].filter(Boolean).join(" · ") || "หลักฐาน",
+        src: `/api/workspace/account-file?path=${encodeURIComponent(mp)}`,
+        mime: mime || "application/octet-stream",
+        ref: `receipt_documents:${rid}`,
+      });
+    }
+    const tableBlock: DisplayBlock = {
+      kind: "table",
+      id: "expense.list",
+      title: `แสดง ${rows.length} รายการ จากทั้งหมด ${total} รายการ`,
+      columns: [
+        { key: "date", label: "วันที่" },
+        { key: "type", label: "ประเภท" },
+        { key: "vendor", label: "ผู้ขาย/ร้าน" },
+        { key: "amount", label: "จำนวนเงิน" },
+        { key: "qty", label: "จำนวน" },
+        { key: "submitted", label: "ผู้ส่ง" },
+        { key: "receipt", label: "ใบเสร็จ" },
+      ],
+      rows: expRows,
+    };
+    if (mediaItems.length > 0) {
+      return {
+        type: "sections",
+        blocks: [
+          tableBlock,
+          { kind: "media", id: "exp.media", title: "หลักฐานต้นฉบับ", items: mediaItems },
+        ],
+      };
+    }
+    return {
+      type: "table",
+      title: `แสดง ${rows.length} รายการ จากทั้งหมด ${total} รายการ`,
+      table: {
+        columns: [
+          { key: "date", label: "วันที่" },
+          { key: "type", label: "ประเภท" },
+          { key: "vendor", label: "ผู้ขาย/ร้าน" },
+          { key: "amount", label: "จำนวนเงิน" },
+          { key: "qty", label: "จำนวน" },
+          { key: "submitted", label: "ผู้ส่ง" },
+          { key: "receipt", label: "ใบเสร็จ" },
+        ],
+        rows: expRows,
+      },
+    };
+  }
+
+  if (command === "receipt.latest" || command === "receipt.get") {
+    const raw = r.data as Record<string, unknown> | null;
+    const hasReceiptKey = !!raw && typeof raw === "object" && Object.prototype.hasOwnProperty.call(raw, "receipt");
+    const receipt = hasReceiptKey ? (raw as Record<string, unknown>).receipt : raw;
+    if (receipt === null || receipt === undefined) {
+      return { type: "text", text: "ไม่พบหลักฐานรับเงิน" };
+    }
+    if (typeof receipt !== "object" || Array.isArray(receipt)) {
+      return dispatchFailure(command, ["invalid reader response"]);
+    }
+    const rcp = receipt as Record<string, unknown>;
+    const mime = String(rcp.media_mime_type ?? "");
+    const mediaPath = rcp.media_path ? String(rcp.media_path) : null;
+    const blocks: DisplayBlock[] = [
+      {
+        kind: "fields",
+        id: "receipt.detail",
+        title: "รายละเอียดหลักฐาน",
+        fields: [
+          { kind: "field", id: "date", label: "วันที่", value: String(rcp.document_date ?? rcp.transaction_datetime ?? "—").slice(0, 10) },
+          { kind: "field", id: "type", label: "ประเภท", value: String(rcp.document_type ?? "—") },
+          { kind: "field", id: "party", label: "ผู้ส่ง/ผู้ขาย", value: [rcp.sender_name, rcp.vendor_name, rcp.partner_name].filter(Boolean).join(" · ") || "—" },
+          { kind: "field", id: "amount", label: "จำนวนเงิน", value: rcp.amount === null || rcp.amount === undefined ? "—" : `${Number(rcp.amount).toLocaleString("th-TH", { maximumFractionDigits: 2 })} THB` },
+          { kind: "field", id: "status", label: "สถานะ", value: String(rcp.status ?? "—") },
+          { kind: "field", id: "reference", label: "เลขที่อ้างอิง", value: String(rcp.reference_number ?? "—") },
+        ],
+      },
+    ];
+    if (mediaPath) {
+      const mediaItem: MediaBlockItem = {
+        kind: "media",
+        id: "receipt.media-0",
+        media: mime.startsWith("image/") ? "image" : "pdf",
+        name: [rcp.sender_name, rcp.vendor_name].filter(Boolean).join(" · ") || "หลักฐาน",
+        src: `/api/workspace/account-file?path=${encodeURIComponent(mediaPath)}`,
+        mime: mime || "application/octet-stream",
+        ref: `receipt_documents:${String(rcp.id)}`,
+      };
+      blocks.push({
+        kind: "media",
+        id: "receipt.media",
+        title: "หลักฐานต้นฉบับ",
+        items: [mediaItem],
+      });
+    }
+    return { type: "sections", blocks };
+  }
+
   // DATA-TO-PRESENTATION ALIGNMENT (2026-12-09): canonical readers คืนได้ทั้ง
   // list ตรง ๆ (partner.list/job.list/debt.list) และ envelope ของจริง
   // ({receipts,total} ของ receipt.list, {expenses} ของ expense.list,
@@ -725,7 +1016,7 @@ export async function dispatcherTableResult(
   if (list.length === 0) {
     return {
       type: "table",
-      title: `${command} — อ่านจาก canonical dispatcher (ไม่มีรายการ)`,
+      title: `ไม่มีรายการ`,
       table: { columns: [{ key: "status", label: "สถานะ" }], rows: [["ไม่มีรายการ"]] },
     };
   }
@@ -741,34 +1032,13 @@ export async function dispatcherTableResult(
     ? (data as Record<string, unknown>).total
     : undefined;
   const total = typeof envelopeTotal === "number" ? envelopeTotal : list.length;
+
   const tableRows = rows.map((row) => keys.map((k) => (row[k] === null || row[k] === undefined ? "—" : String(row[k]))));
   const columns = keys.map((k) => ({ key: k, label: k }));
   // การเงิน/วัสดุ/งาน: ประกอบเป็น sections (fields สรุปยอดรวมจากแถวที่อ่านแล้ว +
   // table รายละเอียด) แทนตารางดิบ — ยอดรวมคำนวณจากแถวที่ dispatcher คืนเท่านั้น
   // (ไม่คำนวณเงินใหม่จากต้นทาง) หมวดอื่นคงตารางเดิม
-  const MONEY_KEYS = ["outstanding_amount", "principal_amount", "paid_amount", "amount", "total_amount", "price", "unit_price"];
-  const moneyKey = command.startsWith("debt") || command.startsWith("invoice")
-    ? MONEY_KEYS.find((k) => rows.some((r) => typeof r[k] === "number"))
-    : undefined;
-  if (moneyKey) {
-    const sum = rows.reduce((acc, r) => acc + (typeof r[moneyKey] === "number" ? (r[moneyKey] as number) : 0), 0);
-    const fmt = (n: number) => n.toLocaleString("th-TH", { maximumFractionDigits: 2 }) + " THB";
-    return {
-      type: "sections",
-      blocks: [
-        {
-          kind: "fields",
-          id: `${command}.summary`,
-          title: `สรุปการเงิน (${command})`,
-          fields: [
-            { kind: "field" as const, id: `${command}.count`, label: "รายการที่แสดง", value: `${rows.length} จากทั้งหมด ${total} รายการ` },
-            { kind: "field" as const, id: `${command}.sum`, label: `ยอดรวม ${moneyKey} ของแถวที่แสดง`, value: fmt(sum) },
-          ],
-        },
-        { kind: "table", id: command, title: `${command} — อ่านจาก canonical dispatcher (${total} รายการ)`, columns, rows: tableRows },
-      ],
-    };
-  }
+  // Generic financial aggregation of truncated rows is forbidden: no summing here.
   if (command === "material.list") {
     return {
       type: "sections",
@@ -781,13 +1051,13 @@ export async function dispatcherTableResult(
             { kind: "field" as const, id: "material.count", label: "จำนวนประเภท", value: `${total} รายการ` },
           ],
         },
-        { kind: "table", id: command, title: `${command} — อ่านจาก canonical dispatcher (${total} รายการ)`, columns, rows: tableRows },
+        { kind: "table", id: command, title: `รายการ (${total} รายการ)`, columns, rows: tableRows },
       ],
     };
   }
   return {
     type: "table",
-    title: `${command} — อ่านจาก canonical dispatcher (${total} รายการ)`,
+    title: `รายการ (${total} รายการ)`,
     table: { columns, rows: tableRows },
   };
 }

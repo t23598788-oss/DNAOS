@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { getTrustedTime } from "./time";
+import type { EngineDiagnostic } from "@/core/shared/types";
 
 /**
  * DNA OS Runtime Trace — ทุก request ต้องมี trace ที่ replay ได้
@@ -59,6 +60,7 @@ export interface ExecutionEvent {
   sourceReference: string;
   durationMs?: number;
   recordCount?: number;
+  diagnostic?: EngineDiagnostic;
 }
 
 export type ExecutionEventInput = Omit<
@@ -167,6 +169,18 @@ export function completeTrace(traceId: string, status: "completed" | "failed"): 
 
 export function getTrace(traceId: string): RequestTrace | undefined {
   return traceStore.get(traceId);
+}
+
+export function getCurrentTraceId(): string {
+  return executionContext.getStore()?.traceId ?? "";
+}
+
+export function ensureTraceId(userInput = "runtime-diagnostic"): string {
+  const current = getCurrentTraceId();
+  if (current) return current;
+  const id = crypto.randomUUID();
+  startTrace(id, userInput);
+  return id;
 }
 
 export function getRecentTraces(count = 20): RequestTrace[] {
