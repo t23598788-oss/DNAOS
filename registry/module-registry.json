@@ -18420,25 +18420,6 @@
       ],
       "status": "active"
     },
-    "workers/account-settings-entry/app/account/settings/avatarCache.ts": {
-      "owner": "workers",
-      "layer": "workers",
-      "purpose": "Account-scoped, in-memory cache for short-lived profile avatar signed URLs.",
-      "purpose_th": "Account-scoped, in-memory cache for short-lived profile avatar signed URLs.",
-      "exports": [
-        "WorkspaceAvatarEntry",
-        "clearWorkspaceAvatarCache",
-        "consumeWorkspaceAvatarDirty",
-        "invalidateWorkspaceAvatar",
-        "markWorkspaceAvatarDirty",
-        "readWorkspaceAvatar",
-        "removeWorkspaceAvatar",
-        "resolveWorkspaceAvatar",
-        "retainWorkspaceAvatarAccount",
-        "writeWorkspaceAvatar"
-      ],
-      "status": "active"
-    },
     "workers/account-settings-entry/app/account/settings/AccountSettingsScreen.tsx": {
       "owner": "workers",
       "layer": "workers",
@@ -18552,6 +18533,7 @@
       "purpose": "โหลดโปรไฟล์พื้นที่ทำงาน",
       "purpose_th": "โหลดโปรไฟล์พื้นที่ทำงาน",
       "exports": [
+        "loadWorkspaceAccountLifecycle",
         "loadWorkspaceProfile"
       ],
       "status": "active"
@@ -18595,6 +18577,184 @@
         "GovernmentServicesScreen"
       ],
       "status": "active"
+    },
+    "workers/workspace-entry/vite.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "กำหนด Vinext และ Cloudflare Vite Plugin สำหรับ RSC และ SSR ของ Workspace Worker",
+      "purpose_th": "กำหนด Vinext และ Cloudflare Vite Plugin สำหรับ RSC และ SSR ของ Workspace Worker",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/workspace-entry/next.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "กำหนด Asset Prefix สำหรับ Workspace Worker",
+      "purpose_th": "กำหนด Asset Prefix สำหรับ Workspace Worker",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/workspace-entry/middleware.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "ใช้ Middleware และ Configuration ส่วนกลางร่วมกับ Workspace Worker",
+      "purpose_th": "ใช้ Middleware และ Configuration ส่วนกลางร่วมกับ Workspace Worker",
+      "exports": [
+        "config",
+        "middleware"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/workspace-entry/cloudflare.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Cloudflare configuration for the independent Workspace Worker.",
+      "purpose_th": "Cloudflare configuration for the independent Workspace Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/connections-entry/vite.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "กำหนด Vinext และ Cloudflare Vite Plugin สำหรับ RSC และ SSR ของ Connections Worker",
+      "purpose_th": "กำหนด Vinext และ Cloudflare Vite Plugin สำหรับ RSC และ SSR ของ Connections Worker",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/connections-entry/next.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "กำหนด Asset Prefix สำหรับ Connections Worker",
+      "purpose_th": "กำหนด Asset Prefix สำหรับ Connections Worker",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/connections-entry/middleware.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "ใช้ Middleware และ Configuration ส่วนกลางร่วมกับ Connections Worker",
+      "purpose_th": "ใช้ Middleware และ Configuration ส่วนกลางร่วมกับ Connections Worker",
+      "exports": [
+        "config",
+        "middleware"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/connections-entry/cloudflare.config.ts": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Cloudflare configuration for the independent Connections Worker.",
+      "purpose_th": "Cloudflare configuration for the independent Connections Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "core/runtime/accountAvatarCache.ts": {
+      "owner": "core",
+      "layer": "core",
+      "purpose": "Account-scoped, in-memory cache for short-lived profile avatar signed URLs.",
+      "purpose_th": "Account-scoped, in-memory cache for short-lived profile avatar signed URLs.",
+      "exports": [
+        "WorkspaceAvatarEntry",
+        "clearWorkspaceAvatarCache",
+        "consumeWorkspaceAvatarDirty",
+        "invalidateWorkspaceAvatar",
+        "markWorkspaceAvatarDirty",
+        "readWorkspaceAvatar",
+        "removeWorkspaceAvatar",
+        "resolveWorkspaceAvatar",
+        "retainWorkspaceAvatarAccount",
+        "writeWorkspaceAvatar"
+      ],
+      "status": "active"
+    },
+    "workers/workspace-entry/app/layout.tsx": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "นำ Root Layout และ Metadata ส่วนกลางมาใช้ใน Workspace Worker",
+      "purpose_th": "นำ Root Layout และ Metadata ส่วนกลางมาใช้ใน Workspace Worker",
+      "exports": [
+        "default",
+        "metadata"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/connections-entry/app/layout.tsx": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "นำ Root Layout และ Metadata ส่วนกลางมาใช้ใน Connections Worker",
+      "purpose_th": "นำ Root Layout และ Metadata ส่วนกลางมาใช้ใน Connections Worker",
+      "exports": [
+        "default",
+        "metadata"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/workspace-entry/app/workspace/page.tsx": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "เชื่อมหน้าจอ Workspace เดิมเข้ากับ Workspace Worker",
+      "purpose_th": "เชื่อมหน้าจอ Workspace เดิมเข้ากับ Workspace Worker",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/workspace-entry/app/workspace/layout.tsx": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "เชื่อม Workspace Layout เดิมเข้ากับ Workspace Worker",
+      "purpose_th": "เชื่อม Workspace Layout เดิมเข้ากับ Workspace Worker",
+      "exports": [
+        "default"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/connections-entry/app/workspace/layout.tsx": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "Connections is an independent service. Its presentation must never inherit the",
+      "purpose_th": "Connections is an independent service. Its presentation must never inherit the",
+      "exports": [
+        "ConnectionsWorkspaceLayout"
+      ],
+      "status": "active",
+      "entry_point": true
+    },
+    "workers/connections-entry/app/workspace/plugins/page.tsx": {
+      "owner": "workers",
+      "layer": "workers",
+      "purpose": "เชื่อมหน้าจอ Connections เดิมเข้ากับ Worker โดยประมวลผลแบบ Dynamic",
+      "purpose_th": "เชื่อมหน้าจอ Connections เดิมเข้ากับ Worker โดยประมวลผลแบบ Dynamic",
+      "exports": [
+        "default",
+        "dynamic"
+      ],
+      "status": "active",
+      "entry_point": true
     }
   },
   "excluded": [
@@ -22373,6 +22533,13 @@
       "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
       "last_status": "unregistered",
       "purpose_th": "[ตรวจพบอัตโนมัติ] app/preview/account-settings/page.tsx"
+    },
+    {
+      "path": "workers/account-settings-entry/app/account/settings/avatarCache.ts",
+      "retired_at": "2026-12-25T13:12:40.250Z",
+      "reason": "ไฟล์ไม่มีอยู่ใน Source แล้ว (Git/Source = source of truth) — ย้ายออกจาก modules ไม่นับเป็น BROKEN ปัจจุบัน",
+      "last_status": "active",
+      "purpose_th": "Account-scoped, in-memory cache for short-lived profile avatar signed URLs."
     }
   ]
 }

@@ -18,6 +18,100 @@ const SIGNED_URL_SAFETY_MARGIN_MS = 30 * 1000;
 const cache = new Map<string, WorkspaceAvatarEntry>();
 const dirtyAccounts = new Set<string>();
 
+const SESSION_AVATAR_KEY = "dnaos:account-avatar:v1";
+
+type SessionAvatar = {
+  email: string;
+  path: string;
+  data: string;
+};
+
+function readSessionAvatar(): SessionAvatar | null {
+  try {
+    const raw = sessionStorage.getItem(SESSION_AVATAR_KEY);
+    if (!raw) return null;
+    const entry = JSON.parse(raw) as SessionAvatar;
+    if (
+      typeof entry.email !== "string" ||
+      typeof entry.path !== "string" ||
+      typeof entry.data !== "string" ||
+      !entry.data.startsWith("data:image/")
+    ) return null;
+    return entry;
+  } catch {
+    return null;
+  }
+}
+
+function clearSessionAvatar(): void {
+  try {
+    sessionStorage.removeItem(SESSION_AVATAR_KEY);
+  } catch {}
+}
+
+function saveSessionAvatar(entry: SessionAvatar): void {
+  try {
+    sessionStorage.setItem(
+      SESSION_AVATAR_KEY,
+      JSON.stringify(entry),
+    );
+  } catch {}
+}
+
+async function normalizeAvatarImage(blob: Blob): Promise<Blob> {
+  const bitmap = await createImageBitmap(blob);
+
+  try {
+    const scale = Math.min(1, 256 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+
+    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
+    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Avatar canvas unavailable");
+
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+
+    for (const quality of [0.85, 0.7, 0.5, 0.3]) {
+      const output = await new Promise<Blob | null>((resolve) => {
+        canvas.toBlob(resolve, "image/webp", quality);
+      });
+
+      if (output && output.type === "image/webp" && output.size <= 102400) {
+        return output;
+      }
+    }
+
+    throw new Error("Avatar exceeds runtime size limit");
+  } finally {
+    bitmap.close();
+  }
+}
+
+function encodeAvatar(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
+
+
+function releaseAvatar(key: string): void {
+  const entry = cache.get(key);
+  if (entry?.url.startsWith("blob:")) {
+    URL.revokeObjectURL(entry.url);
+  }
+  cache.delete(key);
+}
+
+function releaseAllAvatars(): void {
+  for (const key of cache.keys()) releaseAvatar(key);
+}
+
+
 function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
@@ -53,9 +147,27 @@ export function readWorkspaceAvatar(
 ): WorkspaceAvatarEntry | null {
   const key = cacheKey(email, path);
   const entry = cache.get(key);
-  if (!entry) return null;
+  if (!entry) {
+    const saved = readSessionAvatar();
+
+    if (
+      !saved ||
+      normalizeEmail(saved.email) !== normalizeEmail(email) ||
+      saved.path !== path
+    ) return null;
+
+    const restored: WorkspaceAvatarEntry = {
+      email,
+      path,
+      url: saved.data,
+      expiresAt: Number.POSITIVE_INFINITY,
+    };
+
+    cache.set(key, restored);
+    return restored;
+  }
   if (entry.expiresAt <= now) {
-    cache.delete(key);
+    releaseAvatar(key);
     return null;
   }
   return entry;
@@ -78,26 +190,38 @@ export function writeWorkspaceAvatar(
 }
 
 export function removeWorkspaceAvatar(email: string, path: string): void {
-  cache.delete(cacheKey(email, path));
+  const saved = readSessionAvatar();
+  if (
+    saved &&
+    normalizeEmail(saved.email) === normalizeEmail(email) &&
+    saved.path === path
+  ) clearSessionAvatar();
+  releaseAvatar(cacheKey(email, path));
 }
 
 export function invalidateWorkspaceAvatar(path?: string | null): void {
+  const saved = readSessionAvatar();
+  if (!path || saved?.path === path) clearSessionAvatar();
   for (const key of pendingAvatarRequests.keys()) {
     if (!path || JSON.parse(key)[1] === path) {
       pendingAvatarRequests.delete(key);
     }
   }
   if (!path) {
-    cache.clear();
+    releaseAllAvatars();
     return;
   }
   for (const [key, entry] of cache) {
-    if (entry.path === path) cache.delete(key);
+    if (entry.path === path) releaseAvatar(key);
   }
 }
 
 /** Keep only the active account's entries so account switching never reuses another account's URL. */
 export function retainWorkspaceAvatarAccount(email: string): void {
+  const saved = readSessionAvatar();
+  if (saved && normalizeEmail(saved.email) !== normalizeEmail(email)) {
+    clearSessionAvatar();
+  }
   const target = normalizeEmail(email);
   for (const key of pendingAvatarRequests.keys()) {
     if (JSON.parse(key)[0] !== target) {
@@ -106,13 +230,14 @@ export function retainWorkspaceAvatarAccount(email: string): void {
   }
 
   for (const [key, entry] of cache) {
-    if (normalizeEmail(entry.email) !== target) cache.delete(key);
+    if (normalizeEmail(entry.email) !== target) releaseAvatar(key);
   }
 }
 
 export function clearWorkspaceAvatarCache(): void {
+  clearSessionAvatar();
   pendingAvatarRequests.clear();
-  cache.clear();
+  releaseAllAvatars();
   dirtyAccounts.clear();
 }
 
@@ -153,7 +278,42 @@ export function resolveWorkspaceAvatar(
       const json = await res.json();
       if (typeof json.url !== "string") return null;
       if (pendingAvatarRequests.get(key) !== request) return null;
-      return writeWorkspaceAvatar(email, path, json.url);
+      let blob: Blob;
+        let data: string;
+
+        try {
+          const image = await fetch(json.url, {
+            credentials: "omit",
+          });
+
+          if (!image.ok) {
+            throw new Error("Avatar download failed");
+          }
+
+          blob = await normalizeAvatarImage(await image.blob());
+          data = await encodeAvatar(blob);
+        } catch {
+          if (pendingAvatarRequests.get(key) !== request) return null;
+          return writeWorkspaceAvatar(email, path, json.url);
+        }
+
+        if (pendingAvatarRequests.get(key) !== request) return null;
+
+        saveSessionAvatar({ email, path, data });
+
+        if (pendingAvatarRequests.get(key) !== request) return null;
+
+        const url = data;
+
+        const entry: WorkspaceAvatarEntry = {
+          email,
+          path,
+          url,
+          expiresAt: Number.POSITIVE_INFINITY,
+        };
+
+        cache.set(key, entry);
+        return entry;
     } catch {
       return null;
     }

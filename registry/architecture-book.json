@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T22:39:21.831Z",
+  "generated_at": "2026-12-25T13:16:24.887Z",
   "version": 1,
   "nodes": [
     {
@@ -761,7 +761,9 @@
         "module:config/system-links.ts"
       ],
       "dependents": [
-        "module:workers/account-settings-entry/app/layout.tsx"
+        "module:workers/account-settings-entry/app/layout.tsx",
+        "module:workers/connections-entry/app/layout.tsx",
+        "module:workers/workspace-entry/app/layout.tsx"
       ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
@@ -3500,7 +3502,9 @@
         "module:services/supabase/browser.ts"
       ],
       "dependents": [
-        "module:workers/account-settings-entry/middleware.ts"
+        "module:workers/account-settings-entry/middleware.ts",
+        "module:workers/connections-entry/middleware.ts",
+        "module:workers/workspace-entry/middleware.ts"
       ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
@@ -30515,7 +30519,9 @@
       "status": "OK",
       "runtime_entry_point": true,
       "internal_dependencies": [],
-      "dependents": [],
+      "dependents": [
+        "module:workers/workspace-entry/app/workspace/page.tsx"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "app",
@@ -77323,6 +77329,7 @@
       "status": "OK",
       "runtime_entry_point": false,
       "internal_dependencies": [
+        "module:app/AccountAvatarLifecycle.tsx",
         "module:app/api/chat/_lib/chatResultTypes.ts",
         "module:app/plugins/workspaceTools.ts",
         "module:app/workspace/BusinessSidebar.tsx",
@@ -77342,8 +77349,7 @@
         "module:presentation/panels/PartnerTimeline.tsx",
         "module:presentation/viewer/FlexPreview.tsx",
         "module:presentation/viewer/Viewer.tsx",
-        "module:services/supabase/browser.ts",
-        "module:workers/account-settings-entry/app/account/settings/avatarCache.ts"
+        "module:services/supabase/browser.ts"
       ],
       "dependents": [
         "module:app/admin/relationships/workspace.tsx",
@@ -77369,20 +77375,20 @@
         {
           "name": "WorkspaceFrame",
           "kind": "function",
-          "line_start": 1083,
-          "line_end": 2803
+          "line_start": 1078,
+          "line_end": 2750
         },
         {
           "name": "validateChatResult",
           "kind": "function",
-          "line_start": 3136,
-          "line_end": 3258
+          "line_start": 3083,
+          "line_end": 3205
         },
         {
           "name": "WorkspaceToolNavigation",
           "kind": "function",
-          "line_start": 3434,
-          "line_end": 3474
+          "line_start": 3381,
+          "line_end": 3421
         }
       ],
       "import_sites": [
@@ -77397,103 +77403,103 @@
           "resolved_target": "app/workspace/inbox.ts"
         },
         {
+          "specifier": "../AccountAvatarLifecycle",
+          "line": 20,
+          "resolved_target": "app/AccountAvatarLifecycle.tsx"
+        },
+        {
           "specifier": "@/app/plugins/workspaceTools",
-          "line": 27,
+          "line": 28,
           "resolved_target": "app/plugins/workspaceTools.ts"
         },
         {
           "specifier": "./InboxSidebar",
-          "line": 28,
+          "line": 29,
           "resolved_target": "app/workspace/InboxSidebar.tsx"
         },
         {
-          "specifier": "../../workers/account-settings-entry/app/account/settings/avatarCache",
-          "line": 29,
-          "resolved_target": "workers/account-settings-entry/app/account/settings/avatarCache.ts"
-        },
-        {
           "specifier": "./BusinessSidebar",
-          "line": 36,
+          "line": 31,
           "resolved_target": "app/workspace/BusinessSidebar.tsx"
         },
         {
           "specifier": "./GovernmentServicesSidebar",
-          "line": 37,
+          "line": 32,
           "resolved_target": "app/workspace/GovernmentServicesSidebar.tsx"
         },
         {
           "specifier": "./SettingsSidebar",
-          "line": 38,
+          "line": 33,
           "resolved_target": "app/workspace/SettingsSidebar.tsx"
         },
         {
           "specifier": "./Tooltip",
-          "line": 39,
+          "line": 34,
           "resolved_target": "app/workspace/Tooltip.tsx"
         },
         {
           "specifier": "./inbox",
-          "line": 40,
+          "line": 35,
           "resolved_target": "app/workspace/inbox.ts"
         },
         {
           "specifier": "./systemRuns",
-          "line": 55,
+          "line": 50,
           "resolved_target": "app/workspace/systemRuns.ts"
         },
         {
           "specifier": "@/components/admin/openExternal",
-          "line": 56,
+          "line": 51,
           "resolved_target": "components/admin/openExternal.ts"
         },
         {
           "specifier": "./OrgContextControl",
-          "line": 57,
+          "line": 52,
           "resolved_target": "app/workspace/OrgContextControl.tsx"
         },
         {
           "specifier": "@/presentation/viewer/FlexPreview",
-          "line": 58,
+          "line": 53,
           "resolved_target": "presentation/viewer/FlexPreview.tsx"
         },
         {
           "specifier": "@/presentation/viewer/Viewer",
-          "line": 59,
+          "line": 54,
           "resolved_target": "presentation/viewer/Viewer.tsx"
         },
         {
           "specifier": "@/presentation/ai/RichText",
-          "line": 60,
+          "line": 55,
           "resolved_target": "presentation/ai/RichText.tsx"
         },
         {
           "specifier": "@/presentation/panels/PartnerTimeline",
-          "line": 61,
+          "line": 56,
           "resolved_target": "presentation/panels/PartnerTimeline.tsx"
         },
         {
           "specifier": "@/presentation/business-display/BusinessDisplayRenderer",
-          "line": 62,
+          "line": 57,
           "resolved_target": "presentation/business-display/BusinessDisplayRenderer.tsx"
         },
         {
           "specifier": "@/presentation/business-display/businessDisplayModel",
-          "line": 63,
+          "line": 58,
           "resolved_target": "presentation/business-display/businessDisplayModel.ts"
         },
         {
           "specifier": "@/app/api/chat/_lib/chatResultTypes",
-          "line": 64,
+          "line": 59,
           "resolved_target": "app/api/chat/_lib/chatResultTypes.ts"
         },
         {
           "specifier": "@/components/admin/ttsSpeak",
-          "line": 65,
+          "line": 60,
           "resolved_target": "components/admin/ttsSpeak.ts"
         },
         {
           "specifier": "@/services/supabase/browser",
-          "line": 66,
+          "line": 61,
           "resolved_target": "services/supabase/browser.ts"
         }
       ]
@@ -87789,7 +87795,9 @@
         "module:plugins/capabilities.ts",
         "module:services/supabase/queries.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:workers/connections-entry/app/workspace/plugins/page.tsx"
+      ],
       "data_tables": [
         "line_events",
         "profiles",
@@ -102493,7 +102501,7 @@
       "runtime_entry_point": false,
       "internal_dependencies": [
         "module:app/api/account/_lib/phoneFormat.ts",
-        "module:workers/account-settings-entry/app/account/settings/avatarCache.ts"
+        "module:core/runtime/accountAvatarCache.ts"
       ],
       "dependents": [
         "module:app/account/settings/AccountSettingsForm.tsx",
@@ -102526,110 +102534,9 @@
           "resolved_target": "app/api/account/_lib/phoneFormat.ts"
         },
         {
-          "specifier": "./avatarCache",
+          "specifier": "@/core/runtime/accountAvatarCache",
           "line": 6,
-          "resolved_target": "workers/account-settings-entry/app/account/settings/avatarCache.ts"
-        }
-      ]
-    },
-    {
-      "id": "module:workers/account-settings-entry/app/account/settings/avatarCache.ts",
-      "type": "Module",
-      "layer": "workers",
-      "name_en": "workers/account-settings-entry/app/account/settings/avatarCache.ts",
-      "purpose_th": "Account-scoped, in-memory cache for short-lived profile avatar signed URLs.",
-      "exports": [
-        "WorkspaceAvatarEntry",
-        "clearWorkspaceAvatarCache",
-        "consumeWorkspaceAvatarDirty",
-        "invalidateWorkspaceAvatar",
-        "markWorkspaceAvatarDirty",
-        "readWorkspaceAvatar",
-        "removeWorkspaceAvatar",
-        "resolveWorkspaceAvatar",
-        "retainWorkspaceAvatarAccount",
-        "writeWorkspaceAvatar"
-      ],
-      "status": "OK",
-      "runtime_entry_point": false,
-      "internal_dependencies": [],
-      "dependents": [
-        "module:app/AccountAvatarLifecycle.tsx",
-        "module:app/workspace/WorkspaceFrame.tsx",
-        "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx"
-      ],
-      "data_tables": "UNKNOWN",
-      "business_capabilities": "UNKNOWN",
-      "domain_owner": "workers",
-      "lifecycle_status": "active",
-      "deprecated": false,
-      "event_producer": "UNKNOWN",
-      "event_consumer": "UNKNOWN",
-      "related_workflows": "UNKNOWN",
-      "related_business_events": "UNKNOWN",
-      "related_documents": "UNKNOWN",
-      "related_commands": "UNKNOWN",
-      "related_services": "UNKNOWN",
-      "symbols": [
-        {
-          "name": "WorkspaceAvatarEntry",
-          "kind": "type",
-          "line_start": 8,
-          "line_end": 13
-        },
-        {
-          "name": "readWorkspaceAvatar",
-          "kind": "function",
-          "line_start": 49,
-          "line_end": 62
-        },
-        {
-          "name": "writeWorkspaceAvatar",
-          "kind": "function",
-          "line_start": 64,
-          "line_end": 78
-        },
-        {
-          "name": "removeWorkspaceAvatar",
-          "kind": "function",
-          "line_start": 80,
-          "line_end": 82
-        },
-        {
-          "name": "invalidateWorkspaceAvatar",
-          "kind": "function",
-          "line_start": 84,
-          "line_end": 97
-        },
-        {
-          "name": "retainWorkspaceAvatarAccount",
-          "kind": "function",
-          "line_start": 100,
-          "line_end": 111
-        },
-        {
-          "name": "clearWorkspaceAvatarCache",
-          "kind": "function",
-          "line_start": 113,
-          "line_end": 117
-        },
-        {
-          "name": "markWorkspaceAvatarDirty",
-          "kind": "function",
-          "line_start": 120,
-          "line_end": 122
-        },
-        {
-          "name": "consumeWorkspaceAvatarDirty",
-          "kind": "function",
-          "line_start": 124,
-          "line_end": 128
-        },
-        {
-          "name": "resolveWorkspaceAvatar",
-          "kind": "function",
-          "line_start": 135,
-          "line_end": 168
+          "resolved_target": "core/runtime/accountAvatarCache.ts"
         }
       ]
     },
@@ -103168,11 +103075,12 @@
       "internal_dependencies": [
         "module:app/workspace/SettingsSidebar.tsx",
         "module:app/workspace/loadWorkspaceProfile.ts",
-        "module:services/supabase/browser.ts",
-        "module:workers/account-settings-entry/app/account/settings/avatarCache.ts"
+        "module:core/runtime/accountAvatarCache.ts",
+        "module:services/supabase/browser.ts"
       ],
       "dependents": [
         "module:app/layout.tsx",
+        "module:app/workspace/WorkspaceFrame.tsx",
         "module:app/workspace/WorkspaceHost.tsx"
       ],
       "data_tables": "UNKNOWN",
@@ -103191,14 +103099,14 @@
         {
           "name": "useAccountLifecycle",
           "kind": "function",
-          "line_start": 31,
-          "line_end": 39
+          "line_start": 33,
+          "line_end": 41
         },
         {
           "name": "AccountAvatarLifecycle",
           "kind": "function",
-          "line_start": 41,
-          "line_end": 152
+          "line_start": 43,
+          "line_end": 179
         }
       ],
       "import_sites": [
@@ -103208,18 +103116,18 @@
           "resolved_target": "services/supabase/browser.ts"
         },
         {
-          "specifier": "../workers/account-settings-entry/app/account/settings/avatarCache",
+          "specifier": "@/core/runtime/accountAvatarCache",
           "line": 13,
-          "resolved_target": "workers/account-settings-entry/app/account/settings/avatarCache.ts"
+          "resolved_target": "core/runtime/accountAvatarCache.ts"
         },
         {
           "specifier": "./workspace/loadWorkspaceProfile",
-          "line": 18,
+          "line": 19,
           "resolved_target": "app/workspace/loadWorkspaceProfile.ts"
         },
         {
           "specifier": "./workspace/SettingsSidebar",
-          "line": 19,
+          "line": 20,
           "resolved_target": "app/workspace/SettingsSidebar.tsx"
         }
       ]
@@ -103231,6 +103139,7 @@
       "name_en": "app/workspace/loadWorkspaceProfile.ts",
       "purpose_th": "โหลดโปรไฟล์พื้นที่ทำงาน",
       "exports": [
+        "loadWorkspaceAccountLifecycle",
         "loadWorkspaceProfile"
       ],
       "status": "OK",
@@ -103261,8 +103170,14 @@
         {
           "name": "loadWorkspaceProfile",
           "kind": "function",
-          "line_start": 7,
-          "line_end": 29
+          "line_start": 18,
+          "line_end": 24
+        },
+        {
+          "name": "loadWorkspaceAccountLifecycle",
+          "kind": "function",
+          "line_start": 44,
+          "line_end": 55
         }
       ],
       "import_sites": [
@@ -103297,7 +103212,9 @@
       "internal_dependencies": [
         "module:app/workspace/WorkspaceHost.tsx"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:workers/workspace-entry/app/workspace/layout.tsx"
+      ],
       "data_tables": "UNKNOWN",
       "business_capabilities": "UNKNOWN",
       "domain_owner": "app",
@@ -103455,6 +103372,553 @@
           "kind": "function",
           "line_start": 11,
           "line_end": 67
+        }
+      ]
+    },
+    {
+      "id": "module:workers/workspace-entry/vite.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/workspace-entry/vite.config.ts",
+      "purpose_th": "กำหนด Vinext และ Cloudflare Vite Plugin สำหรับ RSC และ SSR ของ Workspace Worker",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 5,
+          "line_end": 15
+        }
+      ]
+    },
+    {
+      "id": "module:workers/workspace-entry/next.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/workspace-entry/next.config.ts",
+      "purpose_th": "กำหนด Asset Prefix สำหรับ Workspace Worker",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 7,
+          "line_end": 7
+        }
+      ]
+    },
+    {
+      "id": "module:workers/workspace-entry/middleware.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/workspace-entry/middleware.ts",
+      "purpose_th": "ใช้ Middleware และ Configuration ส่วนกลางร่วมกับ Workspace Worker",
+      "exports": [
+        "config",
+        "middleware"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:middleware.ts"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/workspace-entry/cloudflare.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/workspace-entry/cloudflare.config.ts",
+      "purpose_th": "Cloudflare configuration for the independent Workspace Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 4,
+          "line_end": 34
+        }
+      ]
+    },
+    {
+      "id": "module:workers/connections-entry/vite.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/connections-entry/vite.config.ts",
+      "purpose_th": "กำหนด Vinext และ Cloudflare Vite Plugin สำหรับ RSC และ SSR ของ Connections Worker",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 5,
+          "line_end": 12
+        }
+      ]
+    },
+    {
+      "id": "module:workers/connections-entry/next.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/connections-entry/next.config.ts",
+      "purpose_th": "กำหนด Asset Prefix สำหรับ Connections Worker",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 7,
+          "line_end": 7
+        }
+      ]
+    },
+    {
+      "id": "module:workers/connections-entry/middleware.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/connections-entry/middleware.ts",
+      "purpose_th": "ใช้ Middleware และ Configuration ส่วนกลางร่วมกับ Connections Worker",
+      "exports": [
+        "config",
+        "middleware"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:middleware.ts"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/connections-entry/cloudflare.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/connections-entry/cloudflare.config.ts",
+      "purpose_th": "Cloudflare configuration for the independent Connections Worker.",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "default",
+          "kind": "default",
+          "line_start": 4,
+          "line_end": 33
+        }
+      ]
+    },
+    {
+      "id": "module:core/runtime/accountAvatarCache.ts",
+      "type": "Module",
+      "layer": "core",
+      "name_en": "core/runtime/accountAvatarCache.ts",
+      "purpose_th": "Account-scoped, in-memory cache for short-lived profile avatar signed URLs.",
+      "exports": [
+        "WorkspaceAvatarEntry",
+        "clearWorkspaceAvatarCache",
+        "consumeWorkspaceAvatarDirty",
+        "invalidateWorkspaceAvatar",
+        "markWorkspaceAvatarDirty",
+        "readWorkspaceAvatar",
+        "removeWorkspaceAvatar",
+        "resolveWorkspaceAvatar",
+        "retainWorkspaceAvatarAccount",
+        "writeWorkspaceAvatar"
+      ],
+      "status": "OK",
+      "runtime_entry_point": false,
+      "internal_dependencies": [],
+      "dependents": [
+        "module:app/AccountAvatarLifecycle.tsx",
+        "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx"
+      ],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "core",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "WorkspaceAvatarEntry",
+          "kind": "type",
+          "line_start": 8,
+          "line_end": 13
+        },
+        {
+          "name": "readWorkspaceAvatar",
+          "kind": "function",
+          "line_start": 143,
+          "line_end": 174
+        },
+        {
+          "name": "writeWorkspaceAvatar",
+          "kind": "function",
+          "line_start": 176,
+          "line_end": 190
+        },
+        {
+          "name": "removeWorkspaceAvatar",
+          "kind": "function",
+          "line_start": 192,
+          "line_end": 200
+        },
+        {
+          "name": "invalidateWorkspaceAvatar",
+          "kind": "function",
+          "line_start": 202,
+          "line_end": 217
+        },
+        {
+          "name": "retainWorkspaceAvatarAccount",
+          "kind": "function",
+          "line_start": 220,
+          "line_end": 235
+        },
+        {
+          "name": "clearWorkspaceAvatarCache",
+          "kind": "function",
+          "line_start": 237,
+          "line_end": 242
+        },
+        {
+          "name": "markWorkspaceAvatarDirty",
+          "kind": "function",
+          "line_start": 245,
+          "line_end": 247
+        },
+        {
+          "name": "consumeWorkspaceAvatarDirty",
+          "kind": "function",
+          "line_start": 249,
+          "line_end": 253
+        },
+        {
+          "name": "resolveWorkspaceAvatar",
+          "kind": "function",
+          "line_start": 260,
+          "line_end": 328
+        }
+      ]
+    },
+    {
+      "id": "module:workers/workspace-entry/app/layout.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/workspace-entry/app/layout.tsx",
+      "purpose_th": "นำ Root Layout และ Metadata ส่วนกลางมาใช้ใน Workspace Worker",
+      "exports": [
+        "default",
+        "metadata"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:app/layout.tsx"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/connections-entry/app/layout.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/connections-entry/app/layout.tsx",
+      "purpose_th": "นำ Root Layout และ Metadata ส่วนกลางมาใช้ใน Connections Worker",
+      "exports": [
+        "default",
+        "metadata"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:app/layout.tsx"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/workspace-entry/app/workspace/page.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/workspace-entry/app/workspace/page.tsx",
+      "purpose_th": "เชื่อมหน้าจอ Workspace เดิมเข้ากับ Workspace Worker",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:app/workspace/page.tsx"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/workspace-entry/app/workspace/layout.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/workspace-entry/app/workspace/layout.tsx",
+      "purpose_th": "เชื่อม Workspace Layout เดิมเข้ากับ Workspace Worker",
+      "exports": [
+        "default"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:app/workspace/layout.tsx"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/connections-entry/app/workspace/layout.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/connections-entry/app/workspace/layout.tsx",
+      "purpose_th": "Connections is an independent service. Its presentation must never inherit the",
+      "exports": [
+        "ConnectionsWorkspaceLayout"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "ConnectionsWorkspaceLayout",
+          "kind": "function",
+          "line_start": 8,
+          "line_end": 10
+        }
+      ]
+    },
+    {
+      "id": "module:workers/connections-entry/app/workspace/plugins/page.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "name_en": "workers/connections-entry/app/workspace/plugins/page.tsx",
+      "purpose_th": "เชื่อมหน้าจอ Connections เดิมเข้ากับ Worker โดยประมวลผลแบบ Dynamic",
+      "exports": [
+        "default",
+        "dynamic"
+      ],
+      "status": "OK",
+      "runtime_entry_point": true,
+      "internal_dependencies": [
+        "module:app/workspace/plugins/page.tsx"
+      ],
+      "dependents": [],
+      "data_tables": "UNKNOWN",
+      "business_capabilities": "UNKNOWN",
+      "domain_owner": "workers",
+      "lifecycle_status": "active",
+      "deprecated": false,
+      "event_producer": "UNKNOWN",
+      "event_consumer": "UNKNOWN",
+      "related_workflows": "UNKNOWN",
+      "related_business_events": "UNKNOWN",
+      "related_documents": "UNKNOWN",
+      "related_commands": "UNKNOWN",
+      "related_services": "UNKNOWN",
+      "symbols": [
+        {
+          "name": "dynamic",
+          "kind": "const",
+          "line_start": 2,
+          "line_end": 2
         }
       ]
     }
@@ -106773,6 +107237,11 @@
     {
       "source": "layer:core",
       "target": "module:core/public-surface/catalog.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:core",
+      "target": "module:core/runtime/accountAvatarCache.ts",
       "label": "contains"
     },
     {
@@ -110697,11 +111166,6 @@
     },
     {
       "source": "layer:workers",
-      "target": "module:workers/account-settings-entry/app/account/settings/avatarCache.ts",
-      "label": "contains"
-    },
-    {
-      "source": "layer:workers",
       "target": "module:workers/account-settings-entry/app/account/settings/page.tsx",
       "label": "contains"
     },
@@ -110787,6 +111251,41 @@
     },
     {
       "source": "layer:workers",
+      "target": "module:workers/connections-entry/app/layout.tsx",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/connections-entry/app/workspace/layout.tsx",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/connections-entry/app/workspace/plugins/page.tsx",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/connections-entry/cloudflare.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/connections-entry/middleware.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/connections-entry/next.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/connections-entry/vite.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
       "target": "module:workers/demand-ingest/cloudflare.config.ts",
       "label": "contains"
     },
@@ -110867,6 +111366,41 @@
     },
     {
       "source": "layer:workers",
+      "target": "module:workers/workspace-entry/app/layout.tsx",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/workspace-entry/app/workspace/layout.tsx",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/workspace-entry/app/workspace/page.tsx",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/workspace-entry/cloudflare.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/workspace-entry/middleware.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/workspace-entry/next.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/workspace-entry/vite.config.ts",
+      "label": "contains"
+    },
+    {
+      "source": "layer:workers",
       "target": "module:workers/www-redirect/index.ts",
       "label": "contains"
     },
@@ -110882,12 +111416,12 @@
     },
     {
       "source": "module:app/AccountAvatarLifecycle.tsx",
-      "target": "module:services/supabase/browser.ts",
+      "target": "module:core/runtime/accountAvatarCache.ts",
       "label": "imports"
     },
     {
       "source": "module:app/AccountAvatarLifecycle.tsx",
-      "target": "module:workers/account-settings-entry/app/account/settings/avatarCache.ts",
+      "target": "module:services/supabase/browser.ts",
       "label": "imports"
     },
     {
@@ -119122,6 +119656,11 @@
     },
     {
       "source": "module:app/workspace/WorkspaceFrame.tsx",
+      "target": "module:app/AccountAvatarLifecycle.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:app/workspace/WorkspaceFrame.tsx",
       "target": "module:app/api/chat/_lib/chatResultTypes.ts",
       "label": "imports"
     },
@@ -119223,11 +119762,6 @@
     {
       "source": "module:app/workspace/WorkspaceFrame.tsx",
       "target": "module:services/supabase/browser.ts",
-      "label": "imports"
-    },
-    {
-      "source": "module:app/workspace/WorkspaceFrame.tsx",
-      "target": "module:workers/account-settings-entry/app/account/settings/avatarCache.ts",
       "label": "imports"
     },
     {
@@ -129837,7 +130371,7 @@
     },
     {
       "source": "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx",
-      "target": "module:workers/account-settings-entry/app/account/settings/avatarCache.ts",
+      "target": "module:core/runtime/accountAvatarCache.ts",
       "label": "imports"
     },
     {
@@ -129966,6 +130500,21 @@
       "label": "imports"
     },
     {
+      "source": "module:workers/connections-entry/app/layout.tsx",
+      "target": "module:app/layout.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:workers/connections-entry/app/workspace/plugins/page.tsx",
+      "target": "module:app/workspace/plugins/page.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:workers/connections-entry/middleware.ts",
+      "target": "module:middleware.ts",
+      "label": "imports"
+    },
+    {
       "source": "module:workers/demand-ingest/index.ts",
       "target": "module:workers/shared/workerIdentity.ts",
       "label": "imports"
@@ -129999,11 +130548,31 @@
       "source": "module:workers/stock-ingest/index.ts",
       "target": "module:workers/shared/workerIdentity.ts",
       "label": "imports"
+    },
+    {
+      "source": "module:workers/workspace-entry/app/layout.tsx",
+      "target": "module:app/layout.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:workers/workspace-entry/app/workspace/layout.tsx",
+      "target": "module:app/workspace/layout.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:workers/workspace-entry/app/workspace/page.tsx",
+      "target": "module:app/workspace/page.tsx",
+      "label": "imports"
+    },
+    {
+      "source": "module:workers/workspace-entry/middleware.ts",
+      "target": "module:middleware.ts",
+      "label": "imports"
     }
   ],
   "summary": {
-    "total": 1482,
-    "ok": 1482,
+    "total": 1496,
+    "ok": 1496,
     "broken": 0,
     "unused": 0,
     "unregistered": 0

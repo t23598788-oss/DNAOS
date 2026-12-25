@@ -7,7 +7,7 @@ import {
   invalidateWorkspaceAvatar,
   markWorkspaceAvatarDirty,
   resolveWorkspaceAvatar,
-} from "./avatarCache"
+} from "@/core/runtime/accountAvatarCache"
 import { useEffect, useRef, useState } from 'react'
 
 interface Props {

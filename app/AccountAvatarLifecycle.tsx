@@ -13,9 +13,10 @@ import { createBrowserSupabase } from "@/services/supabase/browser";
 import {
   clearWorkspaceAvatarCache,
   retainWorkspaceAvatarAccount,
-} from "../workers/account-settings-entry/app/account/settings/avatarCache";
+  resolveWorkspaceAvatar,
+} from "@/core/runtime/accountAvatarCache";
 
-import { loadWorkspaceProfile } from "./workspace/loadWorkspaceProfile";
+import { loadWorkspaceAccountLifecycle } from "./workspace/loadWorkspaceProfile";
 import type { WorkspaceAccountProfile } from "./workspace/SettingsSidebar";
 
 type AccountLifecycleState = {
@@ -23,6 +24,7 @@ type AccountLifecycleState = {
   checking: boolean;
   failed: boolean;
   generation: number;
+  avatar: { email: string; path: string; url: string } | null;
 };
 
 const AccountLifecycleContext =
@@ -49,6 +51,11 @@ export function AccountAvatarLifecycle({
   const [failed, setFailed] = useState(false);
 
   const [generation, setGeneration] = useState(0);
+  const [avatar, setAvatar] = useState<{
+    email: string;
+    path: string;
+    url: string;
+  } | null>(null);
 
   useEffect(() => {
 
@@ -61,6 +68,7 @@ export function AccountAvatarLifecycle({
 
     function resetAccount() {
       revision++;
+      setAvatar(null);
       setProfile(null);
       setChecking(true);
       setFailed(false);
@@ -71,15 +79,34 @@ export function AccountAvatarLifecycle({
       const request = ++revision;
 
       try {
-        const result = await loadWorkspaceProfile();
+        const result = await loadWorkspaceAccountLifecycle();
         if (!active || request !== revision) return;
-        if (!result) clearWorkspaceAvatarCache();
-        setProfile(result);
+
+        if (!result) {
+          clearWorkspaceAvatarCache();
+          setAvatar(null);
+          setProfile(null);
+          setChecking(false);
+          setFailed(false);
+          return;
+        }
+
+        const { email, path } = result.avatar;
+
+        if (email && path) {
+          void resolveWorkspaceAvatar(email, path).then(entry => {
+            if (!active || request !== revision || !entry) return;
+            setAvatar({ email, path, url: entry.url });
+          });
+        }
+
+        const profile = await result.profile;
+        if (!active || request !== revision) return;
+        setProfile(profile);
         setChecking(false);
         setFailed(false);
       } catch {
         if (!active || request !== revision) return;
-        clearWorkspaceAvatarCache();
         resetAccount();
         setFailed(true);
       }
@@ -144,7 +171,7 @@ export function AccountAvatarLifecycle({
 
   return (
     <AccountLifecycleContext.Provider
-      value={{ profile, checking, failed, generation }}
+      value={{ profile, checking, failed, generation, avatar }}
     >
       {children}
     </AccountLifecycleContext.Provider>

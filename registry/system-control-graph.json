@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T09:49:37.169Z",
+  "generated_at": "2026-12-25T13:16:25.198Z",
   "nodes": [
     {
       "id": "layer:core",
@@ -330,6 +330,7 @@
       "runtime_callable": true,
       "provider": "UNKNOWN",
       "dependencies": [
+        "module:app/AccountAvatarLifecycle.tsx",
         "module:app/developers/dna-typography.css.ts",
         "module:app/globals.css.ts",
         "module:components/HostCanonicalizer.tsx",
@@ -337,7 +338,9 @@
         "module:config/system-links.ts"
       ],
       "dependents": [
-        "module:workers/account-settings-entry/app/layout.tsx"
+        "module:workers/account-settings-entry/app/layout.tsx",
+        "module:workers/connections-entry/app/layout.tsx",
+        "module:workers/workspace-entry/app/layout.tsx"
       ],
       "commands": [],
       "events": [],
@@ -1286,7 +1289,9 @@
         "module:services/supabase/browser.ts"
       ],
       "dependents": [
-        "module:workers/account-settings-entry/middleware.ts"
+        "module:workers/account-settings-entry/middleware.ts",
+        "module:workers/connections-entry/middleware.ts",
+        "module:workers/workspace-entry/middleware.ts"
       ],
       "commands": [],
       "events": [],
@@ -4931,7 +4936,7 @@
         "module:app/api/workspace/system-runs/_lib/runQuotationProcess.ts",
         "module:app/api/workspace/system-runs/_lib/systemRunStore.ts",
         "module:app/workspace/_lib/jobDisplayModel.ts",
-        "module:app/workspace/page.tsx",
+        "module:app/workspace/loadWorkspaceProfile.ts",
         "module:app/workspace/plugins/page.tsx",
         "module:app/workspace/usage/accountUsage.ts",
         "module:cognitive/pipeline.ts",
@@ -6262,6 +6267,7 @@
       "provider": "UNKNOWN",
       "dependencies": [],
       "dependents": [
+        "module:app/AccountAvatarLifecycle.tsx",
         "module:app/OperationalWorkspace.tsx",
         "module:app/account/change-password/ChangePasswordForm.tsx",
         "module:app/admin/relationships/workspace.tsx",
@@ -6458,7 +6464,7 @@
         "module:app/workspace/account/page.tsx",
         "module:app/workspace/business-intelligence/page.tsx",
         "module:app/workspace/capability/page.tsx",
-        "module:app/workspace/page.tsx",
+        "module:app/workspace/loadWorkspaceProfile.ts",
         "module:app/workspace/plugins/page.tsx",
         "module:app/workspace/usage/page.tsx",
         "module:core/auth/index.ts",
@@ -10762,12 +10768,10 @@
       "status": "OK",
       "runtime_callable": true,
       "provider": "UNKNOWN",
-      "dependencies": [
-        "module:app/workspace/WorkspaceFrame.tsx",
-        "module:core/auth/session.ts",
-        "module:services/supabase/queries.ts"
+      "dependencies": [],
+      "dependents": [
+        "module:workers/workspace-entry/app/workspace/page.tsx"
       ],
-      "dependents": [],
       "commands": [],
       "events": [],
       "capabilities": [],
@@ -25919,9 +25923,11 @@
       "runtime_callable": false,
       "provider": "UNKNOWN",
       "dependencies": [
+        "module:app/AccountAvatarLifecycle.tsx",
         "module:app/api/chat/_lib/chatResultTypes.ts",
         "module:app/plugins/workspaceTools.ts",
         "module:app/workspace/BusinessSidebar.tsx",
+        "module:app/workspace/GovernmentServicesSidebar.tsx",
         "module:app/workspace/InboxSidebar.tsx",
         "module:app/workspace/OrgContextControl.tsx",
         "module:app/workspace/SettingsSidebar.tsx",
@@ -25941,9 +25947,9 @@
       ],
       "dependents": [
         "module:app/admin/relationships/workspace.tsx",
+        "module:app/workspace/WorkspaceHost.tsx",
         "module:app/workspace/business-intelligence/page.tsx",
         "module:app/workspace/capability/page.tsx",
-        "module:app/workspace/page.tsx",
         "module:app/workspace/usage/page.tsx",
         "module:scripts/relationships-ui-test.ts"
       ],
@@ -29511,7 +29517,9 @@
         "module:plugins/capabilities.ts",
         "module:services/supabase/queries.ts"
       ],
-      "dependents": [],
+      "dependents": [
+        "module:workers/connections-entry/app/workspace/plugins/page.tsx"
+      ],
       "commands": [],
       "events": [],
       "capabilities": [],
@@ -30971,6 +30979,7 @@
         "module:app/api/workspace/account-file/route.ts",
         "module:app/api/workspace/document-library/route.ts",
         "module:app/api/workspace/messages/legacyLineArchive.ts",
+        "module:app/api/workspace/messages/route.ts",
         "module:app/api/workspace/send/route.ts",
         "module:registry/communication.ts",
         "module:scripts/channel-identity-lifecycle-test.ts",
@@ -31257,7 +31266,9 @@
       "provider": "UNKNOWN",
       "dependencies": [],
       "dependents": [
-        "module:app/workspace/WorkspaceFrame.tsx"
+        "module:app/AccountAvatarLifecycle.tsx",
+        "module:app/workspace/WorkspaceFrame.tsx",
+        "module:app/workspace/loadWorkspaceProfile.ts"
       ],
       "commands": [],
       "events": [],
@@ -32256,6 +32267,7 @@
         "module:app/api/workspace/messages/legacyLineArchive.ts",
         "module:core/auth/requireAuth.ts",
         "module:core/auth/session.ts",
+        "module:engines/connect/contactState.ts",
         "module:engines/connect/platformAccounts.ts",
         "module:services/supabase/queries.ts",
         "module:services/usage/accountMeter.ts"
@@ -34461,30 +34473,11 @@
       "provider": "UNKNOWN",
       "dependencies": [
         "module:app/api/account/_lib/phoneFormat.ts",
-        "module:workers/account-settings-entry/app/account/settings/avatarCache.ts"
+        "module:core/runtime/accountAvatarCache.ts"
       ],
       "dependents": [
         "module:app/account/settings/AccountSettingsForm.tsx",
         "module:workers/account-settings-entry/app/account/settings/AccountSettingsScreen.tsx"
-      ],
-      "commands": [],
-      "events": [],
-      "capabilities": [],
-      "health": "OK",
-      "cost_source": "UNKNOWN"
-    },
-    {
-      "id": "module:workers/account-settings-entry/app/account/settings/avatarCache.ts",
-      "name": "workers/account-settings-entry/app/account/settings/avatarCache.ts",
-      "type": "Module",
-      "layer": "workers",
-      "source_file": "workers/account-settings-entry/app/account/settings/avatarCache.ts",
-      "status": "OK",
-      "runtime_callable": false,
-      "provider": "UNKNOWN",
-      "dependencies": [],
-      "dependents": [
-        "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx"
       ],
       "commands": [],
       "events": [],
@@ -34659,6 +34652,410 @@
         "module:tests/llm-interpreter.test.ts",
         "module:tests/weather-evidence.test.ts"
       ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:app/AccountAvatarLifecycle.tsx",
+      "name": "app/AccountAvatarLifecycle.tsx",
+      "type": "Module",
+      "layer": "app",
+      "source_file": "app/AccountAvatarLifecycle.tsx",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/workspace/SettingsSidebar.tsx",
+        "module:app/workspace/loadWorkspaceProfile.ts",
+        "module:core/runtime/accountAvatarCache.ts",
+        "module:services/supabase/browser.ts"
+      ],
+      "dependents": [
+        "module:app/layout.tsx",
+        "module:app/workspace/WorkspaceFrame.tsx",
+        "module:app/workspace/WorkspaceHost.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:app/workspace/loadWorkspaceProfile.ts",
+      "name": "app/workspace/loadWorkspaceProfile.ts",
+      "type": "Module",
+      "layer": "app",
+      "source_file": "app/workspace/loadWorkspaceProfile.ts",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/workspace/SettingsSidebar.tsx",
+        "module:core/auth/session.ts",
+        "module:services/supabase/queries.ts"
+      ],
+      "dependents": [
+        "module:app/AccountAvatarLifecycle.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:app/workspace/layout.tsx",
+      "name": "app/workspace/layout.tsx",
+      "type": "Module",
+      "layer": "app",
+      "source_file": "app/workspace/layout.tsx",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/workspace/WorkspaceHost.tsx"
+      ],
+      "dependents": [
+        "module:workers/workspace-entry/app/workspace/layout.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:app/workspace/WorkspaceHost.tsx",
+      "name": "app/workspace/WorkspaceHost.tsx",
+      "type": "Module",
+      "layer": "app",
+      "source_file": "app/workspace/WorkspaceHost.tsx",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/AccountAvatarLifecycle.tsx",
+        "module:app/workspace/WorkspaceFrame.tsx"
+      ],
+      "dependents": [
+        "module:app/workspace/layout.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:app/workspace/GovernmentServicesSidebar.tsx",
+      "name": "app/workspace/GovernmentServicesSidebar.tsx",
+      "type": "Module",
+      "layer": "app",
+      "source_file": "app/workspace/GovernmentServicesSidebar.tsx",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/workspace/government-services/GovernmentServicesScreen.tsx"
+      ],
+      "dependents": [
+        "module:app/workspace/WorkspaceFrame.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:app/workspace/government-services/GovernmentServicesScreen.tsx",
+      "name": "app/workspace/government-services/GovernmentServicesScreen.tsx",
+      "type": "Module",
+      "layer": "app",
+      "source_file": "app/workspace/government-services/GovernmentServicesScreen.tsx",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [
+        "module:app/workspace/GovernmentServicesSidebar.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/workspace-entry/vite.config.ts",
+      "name": "workers/workspace-entry/vite.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/workspace-entry/vite.config.ts",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/workspace-entry/next.config.ts",
+      "name": "workers/workspace-entry/next.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/workspace-entry/next.config.ts",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/workspace-entry/middleware.ts",
+      "name": "workers/workspace-entry/middleware.ts",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/workspace-entry/middleware.ts",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:middleware.ts"
+      ],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/workspace-entry/cloudflare.config.ts",
+      "name": "workers/workspace-entry/cloudflare.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/workspace-entry/cloudflare.config.ts",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/connections-entry/vite.config.ts",
+      "name": "workers/connections-entry/vite.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/connections-entry/vite.config.ts",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/connections-entry/next.config.ts",
+      "name": "workers/connections-entry/next.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/connections-entry/next.config.ts",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/connections-entry/middleware.ts",
+      "name": "workers/connections-entry/middleware.ts",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/connections-entry/middleware.ts",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:middleware.ts"
+      ],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/connections-entry/cloudflare.config.ts",
+      "name": "workers/connections-entry/cloudflare.config.ts",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/connections-entry/cloudflare.config.ts",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:core/runtime/accountAvatarCache.ts",
+      "name": "core/runtime/accountAvatarCache.ts",
+      "type": "Module",
+      "layer": "core",
+      "source_file": "core/runtime/accountAvatarCache.ts",
+      "status": "OK",
+      "runtime_callable": false,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [
+        "module:app/AccountAvatarLifecycle.tsx",
+        "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx"
+      ],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/workspace-entry/app/layout.tsx",
+      "name": "workers/workspace-entry/app/layout.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/workspace-entry/app/layout.tsx",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/layout.tsx"
+      ],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/connections-entry/app/layout.tsx",
+      "name": "workers/connections-entry/app/layout.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/connections-entry/app/layout.tsx",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/layout.tsx"
+      ],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/workspace-entry/app/workspace/page.tsx",
+      "name": "workers/workspace-entry/app/workspace/page.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/workspace-entry/app/workspace/page.tsx",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/workspace/page.tsx"
+      ],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/workspace-entry/app/workspace/layout.tsx",
+      "name": "workers/workspace-entry/app/workspace/layout.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/workspace-entry/app/workspace/layout.tsx",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/workspace/layout.tsx"
+      ],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/connections-entry/app/workspace/layout.tsx",
+      "name": "workers/connections-entry/app/workspace/layout.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/connections-entry/app/workspace/layout.tsx",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [],
+      "dependents": [],
+      "commands": [],
+      "events": [],
+      "capabilities": [],
+      "health": "OK",
+      "cost_source": "UNKNOWN"
+    },
+    {
+      "id": "module:workers/connections-entry/app/workspace/plugins/page.tsx",
+      "name": "workers/connections-entry/app/workspace/plugins/page.tsx",
+      "type": "Module",
+      "layer": "workers",
+      "source_file": "workers/connections-entry/app/workspace/plugins/page.tsx",
+      "status": "OK",
+      "runtime_callable": true,
+      "provider": "UNKNOWN",
+      "dependencies": [
+        "module:app/workspace/plugins/page.tsx"
+      ],
+      "dependents": [],
       "commands": [],
       "events": [],
       "capabilities": [],
@@ -42073,6 +42470,11 @@
     },
     {
       "source": "layer:app",
+      "target": "module:app/AccountAvatarLifecycle.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:app",
       "target": "module:app/OperationalWorkspace.tsx",
       "type": "governed_by"
     },
@@ -44338,6 +44740,11 @@
     },
     {
       "source": "layer:app",
+      "target": "module:app/workspace/GovernmentServicesSidebar.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:app",
       "target": "module:app/workspace/InboxSidebar.tsx",
       "type": "governed_by"
     },
@@ -44369,6 +44776,11 @@
     {
       "source": "layer:app",
       "target": "module:app/workspace/WorkspaceFrame.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:app",
+      "target": "module:app/workspace/WorkspaceHost.tsx",
       "type": "governed_by"
     },
     {
@@ -44423,7 +44835,22 @@
     },
     {
       "source": "layer:app",
+      "target": "module:app/workspace/government-services/GovernmentServicesScreen.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:app",
       "target": "module:app/workspace/inbox.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:app",
+      "target": "module:app/workspace/layout.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:app",
+      "target": "module:app/workspace/loadWorkspaceProfile.ts",
       "type": "governed_by"
     },
     {
@@ -45124,6 +45551,11 @@
     {
       "source": "layer:core",
       "target": "module:core/public-surface/catalog.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:core",
+      "target": "module:core/runtime/accountAvatarCache.ts",
       "type": "governed_by"
     },
     {
@@ -49048,11 +49480,6 @@
     },
     {
       "source": "layer:workers",
-      "target": "module:workers/account-settings-entry/app/account/settings/avatarCache.ts",
-      "type": "governed_by"
-    },
-    {
-      "source": "layer:workers",
       "target": "module:workers/account-settings-entry/app/account/settings/page.tsx",
       "type": "governed_by"
     },
@@ -49138,6 +49565,41 @@
     },
     {
       "source": "layer:workers",
+      "target": "module:workers/connections-entry/app/layout.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/connections-entry/app/workspace/layout.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/connections-entry/app/workspace/plugins/page.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/connections-entry/cloudflare.config.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/connections-entry/middleware.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/connections-entry/next.config.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/connections-entry/vite.config.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
       "target": "module:workers/demand-ingest/cloudflare.config.ts",
       "type": "governed_by"
     },
@@ -49218,8 +49680,63 @@
     },
     {
       "source": "layer:workers",
+      "target": "module:workers/workspace-entry/app/layout.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/workspace-entry/app/workspace/layout.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/workspace-entry/app/workspace/page.tsx",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/workspace-entry/cloudflare.config.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/workspace-entry/middleware.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/workspace-entry/next.config.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
+      "target": "module:workers/workspace-entry/vite.config.ts",
+      "type": "governed_by"
+    },
+    {
+      "source": "layer:workers",
       "target": "module:workers/www-redirect/index.ts",
       "type": "governed_by"
+    },
+    {
+      "source": "module:app/AccountAvatarLifecycle.tsx",
+      "target": "module:app/workspace/SettingsSidebar.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/AccountAvatarLifecycle.tsx",
+      "target": "module:app/workspace/loadWorkspaceProfile.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/AccountAvatarLifecycle.tsx",
+      "target": "module:core/runtime/accountAvatarCache.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/AccountAvatarLifecycle.tsx",
+      "target": "module:services/supabase/browser.ts",
+      "type": "imports"
     },
     {
       "source": "module:app/OperationalWorkspace.tsx",
@@ -56838,6 +57355,11 @@
     },
     {
       "source": "module:app/api/workspace/messages/route.ts",
+      "target": "module:engines/connect/contactState.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/api/workspace/messages/route.ts",
       "target": "module:engines/connect/platformAccounts.ts",
       "type": "imports"
     },
@@ -57074,6 +57596,11 @@
     {
       "source": "module:app/download/page.tsx",
       "target": "module:registry/CONSTITUTION.json.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/layout.tsx",
+      "target": "module:app/AccountAvatarLifecycle.tsx",
       "type": "imports"
     },
     {
@@ -57427,6 +57954,11 @@
       "type": "imports"
     },
     {
+      "source": "module:app/workspace/GovernmentServicesSidebar.tsx",
+      "target": "module:app/workspace/government-services/GovernmentServicesScreen.tsx",
+      "type": "imports"
+    },
+    {
       "source": "module:app/workspace/InboxSidebar.tsx",
       "target": "module:app/workspace/inbox.ts",
       "type": "imports"
@@ -57434,6 +57966,11 @@
     {
       "source": "module:app/workspace/OrgContextControl.tsx",
       "target": "module:app/workspace/OrgContextProvider.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/workspace/WorkspaceFrame.tsx",
+      "target": "module:app/AccountAvatarLifecycle.tsx",
       "type": "imports"
     },
     {
@@ -57449,6 +57986,11 @@
     {
       "source": "module:app/workspace/WorkspaceFrame.tsx",
       "target": "module:app/workspace/BusinessSidebar.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/workspace/WorkspaceFrame.tsx",
+      "target": "module:app/workspace/GovernmentServicesSidebar.tsx",
       "type": "imports"
     },
     {
@@ -57534,6 +58076,16 @@
     {
       "source": "module:app/workspace/WorkspaceFrame.tsx",
       "target": "module:services/supabase/browser.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/workspace/WorkspaceHost.tsx",
+      "target": "module:app/AccountAvatarLifecycle.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/workspace/WorkspaceHost.tsx",
+      "target": "module:app/workspace/WorkspaceFrame.tsx",
       "type": "imports"
     },
     {
@@ -57677,17 +58229,22 @@
       "type": "imports"
     },
     {
-      "source": "module:app/workspace/page.tsx",
-      "target": "module:app/workspace/WorkspaceFrame.tsx",
+      "source": "module:app/workspace/layout.tsx",
+      "target": "module:app/workspace/WorkspaceHost.tsx",
       "type": "imports"
     },
     {
-      "source": "module:app/workspace/page.tsx",
+      "source": "module:app/workspace/loadWorkspaceProfile.ts",
+      "target": "module:app/workspace/SettingsSidebar.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:app/workspace/loadWorkspaceProfile.ts",
       "target": "module:core/auth/session.ts",
       "type": "imports"
     },
     {
-      "source": "module:app/workspace/page.tsx",
+      "source": "module:app/workspace/loadWorkspaceProfile.ts",
       "target": "module:services/supabase/queries.ts",
       "type": "imports"
     },
@@ -68128,7 +68685,7 @@
     },
     {
       "source": "module:workers/account-settings-entry/app/account/settings/AccountSettingsForm.tsx",
-      "target": "module:workers/account-settings-entry/app/account/settings/avatarCache.ts",
+      "target": "module:core/runtime/accountAvatarCache.ts",
       "type": "imports"
     },
     {
@@ -68257,6 +68814,21 @@
       "type": "imports"
     },
     {
+      "source": "module:workers/connections-entry/app/layout.tsx",
+      "target": "module:app/layout.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/connections-entry/app/workspace/plugins/page.tsx",
+      "target": "module:app/workspace/plugins/page.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/connections-entry/middleware.ts",
+      "target": "module:middleware.ts",
+      "type": "imports"
+    },
+    {
       "source": "module:workers/demand-ingest/index.ts",
       "target": "module:workers/shared/workerIdentity.ts",
       "type": "imports"
@@ -68289,6 +68861,26 @@
     {
       "source": "module:workers/stock-ingest/index.ts",
       "target": "module:workers/shared/workerIdentity.ts",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/workspace-entry/app/layout.tsx",
+      "target": "module:app/layout.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/workspace-entry/app/workspace/layout.tsx",
+      "target": "module:app/workspace/layout.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/workspace-entry/app/workspace/page.tsx",
+      "target": "module:app/workspace/page.tsx",
+      "type": "imports"
+    },
+    {
+      "source": "module:workers/workspace-entry/middleware.ts",
+      "target": "module:middleware.ts",
       "type": "imports"
     },
     {
@@ -69948,9 +70540,9 @@
     }
   ],
   "summary": {
-    "total_nodes": 1907,
-    "total_edges": 5621,
-    "modules": 1476,
+    "total_nodes": 1927,
+    "total_edges": 5660,
+    "modules": 1496,
     "layers": 9,
     "commands": 118,
     "events": 61,
@@ -69959,8 +70551,8 @@
     "drivers": 11,
     "connector_stages": 5,
     "module_health": {
-      "total": 1476,
-      "ok": 1476,
+      "total": 1496,
+      "ok": 1496,
       "broken": 0,
       "unused": 0,
       "unregistered": 0
@@ -69974,7 +70566,7 @@
     "unknown_field_counts": {
       "nodes_with_unknown_source_file": 83,
       "nodes_with_unknown_status": 179,
-      "nodes_with_unknown_provider": 1883
+      "nodes_with_unknown_provider": 1903
     },
     "unknown_dimensions": [
       "ai_model_registry",

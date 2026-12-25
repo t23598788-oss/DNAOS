@@ -17,6 +17,7 @@ import { loadWorkspaceHistory } from "./inbox";
  */
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useAccountLifecycle } from "../AccountAvatarLifecycle";
 import {
   Grid2X2, MessageSquare, Settings, FileText, MessageCircle,
   Wallet, MapPin, Briefcase, Users, ScanLine, Files, FileOutput, Printer,
@@ -26,12 +27,6 @@ import {
 } from "lucide-react";
 import { WORKSPACE_TOOLS, type WorkspaceToolIcon } from "@/app/plugins/workspaceTools";
 import { InboxSidebar } from "./InboxSidebar";
-import {
-  readWorkspaceAvatar,
-  removeWorkspaceAvatar,
-  resolveWorkspaceAvatar,
-  retainWorkspaceAvatarAccount,
-} from "../../workers/account-settings-entry/app/account/settings/avatarCache";
 
 import { BusinessSidebar } from "./BusinessSidebar";
 import { GovernmentServicesSidebar } from "./GovernmentServicesSidebar";
@@ -1088,8 +1083,8 @@ export function WorkspaceFrame({
   composerContext,
   selfRoute,
   itemBadges,
-  accountProfile,
-  accountChecking = false,
+  accountProfile: suppliedAccountProfile,
+  accountChecking: suppliedAccountChecking,
 }: {
   /** canvas หลัก = entity context ที่เลือก — ไม่ส่ง = หน้าโล่งตาม reference */
   children?: ReactNode;
@@ -1121,6 +1116,16 @@ export function WorkspaceFrame({
   accountProfile?: WorkspaceAccountProfile | null;
   accountChecking?: boolean;
 }) {
+  const lifecycle = useAccountLifecycle();
+
+  const accountProfile =
+    suppliedAccountProfile !== undefined
+      ? suppliedAccountProfile
+      : lifecycle.profile;
+
+  const accountChecking =
+    suppliedAccountChecking ?? lifecycle.checking;
+
   const router = useRouter();
   const workspacePath = usePathname();
   /** รางซ้ายกลางจอ — ไอคอน Plugin/คำสั่งมองเห็นได้ตลอด กางเพื่อดูข้อความกำกับ */
@@ -1230,59 +1235,9 @@ export function WorkspaceFrame({
 
   const profileEmail = accountChecking ? undefined : accountProfile?.email;
   const profileConfirmed = !accountChecking && accountProfile?.emailConfirmed;
-  const [loadedAccountAvatar, setAccountAvatar] = useState<{
-    email: string; url: string;
-  } | null>(null);
-
-  const cachedAccountAvatar =
-    profileConfirmed &&
-    profileEmail &&
-    accountProfile?.avatarPath
-      ? readWorkspaceAvatar(profileEmail, accountProfile.avatarPath)
-      : null;
-
-  const accountAvatar =
-    cachedAccountAvatar &&
-    loadedAccountAvatar?.email === cachedAccountAvatar.email &&
-    loadedAccountAvatar.url === cachedAccountAvatar.url
-      ? loadedAccountAvatar
-      : cachedAccountAvatar;
-
-  useEffect(() => {
-    const controller = new AbortController();
-    setAccountAvatar(current =>
-      current !== null &&
-      typeof profileEmail === "string" &&
-      current.email === profileEmail &&
-      profileConfirmed &&
-      accountProfile?.avatarPath &&
-      readWorkspaceAvatar(profileEmail, accountProfile.avatarPath)?.url === current.url
-        ? current : null
-    );
-
-    if (accountChecking) return;
-
-    if (!profileEmail || !profileConfirmed) return;
-    retainWorkspaceAvatarAccount(profileEmail);
-
-    async function loadAccountAvatar() {
-      try {
-        const path = accountProfile?.avatarPath;
-        if (controller.signal.aborted || !path) return;
-
-        if (!profileEmail) return;
-        const entry = await resolveWorkspaceAvatar(profileEmail, path);
-        if (!controller.signal.aborted && entry) {
-          setAccountAvatar({ email: entry.email, url: entry.url });
-        }
-      } catch {
-        // Keep the existing account button usable.
-      }
-    }
-
-    void loadAccountAvatar();
-    return () => controller.abort();
-  }, [accountChecking, profileEmail, profileConfirmed, accountProfile?.avatarPath]);
+  const accountAvatar = lifecycle.avatar;
+  const [failedAvatarUrl, setFailedAvatarUrl] =
+    useState<string | null>(null);
 
 
   useEffect(() => {
@@ -2380,19 +2335,11 @@ export function WorkspaceFrame({
         data-tooltip="ตั้งค่าบัญชีและสิทธิ์"
         data-tooltip-pos="left"
       >
-        {accountAvatar && accountAvatar.email === profileEmail ? (
+        {accountAvatar && accountAvatar.url !== failedAvatarUrl ? (
           <img
             src={accountAvatar.url}
             alt="รูปโปรไฟล์"
-            onError={() => {
-                    if (profileEmail && accountProfile?.avatarPath) {
-                      removeWorkspaceAvatar(
-                        profileEmail,
-                        accountProfile.avatarPath
-                      );
-                    }
-                    setAccountAvatar(null);
-                  }}
+            onError={() => setFailedAvatarUrl(accountAvatar.url)}
             style={{
               width: 32,
               height: 32,

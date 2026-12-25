@@ -4,8 +4,7 @@ import { getAuthedUser } from "@/core/auth/session";
 import { supabaseAdmin } from "@/services/supabase/queries";
 import type { WorkspaceAccountProfile } from "./SettingsSidebar";
 
-export async function loadWorkspaceProfile():
-  Promise<WorkspaceAccountProfile | null> {
+async function resolveVerifiedAccount() {
   const user = await getAuthedUser();
 
   if (!user || user.emailConfirmed !== true ||
@@ -13,6 +12,20 @@ export async function loadWorkspaceProfile():
     return null;
   }
 
+  return user;
+}
+
+export async function loadWorkspaceProfile():
+  Promise<WorkspaceAccountProfile | null> {
+  const user = await resolveVerifiedAccount();
+  if (!user) return null;
+
+  return loadProfileDetails(user);
+}
+
+async function loadProfileDetails(
+  user: NonNullable<Awaited<ReturnType<typeof resolveVerifiedAccount>>>,
+): Promise<WorkspaceAccountProfile> {
   const { data: identity, error } = await supabaseAdmin()
     .from("identities")
     .select("display_name")
@@ -25,5 +38,18 @@ export async function loadWorkspaceProfile():
     emailConfirmed: user.emailConfirmed,
     displayName: identity?.display_name ?? null,
     displayNameUnavailable: Boolean(error),
+  };
+}
+
+export async function loadWorkspaceAccountLifecycle() {
+  const user = await resolveVerifiedAccount();
+  if (!user) return null;
+
+  return {
+    avatar: {
+      email: user.email,
+      path: user.avatarPath ?? null,
+    },
+    profile: loadProfileDetails(user),
   };
 }
